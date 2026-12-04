@@ -132,6 +132,13 @@ async def lifespan(app: FastAPI):
         f"Rate limits: general={settings.RATE_LIMIT_GENERAL}, execute={settings.RATE_LIMIT_EXECUTE}"
     )
     print(f"Request timeout: {settings.REQUEST_TIMEOUT}s")
+    from services.example_datasets import seed_example_datasets
+
+    try:
+        seeded = seed_example_datasets(settings.UPLOAD_DIR)
+        print(f"Example datasets registered as saved datasets: {len(seeded)} written")
+    except OSError as exc:
+        print(f"Could not register the example datasets: {exc}")
     # Expose pool on app.state so route handlers can access it
     app.state.workflow_pool = _workflow_executor_pool
     yield
