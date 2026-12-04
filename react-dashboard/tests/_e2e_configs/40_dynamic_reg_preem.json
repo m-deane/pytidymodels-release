@@ -1,0 +1,33 @@
+{
+  "id": "40_dynamic_reg_preem",
+  "dataset": "preem.csv",
+  "notebook_ref": null,
+  "description": "Dynamic (time-varying-coefficient) Bayesian regression (PyMC) of Preem refinery margin target on two predictors -- exercises the react-dashboard MODEL_FACTORIES['dynamic_reg'] wiring end-to-end through the real WorkflowExecutor, a raw-path TS model like arima_reg (requires a date column). Small draws/chains/tune for speed.",
+  "column_roles": {
+    "target": "target",
+    "date": "date",
+    "predictors": ["mean_med_diesel_crack_input1_trade_month_lag2", "new_sweet_sr_margin"]
+  },
+  "split_config": {"prop": 0.8},
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target ~ mean_med_diesel_crack_input1_trade_month_lag2 + new_sweet_sr_margin",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "dyn",
+      "model_type": "dynamic_reg",
+      "engine": "pymc",
+      "params": {"draws": 300, "tune": 300, "chains": 2, "target_accept": 0.9}
+    }
+  ],
+  "workflow_set": {"mode": "cross", "fit_mode": "standard"},
+  "tuning": {"method": "none"},
+  "cv": {"type": "vfold_cv", "v": 3, "enabled": false},
+  "metrics": {"primary": "rmse", "all": ["rmse", "mae", "r_squared"]},
+  "execution": {"n_jobs": 1, "generate_shap": false, "conformal_intervals": false},
+  "_expect": {"status": "completed", "coefficients": true}
+}

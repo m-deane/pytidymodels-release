@@ -1,0 +1,93 @@
+baseline ccf0e2ef refreshed 2026-11-10T17:55:13Z
+===== planning/20261110-py-optimize-ml/ac_checks/ac01_engines_registry.py =====
+Traceback (most recent call last):
+  File "/agent/repos/py-tidymodels2/planning/20261110-py-optimize-ml/ac_checks/ac01_engines_registry.py", line 2, in <module>
+    import py_optimize.engines as engines
+ModuleNotFoundError: No module named 'py_optimize.engines'
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac02_augment.py =====
+Traceback (most recent call last):
+  File "/agent/repos/py-tidymodels2/planning/20261110-py-optimize-ml/ac_checks/ac02_augment.py", line 29, in <module>
+    frame = result.augment()
+            ^^^^^^^^^^^^^^
+AttributeError: 'OptimizeResult' object has no attribute 'augment'
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac03_builder.py =====
+Traceback (most recent call last):
+  File "/agent/repos/py-tidymodels2/planning/20261110-py-optimize-ml/ac_checks/ac03_builder.py", line 6, in <module>
+    from py_optimize import OptSpec, opt_spec
+ImportError: cannot import name 'OptSpec' from 'py_optimize' (/agent/repos/py-tidymodels2/py_optimize/__init__.py)
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac04_parity_inputs.py =====
+Traceback (most recent call last):
+  File "/agent/repos/py-tidymodels2/planning/20261110-py-optimize-ml/ac_checks/ac04_parity_inputs.py", line 10, in <module>
+    from py_optimize import optimize_inputs, opt_spec
+ImportError: cannot import name 'opt_spec' from 'py_optimize' (/agent/repos/py-tidymodels2/py_optimize/__init__.py)
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac05_parity_routes.py =====
+Traceback (most recent call last):
+  File "/agent/repos/py-tidymodels2/planning/20261110-py-optimize-ml/ac_checks/ac05_parity_routes.py", line 11, in <module>
+    from py_optimize import optimize_desirability, optimize_path, optimize_shared, opt_spec
+ImportError: cannot import name 'opt_spec' from 'py_optimize' (/agent/repos/py-tidymodels2/py_optimize/__init__.py)
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac06_refusals.py =====
+Traceback (most recent call last):
+  File "/agent/repos/py-tidymodels2/planning/20261110-py-optimize-ml/ac_checks/ac06_refusals.py", line 9, in <module>
+    from py_optimize import optimize_inputs, opt_spec
+ImportError: cannot import name 'opt_spec' from 'py_optimize' (/agent/repos/py-tidymodels2/py_optimize/__init__.py)
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac07_surface_kind.py =====
+Traceback (most recent call last):
+  File "/agent/repos/py-tidymodels2/planning/20261110-py-optimize-ml/ac_checks/ac07_surface_kind.py", line 2, in <module>
+    from py_optimize.engines import surface_kind
+ModuleNotFoundError: No module named 'py_optimize.engines'
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac08_slsqp.py =====
+  0% (0 of 11) |                         | Elapsed Time: 0:00:00 ETA:  --:--:--
+ 63% (7 of 11) |###############          | Elapsed Time: 0:00:00 ETA:   0:00:00
+100% (11 of 11) |########################| Elapsed Time: 0:00:00 Time:  0:00:00
+FAIL method rejected before a smooth solver exists: method must be one of ('auto', 'differential_evolution', 'linprog', 'milp'), got 'slsqp'. method='auto' selects linprog or milp when the fitted prediction is affine in the decision variables.
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac09_tree_milp.py =====
+Traceback (most recent call last):
+  File "/agent/repos/py-tidymodels2/planning/20261110-py-optimize-ml/ac_checks/ac09_tree_milp.py", line 5, in <module>
+    from py_optimize.solvers.tree_milp import MAX_LEAVES, TIME_LIMIT_S
+ModuleNotFoundError: No module named 'py_optimize.solvers'
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac10_mcp.py =====
+MCP tool is missing ['quantile', 'roll_forward', 'conf_level', 'list_optimize_engines']
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac11_docs.py =====
+MISSING ['opt_spec', 'augment', 'tree_milp', 'slsqp', 'The only optional solvers are cma and optuna'] in docs/design/optimisation.md
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac12_coverage.py =====
+Traceback (most recent call last):
+  File "/agent/repos/py-tidymodels2/planning/20261110-py-optimize-ml/ac_checks/ac12_coverage.py", line 4, in <module>
+    tree = Path("tests/test_optimize/test_tree_models.py").read_text()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'tests/test_optimize/test_tree_models.py'
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac13_optuna.py =====
+Traceback (most recent call last):
+  File "/agent/repos/py-tidymodels2/planning/20261110-py-optimize-ml/ac_checks/ac13_optuna.py", line 8, in <module>
+    import py_optimize.engines as engines
+ModuleNotFoundError: No module named 'py_optimize.engines'
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac14_gam_default.py =====
+cross-section adjust_deg_free=3
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac15_auto_tree.py =====
+auto method is differential_evolution+polish
+EXIT:1
+===== planning/20261110-py-optimize-ml/ac_checks/ac16_cma.py =====
+Traceback (most recent call last):
+  File "/agent/repos/py-tidymodels2/planning/20261110-py-optimize-ml/ac_checks/ac16_cma.py", line 8, in <module>
+    import py_optimize.engines as engines
+ModuleNotFoundError: No module named 'py_optimize.engines'
+EXIT:1

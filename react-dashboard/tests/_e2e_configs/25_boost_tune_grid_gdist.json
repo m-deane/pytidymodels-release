@@ -1,0 +1,88 @@
+{
+  "id": "25_boost_tune_grid_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "03-forecasting-workflows-tune.ipynb",
+  "description": "XGBoost with a tuned grid (trees, tree_depth) over GOE gasoil spread, time_series_cv evaluation.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha",
+      "med_sweet_hck_margin",
+      "nwe_sweet_hck_margin",
+      "goe_total_eur_dem_all_m_kbd",
+      "goe_total_eur_sup_all_m_kbd",
+      "oecdeur_covid_stringency_index_avg"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet + nwe_naphtha + med_sweet_hck_margin + nwe_sweet_hck_margin + goe_total_eur_dem_all_m_kbd + goe_total_eur_sup_all_m_kbd + oecdeur_covid_stringency_index_avg",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "xgb",
+      "model_type": "boost_tree",
+      "engine": "xgboost",
+      "params": {
+        "trees": {
+          "type": "tune",
+          "range": [
+            50,
+            200
+          ]
+        },
+        "tree_depth": {
+          "type": "tune",
+          "range": [
+            2,
+            5
+          ]
+        },
+        "learn_rate": 0.1
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "tune_grid",
+    "grid_levels": 3,
+    "max_grid_size": 9,
+    "enforce_max_grid_size": true
+  },
+  "cv": {
+    "type": "time_series_cv",
+    "initial": 48,
+    "assess": 6
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed",
+    "cv_results": true
+  }
+}

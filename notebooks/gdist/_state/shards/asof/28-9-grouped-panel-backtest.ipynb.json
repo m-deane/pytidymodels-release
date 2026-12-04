@@ -1,0 +1,23 @@
+{
+  "notebook": "28-9-grouped-panel-backtest.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "pooled VintageCV on panel data was refused: VintageCV: data has multiple rows for the same observation date and as-of vintage, and group_col (formerly group_by) is missing. Vintage selection would collaps",
+    "group_by groups {'GOE_MED': 180, 'GOE_NW': 180}",
+    "fit_backtests_grouped returned per-group backtest results"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "",
+    "artifacts": []
+  }
+}

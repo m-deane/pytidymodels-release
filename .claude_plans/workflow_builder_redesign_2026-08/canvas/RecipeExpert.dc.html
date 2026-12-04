@@ -1,0 +1,231 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    html { font-size: 14px; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.5; }
+    a { color: #34d399; } a:hover { color: #10b981; }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, 'Fira Code', monospace; }
+    svg.i { width: 1rem; height: 1rem; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    svg.i.xs { width: .875rem; height: .875rem; }
+    svg.i.md { width: 1.25rem; height: 1.25rem; }
+    .pill { display: flex; flex-direction: column; align-items: flex-start; gap: .125rem; padding: .375rem .75rem; border-radius: .375rem; white-space: nowrap; background: var(--surface-2); color: var(--on-surface-muted); font-size: .75rem; font-weight: 500; line-height: 1rem; }
+    .pill.active { color: var(--accent-text); box-shadow: inset 0 -2px 0 0 var(--accent-text); }
+    .pill.gated { color: var(--text-faint); opacity: .6; }
+    .pill .sum { font-size: .65rem; font-weight: 400; line-height: 1.2; color: var(--muted); max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .375rem; border-radius: 6px; font-weight: 500; font-size: .75rem; line-height: 1rem; padding: .375rem .75rem; border: 1px solid transparent; white-space: nowrap; }
+    .btn.primary { background: var(--primary); color: var(--on-primary); }
+    .btn.outline { border-color: var(--primary); color: var(--accent-text); background: transparent; }
+    .btn.accent-soft { border-color: var(--primary); color: var(--accent-text); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+    .btn.tool { background: var(--surface-2); color: var(--on-surface-muted); border-color: var(--border); }
+    .btn.ghost { background: transparent; color: var(--muted); }
+    .hatch { display: inline-flex; align-items: center; gap: .375rem; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--accent-text) 38%, transparent); background: var(--state-overlay); padding: .375rem .625rem; font-size: .75rem; font-weight: 600; color: var(--accent-text); }
+    .chip { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .5rem; border-radius: 6px; font-size: .75rem; line-height: 1rem; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--on-surface); }
+    .chip.add { background: transparent; border-style: dashed; color: var(--accent-text); }
+    .badge { display: inline-flex; align-items: center; gap: .25rem; border-radius: 9999px; font-weight: 500; font-size: .75rem; line-height: 1rem; padding: .125rem .375rem; }
+    .badge.default { background: var(--surface-2); color: var(--on-surface); }
+    .badge.info { background: color-mix(in srgb, var(--info) 20%, transparent); color: var(--info); border: 1px solid color-mix(in srgb, var(--info) 30%, transparent); }
+    .badge.warning { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent); }
+    .badge.success { background: color-mix(in srgb, var(--success) 20%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
+    .section { border: 1px solid var(--border); border-radius: .5rem; overflow: hidden; flex-shrink: 0; }
+    .row, .field, fieldset, .step, .librow { flex-shrink: 0; }
+    .section > .head { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; background: var(--surface); }
+    .section > .head .title { font-weight: 500; color: var(--on-surface); font-size: 1rem; }
+    .section > .body { padding: 1rem; background: var(--bg); display: flex; flex-direction: column; gap: .75rem; }
+    .sentence { font-size: .875rem; color: var(--on-surface); margin: 0; }
+    .row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .field { display: flex; flex-direction: column; gap: .25rem; }
+    .label { font-size: .75rem; color: var(--muted); }
+    .input { width: 100%; border-radius: .375rem; border: 1px solid var(--border); padding: .5rem .75rem; font-size: .875rem; background: var(--surface-2); color: var(--on-surface); display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .switch { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; color: var(--on-surface); }
+    .track { width: 2rem; height: 1rem; border-radius: 9999px; background: var(--surface-2); position: relative; border: 1px solid var(--border-strong); }
+    .track.on { background: var(--primary); border-color: var(--primary); }
+    .thumb { position: absolute; top: 1px; left: 1px; width: .75rem; height: .75rem; border-radius: 9999px; background: #ffffff; }
+    .track.on .thumb { left: auto; right: 1px; }
+    fieldset { border: 1px solid var(--border); border-radius: .5rem; padding: .75rem 1rem 1rem; margin: 0; display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+    legend { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 0 .375rem; }
+    .seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+    .seg span { padding: .25rem .625rem; border-radius: 4px; font-size: .75rem; font-weight: 500; color: var(--muted); line-height: 1rem; }
+    .seg span.on { background: var(--surface); color: var(--on-surface); box-shadow: 0 1px 2px 0 rgba(0,0,0,.3); }
+    .range { position: relative; height: .375rem; border-radius: 9999px; background: var(--surface-2); border: 1px solid var(--border); flex: 1; min-width: 12rem; }
+    .range .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 80%; border-radius: 9999px; background: var(--primary); }
+    .range .knob { position: absolute; top: 50%; left: 80%; width: .875rem; height: .875rem; border-radius: 9999px; background: var(--surface); border: 2px solid var(--primary); transform: translate(-50%, -50%); }
+  
+    .tab { padding: .25rem .5rem; font-size: .75rem; font-weight: 500; border-radius: .25rem; color: var(--on-surface-muted); }
+    .tab.on { background: var(--primary); color: var(--on-primary); }
+    .tbtn { display: inline-flex; align-items: center; gap: .375rem; border-radius: .25rem; padding: .25rem .5rem; font-size: .75rem; color: var(--on-surface-muted); white-space: nowrap; }
+    .tbtn.accent { color: var(--accent-text); }
+    .step { display: flex; align-items: center; gap: .75rem; padding: .625rem .75rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); }
+    .step.sel { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .step .n { width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: var(--surface-2); color: var(--muted); font-size: .65rem; display: inline-flex; align-items: center; justify-content: center; }
+    .step .name { font-size: .875rem; font-weight: 500; color: var(--on-surface); }
+    .step .meta { font-size: .75rem; color: var(--muted); }
+    .ico { width: 1.75rem; height: 1.75rem; border-radius: .375rem; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+    .libcat { display: flex; align-items: center; justify-content: space-between; padding: .25rem .5rem; border-radius: .375rem; font-size: .75rem; color: var(--muted); }
+    .libcat.on { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--on-surface); font-weight: 500; }
+    .librow { display: flex; align-items: center; gap: .5rem; padding: .375rem .5rem; border-radius: .375rem; border: 1px solid var(--border); background: var(--surface); }
+    .librow .nm { font-size: .75rem; font-weight: 500; color: var(--on-surface); }
+    .librow .ds { font-size: .65rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wire { border: 1.5px dashed var(--border-strong); border-radius: .5rem; background: transparent; color: var(--muted); font-size: .75rem; display: flex; align-items: center; justify-content: center; text-align: center; padding: .5rem; }
+    .wire.solid { border-style: solid; background: var(--surface); }
+    .wire.accent { border-color: var(--accent-text); color: var(--accent-text); }
+  </style>
+</helmet>
+<div style="position: relative; display: flex; flex-direction: column; gap: 1rem; width: 1440px; min-height: 1150px; padding: 1rem; --bg: #0f172a; --surface: #1e293b; --surface-2: #334155; --on-surface: #e2e8f0; --on-surface-muted: #cbd5e1; --muted: #94a3b8; --text-faint: #64748b; --border: #334155; --border-strong: #475569; --primary: #10b981; --on-primary: #0f172a; --accent-text: #34d399; --warning: #fbbf24; --info: #60a5fa; --success: #4ade80; --destructive: #f87171; --state-overlay: rgba(255,255,255,0.06); background: var(--bg); color: var(--on-surface); font-family: 'Inter', system-ui, sans-serif;">
+  <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+    <defs>
+      <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5"></path><path d="M3 12a9 3 0 0 0 18 0"></path></symbol>
+      <symbol id="i-chef" viewBox="0 0 24 24"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"></path><path d="M6 17h12"></path></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"></path></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol>
+      <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle></symbol>
+      <symbol id="i-circle-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3" fill="currentColor"></circle></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"></path></symbol>
+      <symbol id="i-wand" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"></path><path d="m14 7 3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9"></path></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="19" cy="12" r="1" fill="currentColor"></circle><circle cx="5" cy="12" r="1" fill="currentColor"></circle></symbol>
+      <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+      <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"></path></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></symbol>
+      <symbol id="i-layout" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18M9 21V9"></path></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1" fill="currentColor"></circle><circle cx="9" cy="12" r="1" fill="currentColor"></circle><circle cx="9" cy="19" r="1" fill="currentColor"></circle><circle cx="15" cy="5" r="1" fill="currentColor"></circle><circle cx="15" cy="12" r="1" fill="currentColor"></circle><circle cx="15" cy="19" r="1" fill="currentColor"></circle></symbol>
+    </defs>
+  </svg>
+
+  <div class="section" id="section-recipe" style="flex: 1; display: flex; flex-direction: column;">
+    <div class="head"><svg class="i md" style="color: var(--muted);" aria-hidden="true"><use href="#i-chef"></use></svg><span class="title">Recipe Configuration</span><span class="seg" style="margin-left: 1rem;"><span>Guided</span><span>Standard</span><span class="on">Expert</span></span><span class="badge info num" style="margin-left: auto;">1 recipe</span></div>
+    <div class="body" style="flex: 1; gap: .75rem;">
+      <p class="sentence">Predict <strong>sales</strong> from 4 predictors; normalise the predictors, add lags 1 and 7 of sales, then 3 Fourier terms of week.</p>
+
+      <!-- Variable shortlist: collapsed to its header + active version -->
+      <div style="display:flex; align-items:center; gap:.75rem; padding:.5rem .75rem; border:1px solid var(--border); border-radius:.5rem; background: var(--surface);">
+        <svg class="i" style="color: var(--muted);" aria-hidden="true"><use href="#i-layout"></use></svg><span style="font-size:.875rem; font-weight:500;">Variable shortlist</span><span class="badge default num">v2 · VIF-pruned · 4 variables</span><span style="font-size:.75rem; color: var(--muted);">price, promo, temp, holiday</span>
+        <span class="tbtn accent" style="margin-left:auto;">Use in Formula Grid</span><span class="hatch"><svg class="i xs" aria-hidden="true"><use href="#i-chev-r"></use></svg>Manage versions</span>
+      </div>
+
+      <!-- Studio toolbar -->
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; padding-bottom:.5rem; border-bottom:1px solid var(--border);">
+        <div style="display:flex; align-items:center; gap:.25rem;" role="tablist" aria-label="Recipes">
+          <span class="tab on">Basic Recipe <span class="num" style="opacity:.7; margin-left:.25rem;">3</span></span>
+          <span class="tab">Lagged + Fourier</span>
+          <span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add</span>
+          <span class="tbtn"><svg class="i xs" aria-hidden="true"><use href="#i-layout"></use></svg>Duplicate</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:.25rem; flex-wrap:wrap;">
+          <span class="tbtn accent">Formula grid</span>
+          <span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-layers"></use></svg>Recipe grid</span>
+          <span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-wand"></use></svg>Advanced formula</span>
+          <span style="width:1px; height:1rem; background: var(--border);"></span>
+          <span class="tbtn"><svg class="i xs" aria-hidden="true"><use href="#i-download"></use></svg>Save as template</span>
+          <span class="tbtn">Load template <svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span>
+          <span class="tbtn"><svg class="i xs" aria-hidden="true"><use href="#i-layers"></use></svg>Insert step group <svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span>
+          <span class="tbtn"><svg class="i xs" aria-hidden="true"><use href="#i-code"></use></svg>Preview</span>
+          <span style="width:1px; height:1rem; background: var(--border);"></span>
+          <span class="btn primary" aria-expanded="true"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add step</span>
+        </div>
+      </div>
+
+      <!-- Step Library palette (drawer under the toolbar; owns its own scroll) -->
+      <div style="border:1px solid var(--border-strong); border-radius:.5rem; background: var(--surface); box-shadow: 0 10px 15px -3px rgba(0,0,0,.3), 0 4px 6px -4px rgba(0,0,0,.2); padding:.75rem; display:flex; flex-direction:column; gap:.625rem;">
+        <div style="display:flex; align-items:center; gap:.5rem;">
+          <span style="font-size:.875rem; font-weight:600;">Step Library</span><span class="badge default num">164 steps</span>
+          <span class="input" style="flex:1; max-width:28rem; margin-left:.5rem;"><svg class="i xs" style="color: var(--muted);" aria-hidden="true"><use href="#i-search"></use></svg><span style="flex:1; color: var(--muted);">Search preprocessing steps…</span></span>
+          <span class="tbtn accent" style="margin-left:auto;"><svg class="i xs" aria-hidden="true"><use href="#i-sparkles"></use></svg>Recommend steps for this data</span>
+          <span class="ico" aria-label="Close step library"><svg class="i xs" style="transform: rotate(45deg);" aria-hidden="true"><use href="#i-plus"></use></svg></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:.375rem;"><span style="font-size:.65rem; text-transform:uppercase; letter-spacing:.06em; color: var(--muted);">Recent</span><span class="chip"><svg class="i xs" style="color: var(--accent-text);" aria-hidden="true"><use href="#i-plus"></use></svg>Lag</span><span class="chip"><svg class="i xs" style="color: var(--accent-text);" aria-hidden="true"><use href="#i-plus"></use></svg>Normalize</span><span class="chip"><svg class="i xs" style="color: var(--accent-text);" aria-hidden="true"><use href="#i-plus"></use></svg>Fourier</span></div>
+        <div style="display:grid; grid-template-columns: 9rem minmax(0,1fr); gap:.75rem; align-items:start;">
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <div class="libcat"><span>Imputation</span><span class="num">5</span></div><div class="libcat on"><span>Scaling</span><span class="num">9</span></div><div class="libcat"><span>Transforms</span><span class="num">7</span></div><div class="libcat"><span>Encoding</span><span class="num">6</span></div><div class="libcat"><span>Time Series</span><span class="num">14</span></div><div class="libcat"><span>Date features</span><span class="num">8</span></div><div class="libcat"><span>Selection</span><span class="num">12</span></div><div class="libcat"><span>Outliers</span><span class="num">5</span></div><div class="libcat"><span>Dimensionality</span><span class="num">6</span></div><div class="libcat"><span>Filters</span><span class="num">4</span></div><div class="libcat"><span>Other</span><span class="num">3</span></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:.5rem; max-height: 13.5rem; overflow:hidden;">
+            <div style="display:flex; align-items:center; gap:.5rem; padding:.25rem .5rem; background: var(--surface-2); border-radius:.375rem; font-size:.75rem; font-weight:600;">Scaling <span class="badge default num">9</span></div>
+            <div style="display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:.5rem;">
+              <div class="librow"><span class="ico" style="background: var(--surface-2);"><svg class="i xs" aria-hidden="true"><use href="#i-layers"></use></svg></span><span style="display:flex; flex-direction:column; min-width:0; flex:1;"><span class="nm">Normalize</span><span class="ds">Center and scale numeric predictors to mean 0, sd 1</span></span><span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add</span></div>
+              <div class="librow"><span class="ico" style="background: var(--surface-2);"><svg class="i xs" aria-hidden="true"><use href="#i-layers"></use></svg></span><span style="display:flex; flex-direction:column; min-width:0; flex:1;"><span class="nm">Center</span><span class="ds">Subtract the training mean</span></span><span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add</span></div>
+              <div class="librow"><span class="ico" style="background: var(--surface-2);"><svg class="i xs" aria-hidden="true"><use href="#i-layers"></use></svg></span><span style="display:flex; flex-direction:column; min-width:0; flex:1;"><span class="nm">Scale</span><span class="ds">Divide by the training standard deviation</span></span><span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add</span></div>
+              <div class="librow"><span class="ico" style="background: var(--surface-2);"><svg class="i xs" aria-hidden="true"><use href="#i-layers"></use></svg></span><span style="display:flex; flex-direction:column; min-width:0; flex:1;"><span class="nm">Range</span><span class="ds">Rescale to a [0, 1] range</span></span><span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add</span></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:.5rem; padding:.25rem .5rem; background: var(--surface-2); border-radius:.375rem; font-size:.75rem; font-weight:600;">Transforms <span class="badge default num">7</span></div>
+            <div style="display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:.5rem;">
+              <div class="librow"><span class="ico" style="background: var(--surface-2);"><svg class="i xs" aria-hidden="true"><use href="#i-layers"></use></svg></span><span style="display:flex; flex-direction:column; min-width:0; flex:1;"><span class="nm">Log</span><span class="ds">Adds &lt;col&gt;_log; keeps the original column</span></span><span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add</span></div>
+              <div class="librow"><span class="ico" style="background: var(--surface-2);"><svg class="i xs" aria-hidden="true"><use href="#i-layers"></use></svg></span><span style="display:flex; flex-direction:column; min-width:0; flex:1;"><span class="nm">Box-Cox</span><span class="ds">Power transform towards normality</span></span><span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formula strip with Configure disclosure -->
+      <div style="display:flex; align-items:center; gap:.75rem; padding:.5rem .75rem; border:1px solid var(--border); border-radius:.5rem; background: var(--surface);">
+        <span class="label">Formula</span><span class="mono" style="font-size:.875rem; color: var(--on-surface);">sales ~ price + promo + temp + holiday</span><span class="badge default num">4 predictors</span>
+        <span class="hatch" style="margin-left:auto;"><svg class="i xs" aria-hidden="true"><use href="#i-chev-r"></use></svg>Configure</span>
+      </div>
+
+      <!-- Work area: pipeline | inspector drawer -->
+      <div data-testid="recipe-studio-rail" style="display:grid; grid-template-columns: minmax(0,1fr) 22rem; gap:1rem; align-items:start; flex:1;">
+        <div style="display:flex; flex-direction:column; gap:.5rem;">
+          <div style="display:flex; align-items:center; gap:.5rem;"><span style="font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color: var(--muted);">Pipeline</span><span class="badge default num">3 steps</span><span class="tbtn" style="margin-left:auto;">Enable all</span><span class="tbtn">Disable all</span></div>
+          <div class="step">
+            <span class="ico" style="cursor: grab;"><svg class="i xs" aria-hidden="true"><use href="#i-grip"></use></svg></span>
+            <span class="n num">1</span>
+            <span style="display:flex; flex-direction:column; flex:1; min-width:0;"><span class="name">Normalize</span><span class="meta">all numeric predictors</span></span>
+            <span class="switch"><span class="track on"><span class="thumb"></span></span></span>
+            <span class="ico" aria-label="Open settings for Normalize"><svg class="i xs" aria-hidden="true"><use href="#i-sliders"></use></svg></span>
+            <span class="ico" aria-label="Remove Normalize"><svg class="i xs" style="transform: rotate(45deg);" aria-hidden="true"><use href="#i-plus"></use></svg></span>
+          </div>
+          <div class="step sel">
+            <span class="ico" style="cursor: grab;"><svg class="i xs" aria-hidden="true"><use href="#i-grip"></use></svg></span>
+            <span class="n num">2</span>
+            <span style="display:flex; flex-direction:column; flex:1; min-width:0;"><span class="name">Lag</span><span class="meta">sales · lags 1, 7 · group by region</span></span>
+            <span class="switch"><span class="track on"><span class="thumb"></span></span></span>
+            <span class="ico" aria-label="Open settings for Lag"><svg class="i xs" aria-hidden="true"><use href="#i-sliders"></use></svg></span>
+            <span class="ico" aria-label="Remove Lag"><svg class="i xs" style="transform: rotate(45deg);" aria-hidden="true"><use href="#i-plus"></use></svg></span>
+          </div>
+          <div class="step">
+            <span class="ico" style="cursor: grab;"><svg class="i xs" aria-hidden="true"><use href="#i-grip"></use></svg></span>
+            <span class="n num">3</span>
+            <span style="display:flex; flex-direction:column; flex:1; min-width:0;"><span class="name">Fourier</span><span class="meta">week · K = 3 · period 52</span></span>
+            <span class="switch"><span class="track on"><span class="thumb"></span></span></span>
+            <span class="ico" aria-label="Open settings for Fourier"><svg class="i xs" aria-hidden="true"><use href="#i-sliders"></use></svg></span>
+            <span class="ico" aria-label="Remove Fourier"><svg class="i xs" style="transform: rotate(45deg);" aria-hidden="true"><use href="#i-plus"></use></svg></span>
+          </div>
+          <div class="wire" style="padding:.75rem;">Drop a step here, or press <strong style="margin:0 .25rem;">+ Add step</strong> above</div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:.5rem; background: var(--surface); display:flex; flex-direction:column; gap:.75rem; padding:.75rem 1rem; position: sticky; top: 1rem;">
+          <div style="display:flex; align-items:center; gap:.5rem;"><span style="font-size:.875rem; font-weight:600;">Lag</span><span class="badge default">step 2</span><span class="ico" style="margin-left:auto;" aria-label="Close inspector"><svg class="i xs" style="transform: rotate(45deg);" aria-hidden="true"><use href="#i-plus"></use></svg></span></div>
+          <p style="margin:0; font-size:.75rem; color: var(--muted);">Adds lagged copies of the selected columns. Leak-safe: uses past values only.</p>
+          <div class="field"><span class="label">Columns</span><span class="input"><span class="chip" style="padding:.125rem .375rem;">sales</span><span style="flex:1;"></span><svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+          <div class="field"><span class="label">Lags</span><span class="input mono num">1, 7</span></div>
+          <div class="field"><span class="label">Group by (panel)</span><span class="input">region<svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+          <div class="field"><span class="label">Prefix</span><span class="input mono">lag_</span></div>
+          <div style="display:flex; align-items:center; gap:.5rem; padding-top:.25rem; border-top:1px solid var(--border);"><span class="tbtn">Duplicate step</span><span class="tbtn" style="color: var(--destructive); margin-left:auto;">Remove step</span></div>
+        </div>
+      </div>
+
+      <!-- Expert advanced slot (BatchMatrix), collapsed -->
+      <div class="row"><span class="hatch"><svg class="i xs" aria-hidden="true"><use href="#i-chev-r"></use></svg>Compare preprocessing strategies ▸</span><span style="font-size:.75rem; color: var(--muted);">Batch Matrix — run every recipe against every model as one WorkflowSet</span></div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+
+</body>
+</html>

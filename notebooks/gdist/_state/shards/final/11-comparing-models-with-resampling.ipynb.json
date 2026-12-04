@@ -1,0 +1,42 @@
+{
+  "notebook": "11-comparing-models-with-resampling.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "workflow set compared linear_reg and decision_tree under time_series_cv"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "mae",
+      "split": "resample",
+      "value": 11.067858852829168
+    },
+    {
+      "metric": "rmse",
+      "split": "resample",
+      "value": 13.169755789552468
+    },
+    {
+      "metric": "mae",
+      "split": "resample",
+      "value": 11.89577813570854
+    },
+    {
+      "metric": "rmse",
+      "split": "resample",
+      "value": 14.068997420113856
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "12-model-tuning-and-overfitting.ipynb",
+    "artifacts": []
+  }
+}

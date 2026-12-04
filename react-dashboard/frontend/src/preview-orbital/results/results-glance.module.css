@@ -1,0 +1,455 @@
+/**
+ * results-glance.module.css — results-at-a-glance surface for the Orbital
+ * variations.
+ *
+ * Institutional / front-office credibility: a flat, glass-edged panel of model
+ * outcomes (best metric, run count, a ranked top-N table, recent runs and live
+ * execution progress) with tabular-numeral readouts and data-justified motion
+ * only. No themed metaphors, no decorative gradients. Token-driven — every
+ * colour/radius/space resolves from src/index.css :root (overridden per palette
+ * by [data-orbital-theme]) so the panel re-themes automatically.
+ */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: var(--shadow-md, 0 1px 2px rgba(0, 0, 0, 0.3));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--on-surface);
+}
+
+.panelCompact {
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+/* --- Header: title + run pip + section jump -------------------------------- */
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: var(--text-sm, 13px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--on-surface);
+}
+
+.runPip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  flex-shrink: 0;
+}
+
+.runPipActive {
+  composes: runPip;
+  background: var(--accent-text);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-text) 60%, transparent);
+  animation: glancePulse 1.8s ease-out infinite;
+}
+
+@keyframes glancePulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-text) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-text) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-text) 0%, transparent);
+  }
+}
+
+/* --- Headline metric row (runs · best RMSE · models) ----------------------- */
+.metrics {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 72px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.metricLabel {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.metricValue {
+  font-size: var(--text-lg, 17px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.metricValueAccent {
+  composes: metricValue;
+  color: var(--accent-text);
+}
+
+/* --- Live execution progress (only while running) -------------------------- */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.progressHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs, 12px);
+}
+
+.progressLabel {
+  color: var(--on-surface-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progressPct {
+  color: var(--accent-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.track {
+  position: relative;
+  height: 6px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--accent-text);
+  transition: width var(--motion-slow, 320ms) var(--ease-standard, ease);
+}
+
+/* Indeterminate sweep when no numeric progress is reported yet. */
+.fillIndeterminate {
+  composes: fill;
+  width: 35% !important;
+  animation: glanceSweep 1.4s ease-in-out infinite;
+}
+
+@keyframes glanceSweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+/* --- Section blocks (top models · recent runs) ----------------------------- */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.blockHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.blockTitle {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* --- Top-models list ------------------------------------------------------- */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base, 160ms) var(--ease-standard, ease),
+    border-color var(--motion-base, 160ms) var(--ease-standard, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--surface-2);
+  }
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 40%, transparent);
+}
+
+.rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-sm, 4px);
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  color: var(--accent-text);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.rowName {
+  font-size: var(--text-sm, 13px);
+  font-weight: 500;
+  color: var(--on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowSub {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowMetric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.rowMetricValue {
+  font-size: var(--text-sm, 13px);
+  font-weight: 600;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.rowMetricUnit {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+}
+
+/* --- Recent runs list ------------------------------------------------------ */
+.runs {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm, 4px);
+}
+
+.runDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--text-faint);
+}
+
+.runDotCompleted {
+  composes: runDot;
+  background: var(--success, var(--accent-text));
+}
+
+.runDotFailed {
+  composes: runDot;
+  background: var(--destructive);
+}
+
+.runDotCancelled {
+  composes: runDot;
+  background: var(--warning, var(--text-faint));
+}
+
+.runName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--text-xs, 12px);
+  color: var(--on-surface-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.runMeta {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Footer CTA ------------------------------------------------------------ */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: flex-start;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 32%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--accent-text);
+  font-size: var(--text-xs, 12px);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base, 160ms) var(--ease-standard, ease),
+    border-color var(--motion-base, 160ms) var(--ease-standard, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+    border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+  }
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 40%, transparent);
+}
+
+.ctaIcon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+/* --- Empty state ----------------------------------------------------------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+}
+
+.emptyIcon {
+  width: 22px;
+  height: 22px;
+  color: var(--text-faint);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: var(--text-sm, 13px);
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.emptyHint {
+  margin: 0;
+  font-size: var(--text-xs, 12px);
+  color: var(--muted);
+  max-width: 30ch;
+}
+
+.emptyCta {
+  composes: cta;
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .cta,
+  .fill {
+    transition: none;
+  }
+  .runPipActive {
+    animation: none;
+  }
+  .fillIndeterminate {
+    animation: none;
+    width: 100% !important;
+    opacity: 0.5;
+  }
+}

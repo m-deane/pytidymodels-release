@@ -1,0 +1,59 @@
+{
+  "current_round": 2,
+  "best_metric_history": [
+    8.5,
+    8.2
+  ],
+  "best_wflow_id": "core_linear",
+  "shortlist_ids": [
+    "core_linear",
+    "core_tree"
+  ],
+  "formulas_tried": [],
+  "extra": {},
+  "convergence_threshold": 0.0001,
+  "patience": 2,
+  "best_score": 8.2,
+  "best_formula": null,
+  "best_round": 2,
+  "rounds_without_improvement": 0,
+  "stop_reason": null,
+  "minimize": true,
+  "best_se": null,
+  "n_near_ties": null,
+  "score_table": [
+    {
+      "wflow_id": "core_linear",
+      "formula": null,
+      "round": 1,
+      "mean": 8.5,
+      "std_err": null,
+      "n": null
+    },
+    {
+      "wflow_id": "core_tree",
+      "formula": null,
+      "round": 1,
+      "mean": 9.1,
+      "std_err": null,
+      "n": null
+    },
+    {
+      "wflow_id": "core_linear",
+      "formula": null,
+      "round": 2,
+      "mean": 8.2,
+      "std_err": null,
+      "n": null
+    },
+    {
+      "wflow_id": "core_tree",
+      "formula": null,
+      "round": 2,
+      "mean": 9.0,
+      "std_err": null,
+      "n": null
+    }
+  ],
+  "fingerprint": null
+}

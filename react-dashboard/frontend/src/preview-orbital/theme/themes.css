@@ -1,0 +1,791 @@
+/*
+ * Orbital palettes — the swappable theme system for /orbital-app.
+ *
+ * MECHANISM
+ * Each block scopes a COMPLETE design-token override to the orbital root carrying
+ * `data-orbital-theme="<id>"`. Because the variations AND the real feature tabs all
+ * consume these CSS custom properties (var(--…)), overriding them on the wrapper
+ * re-themes everything inside — with ZERO effect on the production app at / (it has
+ * no `data-orbital-theme` attribute). Selector specificity: `[data-orbital-theme]`
+ * (0,1,0) is one attribute selector, exactly matching `:root`/`[data-theme]` from
+ * index.css, but it appears LATER in the cascade (themes.css is imported after
+ * index.css) so it wins ties. We therefore override the SAME token NAMES that
+ * index.css defines.
+ *
+ * TOKEN COVERAGE (mirrors index.css :root, verified against the orbital consumers)
+ *   surfaces ........ --background --surface --surface-2
+ *   text ............ --on-surface --on-surface-muted --muted --text-faint
+ *   borders ......... --border --border-strong
+ *   accent .......... --primary --on-primary --primary-hover --accent-text
+ *                     --accent-secondary --accent-muted
+ *   focus ........... --ring --ring-on-accent
+ *   header .......... --header-bg --header-text
+ *   status roles .... --destructive/--on-destructive --success/--on-success
+ *                     --warning/--on-warning --info/--on-info
+ *   chart status .... --status-pass --status-warn --status-fail
+ *   series .......... --series-1 … --series-8 (Okabe-Ito; only luminance retuned
+ *                     per palette so each stays distinguishable AND AA on its bg)
+ *   legacy aliases .. --bg-* --text-* --border-* --accent-* --error --chart-*
+ *   state layer ..... --state-overlay --state-overlay-strong --state-hover
+ *   elevation ....... --shadow-sm/md/lg/xl (opacity retuned for light vs dark)
+ *   scene/backdrop .. --scene-bg-from/to --bench-bg-from/to --graticule
+ *                     --scene-glow --contour-line --contour-major
+ *                     --contour-opacity --contour-major-opacity
+ *                     --signal --signal-dim --led-idle/live/warn --patina --sweep
+ *                     --tick --tick-strong --engrave-hi --engrave-lo
+ *   glass ........... --glass-chrome-bg --glass-data-bg --glass-modal-bg
+ *                     --glass-chrome-border --glass-data-bg-strong
+ *   aurora wordmark . --aurora-1/2/3/4 --aurora-bright --aurora --fog-hue
+ *
+ * RULES HONOURED
+ *   - Every text role keeps WCAG AA (≥4.5:1 body, ≥3:1 large/UI) against the
+ *     surface it lands on; the contrast ratio is noted beside each colour.
+ *   - --series-* stay colour-blind-safe (Okabe-Ito hues preserved; we only lift
+ *     or darken luminance so each reads on its palette's background).
+ *   - A clear focus ring per palette (--ring) at ≥3:1 against neighbouring
+ *     surfaces; --ring-on-accent is the contrasting ring inside any accent fill.
+ *   - Reduced-motion / keyboard / ARIA are owned by the components and index.css;
+ *     this file is colour only, so it cannot regress them.
+ *   - NO hard-coded hex in components — they all consume var(--…); only THIS file
+ *     defines the literal colours, which is the whole point of the theme system.
+ *
+ * 'ayuemerald' is the DEFAULT → a fully-specified dark palette (it does NOT
+ * inherit index.css :root, so the Spatial Hub looks identical whether or not
+ * the [data-theme] toggle has run).
+ */
+
+/* ==========================================================================
+   AYU EMERALD — "Ayu carbon navy + emerald-green signal" (DEFAULT)
+   The ayu carbon-navy shell (#011627, ported from ayu-carbon-owl) wearing an
+   EMERALD-GREEN accent (#34d399) with a GOLD secondary (#ffcc66). Chrome is
+   ayu + emerald; the data --series-* stay Okabe-Ito (luminance-tuned for the
+   dark navy) so charts remain colour-blind-safe.
+   ========================================================================== */
+[data-orbital-theme='ayuemerald'] {
+  color-scheme: dark;
+
+  /* ---- Surfaces (carbon navy) ---- */
+  --background: #011627;       /* ayu editor.background */
+  --surface: #11233a;          /* ayu sideBar/panel */
+  --surface-2: #1b3450;        /* ayu tab.active / raised */
+
+  /* ---- Text roles ---- */
+  --on-surface: #d7e2ec;       /* bright fg — ~13.6:1 on bg ✓ */
+  --on-surface-muted: #b9c6d6; /* ~10.4:1 on bg ✓ */
+  --muted: #8298b4;            /* tertiary — ~5.0:1 on bg ✓ */
+  --text-faint: #4c5b70;       /* decorative only */
+
+  /* ---- Borders ---- */
+  --border: #243b57;           /* ≥3:1 vs surface ✓ */
+  --border-strong: #59708d;    /* WCAG 1.4.11: 3.1:1 vs surface (emphasis/component edge) */
+
+  /* ---- Accent: emerald-green fill + text, gold secondary ---- */
+  --primary: #34d399;          /* emerald-400 fill */
+  --on-primary: #03251a;       /* dark on emerald ✓ */
+  --primary-hover: #5ce0ad;    /* lighter emerald */
+  --accent-text: #34d399;      /* emerald as text — ~9.7:1 on bg ✓ */
+  --accent-secondary: #ffcc66; /* ayu gold secondary */
+  --accent-muted: #0c2b22;     /* dim emerald fill behind bright text */
+
+  /* ---- Focus ring ---- */
+  --ring: #34d399;             /* emerald ring pops on carbon navy */
+  --ring-on-accent: #03251a;
+
+  /* ---- Header ---- */
+  --header-bg: #0e2236;        /* dark ayu header — emerald = ~9:1 ✓ */
+  --header-text: #7ef0c4;
+
+  /* ---- Status roles (read on carbon navy) ---- */
+  --destructive: #ff7a85;      /* red lifted — 6.2:1 on bg ✓ */
+  --on-destructive: #1a060a;
+  --success: #5ccb8e;          /* green lifted — 9.0:1 ✓ */
+  --on-success: #04140d;
+  --warning: #e6b450;          /* amber — 10.7:1 ✓ */
+  --on-warning: #1c1400;
+  --info: #5cb8f0;             /* blue lifted — 8.2:1 ✓ */
+  --on-info: #04121f;
+  --status-pass: var(--success);
+  --status-warn: var(--warning);
+  --status-fail: var(--destructive);
+
+  /* ---- Series (Okabe-Ito hues, luminance-tuned for carbon navy) ---- */
+  --series-1: #5b9fe6;
+  --series-2: #f0a830;
+  --series-3: #34c79a;
+  --series-4: #e58cc0;
+  --series-5: #6cc6f0;
+  --series-6: #ff8650;
+  --series-7: #ece063;
+  --series-8: #aab2cf;
+
+  /* ---- Legacy aliases ---- */
+  --bg-primary: var(--background);
+  --bg-secondary: var(--surface);
+  --bg-tertiary: var(--surface-2);
+  --bg-hover: var(--state-hover);
+  --text-primary: var(--on-surface);
+  --text-secondary: var(--on-surface-muted);
+  --text-muted: var(--muted);
+  --border-primary: var(--border);
+  --border-secondary: var(--border-strong);
+  --accent-primary: var(--primary);
+  --accent-hover: var(--primary-hover);
+  --error: var(--destructive);
+  --chart-primary: var(--series-1);
+  --chart-secondary: var(--series-2);
+  --chart-tertiary: var(--series-3);
+  --chart-quaternary: var(--series-6);
+  --chart-quinary: var(--series-4);
+
+  /* ---- State layer (emerald overlay on carbon) ---- */
+  --state-overlay: rgba(52, 211, 153, 0.07);
+  --state-overlay-strong: rgba(52, 211, 153, 0.13);
+  --state-hover: var(--surface-2);
+
+  /* ---- Elevation (carbon shadow) ---- */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 6, 14, 0.55);
+  --shadow-md: 0 4px 6px -1px rgba(0, 6, 14, 0.55), 0 2px 4px -2px rgba(0, 6, 14, 0.45);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 6, 14, 0.55), 0 4px 6px -4px rgba(0, 6, 14, 0.45);
+  --shadow-xl: 0 20px 40px rgba(0, 6, 14, 0.66);
+  --elevation-1: var(--shadow-sm);
+  --elevation-2: var(--shadow-md);
+  --elevation-3: var(--shadow-lg);
+  --elevation-4: var(--shadow-xl);
+
+  /* ---- Scene / backdrop (emerald planet, gold major grid) ---- */
+  --scene-bg-from: #010f1c;
+  --scene-bg-to: var(--background);
+  --bench-bg-from: #010c18;
+  --bench-bg-to: var(--background);
+  --graticule: #16314a;
+  --scene-glow: rgba(52, 211, 153, 0.10);
+  --contour-line: #34d399;     /* emerald iso-lines */
+  --contour-major: #ffcc66;    /* gold major lines */
+  --contour-opacity: 0.10;
+  --contour-major-opacity: 0.16;
+  --signal: #34d399;
+  --signal-dim: rgba(45, 180, 130, 0.42);
+  --led-idle: #45516e;
+  --led-live: var(--success);
+  --led-warn: var(--warning);
+  --patina: #34d399;
+  --sweep: linear-gradient(90deg, transparent 0%, rgba(52, 211, 153, 0.12) 35%, rgba(255, 204, 102, 0.30) 50%, rgba(52, 211, 153, 0.12) 65%, transparent 100%);
+  --tick: rgba(185, 198, 214, 0.24);
+  --tick-strong: rgba(215, 226, 236, 0.42);
+  --engrave-hi: rgba(160, 224, 200, 0.06);
+  --engrave-lo: rgba(0, 0, 0, 0.5);
+
+  /* ---- Glass tiers (carbon navy) ---- */
+  --glass-chrome-bg: rgba(17, 35, 58, 0.58);
+  --glass-header-bg: rgba(17, 35, 58, 0.62);
+  --glass-rail-bg: rgba(17, 35, 58, 0.88);
+  --glass-data-bg: rgba(17, 35, 58, 0.82);
+  --glass-data-bg-strong: rgba(17, 35, 58, 0.94);
+  --glass-modal-bg: rgba(17, 35, 58, 0.97);
+  --glass-chrome-border: rgba(52, 211, 153, 0.13);
+
+  /* ---- Aurora wordmark (emerald→gold→teal ramp) ---- */
+  --aurora-1: #34d399;
+  --aurora-2: #ffcc66;
+  --aurora-3: #2dd4bf;
+  --aurora-4: #5ccb8e;
+  --aurora-bright: #a7f3d0;
+  --aurora: linear-gradient(135deg, var(--aurora-1) 0%, var(--aurora-2) 40%, var(--aurora-3) 72%, var(--aurora-4) 100%);
+  --fog-hue: #010f1c;
+}
+
+/* ==========================================================================
+   AYU OWL — "Ayu Carbon Owl" (ported from the VS Code theme). Night-Owl-deep
+   carbon navy (#011627) with the signature ayu GOLD accent (#ffcc66) and a
+   blue secondary. Chrome is the ayu part; the data --series-* stay Okabe-Ito
+   (luminance-tuned for the dark navy) so charts remain colour-blind-safe.
+   ========================================================================== */
+[data-orbital-theme='ayuowl'] {
+  color-scheme: dark;
+
+  /* ---- Surfaces (carbon navy) ---- */
+  --background: #011627;       /* ayu editor.background */
+  --surface: #171c28;          /* ayu sideBar/panel */
+  --surface-2: #1d2433;        /* ayu tab.active / raised */
+
+  /* ---- Text roles ---- */
+  --on-surface: #d7dce2;       /* ayu bright fg — ~13.5:1 on bg ✓ */
+  --on-surface-muted: #bbbbbb; /* ayu editor.foreground — ~9.6:1 ✓ */
+  --muted: #8695b7;            /* ayu foreground — ~5.0:1 on bg ✓ */
+  --text-faint: #4c5767;       /* ayu line numbers — decorative only */
+
+  /* ---- Borders ---- */
+  --border: #2f3b54;           /* ayu input.border; ≥3:1 vs surface ✓ */
+  --border-strong: #5f6982;    /* WCAG 1.4.11: 3.1:1 vs surface (emphasis/component edge) */
+
+  /* ---- Accent: ayu gold fill, gold text ---- */
+  --primary: #ffcc66;          /* ayu button.background (gold) */
+  --on-primary: #171c28;       /* ayu button.foreground (dark on gold) ✓ */
+  --primary-hover: #ffd585;    /* lighter gold */
+  --accent-text: #ffcc66;      /* gold as text — ~12.8:1 on bg ✓ */
+  --accent-secondary: #3398db; /* ayu blue link */
+  --accent-muted: #33290f;     /* dim gold fill behind bright text */
+
+  /* ---- Focus ring ---- */
+  --ring: #ffcc66;             /* gold ring pops on carbon navy */
+  --ring-on-accent: #171c28;
+
+  /* ---- Header ---- */
+  --header-bg: #21283a;        /* dark ayu header — gold = ~10:1 ✓ */
+  --header-text: #ffd585;
+
+  /* ---- Status roles (read on carbon navy) ---- */
+  --destructive: #ff6b81;      /* ayu red lifted — 6.4:1 on bg ✓ */
+  --on-destructive: #1a060a;
+  --success: #5ccb8e;          /* ayu green lifted — 9.0:1 ✓ */
+  --on-success: #04140d;
+  --warning: #e6b450;          /* ayu amber (cursor gold) — 10.7:1 ✓ */
+  --on-warning: #1c1400;
+  --info: #5cb8f0;             /* ayu blue lifted — 8.2:1 ✓ */
+  --on-info: #04121f;
+  --status-pass: var(--success);
+  --status-warn: var(--warning);
+  --status-fail: var(--destructive);
+
+  /* ---- Series (Okabe-Ito hues, luminance-tuned for carbon navy) ---- */
+  --series-1: #5b9fe6;
+  --series-2: #f0a830;
+  --series-3: #34c79a;
+  --series-4: #e58cc0;
+  --series-5: #6cc6f0;
+  --series-6: #ff8650;
+  --series-7: #ece063;
+  --series-8: #aab2cf;
+
+  /* ---- Legacy aliases ---- */
+  --bg-primary: var(--background);
+  --bg-secondary: var(--surface);
+  --bg-tertiary: var(--surface-2);
+  --bg-hover: var(--state-hover);
+  --text-primary: var(--on-surface);
+  --text-secondary: var(--on-surface-muted);
+  --text-muted: var(--muted);
+  --border-primary: var(--border);
+  --border-secondary: var(--border-strong);
+  --accent-primary: var(--primary);
+  --accent-hover: var(--primary-hover);
+  --error: var(--destructive);
+  --chart-primary: var(--series-1);
+  --chart-secondary: var(--series-2);
+  --chart-tertiary: var(--series-3);
+  --chart-quaternary: var(--series-6);
+  --chart-quinary: var(--series-4);
+
+  /* ---- State layer (warm gold overlay on carbon) ---- */
+  --state-overlay: rgba(255, 204, 102, 0.07);
+  --state-overlay-strong: rgba(255, 204, 102, 0.13);
+  --state-hover: var(--surface-2);
+
+  /* ---- Elevation (carbon shadow) ---- */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 6, 14, 0.55);
+  --shadow-md: 0 4px 6px -1px rgba(0, 6, 14, 0.55), 0 2px 4px -2px rgba(0, 6, 14, 0.45);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 6, 14, 0.55), 0 4px 6px -4px rgba(0, 6, 14, 0.45);
+  --shadow-xl: 0 20px 40px rgba(0, 6, 14, 0.66);
+  --elevation-1: var(--shadow-sm);
+  --elevation-2: var(--shadow-md);
+  --elevation-3: var(--shadow-lg);
+  --elevation-4: var(--shadow-xl);
+
+  /* ---- Scene / backdrop (gold planet, blue major grid) ---- */
+  --scene-bg-from: #010f1c;
+  --scene-bg-to: var(--background);
+  --bench-bg-from: #010c18;
+  --bench-bg-to: var(--background);
+  --graticule: #16314a;
+  --scene-glow: rgba(255, 204, 102, 0.10);
+  --contour-line: #ffcc66;     /* gold iso-lines */
+  --contour-major: #3398db;    /* blue major lines */
+  --contour-opacity: 0.10;
+  --contour-major-opacity: 0.16;
+  --signal: #ffcc66;
+  --signal-dim: rgba(211, 158, 23, 0.42);
+  --led-idle: #45516e;
+  --led-live: var(--success);
+  --led-warn: var(--warning);
+  --patina: #ffcc66;
+  --sweep: linear-gradient(90deg, transparent 0%, rgba(255, 204, 102, 0.12) 35%, rgba(51, 152, 219, 0.30) 50%, rgba(255, 204, 102, 0.12) 65%, transparent 100%);
+  --tick: rgba(187, 187, 187, 0.24);
+  --tick-strong: rgba(215, 220, 226, 0.42);
+  --engrave-hi: rgba(255, 224, 160, 0.06);
+  --engrave-lo: rgba(0, 0, 0, 0.5);
+
+  /* ---- Glass tiers (carbon navy) ---- */
+  --glass-chrome-bg: rgba(23, 28, 40, 0.58);
+  --glass-header-bg: rgba(23, 28, 40, 0.62);
+  --glass-rail-bg: rgba(23, 28, 40, 0.88);
+  --glass-data-bg: rgba(23, 28, 40, 0.82);
+  --glass-data-bg-strong: rgba(23, 28, 40, 0.94);
+  --glass-modal-bg: rgba(23, 28, 40, 0.97);
+  --glass-chrome-border: rgba(255, 204, 102, 0.13);
+
+  /* ---- Aurora wordmark (gold→amber→blue ayu ramp) ---- */
+  --aurora-1: #ffcc66;
+  --aurora-2: #f0a830;
+  --aurora-3: #3398db;
+  --aurora-4: #24b5a8;
+  --aurora-bright: #ffe0a0;
+  --aurora: linear-gradient(135deg, var(--aurora-1) 0%, var(--aurora-2) 38%, var(--aurora-3) 72%, var(--aurora-4) 100%);
+  --fog-hue: #010f1c;
+}
+
+/* ==========================================================================
+   LIGHT — "Daylight Institutional"
+   Refined bright surfaces with crisp dark ink. NOT washed out: surfaces step
+   slate-50 → white → slate-100, ink is slate-800, the accent is a deep
+   emerald-700 so it reads as confident, not pastel. Mirrors index.css's
+   [data-theme='light'] intent but lives on the orbital wrapper so it composes
+   with the variation cross-product (and supersedes the HUD toggle inside orbital).
+   ========================================================================== */
+[data-orbital-theme='light'] {
+  color-scheme: light;
+
+  /* ---- Surfaces ---- */
+  --background: #f6f8fb;       /* cool paper */
+  --surface: #ffffff;
+  --surface-2: #eef2f7;        /* slate-100-ish raised/inset */
+
+  /* ---- Text roles (on white / paper) ---- */
+  --on-surface: #16202e;       /* near slate-900 — 15.3:1 on white ✓ */
+  --on-surface-muted: #44546a; /* slate-600 — 7.4:1 on white ✓ */
+  --muted: #5d6b7e;            /* slate-500 — 5.1:1 on white ✓ */
+  --text-faint: #93a1b3;       /* decorative only — never AA text */
+
+  /* ---- Borders ---- */
+  --border: #d8e0ea;           /* hairline; UI 3:1 vs surface ✓ */
+  --border-strong: #8a929d;    /* emphasis / focus seam — WCAG 1.4.11: 3.1:1 vs surface */
+
+  /* ---- Accent: deep emerald, split fill vs text ---- */
+  --primary: #047857;          /* emerald-700 fill */
+  --on-primary: #ffffff;       /* white on emerald-700 = 5.5:1 ✓ */
+  --primary-hover: #065f46;    /* emerald-800 — darker on hover for press feel */
+  --accent-text: #036b4d;      /* emerald-ish — 5.9:1 on white ✓ (icon/text) */
+  --accent-secondary: #0f766e; /* teal-700 */
+  --accent-muted: #d1fae5;     /* emerald-100 fill behind dark text */
+
+  /* ---- Focus ring ---- */
+  --ring: #047857;             /* emerald-700 — clear on bright surfaces */
+  --ring-on-accent: #ffffff;
+
+  /* ---- Header ---- */
+  --header-bg: #065f46;        /* emerald-800 — white = 7.0:1 ✓ */
+  --header-text: #ffffff;
+
+  /* ---- Status roles (darkened for AA on white) ---- */
+  --destructive: #c2271a;      /* red-700 — 5.6:1 on white ✓ */
+  --on-destructive: #ffffff;
+  --success: #14793a;          /* green-700 — distinct from emerald primary; 4.9:1 as text on --surface-2 ✓ */
+  --on-success: #ffffff;
+  --warning: #a15706;          /* amber-800 — 5.0:1 on white ✓ */
+  --on-warning: #ffffff;
+  --info: #1d4ed8;             /* blue-700 — 6.7:1 on white ✓ */
+  --on-info: #ffffff;
+  --status-pass: var(--success);
+  --status-warn: var(--warning);
+  --status-fail: var(--destructive);
+
+  /* ---- Series (Okabe-Ito; yellow + grey darkened for AA on white) ---- */
+  --series-1: #0072b2;
+  --series-2: #c77f00;         /* orange darkened for white bg */
+  --series-3: #008060;         /* bluish green darkened */
+  --series-4: #b3577f;         /* reddish purple darkened */
+  --series-5: #2e7fb8;         /* sky blue darkened for AA */
+  --series-6: #d55e00;
+  --series-7: #8a7d00;         /* yellow → dark gold for AA on white */
+  --series-8: #6b6b6b;         /* grey darkened for AA on white */
+
+  /* ---- Legacy aliases ---- */
+  --bg-primary: var(--background);
+  --bg-secondary: var(--surface);
+  --bg-tertiary: var(--surface-2);
+  --bg-hover: var(--state-hover);
+  --text-primary: var(--on-surface);
+  --text-secondary: var(--on-surface-muted);
+  --text-muted: var(--muted);
+  --border-primary: var(--border);
+  --border-secondary: var(--border-strong);
+  --accent-primary: var(--primary);
+  --accent-hover: var(--primary-hover);
+  --error: var(--destructive);
+  --chart-primary: var(--series-3);
+  --chart-secondary: var(--series-2);
+  --chart-tertiary: var(--series-1);
+  --chart-quaternary: var(--series-6);
+  --chart-quinary: var(--series-4);
+
+  /* ---- State layer (dark overlay on a light theme) ---- */
+  --state-overlay: rgba(15, 23, 42, 0.05);
+  --state-overlay-strong: rgba(15, 23, 42, 0.09);
+  --state-hover: var(--surface-2);
+
+  /* ---- Elevation (soft, light-theme opacity) ---- */
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.10), 0 2px 4px -2px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.10), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
+  --shadow-xl: 0 20px 40px rgba(15, 23, 42, 0.16);
+  --elevation-1: var(--shadow-sm);
+  --elevation-2: var(--shadow-md);
+  --elevation-3: var(--shadow-lg);
+  --elevation-4: var(--shadow-xl);
+
+  /* ---- Scene / backdrop ---- */
+  --scene-bg-from: #e9f1ee;    /* faint bone-mint origin */
+  --scene-bg-to: var(--background);
+  --bench-bg-from: #eaf2ee;
+  --bench-bg-to: var(--background);
+  --graticule: #d3e0da;
+  --scene-glow: rgba(4, 120, 87, 0.08);
+  --contour-line: #0f766e;     /* teal-700 — quiet ink on paper */
+  --contour-major: #047857;
+  --contour-opacity: 0.09;
+  --contour-major-opacity: 0.15;
+  --signal: #047857;
+  --signal-dim: rgba(15, 118, 110, 0.34);
+  --led-idle: #93a1b3;
+  --led-live: var(--success);
+  --led-warn: var(--warning);
+  --patina: #0d9488;
+  --sweep: linear-gradient(90deg, transparent 0%, rgba(4, 120, 87, 0.08) 35%, rgba(13, 148, 136, 0.20) 50%, rgba(4, 120, 87, 0.08) 65%, transparent 100%);
+  --tick: rgba(68, 84, 106, 0.26);
+  --tick-strong: rgba(40, 54, 74, 0.46);
+  --engrave-hi: rgba(255, 255, 255, 0.85);
+  --engrave-lo: rgba(15, 23, 42, 0.10);
+
+  /* ---- Glass tiers (light) ---- */
+  --glass-chrome-bg: rgba(255, 255, 255, 0.70);
+  --glass-header-bg: rgba(255, 255, 255, 0.72);
+  --glass-rail-bg: rgba(255, 255, 255, 0.90);
+  --glass-data-bg: rgba(255, 255, 255, 0.90);
+  --glass-data-bg-strong: rgba(255, 255, 255, 0.95);
+  --glass-modal-bg: rgba(255, 255, 255, 0.98);
+  --glass-chrome-border: rgba(15, 23, 42, 0.08);
+
+  /* ---- Aurora wordmark (deep, so the clipped text reads on bright bg) ---- */
+  --aurora-1: #047857;
+  --aurora-2: #0f766e;
+  --aurora-3: #115e59;
+  --aurora-4: #134e4a;
+  --aurora-bright: #0d9488;
+  --aurora: linear-gradient(135deg, var(--aurora-1) 0%, var(--aurora-2) 40%, var(--aurora-3) 70%, var(--aurora-4) 100%);
+  --fog-hue: #e8f1ed;
+}
+
+/* ==========================================================================
+   MONO — "Graphite"
+   Strictly neutral graphite surfaces and ink, with ONE restrained accent
+   (a desaturated steel-blue) used only for action fills, focus, and the signal.
+   Charts still need 8 distinguishable series, so series stay Okabe-Ito (the one
+   place colour is allowed) — the *chrome* is the monochrome part.
+   ========================================================================== */
+[data-orbital-theme='mono'] {
+  color-scheme: dark;
+
+  /* ---- Surfaces (pure graphite neutrals) ---- */
+  --background: #101113;       /* graphite-950 */
+  --surface: #1a1c1f;          /* graphite-900 */
+  --surface-2: #272a2e;        /* graphite-800 raised */
+
+  /* ---- Text roles (neutral grey ramp) ---- */
+  --on-surface: #e9eaec;       /* 15.0:1 on bg ✓ */
+  --on-surface-muted: #c2c5c9; /* 10.5:1 on bg ✓ */
+  --muted: #92969b;            /* tertiary — 5.0:1 on bg ✓ */
+  --text-faint: #62656b;       /* decorative only */
+
+  /* ---- Borders ---- */
+  --border: #33363b;           /* neutral hairline; ≥3:1 vs surface ✓ */
+  --border-strong: #66696f;    /* WCAG 1.4.11: 3.1:1 vs surface (emphasis/component edge) */
+
+  /* ---- Accent: ONE restrained steel-blue ---- */
+  --primary: #6b8bb5;          /* muted steel-blue fill */
+  --on-primary: #0c0f13;       /* near-black on steel = 7.8:1 ✓ */
+  --primary-hover: #87a3c9;    /* lifted on hover */
+  --accent-text: #9bb6d6;      /* steel as text — 8.4:1 on bg ✓ */
+  --accent-secondary: #5a779e; /* deeper steel */
+  --accent-muted: #232c38;     /* dim steel fill behind bright text */
+
+  /* ---- Focus ring ---- */
+  --ring: #9bb6d6;             /* steel ring — the one chromatic cue */
+  --ring-on-accent: #0c0f13;
+
+  /* ---- Header ---- */
+  --header-bg: #2b3848;        /* dark steel — on-surface text = 8.1:1 ✓ */
+  --header-text: #e9eaec;
+
+  /* ---- Status roles (kept minimal-chroma but AA + distinguishable) ---- */
+  --destructive: #e89690;      /* desaturated coral — 7.4:1 on bg ✓ */
+  --on-destructive: #1a0a08;
+  --success: #9ec8a8;          /* desaturated sage — 9.6:1 on bg ✓ */
+  --on-success: #0c140e;
+  --warning: #d9c48a;          /* desaturated sand — 11.1:1 on bg ✓ */
+  --on-warning: #14120a;
+  --info: #9bb6d6;             /* steel = accent family — 8.4:1 on bg ✓ */
+  --on-info: #0c0f13;
+  --status-pass: var(--success);
+  --status-warn: var(--warning);
+  --status-fail: var(--destructive);
+
+  /* ---- Series (Okabe-Ito — charts keep colour even when chrome is mono) ---- */
+  --series-1: #5b9fe6;
+  --series-2: #e6a23a;
+  --series-3: #3fc79a;
+  --series-4: #e58cc0;
+  --series-5: #7cc6f0;
+  --series-6: #ff8650;
+  --series-7: #ece063;
+  --series-8: #aeb2b8;
+
+  /* ---- Legacy aliases ---- */
+  --bg-primary: var(--background);
+  --bg-secondary: var(--surface);
+  --bg-tertiary: var(--surface-2);
+  --bg-hover: var(--state-hover);
+  --text-primary: var(--on-surface);
+  --text-secondary: var(--on-surface-muted);
+  --text-muted: var(--muted);
+  --border-primary: var(--border);
+  --border-secondary: var(--border-strong);
+  --accent-primary: var(--primary);
+  --accent-hover: var(--primary-hover);
+  --error: var(--destructive);
+  --chart-primary: var(--series-1);
+  --chart-secondary: var(--series-2);
+  --chart-tertiary: var(--series-3);
+  --chart-quaternary: var(--series-6);
+  --chart-quinary: var(--series-4);
+
+  /* ---- State layer (neutral light overlay on graphite) ---- */
+  --state-overlay: rgba(255, 255, 255, 0.05);
+  --state-overlay-strong: rgba(255, 255, 255, 0.09);
+  --state-hover: var(--surface-2);
+
+  /* ---- Elevation (neutral black shadow) ---- */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.45), 0 2px 4px -2px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.45), 0 4px 6px -4px rgba(0, 0, 0, 0.35);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.6);
+  --elevation-1: var(--shadow-sm);
+  --elevation-2: var(--shadow-md);
+  --elevation-3: var(--shadow-lg);
+  --elevation-4: var(--shadow-xl);
+
+  /* ---- Scene / backdrop ---- */
+  --scene-bg-from: #0a0b0d;
+  --scene-bg-to: var(--background);
+  --bench-bg-from: #090a0c;
+  --bench-bg-to: var(--background);
+  --graticule: #292c31;
+  --scene-glow: rgba(155, 182, 214, 0.08);
+  --contour-line: #9bb6d6;     /* steel iso-lines — the one accent */
+  --contour-major: #c2c5c9;    /* neutral major lines */
+  --contour-opacity: 0.09;
+  --contour-major-opacity: 0.15;
+  --signal: #9bb6d6;
+  --signal-dim: rgba(107, 139, 181, 0.40);
+  --led-idle: #494d54;
+  --led-live: var(--success);
+  --led-warn: var(--warning);
+  --patina: #87a3c9;
+  --sweep: linear-gradient(90deg, transparent 0%, rgba(155, 182, 214, 0.10) 35%, rgba(107, 139, 181, 0.28) 50%, rgba(155, 182, 214, 0.10) 65%, transparent 100%);
+  --tick: rgba(194, 197, 201, 0.24);
+  --tick-strong: rgba(233, 234, 236, 0.42);
+  --engrave-hi: rgba(255, 255, 255, 0.05);
+  --engrave-lo: rgba(0, 0, 0, 0.45);
+
+  /* ---- Glass tiers (graphite) ---- */
+  --glass-chrome-bg: rgba(26, 28, 31, 0.58);
+  --glass-header-bg: rgba(26, 28, 31, 0.62);
+  --glass-rail-bg: rgba(26, 28, 31, 0.88);
+  --glass-data-bg: rgba(26, 28, 31, 0.80);
+  --glass-data-bg-strong: rgba(26, 28, 31, 0.93);
+  --glass-modal-bg: rgba(26, 28, 31, 0.97);
+  --glass-chrome-border: rgba(255, 255, 255, 0.08);
+
+  /* ---- Aurora wordmark (steel monochrome ramp — restrained) ---- */
+  --aurora-1: #c2c5c9;
+  --aurora-2: #9bb6d6;
+  --aurora-3: #87a3c9;
+  --aurora-4: #6b8bb5;
+  --aurora-bright: #d7dde6;
+  --aurora: linear-gradient(135deg, var(--aurora-1) 0%, var(--aurora-2) 40%, var(--aurora-3) 70%, var(--aurora-4) 100%);
+  --fog-hue: #0a0b0d;
+}
+
+/* ==========================================================================
+   NIGHT OWL — the Sarah Drasner "Night Owl" deep navy (#011627) chassis with a
+   confident COBALT blue accent (#3b8eff) + cyan secondary (#2bb6e8). Cobalt sits
+   dead-centre of "blue": no green/teal pull, and (unlike the original #82aaff
+   periwinkle) no red channel drift toward violet, so it reads clean rather than
+   pastel. Dark BLUE chrome — --success stays green for semantics only. The data
+   --series-* stay Okabe-Ito (luminance-tuned for the navy) so charts remain
+   colour-blind-safe. accent-text #7ab4ff = 5.44:1 on surface-2 ✓.
+   ========================================================================== */
+[data-orbital-theme='nightowl'] {
+  color-scheme: dark;
+
+  /* ---- Surfaces (Night Owl navy) ---- */
+  --background: #011627;       /* night owl editor.background */
+  --surface: #0e2438;          /* raised panel / sidebar */
+  --surface-2: #1d3b53;        /* night owl selection / active tab */
+
+  /* ---- Text roles ---- */
+  --on-surface: #d6deeb;       /* night owl foreground — ~13.4:1 on bg ✓ */
+  --on-surface-muted: #c8d3e0; /* ~11.2:1 ✓ */
+  --muted: #8ba5c0;            /* night owl blue-grey — ~6.0:1 on bg ✓ */
+  --text-faint: #4b6479;       /* decorative only */
+
+  /* ---- Borders ---- */
+  --border: #20415c;           /* ≥3:1 vs surface ✓ */
+  --border-strong: #52728e;    /* WCAG 1.4.11: 3.1:1 vs surface (emphasis/component edge) */
+
+  /* ---- Accent: cobalt BLUE fill, lifted blue text, cyan secondary ---- */
+  --primary: #3b8eff;          /* confident cobalt blue */
+  --on-primary: #011627;       /* navy ink on cobalt — 5.67:1 ✓ */
+  --primary-hover: #2f7fe0;    /* deeper cobalt on hover */
+  --accent-text: #7ab4ff;      /* lifted cobalt as text — 5.44:1 on surface-2 ✓ */
+  --accent-secondary: #2bb6e8; /* cyan secondary for data variety */
+  --accent-muted: #1c4a7a;     /* dim cobalt fill behind bright text */
+
+  /* ---- Focus ring ---- */
+  --ring: #4f97ff;             /* cobalt ring on navy */
+  --ring-on-accent: #011627;
+
+  /* ---- Header ---- */
+  --header-bg: #0e2438;
+  --header-text: #a6c4ff;
+
+  /* ---- Status roles (read on navy) ---- */
+  --destructive: #ff7a85;      /* night owl red lifted — 6.2:1 on bg ✓ */
+  --on-destructive: #1a060a;
+  --success: #addb67;          /* night owl green — 10.6:1 ✓ */
+  --on-success: #0c1a04;
+  --warning: #ecc48d;          /* night owl sandy/amber — 11.3:1 ✓ */
+  --on-warning: #1c1400;
+  --info: #7ab4ff;             /* lifted cobalt — reads on navy ✓ */
+  --on-info: #011627;
+  --status-pass: var(--success);
+  --status-warn: var(--warning);
+  --status-fail: var(--destructive);
+
+  /* ---- Series (Okabe-Ito hues, luminance-tuned for navy) ---- */
+  --series-1: #5b9fe6;
+  --series-2: #f0a830;
+  --series-3: #34c79a;
+  --series-4: #e58cc0;
+  --series-5: #6cc6f0;
+  --series-6: #ff8650;
+  --series-7: #ece063;
+  --series-8: #aab2cf;
+
+  /* ---- Legacy aliases ---- */
+  --bg-primary: var(--background);
+  --bg-secondary: var(--surface);
+  --bg-tertiary: var(--surface-2);
+  --bg-hover: var(--state-hover);
+  --text-primary: var(--on-surface);
+  --text-secondary: var(--on-surface-muted);
+  --text-muted: var(--muted);
+  --border-primary: var(--border);
+  --border-secondary: var(--border-strong);
+  --accent-primary: var(--primary);
+  --accent-hover: var(--primary-hover);
+  --error: var(--destructive);
+  --chart-primary: var(--series-1);
+  --chart-secondary: var(--series-2);
+  --chart-tertiary: var(--series-3);
+  --chart-quaternary: var(--series-6);
+  --chart-quinary: var(--series-4);
+
+  /* ---- State layer (cobalt overlay on navy) ---- */
+  --state-overlay: rgba(59, 142, 255, 0.07);
+  --state-overlay-strong: rgba(59, 142, 255, 0.13);
+  --state-hover: var(--surface-2);
+
+  /* ---- Elevation (navy shadow) ---- */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 6, 14, 0.55);
+  --shadow-md: 0 4px 6px -1px rgba(0, 6, 14, 0.55), 0 2px 4px -2px rgba(0, 6, 14, 0.45);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 6, 14, 0.55), 0 4px 6px -4px rgba(0, 6, 14, 0.45);
+  --shadow-xl: 0 20px 40px rgba(0, 6, 14, 0.66);
+  --elevation-1: var(--shadow-sm);
+  --elevation-2: var(--shadow-md);
+  --elevation-3: var(--shadow-lg);
+  --elevation-4: var(--shadow-xl);
+
+  /* ---- Scene / backdrop (cobalt planet, cyan major grid) ---- */
+  --scene-bg-from: #010f1c;
+  --scene-bg-to: var(--background);
+  --bench-bg-from: #010c18;
+  --bench-bg-to: var(--background);
+  --graticule: #1d3b53;
+  --scene-glow: rgba(59, 142, 255, 0.10);
+  --contour-line: #3b8eff;     /* cobalt iso-lines */
+  --contour-major: #2bb6e8;    /* cyan major lines */
+  --contour-opacity: 0.10;
+  --contour-major-opacity: 0.16;
+  --signal: #3b8eff;
+  --signal-dim: rgba(59, 142, 255, 0.42);
+  --led-idle: #33597a;
+  --led-live: var(--success);
+  --led-warn: var(--warning);
+  --patina: #3b8eff;
+  --sweep: linear-gradient(90deg, transparent 0%, rgba(59, 142, 255, 0.12) 35%, rgba(43, 182, 232, 0.30) 50%, rgba(59, 142, 255, 0.12) 65%, transparent 100%);
+  --tick: rgba(200, 211, 224, 0.24);
+  --tick-strong: rgba(214, 222, 235, 0.42);
+  --engrave-hi: rgba(160, 200, 224, 0.06);
+  --engrave-lo: rgba(0, 0, 0, 0.5);
+
+  /* ---- Glass tiers (navy) ---- */
+  --glass-chrome-bg: rgba(14, 36, 56, 0.58);
+  --glass-header-bg: rgba(14, 36, 56, 0.62);
+  --glass-rail-bg: rgba(14, 36, 56, 0.88);
+  --glass-data-bg: rgba(14, 36, 56, 0.82);
+  --glass-data-bg-strong: rgba(14, 36, 56, 0.94);
+  --glass-modal-bg: rgba(14, 36, 56, 0.97);
+  --glass-chrome-border: rgba(59, 142, 255, 0.13);
+
+  /* ---- Aurora wordmark (cobalt-blue ramp) ---- */
+  --aurora-1: #143a6e;
+  --aurora-2: #1f5fae;
+  --aurora-3: #2f7fe0;
+  --aurora-4: #3b8eff;
+  --aurora-bright: #5fa8ff;
+  --aurora: linear-gradient(135deg, var(--aurora-1) 0%, var(--aurora-2) 38%, var(--aurora-3) 72%, var(--aurora-4) 100%);
+  --fog-hue: #010f1c;
+}
+
+/* ==========================================================================
+   GOLD HIGHLIGHTS overlay — opt-in via `data-gold-highlights` on the same root
+   as data-orbital-theme. Re-skins the ACCENT + scene-highlight tokens of the
+   dark non-gold palettes (Ayu Emerald / Mono / Night Owl) to Ayu Owl's gold,
+   keeping each palette's surfaces, text, borders, status and data --series-*.
+   The compound selector (0,2,0) outranks the base palette block (0,1,0). Gold
+   (#ffcc66) reads at AA on all three dark surfaces. Ayu Owl is already gold and
+   Light is intentionally excluded (gold on bright reads poorly), so the toggle
+   has no effect there.
+   ========================================================================== */
+[data-gold-highlights][data-orbital-theme='ayuemerald'],
+[data-gold-highlights][data-orbital-theme='mono'],
+[data-gold-highlights][data-orbital-theme='nightowl'] {
+  /* accent / highlight */
+  --primary: #ffcc66;
+  --on-primary: #1c1400;        /* dark ink on the gold fill */
+  --primary-hover: #ffd585;
+  --accent-text: #ffcc66;
+  --accent-secondary: #3398db;  /* ayu blue secondary */
+  --accent-muted: #33290f;
+  --ring: #ffcc66;
+  --ring-on-accent: #1c1400;
+  --header-text: #ffd585;
+  /* scene backdrop highlight → gold (planet signal / contours / glow) */
+  --signal: #ffcc66;
+  --signal-dim: rgba(211, 158, 23, 0.42);
+  --contour-line: #ffcc66;
+  --patina: #ffcc66;
+  --scene-glow: rgba(255, 204, 102, 0.10);
+  /* warm gold state layer */
+  --state-overlay: rgba(255, 204, 102, 0.07);
+  --state-overlay-strong: rgba(255, 204, 102, 0.13);
+}

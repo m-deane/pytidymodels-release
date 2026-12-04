@@ -1,0 +1,61 @@
+Sprint M AC checks after M1 implementation.
+
+== .claude/specs/mcp-skills-textbook/ac_checks/ac_m1_01_shortlist.py exit 0 (PASS)
+ranked [{"score": 160, "package": "py_parsnip", "function": "augment", "tool": "augment_model"}, {"score": 160, "package": "py_parsnip", "function": "glance", "tool": "glance_model"}, {"score": 160, "package": "py_parsnip", "function": "multi_predict", "tool": "multi_predict_model"}, {"score": 160, "package": "py_parsnip", "function": "tidy", "tool": "tidy_model"}, {"score": 160, "package": "py_workflows", "function": "forecast_table", "tool": "forecast_table_model"}]
+AC-M1-1 pass
+
+== .claude/specs/mcp-skills-textbook/ac_checks/ac_m1_02_bounds.py exit 0 (PASS)
+AC-M1-2 pass
+
+== .claude/specs/mcp-skills-textbook/ac_checks/ac_m1_03_apps.py exit 0 (PASS)
+AC-M1-3 pass
+
+== .claude/specs/mcp-skills-textbook/ac_checks/ac_m1_04_coverage_guide.py exit 0 (PASS)
+AC-M1-4 pass
+
+== .claude/specs/mcp-skills-textbook/ac_checks/ac_m2_01_package.py exit 1 (FAIL)
+missing py_skills_ai/__init__.py
+
+== .claude/specs/mcp-skills-textbook/ac_checks/ac_m2_02_evals.py exit 1 (FAIL)
+missing py_skills_ai/
+
+== .claude/specs/mcp-skills-textbook/ac_checks/ac_m2_03_architecture.py exit 1 (FAIL)
+coverage source does not list py_skills_ai
+
+== .claude/specs/mcp-skills-textbook/ac_checks/ac_m3_01_nav.py exit 1 (FAIL)
+chapter parity test still hard-codes 95 or dropped the byte check
+missing textbook-site/docs/nav-exclusions.yml
+nav targets with no file: ['subject-matter-gaps.md', 'quickstart/FEATURE_SELECTION_PLAYBOOK.md', 'quickstart/AGENTIC_WORKFLOWS.md']
+32 pages are not in the nav exactly once
+  assets/course-illustration-guide.md is in the nav 0 times
+  reviews/action_plan.md is in the nav 0 times
+  reviews/analyst-review-ch01-08.md is in the nav 0 times
+  reviews/analyst-review-ch09-15.md is in the nav 0 times
+  reviews/analyst-review-ch16-22.md is in the nav 0 times
+  reviews/analyst-review-ch23-32.md is in the nav 0 times
+  reviews/audit-ch01-04.md is in the nav 0 times
+  reviews/audit-ch05-08.md is in the nav 0 times
+  reviews/audit-ch09-12.md is in the nav 0 times
+  reviews/audit-ch13-16.md is in the nav 0 times
+  reviews/audit-ch17-22.md is in the nav 0 times
+  reviews/audit-ch23-32.md is in the nav 0 times
+  ... 20 more
+subject-matter-gaps.md is not a byte copy of textbook/textbook/subject-matter-gaps.md
+quickstart/FEATURE_SELECTION_PLAYBOOK.md is not a byte copy of textbook/textbook/quickstart/FEATURE_SELECTION_PLAYBOOK.md
+quickstart/AGENTIC_WORKFLOWS.md is not a byte copy of textbook/textbook/quickstart/AGENTIC_WORKFLOWS.md
+
+== .claude/specs/mcp-skills-textbook/ac_checks/ac_m3_02_chapters.py exit 1 (FAIL)
+chapter 44 does not state the live 112 tools / 20 modules
+chapter 48 does not state the live 112 tools / 20 modules
+chapter 44 does not mention list_optimize_engines
+chapter 44 does not mention run_signal_workflow
+chapter 44 does not mention ui://py-tidymodels
+chapter 37 does not replace the fixed package total with a py_skills_ai section
+chapter 48 does not name py_skills_ai
+
+== .claude/specs/mcp-skills-textbook/ac_checks/ac_s1_studio_copy.py exit 1 (FAIL)
+AC-S1 is not a merge gate for m-deane/py-tidymodels2
+react-dashboard/deploy/Dockerfile is missing: COPY py_skills_ai/ ./py_skills_ai/
+react-dashboard/Dockerfile is missing: COPY py_skills_ai /tmp/pytm-src/py_skills_ai
+
+6 of 10 scripts exited non-zero.

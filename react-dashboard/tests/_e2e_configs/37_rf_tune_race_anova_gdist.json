@@ -1,0 +1,87 @@
+{
+  "id": "37_rf_tune_race_anova_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "03-forecasting-workflows-tune.ipynb",
+  "description": "Random forest with tune_race_anova (ANOVA racing) over trees + min_n on GOE gasoil spread, time_series_cv. Stresses the tune_race_anova branch of the executor (py_tune.tune_race_anova).",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha",
+      "med_sweet_hck_margin",
+      "nwe_sweet_hck_margin",
+      "goe_total_eur_dem_all_m_kbd",
+      "goe_total_eur_sup_all_m_kbd",
+      "oecdeur_covid_stringency_index_avg"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet + nwe_naphtha + med_sweet_hck_margin + nwe_sweet_hck_margin + goe_total_eur_dem_all_m_kbd + goe_total_eur_sup_all_m_kbd + oecdeur_covid_stringency_index_avg",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "rf",
+      "model_type": "rand_forest",
+      "engine": "sklearn",
+      "params": {
+        "trees": {
+          "type": "tune",
+          "range": [
+            50,
+            150
+          ]
+        },
+        "min_n": {
+          "type": "tune",
+          "range": [
+            2,
+            8
+          ]
+        }
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "tune_race_anova",
+    "grid_levels": 3,
+    "max_grid_size": 6,
+    "enforce_max_grid_size": true
+  },
+  "cv": {
+    "type": "time_series_cv",
+    "initial": 36,
+    "assess": 6
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed",
+    "cv_results": true
+  }
+}

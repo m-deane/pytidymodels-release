@@ -1,0 +1,12 @@
+{
+  "id": "63_signals_distillates",
+  "description": "Point-in-time signals on the pinned distillates panel (seed 42): 24 monthly forecast dates, linear_reg fair values on three stock drivers, gasoil_spread_m2_m3 forward curve and settlements. The verdict refuses constant, non-finite or look-ahead output.",
+  "signals": {
+    "target": "gasoil_spread_m2_m3",
+    "drivers": ["ara_gasoil_stocks_kt", "oecd_eur_gasoil_diesel_stocks_mb", "float_storage_eur_diesel_gasoil_mb"],
+    "model": "linear_reg",
+    "n_forecast_dates": 24,
+    "product_type": "spread"
+  },
+  "_expect": {"min_complete_cohorts": 10}
+}

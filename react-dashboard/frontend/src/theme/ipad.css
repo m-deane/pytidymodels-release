@@ -1,0 +1,346 @@
+/*
+ * iPad 12.9 Safari shell — coarse-pointer hits, labeled rail, orientation.
+ *
+ * These rules are the chrome breakpoints. index.css keeps the 768 / 1024
+ * layout helpers for small-viewport containers; it does not grow a second
+ * copy of this rail. Fine pointers (a mouse) never match `(pointer: coarse)`,
+ * so desktop density stays put.
+ */
+
+:root {
+  --hit-min: 44px;
+  --chrome-header: 52px;
+  --chrome-rail-portrait: 200px;
+  --chrome-rail-landscape: 240px;
+  --chrome-rail-compact: 72px;
+  --chrome-drawer: min(320px, 86vw);
+  --chrome-filter: min(360px, 100vw);
+}
+
+/* ---- 44×44 hits. Padding grows the box; glyphs stay the same size. ----
+   Touch screens of any width, and every viewport at phone width (below the
+   640px `sm` breakpoint, the width `max-sm:min-h-11` targets): a 390px window
+   with a mouse gets the same targets a phone does. */
+@media (pointer: coarse), (max-width: 639.98px) {
+  .shell-hit {
+    min-width: var(--hit-min);
+    min-height: var(--hit-min);
+  }
+
+  /* H-P0-10: ancestor-free, so every <Button> (not only those inside a
+     .shell-toolbar) reaches 44px on touch. Fine pointers never match. */
+  .shell-btn-sm,
+  .shell-btn-md {
+    min-height: var(--hit-min);
+  }
+
+  .shell-toolbar .shell-btn-sm {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .shell-tab {
+    min-height: var(--hit-min);
+  }
+}
+
+/* Drawer always shows words, including under 768px (Split View / Slide Over). */
+.nav-label-force {
+  display: inline !important;
+}
+
+.nav-eyebrow-force {
+  display: block !important;
+}
+
+.nav-sr-force-hide {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/*
+ * From the width where the sidebar is visible (768px) upward, a coarse
+ * pointer gets a labeled rail in both orientations. The user-collapsed
+ * rail does not carry these classes, so it stays icons at w-16.
+ */
+@media (min-width: 768px) and (pointer: coarse) {
+  .nav-label-expand {
+    display: inline !important;
+  }
+
+  .nav-eyebrow-expand {
+    display: block !important;
+  }
+
+  .nav-row-labeled {
+    justify-content: flex-start !important;
+    padding-left: var(--space-3) !important;
+    padding-right: var(--space-3) !important;
+  }
+
+  .nav-rail-expand {
+    width: var(--chrome-rail-portrait) !important;
+  }
+
+  .ipad-name-duplicate {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) and (pointer: coarse) and (orientation: landscape) {
+  .nav-rail-expand {
+    width: var(--chrome-rail-landscape) !important;
+  }
+
+  .ipad-labeled-flex {
+    display: flex !important;
+  }
+
+  .ipad-labeled-inline {
+    display: inline !important;
+  }
+
+  .ipad-labeled-block {
+    display: block !important;
+  }
+}
+
+/* Portrait 12.9 is about 1024px wide, so `lg` tools would crowd the bar. */
+@media (pointer: coarse) and (orientation: portrait) {
+  .ipad-portrait-hide {
+    display: none !important;
+  }
+}
+
+/* Portrait stacks and landscape full-bleed charts. Later routes opt in. */
+@media (orientation: portrait) {
+  .ipad-portrait-stack {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .ipad-portrait-stack > .ipad-portrait-full {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* html:root outranks the later :root token so the portrait cap wins. */
+  html:root {
+    --text-display: clamp(1.75rem, 1.35rem + 1.1vw, 1.875rem);
+  }
+}
+
+@media (orientation: landscape) {
+  .ipad-landscape-bleed {
+    margin-left: calc(-1 * var(--space-4));
+    margin-right: calc(-1 * var(--space-4));
+  }
+}
+
+/* Toasts are position:fixed, so #root's safe-area padding does not inset them. */
+.toast-safe-top {
+  top: calc(env(safe-area-inset-top, 0px) + 1rem);
+}
+
+.toast-safe-right {
+  right: calc(env(safe-area-inset-right, 0px) + 1rem);
+}
+
+.toast-safe-bottom {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+}
+
+.toast-safe-left {
+  left: calc(env(safe-area-inset-left, 0px) + 1rem);
+}
+
+/* A toast is never wider than the window less its 1rem side gaps. */
+.toast-safe-width {
+  width: min(
+    24rem,
+    calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))
+  );
+}
+
+/*
+ * Slice C — Classic shell and shared primitives.
+ */
+
+/* H-P2-16: centred overlay wrappers are position:fixed, outside #root's
+   safe-area padding, so they inset themselves per side. */
+.overlay-safe-pad {
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+}
+
+/* Fixed edge drawers: same reason, one side each. */
+.drawer-safe-right {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* H-P1-43: a control shown only on a coarse pointer in portrait, the mirror
+   of .ipad-portrait-hide. */
+.ipad-portrait-show {
+  display: none !important;
+}
+
+@media (pointer: coarse) and (orientation: portrait) {
+  .ipad-portrait-show {
+    display: inline-flex !important;
+  }
+}
+
+/* H-P2-18: Classic toasts start below the 52px header and the page title row
+   with its action buttons, so neither is covered. Scoped to the Classic shell
+   root so the Spatial Hub, which has its own chrome, keeps the shared helper
+   unchanged. */
+.classic-shell .toast-safe-top {
+  top: calc(env(safe-area-inset-top, 0px) + var(--chrome-header) + var(--space-5) + 4rem);
+}
+
+/* H-P2-22: popovers scale from their trigger. The curve approximates a
+   critically damped spring (response 0.3s); CSS cannot run framer's spring. */
+@keyframes popover-from-trigger {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.popover-from-trigger {
+  transform-origin: top right;
+  animation: popover-from-trigger 300ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover-from-trigger {
+    animation: none;
+  }
+}
+
+/* H-P0-14 (CSS part): the two stacked invisible range inputs of the metric
+   slicer overlap, so on touch only the thumb takes the pointer, and the thumb
+   is a 28px grab target inside a 44px row. */
+@media (pointer: coarse) {
+  .metric-slider {
+    height: var(--hit-min);
+  }
+
+  .metric-slider input[type='range'] {
+    pointer-events: none;
+  }
+
+  .metric-slider input[type='range']::-webkit-slider-thumb {
+    pointer-events: auto;
+    width: 28px;
+    height: 28px;
+  }
+
+  .metric-slider input[type='range']::-moz-range-thumb {
+    pointer-events: auto;
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* H-P0-15 (CSS part): the What-If slider keeps a 6px painted track inside a
+   44px hit row, with a 28px thumb. The track fill is an inline gradient on the
+   input, so the box is padded and the paint clipped to the content box. */
+@media (pointer: coarse) {
+  .whatif-slider {
+    height: var(--hit-min);
+    padding-top: 19px;
+    padding-bottom: 19px;
+    background-clip: content-box !important;
+  }
+
+  .whatif-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    background: transparent;
+  }
+
+  .whatif-slider::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
+  }
+
+  .whatif-slider::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .results-cluster[data-open='true'] {
+    animation: none;
+  }
+}
+
+/* H-P2-25: the collapsed rail on touch is the 72px compact rail, and each icon
+   carries a short visible label (title alone is not a label on a touch screen). */
+.nav-compact-label {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .nav-rail-compact {
+    width: var(--chrome-rail-compact) !important;
+  }
+
+  .nav-row-compact {
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+
+  .nav-compact-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    line-height: 1.1;
+  }
+}
+
+/* H-P2-23: breadcrumb, kicker and h1 name the same place; touch keeps the first and last. */
+@media (pointer: coarse) {
+  .plate-eyebrow {
+    display: none;
+  }
+}
+
+/*
+ * H-P0-10 baseline for raw <button>s. Most builder and dashboard controls are
+ * plain buttons, not <Button>, so the 44pt rule also covers every button inside
+ * the Classic scrollport and each hub station. :where() keeps specificity at zero, so a component
+ * that sizes itself with its own min-height still wins, and the Plotly modebar
+ * (sized by its own coarse rule in index.css) is left alone. Switches keep
+ * their pill geometry; their label row carries the hit area.
+ */
+@media (pointer: coarse), (max-width: 639.98px) {
+  /* [data-scroll-root] is the Classic scrollport (#main-content) and each
+     Spatial Hub station's body, so hub stations get the same baseline. */
+  :where([data-scroll-root] button:not([role='switch']):not(.modebar-btn)) {
+    min-height: var(--hit-min);
+  }
+}

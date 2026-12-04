@@ -1,0 +1,38 @@
+{
+  "notebook": "31-financial-time-series-analysis.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "diff mean -0.002",
+    "lag-1 autocorr -0.505"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "mean_level",
+      "split": "full",
+      "value": 78.71399164650381
+    },
+    {
+      "metric": "mean_diff",
+      "split": "full",
+      "value": -0.0020128145389663506
+    },
+    {
+      "metric": "acf1_diff",
+      "split": "full",
+      "value": -0.5051148402407348
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "32-production-workflows.ipynb",
+    "artifacts": []
+  }
+}

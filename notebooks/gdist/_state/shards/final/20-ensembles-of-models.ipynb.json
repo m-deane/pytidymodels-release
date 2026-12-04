@@ -1,0 +1,47 @@
+{
+  "notebook": "20-ensembles-of-models.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "equal-weight ensemble predicted the test window"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test",
+      "value": 13.324643069652947
+    },
+    {
+      "metric": "mae",
+      "split": "test",
+      "value": 10.511504051067293
+    },
+    {
+      "metric": "r_squared",
+      "split": "test",
+      "value": 0.14787549542912615
+    },
+    {
+      "metric": "rmse",
+      "split": "test-linear",
+      "value": 13.089357055115924
+    },
+    {
+      "metric": "rmse",
+      "split": "test-tree",
+      "value": 14.144422351603474
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "21-time-series-forecasting.ipynb",
+    "artifacts": []
+  }
+}

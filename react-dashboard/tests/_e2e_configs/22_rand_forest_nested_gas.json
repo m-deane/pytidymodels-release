@@ -1,0 +1,67 @@
+{
+  "id": "22_rand_forest_nested_gas",
+  "dataset": "european_gas_demand_weather_data.csv",
+  "notebook_ref": "03-forecasting-workflows-grouped.ipynb",
+  "description": "Random forest fit per-country (nested) on European gas demand, group_vfold-style grouping; one RF per country.",
+  "column_roles": {
+    "target": "gas_demand",
+    "date": "date",
+    "predictors": [
+      "temperature",
+      "wind_speed"
+    ],
+    "group": "country"
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "gas_demand ~ temperature + wind_speed",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "rf",
+      "model_type": "rand_forest",
+      "engine": "sklearn",
+      "params": {
+        "trees": 80,
+        "min_n": 3
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "nested",
+    "per_group_prep": false,
+    "min_group_size": 30
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed",
+    "grouped": true
+  }
+}

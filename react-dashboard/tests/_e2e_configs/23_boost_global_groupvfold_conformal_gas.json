@@ -1,0 +1,79 @@
+{
+  "id": "23_boost_global_groupvfold_conformal_gas",
+  "dataset": "european_gas_demand_weather_data.csv",
+  "notebook_ref": "04-forecasting-workflowsets-tune-cv-grouped.ipynb",
+  "description": "Random forest global fit across countries with group_vfold_cv CV metrics and a multi-alpha conformal sweep on European gas demand. (sklearn RF rather than XGBoost: XGBoost's conformal re-predict rejects the one-hot 'country' dummy column names in the global path -- a real executor/library limitation -- so RF is the conformal-compatible global tree model here.)",
+  "column_roles": {
+    "target": "gas_demand",
+    "date": "date",
+    "predictors": [
+      "temperature",
+      "wind_speed"
+    ],
+    "group": "country"
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "gas_demand ~ temperature + wind_speed",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "rf",
+      "model_type": "rand_forest",
+      "engine": "sklearn",
+      "params": {
+        "trees": 120,
+        "min_n": 3
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "global",
+    "per_group_prep": false
+  },
+  "tuning": {
+    "method": "fit_resamples"
+  },
+  "cv": {
+    "type": "group_vfold_cv",
+    "v": 4,
+    "include_cv_metrics": true
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": true,
+    "conformal_alphas": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "conformal_method": "auto"
+  },
+  "_expect": {
+    "status": "completed",
+    "cv_results": true,
+    "conformal": true,
+    "conformal_alphas": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "grouped": true
+  }
+}

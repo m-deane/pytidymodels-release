@@ -1,0 +1,23 @@
+{
+  "notebook": "02-a-python-data-science-primer.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "date is datetime64",
+    "no duplicate dates inside GOE_NW",
+    "target mean 78.71"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "03-review-of-python-modeling-fundamentals.ipynb",
+    "artifacts": []
+  }
+}

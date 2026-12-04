@@ -1,0 +1,18 @@
+# Docker build-context excludes for the HF Space (uploaded to the Space root by
+# deploy_to_hf.py). Keep heavy dev artifacts out of the context.
+#
+# IMPORTANT: react-dashboard/frontend/dist is intentionally NOT excluded — it is
+# the PREBUILT frontend bundle the Space serves. The Dockerfile COPYs it into
+# ./static/ and does NOT run `npm run build` (HF's free build container OOM-kills
+# on this app). Excluding dist here makes that COPY fail with exit 1.
+react-dashboard/frontend/node_modules
+react-dashboard/frontend/.vite
+react-dashboard/backend/results
+react-dashboard/backend/uploads
+**/.git
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+py-tidymodels2
+.claude_plans
+.claude

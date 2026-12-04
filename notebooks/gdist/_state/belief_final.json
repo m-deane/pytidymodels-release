@@ -1,0 +1,1572 @@
+{
+  "01-software-for-modeling.ipynb": {
+    "notebook": "01-software-for-modeling.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "core stack imports",
+      "panel shape 2922 x 23",
+      "groups GOE_NW and GOE_MED"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "02-a-python-data-science-primer.ipynb",
+      "artifacts": [
+        "gdist panel loaded"
+      ]
+    }
+  },
+  "02-a-python-data-science-primer.ipynb": {
+    "notebook": "02-a-python-data-science-primer.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "date is datetime64",
+      "no duplicate dates inside GOE_NW",
+      "target mean 78.71"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "03-review-of-python-modeling-fundamentals.ipynb",
+      "artifacts": []
+    }
+  },
+  "03-review-of-python-modeling-fundamentals.ipynb": {
+    "notebook": "03-review-of-python-modeling-fundamentals.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "linear core beats the train-mean baseline on the test window"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test",
+        "value": 11.830307114191639
+      },
+      {
+        "metric": "mae",
+        "split": "test",
+        "value": 9.441097397711971
+      },
+      {
+        "metric": "r_squared",
+        "split": "test",
+        "value": 0.2966297498397579
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "04-the-gdist-panel.ipynb",
+      "artifacts": [
+        "test RMSE on FORMULA_CORE"
+      ]
+    }
+  },
+  "04-the-gdist-panel.ipynb": {
+    "notebook": "04-the-gdist-panel.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "no missing values in the raw panel",
+      "winter_indicator is binary"
+    ],
+    "claims_falsified": [],
+    "selected_features": [
+      "diesel_crack",
+      "brent",
+      "crude_inventory_days",
+      "refinery_utilization",
+      "seasonal_factor",
+      "winter_indicator",
+      "product_inventory_days",
+      "demand_index",
+      "supply_index"
+    ],
+    "true_positive_parents": [
+      "diesel_crack",
+      "brent",
+      "crude_inventory_days",
+      "refinery_utilization",
+      "seasonal_factor",
+      "winter_indicator",
+      "product_inventory_days",
+      "demand_index",
+      "supply_index"
+    ],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "05-spending-our-data.ipynb",
+      "artifacts": []
+    }
+  },
+  "05-spending-our-data.ipynb": {
+    "notebook": "05-spending-our-data.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "7-day lag separates train end from test start"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "06-fitting-models-with-parsnip.ipynb",
+      "artifacts": []
+    }
+  },
+  "06-fitting-models-with-parsnip.ipynb": {
+    "notebook": "06-fitting-models-with-parsnip.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "diesel_crack coefficient is positive"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test",
+        "value": 8.490648107325717
+      },
+      {
+        "metric": "mae",
+        "split": "test",
+        "value": 6.768591265255364
+      },
+      {
+        "metric": "r_squared",
+        "split": "test",
+        "value": 0.6376955724402928
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "07-a-model-workflow.ipynb",
+      "artifacts": []
+    }
+  },
+  "07-a-model-workflow.ipynb": {
+    "notebook": "07-a-model-workflow.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "sklearn linear_reg workflow fits the core parents on GOE_NW"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test",
+        "value": 11.830307114191639
+      },
+      {
+        "metric": "mae",
+        "split": "test",
+        "value": 9.441097397711971
+      },
+      {
+        "metric": "r_squared",
+        "split": "test",
+        "value": 0.2966297498397579
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "08-feature-engineering-with-recipes.ipynb",
+      "artifacts": [
+        "test RMSE on FORMULA_CORE"
+      ]
+    }
+  },
+  "08-feature-engineering-with-recipes.ipynb": {
+    "notebook": "08-feature-engineering-with-recipes.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "step_log kept brent and added a log column"
+    ],
+    "claims_falsified": [],
+    "selected_features": [
+      "brent",
+      "wti",
+      "dubai",
+      "gasoline_crack",
+      "diesel_crack",
+      "jet_crack",
+      "crude_inventory_days",
+      "product_inventory_days",
+      "refinery_utilization",
+      "demand_index",
+      "supply_index",
+      "seasonal_factor",
+      "winter_indicator",
+      "temperature",
+      "economic_growth",
+      "industrial_production",
+      "shipping_cost",
+      "port_congestion",
+      "volatility_index",
+      "speculation_ratio",
+      "diesel_crack_lag_1",
+      "diesel_crack_lag_7",
+      "brent_lag_1",
+      "brent_lag_7",
+      "diesel_crack_rolling_7_mean",
+      "brent_log"
+    ],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "09-judging-model-effectiveness.ipynb",
+      "artifacts": []
+    }
+  },
+  "09-judging-model-effectiveness.ipynb": {
+    "notebook": "09-judging-model-effectiveness.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "core parents beat the speculation-only baseline (Diebold-Mariano, p < 0.05)"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test",
+        "value": 13.089357055115924
+      },
+      {
+        "metric": "mae",
+        "split": "test",
+        "value": 10.289506653811378
+      },
+      {
+        "metric": "r_squared",
+        "split": "test",
+        "value": 0.17770336084084304
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "10-resampling-for-evaluating-performance.ipynb",
+      "artifacts": []
+    }
+  },
+  "10-resampling-for-evaluating-performance.ipynb": {
+    "notebook": "10-resampling-for-evaluating-performance.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "3 time-series folds"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "mae",
+        "split": "resample",
+        "value": 7.667091876737007
+      },
+      {
+        "metric": "rmse",
+        "split": "resample",
+        "value": 9.551725660986323
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "11-comparing-models-with-resampling.ipynb",
+      "artifacts": []
+    }
+  },
+  "11-comparing-models-with-resampling.ipynb": {
+    "notebook": "11-comparing-models-with-resampling.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "workflow set compared linear_reg and decision_tree under time_series_cv"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "mae",
+        "split": "resample",
+        "value": 11.067858852829168
+      },
+      {
+        "metric": "rmse",
+        "split": "resample",
+        "value": 13.169755789552468
+      },
+      {
+        "metric": "mae",
+        "split": "resample",
+        "value": 11.89577813570854
+      },
+      {
+        "metric": "rmse",
+        "split": "resample",
+        "value": 14.068997420113856
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "12-model-tuning-and-overfitting.ipynb",
+      "artifacts": []
+    }
+  },
+  "12-model-tuning-and-overfitting.ipynb": {
+    "notebook": "12-model-tuning-and-overfitting.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "deeper tree lowered train RMSE"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test-depth-2",
+        "value": 12.251896898736947
+      },
+      {
+        "metric": "rmse",
+        "split": "test-depth-12",
+        "value": 12.111525544223014
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "13-grid-search.ipynb",
+      "artifacts": []
+    }
+  },
+  "13-grid-search.ipynb": {
+    "notebook": "13-grid-search.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "tune_grid produced 12 metric rows"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "resample",
+        "value": 13.184017293398119
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "14-iterative-search.ipynb",
+      "artifacts": []
+    }
+  },
+  "14-iterative-search.ipynb": {
+    "notebook": "14-iterative-search.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "best workflow after two rounds is core_linear"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "15-screening-many-models.ipynb",
+      "artifacts": [
+        "/tmp/claude-0/-home-user/0cfa2522-b6be-5a2f-ab66-3d476b49e230/scratchpad/p1-final/notebooks/gdist/_state/iteration_state.json"
+      ]
+    }
+  },
+  "15-screening-many-models.ipynb": {
+    "notebook": "15-screening-many-models.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "screen ranked null, linear, and tree by test RMSE"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test-linear",
+        "value": 13.089357055115924
+      },
+      {
+        "metric": "rmse",
+        "split": "test-tree",
+        "value": 14.144422351603474
+      },
+      {
+        "metric": "rmse",
+        "split": "test-null",
+        "value": 15.784142139439616
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "16-dimensionality-reduction.ipynb",
+      "artifacts": []
+    }
+  },
+  "16-dimensionality-reduction.ipynb": {
+    "notebook": "16-dimensionality-reduction.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "PCA produced 3 component columns"
+    ],
+    "claims_falsified": [],
+    "selected_features": [
+      "PC1",
+      "PC2",
+      "PC3"
+    ],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "17-encoding-categorical-data.ipynb",
+      "artifacts": []
+    }
+  },
+  "17-encoding-categorical-data.ipynb": {
+    "notebook": "17-encoding-categorical-data.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "dummy-encoded season into 5 columns"
+    ],
+    "claims_falsified": [],
+    "selected_features": [
+      "seasonal_factor",
+      "season_q1",
+      "season_q2",
+      "season_q3",
+      "season_q4"
+    ],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "18-explaining-models-and-predictions.ipynb",
+      "artifacts": []
+    }
+  },
+  "18-explaining-models-and-predictions.ipynb": {
+    "notebook": "18-explaining-models-and-predictions.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "top PFI features ['diesel_crack', 'brent', 'crude_inventory_days']"
+    ],
+    "claims_falsified": [],
+    "selected_features": [
+      "diesel_crack",
+      "brent",
+      "crude_inventory_days",
+      "winter_indicator",
+      "seasonal_factor",
+      "product_inventory_days",
+      "demand_index",
+      "refinery_utilization"
+    ],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "19-when-should-you-trust-predictions.ipynb",
+      "artifacts": []
+    }
+  },
+  "19-when-should-you-trust-predictions.ipynb": {
+    "notebook": "19-when-should-you-trust-predictions.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "split conformal coverage 0.860 at nominal 0.95"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "interval_coverage",
+        "split": "test",
+        "value": 0.86
+      }
+    ],
+    "interval": {
+      "method": "split conformal",
+      "alpha": 0.05,
+      "coverage": 0.86
+    },
+    "handoff": {
+      "next_notebook": "20-ensembles-of-models.ipynb",
+      "artifacts": []
+    }
+  },
+  "20-ensembles-of-models.ipynb": {
+    "notebook": "20-ensembles-of-models.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "equal-weight ensemble predicted the test window"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test",
+        "value": 13.324643069652947
+      },
+      {
+        "metric": "mae",
+        "split": "test",
+        "value": 10.511504051067293
+      },
+      {
+        "metric": "r_squared",
+        "split": "test",
+        "value": 0.14787549542912615
+      },
+      {
+        "metric": "rmse",
+        "split": "test-linear",
+        "value": 13.089357055115924
+      },
+      {
+        "metric": "rmse",
+        "split": "test-tree",
+        "value": 14.144422351603474
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "21-time-series-forecasting.ipynb",
+      "artifacts": []
+    }
+  },
+  "21-time-series-forecasting.ipynb": {
+    "notebook": "21-time-series-forecasting.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "arima monthly RMSE 7.770",
+      "ets monthly RMSE 8.047"
+    ],
+    "claims_falsified": [
+      "adam_reg constructed: adam_reg",
+      "neural_forecast_reg constructed: neural_forecast_reg"
+    ],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test-arima",
+        "value": 7.7698802638250495
+      },
+      {
+        "metric": "rmse",
+        "split": "test-ets",
+        "value": 8.047333001111955
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "22-bayesian-modeling.ipynb",
+      "artifacts": []
+    }
+  },
+  "22-bayesian-modeling.ipynb": {
+    "notebook": "22-bayesian-modeling.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "bayesian_ridge substitute fit; this is not a PyMC posterior"
+    ],
+    "claims_falsified": [
+      "pymc linear_reg skipped: ImportError: PyMC and ArviZ are required for Bayesian models. Install with: pip install pymc>=5.10.0 arviz>=0.16.0"
+    ],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test",
+        "value": 9.155831982932355
+      },
+      {
+        "metric": "mae",
+        "split": "test",
+        "value": 7.212702518722404
+      },
+      {
+        "metric": "r_squared",
+        "split": "test",
+        "value": 0.4759788554755444
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "23-hierarchical-reconciliation.ipynb",
+      "artifacts": []
+    }
+  },
+  "23-hierarchical-reconciliation.ipynb": {
+    "notebook": "23-hierarchical-reconciliation.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "hierarchy contains both plants"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "24-panel-data-and-nested-modeling.ipynb",
+      "artifacts": []
+    }
+  },
+  "24-panel-data-and-nested-modeling.ipynb": {
+    "notebook": "24-panel-data-and-nested-modeling.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "nested fits for ['GOE_MED', 'GOE_NW']"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "25-advanced-feature-selection.ipynb",
+      "artifacts": []
+    }
+  },
+  "25-advanced-feature-selection.ipynb": {
+    "notebook": "25-advanced-feature-selection.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "outcome-correlation screen executed at |r|>=0.05"
+    ],
+    "claims_falsified": [],
+    "selected_features": [
+      "diesel_crack",
+      "seasonal_factor",
+      "winter_indicator",
+      "temperature",
+      "brent",
+      "dubai",
+      "wti",
+      "crude_inventory_days",
+      "refinery_utilization",
+      "port_congestion",
+      "product_inventory_days",
+      "jet_crack",
+      "supply_index"
+    ],
+    "true_positive_parents": [
+      "diesel_crack",
+      "brent",
+      "crude_inventory_days",
+      "refinery_utilization",
+      "seasonal_factor",
+      "winter_indicator",
+      "product_inventory_days",
+      "supply_index"
+    ],
+    "false_positive_non_parents": [
+      "wti",
+      "dubai",
+      "jet_crack",
+      "temperature",
+      "port_congestion"
+    ],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "26-causal-inference.ipynb",
+      "artifacts": []
+    }
+  },
+  "26-causal-inference.ipynb": {
+    "notebook": "26-causal-inference.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "speculation treatment coefficient -0.7467",
+      "diesel_crack treatment coefficient 13.5373",
+      "tlearner_reg constructed with engine py_causal"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "ate_speculation",
+        "split": "full-sample-ols",
+        "value": -0.7467492182008191
+      },
+      {
+        "metric": "ate_diesel_crack_control",
+        "split": "full-sample-ols",
+        "value": 13.537276012618547
+      }
+    ],
+    "interval": {
+      "method": "ols coefficient",
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "27-model-storytelling-and-reporting.ipynb",
+      "artifacts": []
+    }
+  },
+  "27-model-storytelling-and-reporting.ipynb": {
+    "notebook": "27-model-storytelling-and-reporting.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "executive summary generated on the test split"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-vintage-backtesting.ipynb",
+      "artifacts": [
+        "printed summary"
+      ]
+    }
+  },
+  "28-vintage-backtesting.ipynb": {
+    "notebook": "28-vintage-backtesting.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "vintage rows 8766",
+      "groups ['GOE_MED', 'GOE_NW']"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "29-experiment-tracking-with-mlflow.ipynb",
+      "artifacts": []
+    }
+  },
+  "29-experiment-tracking-with-mlflow.ipynb": {
+    "notebook": "29-experiment-tracking-with-mlflow.ipynb",
+    "information_set": "final",
+    "claims_supported": [],
+    "claims_falsified": [
+      "mlflow skipped: ModuleNotFoundError: No module named 'mlflow'"
+    ],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test",
+        "value": 10.115138866011304
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "30-interactive-visualizations-and-dashboards.ipynb",
+      "artifacts": []
+    }
+  },
+  "30-interactive-visualizations-and-dashboards.ipynb": {
+    "notebook": "30-interactive-visualizations-and-dashboards.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "panel EDA figure saved"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "31-financial-time-series-analysis.ipynb",
+      "artifacts": [
+        "/tmp/claude-0/-home-user/0cfa2522-b6be-5a2f-ab66-3d476b49e230/scratchpad/p1-final/notebooks/gdist/_state/figures/ch30-panel-eda.html",
+        "/tmp/claude-0/-home-user/0cfa2522-b6be-5a2f-ab66-3d476b49e230/scratchpad/p1-final/notebooks/gdist/_state/figures/ch30-panel-eda.png"
+      ]
+    }
+  },
+  "31-financial-time-series-analysis.ipynb": {
+    "notebook": "31-financial-time-series-analysis.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "diff mean -0.002",
+      "lag-1 autocorr -0.505"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "mean_level",
+        "split": "full",
+        "value": 78.71399164650381
+      },
+      {
+        "metric": "mean_diff",
+        "split": "full",
+        "value": -0.0020128145389663506
+      },
+      {
+        "metric": "acf1_diff",
+        "split": "full",
+        "value": -0.5051148402407348
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "32-production-workflows.ipynb",
+      "artifacts": []
+    }
+  },
+  "32-production-workflows.ipynb": {
+    "notebook": "32-production-workflows.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "pickled workflow reproduced test predictions"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "33-genetic-algorithm-feature-selection.ipynb",
+      "artifacts": []
+    }
+  },
+  "33-genetic-algorithm-feature-selection.ipynb": {
+    "notebook": "33-genetic-algorithm-feature-selection.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "NSGA-II ranks [0, 0, 0]",
+      "tune_genetic completed one generation"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "34-sensitivity-analysis.ipynb",
+      "artifacts": []
+    }
+  },
+  "34-sensitivity-analysis.ipynb": {
+    "notebook": "34-sensitivity-analysis.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "oat and pfi both returned scores",
+      "scenario is not a method name"
+    ],
+    "claims_falsified": [],
+    "selected_features": [
+      "diesel_crack",
+      "brent",
+      "refinery_utilization"
+    ],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "35-recipe-steps-in-depth.ipynb",
+      "artifacts": []
+    }
+  },
+  "35-recipe-steps-in-depth.ipynb": {
+    "notebook": "35-recipe-steps-in-depth.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "183 step methods",
+      "chained TS steps baked"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "36-the-model-catalog-in-depth.ipynb",
+      "artifacts": []
+    }
+  },
+  "36-the-model-catalog-in-depth.ipynb": {
+    "notebook": "36-the-model-catalog-in-depth.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "constructed 76 factories"
+    ],
+    "claims_falsified": [
+      "tidy: tidy() missing 1 required positional argument: 'fit'",
+      "multi_predict: multi_predict() missing 2 required positional arguments: 'fit' and 'new_data'",
+      "glance: glance() missing 1 required positional argument: 'fit'",
+      "augment: augment() missing 1 required positional argument: 'fit'",
+      "seasonal_reg: At least seasonal_period_1 must be specified",
+      "recursive_reg: recursive_reg() missing 1 required positional argument: 'base_model'",
+      "hybrid_model: Both model1 and model2 are required",
+      "rule_fit_penalty_path: rule_fit_penalty_path() missing 1 required positional argument: 'fit'",
+      "rule_fit_multi_predict: rule_fit_multi_predict() missing 2 required positional arguments: 'fit' and 'new_data'",
+      "add_conformal_intervals: add_conformal_intervals() missing 2 required positional arguments: 'outputs_df' and 'conformal_preds'",
+      "save_result_bundle: save_result_bundle() missing 4 required positional arguments: 'outputs', 'coefficients', 'stats', and 'path'",
+      "load_result_bundle: load_result_bundle() missing 1 required positional argument: 'path'",
+      "influence_outliers: influence_outliers() missing 1 required positional argument: 'fit_or_outputs'"
+    ],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test-null_model",
+        "value": 13.499312087783288
+      },
+      {
+        "metric": "rmse",
+        "split": "test-linear_reg",
+        "value": 9.226144120947655
+      },
+      {
+        "metric": "rmse",
+        "split": "test-decision_tree",
+        "value": 11.947008643541972
+      },
+      {
+        "metric": "rmse",
+        "split": "test-bayesian_ridge",
+        "value": 9.392293796062475
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "37-submodule-deep-dives.ipynb",
+      "artifacts": []
+    }
+  },
+  "37-submodule-deep-dives.ipynb": {
+    "notebook": "37-submodule-deep-dives.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "ok: py_core freeze type mappingproxy",
+      "ok: py_hardhat mold (80, 4) forge (10, 4)",
+      "ok: py_parsnip factories in __all__ 92",
+      "ok: py_recipes normalized bake (80, 23)",
+      "ok: py_rsample train 60 test 20",
+      "ok: py_workflows predict (20, 1)",
+      "ok: py_yardstick [{'metric': 'rmse', 'value': 11.646057831277863}]",
+      "ok: py_tune py_tune",
+      "ok: py_workflowsets py_workflowsets",
+      "ok: py_bayes imported py_bayes",
+      "ok: py_interpret partial_effects partial_effects",
+      "ok: py_backtest py_backtest",
+      "ok: py_visualize plot_panel_acf",
+      "ok: py_stacks ensemble (20, 1)",
+      "ok: py_story summary chars 2796",
+      "ok: py_reconcile HierarchySpec",
+      "ok: py_causal py_causal",
+      "ok: py_sensitivity methods ale,ale_2d,elasticity,h_statistic,ice,morris,oat,pdp,pdp_2d,pfi,tornado",
+      "ok: py_mcp tool modules ['_model_constants', 'advanced', 'causal', 'composition', 'data', 'evaluation', 'governance', 'interpretation', 'lineage', 'metadata', 'model_params', 'modeling', 'optimize', 'planning', 'recipes', 'search', 'sensitivity', 'signals', 'tuning', 'visualization', 'workflowsets']"
+    ],
+    "claims_falsified": [
+      "skip: py_bayes NotImplementedError: Sequential updating is not supported by the 'sklearn' engine for model type 'linear_reg'. Supported: linear_reg (pymc / pymc_hierarchical), poisson_bayes (pymc), logistic_bayes (pymc). dynamic_reg does not implement update().",
+      "skip: py_mlflow ModuleNotFoundError: No module named 'mlflow'"
+    ],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "38-residual-boosting-and-ranking.ipynb",
+      "artifacts": []
+    }
+  },
+  "38-residual-boosting-and-ranking.ipynb": {
+    "notebook": "38-residual-boosting-and-ranking.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "residual stage fitted and ranked against the base model"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test-base",
+        "value": 13.089357055115924
+      },
+      {
+        "metric": "mae",
+        "split": "test-base",
+        "value": 10.289506653811378
+      },
+      {
+        "metric": "r_squared",
+        "split": "test-base",
+        "value": 0.17770336084084304
+      },
+      {
+        "metric": "rmse",
+        "split": "test-boosted",
+        "value": 13.06120544618833
+      },
+      {
+        "metric": "mae",
+        "split": "test-boosted",
+        "value": 10.223889412595808
+      },
+      {
+        "metric": "r_squared",
+        "split": "test-boosted",
+        "value": 0.18123662527415196
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "39-panel-guards-and-interval-metrics.ipynb",
+      "artifacts": []
+    }
+  },
+  "39-panel-guards-and-interval-metrics.ipynb": {
+    "notebook": "39-panel-guards-and-interval-metrics.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "group-wise lag is missing on the first row of each group"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "interval_width",
+        "split": "test",
+        "value": 44.39089090648708
+      }
+    ],
+    "interval": {
+      "method": "split conformal",
+      "alpha": 0.1,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "40-special-ts-and-sparse-models.ipynb",
+      "artifacts": []
+    }
+  },
+  "40-special-ts-and-sparse-models.ipynb": {
+    "notebook": "40-special-ts-and-sparse-models.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "naive_reg fit on the monthly series"
+    ],
+    "claims_falsified": [
+      "theta_reg constructed as theta_reg",
+      "croston_reg constructed as croston_reg",
+      "tbats_reg constructed as tbats_reg",
+      "stl_reg constructed as stl_reg"
+    ],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test",
+        "value": 8.047333001838556
+      },
+      {
+        "metric": "mae",
+        "split": "test",
+        "value": 6.901825224695748
+      },
+      {
+        "metric": "r_squared",
+        "split": "test",
+        "value": -2.7002123822450486e-05
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "41-dynamic-reg-and-online-bayes.ipynb",
+      "artifacts": []
+    }
+  },
+  "41-dynamic-reg-and-online-bayes.ipynb": {
+    "notebook": "41-dynamic-reg-and-online-bayes.ipynb",
+    "information_set": "final",
+    "claims_supported": [],
+    "claims_falsified": [
+      "dynamic_reg skipped: ImportError: PyMC and ArviZ are required for Bayesian models. Install with: pip install pymc>=5.10.0 arviz>=0.16.0",
+      "sklearn update NotImplementedError: Sequential updating is not supported by the 'sklearn' engine for model type 'linear_reg'. Supported: linear_reg (pymc / pymc_hierarchical), poisson_bayes (pymc), logistic_bayes (pymc). dynamic_reg does not implement update()."
+    ],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "42-approve-gated-operator-sessions.ipynb",
+      "artifacts": []
+    }
+  },
+  "42-approve-gated-operator-sessions.ipynb": {
+    "notebook": "42-approve-gated-operator-sessions.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "plan_resamples read_only_hint=True",
+      "fit_workflow destructive_hint=True",
+      "run_formula_search destructive_hint=True",
+      "IterationState round-trip: round 2, best wf_gdist_core"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "43-hybrid-residual-correction.ipynb",
+      "artifacts": []
+    }
+  },
+  "43-hybrid-residual-correction.ipynb": {
+    "notebook": "43-hybrid-residual-correction.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "lm_boost fit on FORMULA_CORE"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "test",
+        "value": 8.986629512342446
+      },
+      {
+        "metric": "mae",
+        "split": "test",
+        "value": 6.9082874665312515
+      },
+      {
+        "metric": "r_squared",
+        "split": "test",
+        "value": 0.48870591857709034
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "44-mcp-for-modelers.ipynb",
+      "artifacts": []
+    }
+  },
+  "44-mcp-for-modelers.ipynb": {
+    "notebook": "44-mcp-for-modelers.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "21 MCP tool modules listed without starting a server"
+    ],
+    "claims_falsified": [],
+    "selected_features": [
+      "_model_constants",
+      "advanced",
+      "causal",
+      "composition",
+      "data",
+      "evaluation",
+      "governance",
+      "interpretation",
+      "lineage",
+      "metadata",
+      "model_params",
+      "modeling",
+      "optimize",
+      "planning",
+      "recipes",
+      "search",
+      "sensitivity",
+      "signals",
+      "tuning",
+      "visualization",
+      "workflowsets"
+    ],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "45-quantile-vs-conformal.ipynb",
+      "artifacts": []
+    }
+  },
+  "45-quantile-vs-conformal.ipynb": {
+    "notebook": "45-quantile-vs-conformal.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "quantile coverage 0.738",
+      "conformal coverage 0.950 at nominal 0.90"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "interval_coverage",
+        "split": "test-quantile-90",
+        "value": 0.7375
+      },
+      {
+        "metric": "interval_coverage",
+        "split": "test-conformal-90",
+        "value": 0.95
+      }
+    ],
+    "interval": {
+      "method": "conformal-vs-quantile",
+      "alpha": 0.1,
+      "coverage": 0.95
+    },
+    "handoff": {
+      "next_notebook": "46-classification-workflows.ipynb",
+      "artifacts": []
+    }
+  },
+  "46-classification-workflows.ipynb": {
+    "notebook": "46-classification-workflows.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "outcome is winter_indicator",
+      "formula excludes winter_indicator as a predictor"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "accuracy",
+        "split": "test-majority",
+        "value": 0.76
+      },
+      {
+        "metric": "accuracy",
+        "split": "test-tree",
+        "value": 0.792
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "47-feature-selection-playbook.ipynb",
+      "artifacts": []
+    }
+  },
+  "47-feature-selection-playbook.ipynb": {
+    "notebook": "47-feature-selection-playbook.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "playbook compared correlation and VIF"
+    ],
+    "claims_falsified": [],
+    "selected_features": [
+      "diesel_crack",
+      "brent",
+      "crude_inventory_days",
+      "refinery_utilization",
+      "seasonal_factor",
+      "winter_indicator",
+      "product_inventory_days",
+      "supply_index",
+      "wti",
+      "dubai",
+      "gasoline_crack",
+      "temperature",
+      "port_congestion"
+    ],
+    "true_positive_parents": [
+      "diesel_crack",
+      "brent",
+      "crude_inventory_days",
+      "refinery_utilization",
+      "seasonal_factor",
+      "winter_indicator",
+      "product_inventory_days",
+      "supply_index"
+    ],
+    "false_positive_non_parents": [
+      "wti",
+      "dubai",
+      "gasoline_crack",
+      "temperature",
+      "port_congestion"
+    ],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "48-agentic-workflows.ipynb",
+      "artifacts": [
+        "vif:wti,gasoline_crack,diesel_crack,jet_crack,crude_inventory_days,product_inventory_days,refinery_utilization,demand_index,supply_index,seasonal_factor,winter_indicator,temperature"
+      ]
+    }
+  },
+  "48-agentic-workflows.ipynb": {
+    "notebook": "48-agentic-workflows.ipynb",
+    "information_set": "final",
+    "claims_supported": [
+      "agentic shortlist leader vif_linear"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "",
+      "artifacts": []
+    }
+  }
+}

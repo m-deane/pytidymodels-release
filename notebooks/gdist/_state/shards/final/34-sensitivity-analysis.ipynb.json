@@ -1,0 +1,26 @@
+{
+  "notebook": "34-sensitivity-analysis.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "oat and pfi both returned scores",
+    "scenario is not a method name"
+  ],
+  "claims_falsified": [],
+  "selected_features": [
+    "diesel_crack",
+    "brent",
+    "refinery_utilization"
+  ],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "35-recipe-steps-in-depth.ipynb",
+    "artifacts": []
+  }
+}

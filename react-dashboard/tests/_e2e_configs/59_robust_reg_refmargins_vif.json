@@ -1,0 +1,78 @@
+{
+  "id": "59_robust_reg_refmargins_vif",
+  "dataset": "refinery_margins.csv",
+  "notebook_ref": "01-forecasting-models.ipynb",
+  "description": "robust_reg (statsmodels RLM, Huber M-estimator) predicting the NW Europe brent cracking margin for the single-country Germany series from crude prices, with a step_vif feature-selection recipe to drop collinear crude benchmarks before the robust fit. Covers the statsmodels robust M-estimator family (absent from configs 1-44) and the VIF recipe on a robust learner with vfold CV.",
+  "filter": {
+    "country": "Germany"
+  },
+  "column_roles": {
+    "target": "brent_cracking_nw_europe",
+    "date": "date",
+    "predictors": [
+      "brent",
+      "dubai",
+      "wti"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "vif",
+      "formula": "brent_cracking_nw_europe ~ brent + dubai + wti",
+      "steps": [
+        {
+          "type": "step_vif",
+          "params": {
+            "threshold": 10.0
+          },
+          "columns": {
+            "selector": "all_numeric_predictors"
+          }
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "rlm",
+      "model_type": "robust_reg",
+      "engine": "statsmodels",
+      "params": {
+        "m_estimator": "huber"
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "fit_resamples"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 4,
+    "include_cv_metrics": true
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed",
+    "coefficients": true,
+    "cv_results": true
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "notebook": "28-6g-plot-residual-diagnostics.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "plot_residual_diagnostics saved a figure for GOE_MED workflow formula_1_linear"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "28-6h-plot-forecast-vs-actual.ipynb",
+    "artifacts": [
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_residual_diagnostics.html",
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_residual_diagnostics.png"
+    ]
+  }
+}

@@ -1,0 +1,290 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    html { font-size: 14px; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.5; }
+    a { color: #34d399; } a:hover { color: #10b981; }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, 'Fira Code', monospace; }
+    svg.i { width: 1rem; height: 1rem; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    svg.i.xs { width: .875rem; height: .875rem; }
+    svg.i.md { width: 1.25rem; height: 1.25rem; }
+    .pill { display: flex; flex-direction: column; align-items: flex-start; gap: .125rem; padding: .375rem .75rem; border-radius: .375rem; white-space: nowrap; background: var(--surface-2); color: var(--on-surface-muted); font-size: .75rem; font-weight: 500; line-height: 1rem; }
+    .pill.active { color: var(--accent-text); box-shadow: inset 0 -2px 0 0 var(--accent-text); }
+    .pill.gated { color: var(--text-faint); opacity: .6; }
+    .pill .sum { font-size: .65rem; font-weight: 400; line-height: 1.2; color: var(--muted); max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .375rem; border-radius: 6px; font-weight: 500; font-size: .75rem; line-height: 1rem; padding: .375rem .75rem; border: 1px solid transparent; white-space: nowrap; }
+    .btn.primary { background: var(--primary); color: var(--on-primary); }
+    .btn.outline { border-color: var(--primary); color: var(--accent-text); background: transparent; }
+    .btn.accent-soft { border-color: var(--primary); color: var(--accent-text); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+    .btn.tool { background: var(--surface-2); color: var(--on-surface-muted); border-color: var(--border); }
+    .btn.ghost { background: transparent; color: var(--muted); }
+    .hatch { display: inline-flex; align-items: center; gap: .375rem; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--accent-text) 38%, transparent); background: var(--state-overlay); padding: .375rem .625rem; font-size: .75rem; font-weight: 600; color: var(--accent-text); }
+    .chip { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .5rem; border-radius: 6px; font-size: .75rem; line-height: 1rem; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--on-surface); }
+    .chip.add { background: transparent; border-style: dashed; color: var(--accent-text); }
+    .badge { display: inline-flex; align-items: center; gap: .25rem; border-radius: 9999px; font-weight: 500; font-size: .75rem; line-height: 1rem; padding: .125rem .375rem; }
+    .badge.default { background: var(--surface-2); color: var(--on-surface); }
+    .badge.info { background: color-mix(in srgb, var(--info) 20%, transparent); color: var(--info); border: 1px solid color-mix(in srgb, var(--info) 30%, transparent); }
+    .badge.warning { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent); }
+    .badge.success { background: color-mix(in srgb, var(--success) 20%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
+    .section { border: 1px solid var(--border); border-radius: .5rem; overflow: hidden; flex-shrink: 0; }
+    .row, .field, fieldset, .step, .librow { flex-shrink: 0; }
+    .section > .head { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; background: var(--surface); }
+    .section > .head .title { font-weight: 500; color: var(--on-surface); font-size: 1rem; }
+    .section > .body { padding: 1rem; background: var(--bg); display: flex; flex-direction: column; gap: .75rem; }
+    .sentence { font-size: .875rem; color: var(--on-surface); margin: 0; }
+    .row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .field { display: flex; flex-direction: column; gap: .25rem; }
+    .label { font-size: .75rem; color: var(--muted); }
+    .input { width: 100%; border-radius: .375rem; border: 1px solid var(--border); padding: .5rem .75rem; font-size: .875rem; background: var(--surface-2); color: var(--on-surface); display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .switch { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; color: var(--on-surface); }
+    .track { width: 2rem; height: 1rem; border-radius: 9999px; background: var(--surface-2); position: relative; border: 1px solid var(--border-strong); }
+    .track.on { background: var(--primary); border-color: var(--primary); }
+    .thumb { position: absolute; top: 1px; left: 1px; width: .75rem; height: .75rem; border-radius: 9999px; background: #ffffff; }
+    .track.on .thumb { left: auto; right: 1px; }
+    fieldset { border: 1px solid var(--border); border-radius: .5rem; padding: .75rem 1rem 1rem; margin: 0; display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+    legend { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 0 .375rem; }
+    .seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+    .seg span { padding: .25rem .625rem; border-radius: 4px; font-size: .75rem; font-weight: 500; color: var(--muted); line-height: 1rem; }
+    .seg span.on { background: var(--surface); color: var(--on-surface); box-shadow: 0 1px 2px 0 rgba(0,0,0,.3); }
+    .range { position: relative; height: .375rem; border-radius: 9999px; background: var(--surface-2); border: 1px solid var(--border); flex: 1; min-width: 12rem; }
+    .range .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 80%; border-radius: 9999px; background: var(--primary); }
+    .range .knob { position: absolute; top: 50%; left: 80%; width: .875rem; height: .875rem; border-radius: 9999px; background: var(--surface); border: 2px solid var(--primary); transform: translate(-50%, -50%); }
+  </style>
+</helmet>
+<div style="display: flex; flex-direction: column; width: 1440px; height: 1720px; --bg: {{t.bg}}; --surface: {{t.surface}}; --surface-2: {{t.surface2}}; --on-surface: {{t.on}}; --on-surface-muted: {{t.onMuted}}; --muted: {{t.muted}}; --text-faint: {{t.faint}}; --border: {{t.border}}; --border-strong: {{t.borderStrong}}; --primary: {{t.primary}}; --on-primary: {{t.onPrimary}}; --accent-text: {{t.accent}}; --warning: {{t.warning}}; --info: {{t.info}}; --success: {{t.success}}; --destructive: {{t.destructive}}; --state-overlay: {{t.overlay}}; background: var(--bg); color: var(--on-surface); font-family: 'Inter', system-ui, sans-serif;">
+  <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+    <defs>
+      <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5"></path><path d="M3 12a9 3 0 0 0 18 0"></path></symbol>
+      <symbol id="i-chef" viewBox="0 0 24 24"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"></path><path d="M6 17h12"></path></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"></path></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol>
+      <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle></symbol>
+      <symbol id="i-circle-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3" fill="currentColor"></circle></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"></path></symbol>
+      <symbol id="i-wand" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"></path><path d="m14 7 3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9"></path></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="19" cy="12" r="1" fill="currentColor"></circle><circle cx="5" cy="12" r="1" fill="currentColor"></circle></symbol>
+      <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+      <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"></path></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></symbol>
+      <symbol id="i-layout" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18M9 21V9"></path></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1" fill="currentColor"></circle><circle cx="9" cy="12" r="1" fill="currentColor"></circle><circle cx="9" cy="19" r="1" fill="currentColor"></circle><circle cx="15" cy="5" r="1" fill="currentColor"></circle><circle cx="15" cy="12" r="1" fill="currentColor"></circle><circle cx="15" cy="19" r="1" fill="currentColor"></circle></symbol>
+    </defs>
+  </svg>
+
+  <!-- ONE sticky header band: status caption · spine · depth · tools -->
+  <div style="display: flex; align-items: center; gap: .5rem; padding: .5rem 1rem; background: color-mix(in srgb, var(--bg) 95%, transparent); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;">
+    <span class="num" style="display: inline-flex; align-items: center; gap: .375rem; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); white-space: nowrap;"><svg class="i xs" aria-hidden="true"><use href="#i-circle-dot"></use></svg>Required 2/3</span>
+    <span style="width: 1px; height: 1.25rem; background: var(--border);"></span>
+    <div style="display: flex; align-items: stretch; gap: .25rem; overflow: hidden;">
+      <div class="pill"><span style="display: flex; align-items: center; gap: .375rem;"><svg class="i xs" style="color: var(--accent-text);" aria-hidden="true"><use href="#i-check-circle"></use></svg><svg class="i" aria-hidden="true"><use href="#i-database"></use></svg>Data</span><span class="sum num">sales_weekly.csv · 312 × 9</span></div>
+      <div class="pill active"><span style="display: flex; align-items: center; gap: .375rem;"><svg class="i xs" style="color: var(--on-surface-muted);" aria-hidden="true"><use href="#i-circle-dot"></use></svg><svg class="i" aria-hidden="true"><use href="#i-chef"></use></svg>Recipe</span><span class="sum num">1 recipe · 2 steps</span></div>
+      <div class="pill"><span style="display: flex; align-items: center; gap: .375rem;"><svg class="i xs" style="color: var(--accent-text);" aria-hidden="true"><use href="#i-check-circle"></use></svg><svg class="i" aria-hidden="true"><use href="#i-cpu"></use></svg>Model</span><span class="sum num">1 model enabled</span></div>
+      <div class="pill"><span style="display: flex; align-items: center; gap: .375rem;"><svg class="i xs" style="color: var(--accent-text);" aria-hidden="true"><use href="#i-check-circle"></use></svg><svg class="i" aria-hidden="true"><use href="#i-layers"></use></svg>Split</span><span class="sum num">80% train · TS CV, 5 slices</span></div>
+      <div class="pill"><span style="display: flex; align-items: center; gap: .375rem;"><svg class="i xs" style="color: var(--text-faint);" aria-hidden="true"><use href="#i-circle"></use></svg><svg class="i" aria-hidden="true"><use href="#i-sliders"></use></svg>Tuning</span><span class="sum num">No tunables</span></div>
+      <div class="pill"><span style="display: flex; align-items: center; gap: .375rem;"><svg class="i xs" style="color: var(--text-faint);" aria-hidden="true"><use href="#i-circle"></use></svg><svg class="i" aria-hidden="true"><use href="#i-play"></use></svg>Execute</span><span class="sum num">1 workflow · ~6 fits</span></div>
+    </div>
+    <div style="display: flex; align-items: center; gap: .5rem; margin-left: auto;">
+      <div class="seg" role="radiogroup" aria-label="Builder depth"><span class="on">Guided</span><span>Standard</span><span>Expert</span></div>
+      <span style="width: 1px; height: 1.25rem; background: var(--border);"></span>
+      <span class="btn tool"><svg class="i xs" aria-hidden="true"><use href="#i-code"></use></svg>Code</span>
+      <span class="btn accent-soft"><svg class="i xs" aria-hidden="true"><use href="#i-wand"></use></svg>Setup with AI</span>
+      <span class="btn tool" style="padding: .375rem .5rem;" aria-label="More workflow actions"><svg class="i" aria-hidden="true"><use href="#i-more"></use></svg></span>
+    </div>
+  </div>
+
+  <!-- Scrolling content -->
+  <div style="display: flex; flex-direction: column; gap: 1.25rem; padding: 1rem 1rem 0; flex: 1;">
+
+    <div class="row">
+      <span class="btn outline"><svg class="i xs" aria-hidden="true"><use href="#i-layout"></use></svg>Start from a template<svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span>
+      <span style="font-size: .75rem; color: var(--muted);">Curated and saved workflow templates — replaces the current recipes, models, CV and tuning.</span>
+    </div>
+
+    <!-- Data summary -->
+    <div style="border-radius: .5rem; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 4px 6px -1px rgba(0,0,0,.3), 0 2px 4px -2px rgba(0,0,0,.2);">
+      <div style="display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; flex-wrap: wrap;">
+        <svg class="i" style="color: var(--muted);" aria-hidden="true"><use href="#i-database"></use></svg>
+        <span style="font-size: .875rem; font-weight: 500; color: var(--on-surface);">sales_weekly.csv</span>
+        <span class="num" style="font-size: .75rem; color: var(--muted);">312 × 9</span>
+        <span class="badge warning">Y: sales</span>
+        <span class="badge info">Date: week</span>
+        <span class="badge success">Group: region</span>
+        <div style="display: flex; align-items: center; gap: .25rem; margin-left: auto;">
+          <span class="btn ghost"><svg class="i xs" aria-hidden="true"><use href="#i-refresh"></use></svg>Reload</span>
+          <span class="btn ghost"><svg class="i xs" aria-hidden="true"><use href="#i-pencil"></use></svg>Edit column roles</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recipe -->
+    <div class="section" id="section-recipe">
+      <div class="head"><svg class="i md" style="color: var(--muted);" aria-hidden="true"><use href="#i-chef"></use></svg><span class="title">Recipe</span><span class="badge info num" style="margin-left: auto;">1 recipe</span></div>
+      <div class="body">
+        <p class="sentence">Predict <strong>sales</strong> from 4 predictors; normalise the predictors, then add lags 1 and 7 of sales.</p>
+        <div class="row">
+          <span class="chip"><span style="color: var(--muted); font-size: .65rem;">1</span>Normalize</span>
+          <span class="chip"><span style="color: var(--muted); font-size: .65rem;">2</span>Lag 1, 7</span>
+          <span class="chip add"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add step</span>
+          <span class="chip add"><svg class="i xs" aria-hidden="true"><use href="#i-sparkles"></use></svg>Recommend steps</span>
+        </div>
+        <div class="row"><span class="hatch"><svg class="i xs" aria-hidden="true"><use href="#i-chev-r"></use></svg>Customise →</span></div>
+      </div>
+    </div>
+
+    <!-- Model -->
+    <div class="section" id="section-model">
+      <div class="head"><svg class="i md" style="color: var(--muted);" aria-hidden="true"><use href="#i-cpu"></use></svg><span class="title">Model</span><span class="badge info num" style="margin-left: auto;">1 model</span></div>
+      <div class="body">
+        <p class="sentence">Fit <strong>Linear Regression</strong> (sklearn) with default parameters.</p>
+        <div class="row">
+          <span class="chip"><svg class="i xs" style="color: var(--accent-text);" aria-hidden="true"><use href="#i-check-circle"></use></svg>Linear Regression<span style="color: var(--muted);">· sklearn</span></span>
+          <span class="chip add"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add model</span>
+        </div>
+        <div class="row"><span class="hatch"><svg class="i xs" aria-hidden="true"><use href="#i-chev-r"></use></svg>Customise →</span></div>
+      </div>
+    </div>
+
+    <!-- Split & CV — hatch OPEN -->
+    <div class="section" id="section-split">
+      <div class="head"><svg class="i md" style="color: var(--muted);" aria-hidden="true"><use href="#i-layers"></use></svg><span class="title">Train/Test Split &amp; Cross-Validation</span><span class="badge default num" style="margin-left: auto;">Time-Series CV · 5 folds</span></div>
+      <div class="body">
+        <p class="sentence">Hold out the last <strong>20%</strong> for testing, then evaluate with an expanding time-series CV of <strong>5 slices</strong>, each assessed on 12 weeks.</p>
+        <div class="row" style="gap: 1.5rem;">
+          <div class="row" style="flex: 1; gap: .75rem;"><span class="label">Train</span><div class="range"><div class="fill"></div><div class="knob"></div></div><span class="num" style="font-size: .875rem; color: var(--on-surface); width: 2.5rem;">80%</span></div>
+          <span class="switch"><span class="track on"><span class="thumb"></span></span>Cross-validation</span>
+        </div>
+        <div class="row"><span class="hatch" aria-expanded="true"><svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg>Customise</span></div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;">
+          <fieldset>
+            <legend>How to split</legend>
+            <div class="field"><span class="label">Train/test split type</span><span class="input">Percentage<svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+            <div class="field"><span class="label">Train set percentage</span><span class="input num">80</span></div>
+            <span class="switch" style="font-size: .75rem;"><span class="track"><span class="thumb"></span></span>Use explicit date boundaries</span>
+            <span class="switch" style="font-size: .75rem;"><span class="track"><span class="thumb"></span></span>Use row counts instead of calendar units</span>
+          </fieldset>
+          <fieldset>
+            <legend>Training window</legend>
+            <div class="field"><span class="label">Window type</span><span class="input">Expanding<svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem;">
+              <div class="field"><span class="label">Initial training</span><span class="input num">104</span></div>
+              <div class="field"><span class="label">Unit</span><span class="input">weeks<svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+              <div class="field"><span class="label">Assessment</span><span class="input num">12</span></div>
+              <div class="field"><span class="label">Unit</span><span class="input">weeks<svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Cross-validation</legend>
+            <div class="field"><span class="label">Resampling method</span><span class="input">Time-series CV<svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem;">
+              <div class="field"><span class="label">Slices</span><span class="input num">5</span></div>
+              <div class="field"><span class="label">Skip</span><span class="input num">0</span></div>
+              <div class="field"><span class="label">Gap between folds</span><span class="input num">0</span></div>
+              <div class="field"><span class="label">Preset</span><span class="input">Custom<svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+            </div>
+          </fieldset>
+        </div>
+        <div style="border: 1px solid var(--border); border-radius: .5rem; padding: .75rem 1rem; display: flex; flex-direction: column; gap: .5rem; background: var(--surface);">
+          <span class="label" style="font-weight: 600; text-transform: uppercase; letter-spacing: .06em;">CV slice preview</span>
+          <div style="display: flex; flex-direction: column; gap: .25rem;">
+            <div style="display: flex; gap: 2px; height: .5rem;"><span style="width: 40%; background: var(--surface-2); border-radius: 2px;"></span><span style="width: 8%; background: var(--primary); border-radius: 2px;"></span></div>
+            <div style="display: flex; gap: 2px; height: .5rem;"><span style="width: 48%; background: var(--surface-2); border-radius: 2px;"></span><span style="width: 8%; background: var(--primary); border-radius: 2px;"></span></div>
+            <div style="display: flex; gap: 2px; height: .5rem;"><span style="width: 56%; background: var(--surface-2); border-radius: 2px;"></span><span style="width: 8%; background: var(--primary); border-radius: 2px;"></span></div>
+            <div style="display: flex; gap: 2px; height: .5rem;"><span style="width: 64%; background: var(--surface-2); border-radius: 2px;"></span><span style="width: 8%; background: var(--primary); border-radius: 2px;"></span></div>
+            <div style="display: flex; gap: 2px; height: .5rem;"><span style="width: 72%; background: var(--surface-2); border-radius: 2px;"></span><span style="width: 8%; background: var(--primary); border-radius: 2px;"></span></div>
+          </div>
+          <div style="display: flex; gap: 1rem; font-size: .65rem; color: var(--muted);"><span style="display: inline-flex; align-items: center; gap: .25rem;"><span style="width: .5rem; height: .5rem; background: var(--surface-2); border-radius: 2px;"></span>Training</span><span style="display: inline-flex; align-items: center; gap: .25rem;"><span style="width: .5rem; height: .5rem; background: var(--primary); border-radius: 2px;"></span>Assessment</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tuning -->
+    <div class="section" id="section-tuning">
+      <div class="head"><svg class="i md" style="color: var(--muted);" aria-hidden="true"><use href="#i-sliders"></use></svg><span class="title">Hyperparameter Tuning</span><span class="badge default" style="margin-left: auto;">No tunables</span></div>
+      <div class="body">
+        <p class="sentence">No tuning — every model fits once per CV slice (<span class="mono">fit_resamples</span>).</p>
+        <div class="row" style="gap: 1.5rem;">
+          <span class="switch"><span class="track"><span class="thumb"></span></span>Enable tuning</span>
+          <div class="field" style="width: 14rem; opacity: .6; margin-right: .5rem;"><span class="input">Grid Search<svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+          <span style="font-size: .75rem; color: var(--muted);">Mark parameters to tune in the Model section.</span>
+        </div>
+        <div class="row"><span class="hatch"><svg class="i xs" aria-hidden="true"><use href="#i-chev-r"></use></svg>Customise →</span></div>
+      </div>
+    </div>
+
+    <!-- Execute -->
+    <div class="section" id="section-execute">
+      <div class="head"><svg class="i md" style="color: var(--muted);" aria-hidden="true"><use href="#i-play"></use></svg><span class="title">WorkflowSet &amp; Execution</span></div>
+      <div class="body">
+        <p class="sentence">Will fit <strong>1 recipe × 1 model</strong> as a standard workflow across 5 CV slices — <strong>6 fits</strong>, about 10 s.</p>
+        <div class="row" style="gap: 1.5rem;">
+          <div class="field" style="width: 16rem;"><span class="label">Fit mode</span><span class="input">Standard<svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+          <span style="font-size: .75rem; color: var(--muted); align-self: flex-end; padding-bottom: .5rem;">Nested and Global modes ask for a grouping column here.</span>
+        </div>
+        <div class="row"><span class="hatch"><svg class="i xs" aria-hidden="true"><use href="#i-chev-r"></use></svg>Customise →</span><span class="hatch"><svg class="i xs" aria-hidden="true"><use href="#i-chev-r"></use></svg>Advanced ▸</span><span style="font-size: .75rem; color: var(--muted);">Workflow name · combination mode · parallel workers · seed · metrics · fitting options · logging</span></div>
+      </div>
+    </div>
+
+    <!-- Execution history + export -->
+    <div class="section">
+      <div class="head" style="background: var(--bg);"><svg class="i md" style="color: var(--muted);" aria-hidden="true"><use href="#i-history"></use></svg><span class="title" style="color: var(--on-surface-muted);">Execution History</span><span style="font-size: .75rem; color: var(--muted); margin-left: auto;">Appears after the first run</span></div>
+    </div>
+    <div class="section">
+      <div class="head" style="background: var(--bg);"><svg class="i md" style="color: var(--muted);" aria-hidden="true"><use href="#i-download"></use></svg><span class="title" style="color: var(--on-surface-muted);">Export</span><span style="font-size: .75rem; color: var(--muted); margin-left: auto;">Results · Python code</span><svg class="i" style="color: var(--muted);" aria-hidden="true"><use href="#i-chev-r"></use></svg></div>
+    </div>
+  </div>
+
+  <!-- Sticky bottom run rail (.run-bar) -->
+  <div role="region" aria-label="Run workflow" style="margin-top: auto; position: sticky; bottom: 0; z-index: 6; padding: .75rem 1rem; background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -6px 16px -8px rgba(0,0,0,.45); border-top-left-radius: 8px; border-top-right-radius: 8px; display: flex; align-items: center; gap: 1rem;">
+    <div style="display: flex; flex-direction: column; gap: .125rem; min-width: 0;">
+      <span style="font-size: .875rem; color: var(--on-surface);"><strong>Will do:</strong> fit 1 recipe × 1 model with 5-slice time-series CV</span>
+      <span class="num" style="font-size: .75rem; color: var(--muted);">1 workflow · 6 fits · ≈ 10 s · standard fit mode</span>
+    </div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: .5rem;">
+      <span class="btn ghost">View last results</span>
+      <span class="btn primary" style="padding: .5rem 1rem; font-size: .875rem;"><svg class="i" aria-hidden="true"><use href="#i-play"></use></svg>Start workflow</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = {
+      bg: '#0f172a', surface: '#1e293b', surface2: '#334155', on: '#e2e8f0', onMuted: '#cbd5e1',
+      muted: '#94a3b8', faint: '#64748b', border: '#334155', borderStrong: '#475569',
+      primary: '#10b981', onPrimary: '#0f172a', accent: '#34d399', warning: '#fbbf24',
+      info: '#60a5fa', success: '#4ade80', destructive: '#f87171', overlay: 'rgba(255,255,255,0.06)'
+    };
+    const light = {
+      bg: '#f8fafc', surface: '#ffffff', surface2: '#f1f5f9', on: '#1e293b', onMuted: '#475569',
+      muted: '#64748b', faint: '#94a3b8', border: '#e2e8f0', borderStrong: '#cbd5e1',
+      primary: '#059669', onPrimary: '#0f172a', accent: '#047857', warning: '#b45309',
+      info: '#2563eb', success: '#16a34a', destructive: '#dc2626', overlay: 'rgba(15,23,42,0.05)'
+    };
+    const t = (this.props.theme ?? 'dark') === 'light' ? light : dark;
+    return { t };
+  }
+}
+</script>
+</body>
+</html>

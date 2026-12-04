@@ -1,0 +1,31 @@
+# Build and run from the repository root or from py_mcp/:
+#   MCP_AUTH_TOKEN=$(openssl rand -hex 32) docker compose -f py_mcp/docker-compose.yml up --build
+#
+# The build context is the repository root (the parent of this file's
+# directory), where requirements.txt and pyproject.toml live. BuildKit applies
+# py_mcp/Dockerfile.dockerignore (next to the Dockerfile) so the virtualenv,
+# .git and .claude* are not sent to the daemon.
+services:
+  mcp-server:
+    build:
+      context: ..
+      dockerfile: py_mcp/Dockerfile
+    # Published on the host's loopback only. Inside the container the server
+    # listens on 0.0.0.0 (required for port publishing), so py_mcp refuses to
+    # start without MCP_AUTH_TOKEN; clients send "Authorization: Bearer <token>".
+    ports:
+      - "127.0.0.1:8001:8001"
+    environment:
+      - MCP_TRANSPORT=http
+      - MCP_AUTH_TOKEN=${MCP_AUTH_TOKEN:?set MCP_AUTH_TOKEN to a long random secret}
+      - MAX_DATASETS=10
+      - MAX_MODELS=20
+      - COMPUTATION_TIMEOUT_SECONDS=600
+      - RATE_LIMIT_MAX_CALLS=120
+      - RATE_LIMIT_WINDOW_SECONDS=60
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2.0'
+    restart: unless-stopped

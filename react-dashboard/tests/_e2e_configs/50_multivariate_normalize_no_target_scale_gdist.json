@@ -1,0 +1,41 @@
+{
+  "id": "50_multivariate_normalize_no_target_scale_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "33-recipe-steps-timeseries.ipynb",
+  "description": "MULTIVARIATE selector policy: linear_reg with step_normalize(all_numeric_predictors) over four exogenous predictors. The 2026-06-04 policy requires step_normalize to scale ONLY the numeric predictors and NEVER the outcome. The harness asserts train/test actuals stay on the same (raw, un-normalized) scale: if the target were accidentally normalized on one split, train_test_scale_consistent would trip and the actuals would no longer be in raw spread units. Standard path, single GOE series, 96 monthly rows.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet"
+    ]
+  },
+  "split_config": {"prop": 0.8},
+  "recipes": [
+    {
+      "name": "normalized_preds",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet",
+      "steps": [
+        {
+          "type": "step_normalize",
+          "params": {},
+          "columns": {"selector": "all_numeric_predictors"}
+        }
+      ]
+    }
+  ],
+  "models": [
+    {"name": "lm", "model_type": "linear_reg", "engine": "sklearn", "params": {}}
+  ],
+  "workflow_set": {"mode": "cross", "fit_mode": "standard"},
+  "tuning": {"method": "none"},
+  "cv": {"type": "vfold_cv", "v": 3, "enabled": false},
+  "metrics": {"primary": "rmse", "all": ["rmse", "mae", "r_squared"]},
+  "execution": {"n_jobs": 1, "generate_shap": false, "conformal_intervals": false, "strict_recipe_steps": true},
+  "_expect": {
+    "status": "completed"
+  }
+}

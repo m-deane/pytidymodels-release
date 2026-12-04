@@ -1,0 +1,25 @@
+{
+  "notebook": "01-software-for-modeling.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "core stack imports",
+    "panel shape 2922 x 23",
+    "groups GOE_NW and GOE_MED"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "02-a-python-data-science-primer.ipynb",
+    "artifacts": [
+      "gdist panel loaded"
+    ]
+  }
+}

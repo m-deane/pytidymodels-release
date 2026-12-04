@@ -1,0 +1,64 @@
+{
+  "id": "39_exp_smoothing_longhorizon_gas",
+  "dataset": "european_gas_demand_weather_data.csv",
+  "notebook_ref": "01-forecasting-models.ipynb",
+  "description": "ETS exponential smoothing (additive trend + additive monthly season) on Germany gas demand with a LONGER held-out horizon (prop 0.7 -> 36 OOS months). Univariate TS raw path; stresses ETS multi-step assessment over a long horizon.",
+  "filter": {
+    "country": "Germany"
+  },
+  "column_roles": {
+    "target": "gas_demand",
+    "date": "date",
+    "predictors": []
+  },
+  "split_config": {
+    "prop": 0.7
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "gas_demand ~ .",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "ets",
+      "model_type": "exp_smoothing",
+      "engine": "statsmodels",
+      "params": {
+        "trend": "additive",
+        "season": "additive",
+        "seasonal_period": 12
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed"
+  }
+}

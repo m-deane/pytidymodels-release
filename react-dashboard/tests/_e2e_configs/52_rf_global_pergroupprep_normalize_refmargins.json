@@ -1,0 +1,76 @@
+{
+  "id": "52_rf_global_pergroupprep_normalize_refmargins",
+  "dataset": "refinery_margins.csv",
+  "notebook_ref": "04-forecasting-workflowsets-tune-cv-grouped.ipynb",
+  "description": "Random forest GLOBAL fit across refinery countries on NW Europe cracking margins with per_group_prep=true and a per-group step_normalize. Stresses the global path with per-group recipe prep: the normalize transform is fitted per country, but a single global model is trained on the pooled, per-group-normalized predictors. Verifies the executor's global + per_group_prep branch produces real per-group fitted/actuals with no cross-series scale bleed. 10 countries, 192 months each.",
+  "column_roles": {
+    "target": "brent_cracking_nw_europe",
+    "date": "date",
+    "predictors": [
+      "brent",
+      "dubai",
+      "wti"
+    ],
+    "group": "country"
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "norm",
+      "formula": "brent_cracking_nw_europe ~ .",
+      "steps": [
+        {
+          "type": "step_normalize",
+          "params": {},
+          "columns": {
+            "selector": "all_numeric_predictors"
+          }
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "rf",
+      "model_type": "rand_forest",
+      "engine": "sklearn",
+      "params": {
+        "trees": 100,
+        "min_n": 10
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "global",
+    "per_group_prep": true
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false,
+    "strict_recipe_steps": true
+  },
+  "_expect": {
+    "status": "completed",
+    "grouped": true
+  }
+}

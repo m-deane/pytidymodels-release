@@ -1,0 +1,22 @@
+{
+  "notebook": "33-genetic-algorithm-feature-selection.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "NSGA-II ranks [0, 0, 0]",
+    "tune_genetic completed one generation"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "34-sensitivity-analysis.ipynb",
+    "artifacts": []
+  }
+}

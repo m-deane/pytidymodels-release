@@ -1,0 +1,44 @@
+# voice-lint allowlist: terms of art the banned list would otherwise catch.
+# One phrase per line, case-insensitive, matched on word boundaries.
+# A phrase here is masked before any rule runs, so add only exact technical
+# terms, never a general escape for a banned word. Anything after # is a comment.
+#
+# The script also carries a built-in copy of the statistics/ML terms below, so
+# a missing or unreadable file degrades to the same defaults.
+
+# statistics and econometrics
+robust standard errors
+robust regression
+robust statistics
+robust covariance
+robust optimization
+robust optimisation
+posterior predictive
+predictive distribution
+predictive interval
+predictive check
+predictive checks
+integrated gradients
+integrated nested laplace
+
+# optimisation and ML methods
+dynamic programming
+stochastic dynamic programming
+dynamic range
+dynamic batching
+dynamic quantization
+dynamic quantisation
+dynamic time warping
+adaptive conformal
+adaptive moment
+adaptive learning rate
+adaptive quadrature
+adaptive filter
+accelerated gradient
+nesterov accelerated
+scalable gaussian process
+scalable gaussian processes
+
+# systems
+transparent proxy
+transparent huge pages

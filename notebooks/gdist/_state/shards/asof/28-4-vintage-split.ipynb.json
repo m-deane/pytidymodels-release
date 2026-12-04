@@ -1,0 +1,21 @@
+{
+  "notebook": "28-4-vintage-split.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "VintageRSplit training and testing frames match the info counts and boundaries"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "28-5-backtest-results.ipynb",
+    "artifacts": []
+  }
+}

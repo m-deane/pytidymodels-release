@@ -1,0 +1,78 @@
+{
+  "id": "35_rf_global_groupvfold_conformal_refmargins",
+  "dataset": "refinery_margins.csv",
+  "notebook_ref": "04-forecasting-workflowsets-tune-cv-grouped.ipynb",
+  "description": "Random forest global fit across refinery countries with group_vfold_cv CV metrics AND a multi-alpha conformal sweep on NW Europe cracking margins. Distinct from config 23 (gas dataset): 10 country panels, 192 months each, exercises group_vfold + conformal on a second grouped dataset.",
+  "column_roles": {
+    "target": "brent_cracking_nw_europe",
+    "date": "date",
+    "predictors": [
+      "brent",
+      "dubai",
+      "wti"
+    ],
+    "group": "country"
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "brent_cracking_nw_europe ~ brent + dubai + wti",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "rf",
+      "model_type": "rand_forest",
+      "engine": "sklearn",
+      "params": {
+        "trees": 100,
+        "min_n": 5
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "global",
+    "per_group_prep": false
+  },
+  "tuning": {
+    "method": "fit_resamples"
+  },
+  "cv": {
+    "type": "group_vfold_cv",
+    "v": 5,
+    "include_cv_metrics": true
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": true,
+    "conformal_alphas": [
+      0.1,
+      0.2
+    ],
+    "conformal_method": "auto"
+  },
+  "_expect": {
+    "status": "completed",
+    "cv_results": true,
+    "conformal": true,
+    "conformal_alphas": [
+      0.1,
+      0.2
+    ],
+    "grouped": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "artboards": [
+    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 1440, "h": 1720, "title": "Ledger — shipped (Guided depth, Split hatch open)" },
+    { "file": "RecipeExpert.dc.html", "x": 1540, "y": 0, "w": 1440, "h": 1150, "title": "Ledger — Recipe at Expert depth" },
+    { "file": "DirectionStudio.dc.html", "x": 1540, "y": 1310, "w": 1440, "h": 1100, "title": "Studio — wizard rail, full mockup" },
+    { "file": "DirectionCanvas.dc.html", "x": 1540, "y": 2570, "w": 1440, "h": 1070, "title": "Canvas — pipeline-as-hero, full mockup" },
+    { "file": "Current.dc.html", "x": 0, "y": 1880, "w": 1440, "h": 3900, "title": "Current layout (reference trace)" }
+  ],
+  "annotations": [
+    { "id": "chosen-direction", "x": -300, "y": 0, "w": 260, "text": "SHIPPED: LEDGER\n\nSingle column; every section collapses to a plain-English sentence + 1–3 headline controls + one \"Customise\" hatch. Depth lens (Guided / Standard / Expert) in a one-band header; a sticky bottom run rail is the only persistent control.\n\nAlready implemented in the React dashboard (2026-08-22 commit) — this artboard traces the real UI.\n\nWhy it was chosen: reuses the existing PanelTier / TieredSection / PlainSpeak machinery (zero-loss already engineered), keeps the scroll-spy spine and #section-* anchors, smallest change for existing users and tests.\n\nTrade-off: still a long column — mitigated by collapsing each section to ~2 lines by default." },
+    { "id": "compare-note", "x": 1540, "y": -280, "w": 900, "text": "TWO MORE FULL OPTIONS, for comparison against the shipped Ledger above — same tokens, same data, same fidelity, not sketches.\n\nStudio trades the scroll-spy overview for a wizard's single-decision focus. Canvas puts the recipe pipeline center-stage and pushes everything else into compact cards + one drawer. Read each artboard's \"Why / Trade-off\" strip, then compare all three before deciding whether to keep Ledger or swap." }
+  ],
+  "launch": { "view": "focused", "file": "Main.dc.html" }
+}

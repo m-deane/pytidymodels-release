@@ -1,0 +1,35 @@
+{
+  "id": "47_xlearner_treatment_gdist",
+  "dataset": "gdist_treatment_synthetic.csv",
+  "notebook_ref": "I1_meta_learners.ipynb",
+  "description": "X-Learner causal meta-learner (model_type xlearner_reg, engine py_causal). Two-stage cross-fitted CATE estimator with a propensity weight, robust under treatment imbalance. Treatment built from median(med_mogas) split (NOT from the target -> no leakage). Tests whether the dashboard executor can run the I1 meta-learners. 96-row monthly derived series, balanced 48/48 treatment.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha"
+    ]
+  },
+  "split_config": {"prop": 0.8},
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + nwe_diesel + nwe_jet + nwe_naphtha + treatment",
+      "steps": []
+    }
+  ],
+  "models": [
+    {"name": "xlearner", "model_type": "xlearner_reg", "engine": "py_causal", "params": {}}
+  ],
+  "workflow_set": {"mode": "cross", "fit_mode": "standard"},
+  "tuning": {"method": "none"},
+  "cv": {"type": "vfold_cv", "v": 3, "enabled": false},
+  "metrics": {"primary": "rmse", "all": ["rmse", "mae", "r_squared"]},
+  "execution": {"n_jobs": 1, "generate_shap": false, "conformal_intervals": false},
+  "_expect": {
+    "status": "completed"
+  }
+}

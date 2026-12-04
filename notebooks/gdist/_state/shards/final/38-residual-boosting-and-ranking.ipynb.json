@@ -1,0 +1,52 @@
+{
+  "notebook": "38-residual-boosting-and-ranking.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "residual stage fitted and ranked against the base model"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test-base",
+      "value": 13.089357055115924
+    },
+    {
+      "metric": "mae",
+      "split": "test-base",
+      "value": 10.289506653811378
+    },
+    {
+      "metric": "r_squared",
+      "split": "test-base",
+      "value": 0.17770336084084304
+    },
+    {
+      "metric": "rmse",
+      "split": "test-boosted",
+      "value": 13.06120544618833
+    },
+    {
+      "metric": "mae",
+      "split": "test-boosted",
+      "value": 10.223889412595808
+    },
+    {
+      "metric": "r_squared",
+      "split": "test-boosted",
+      "value": 0.18123662527415196
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "39-panel-guards-and-interval-metrics.ipynb",
+    "artifacts": []
+  }
+}

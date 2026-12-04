@@ -1,0 +1,365 @@
+/**
+ * command-palette.module.css — the global ⌘K command surface.
+ *
+ * Institutional / front-office credibility: a flat, dark (or light, per palette)
+ * glass overlay with a restrained emerald accent, a single search field, grouped
+ * results and a keyboard-first selection model. No themed metaphors, no decorative
+ * gradients. Every colour / radius / spacing resolves from the design tokens
+ * (var(--…)) so the palette re-themes for free under any data-orbital-theme.
+ */
+
+/* ---- Persistent "⌘K" hint button ---------------------------------------- */
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--on-surface-muted);
+  font-size: var(--text-xs, 12px);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast, 120ms) var(--ease-standard, ease),
+    color var(--motion-fast, 120ms) var(--ease-standard, ease),
+    border-color var(--motion-fast, 120ms) var(--ease-standard, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hint:hover {
+    background: var(--surface-2);
+    color: var(--on-surface);
+    border-color: var(--border-strong);
+  }
+}
+
+.hint:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+  border-color: var(--ring);
+}
+
+/* H-P1-3: the magnifier replaces the Cmd glyph as the affordance. */
+.hint > .searchIcon {
+  width: 14px;
+  height: 14px;
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* ---- Overlay + dialog ---------------------------------------------------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  /* Above the gallery's sticky header (z 60) and any in-app drawer/toast. */
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(48px, 12vh, 140px) var(--space-4) var(--space-4);
+  background: color-mix(in srgb, var(--background) 62%, rgba(0, 0, 0, 0.55));
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: overlayIn var(--motion-fast, 120ms) var(--ease-standard, ease);
+}
+
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: min(70vh, 560px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-xl, 0 20px 40px rgba(0, 0, 0, 0.45));
+  animation: dialogIn var(--motion-base, 200ms) var(--ease-standard, ease);
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---- Search field -------------------------------------------------------- */
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.searchIcon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--on-surface);
+  font-size: var(--text-base, 14px);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.closeBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  color: var(--on-surface);
+  font-size: var(--text-sm, 14px);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .closeBtn {
+    display: inline-flex;
+  }
+}
+
+.searchHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* ---- Results list -------------------------------------------------------- */
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-2);
+  margin: 0;
+  list-style: none;
+  scroll-padding-block: 36px;
+}
+
+.groupHead {
+  padding: var(--space-3) var(--space-3) 4px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.groupHeadFirst {
+  composes: groupHead;
+  padding-top: 4px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  scroll-margin: 8px;
+}
+
+.optionActive {
+  composes: option;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+.optionIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--on-surface-muted);
+}
+
+.optionActive .optionIcon {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--accent-text);
+}
+
+.optionIcon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.optionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.optionLabel {
+  color: var(--on-surface);
+  font-size: var(--text-sm, 13px);
+  font-weight: 500;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionActive .optionLabel {
+  color: var(--accent-text);
+}
+
+.optionDesc {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionMeta {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.metaTag {
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.optionActive .metaTag {
+  color: var(--on-surface-muted);
+}
+
+/* Current-section / current-theme dot. */
+.currentDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-text);
+  flex-shrink: 0;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.empty {
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--text-sm, 13px);
+}
+
+/* ---- Footer -------------------------------------------------------------- */
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 8px var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.footerHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footerKbd {
+  composes: kbd;
+  min-width: 16px;
+  height: 16px;
+  font-size: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .dialog {
+    animation: none;
+  }
+  .hint {
+    transition: none;
+  }
+}
+
+/* H-P1-3/H-P1-7: no keyboard on a coarse pointer: the shortcut chips mean nothing there. */
+@media (pointer: coarse) {
+  .kbd,
+  .searchHint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .overlay {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--background);
+  }
+}

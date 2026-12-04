@@ -1,0 +1,32 @@
+{
+  "notebook": "12-model-tuning-and-overfitting.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "deeper tree lowered train RMSE"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test-depth-2",
+      "value": 12.251896898736947
+    },
+    {
+      "metric": "rmse",
+      "split": "test-depth-12",
+      "value": 12.111525544223014
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "13-grid-search.ipynb",
+    "artifacts": []
+  }
+}

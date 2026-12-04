@@ -1,0 +1,39 @@
+{
+  "notebook": "22-bayesian-modeling.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "bayesian_ridge substitute fit; this is not a PyMC posterior"
+  ],
+  "claims_falsified": [
+    "pymc linear_reg skipped: ImportError: PyMC and ArviZ are required for Bayesian models. Install with: pip install pymc>=5.10.0 arviz>=0.16.0"
+  ],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test",
+      "value": 9.155831982932355
+    },
+    {
+      "metric": "mae",
+      "split": "test",
+      "value": 7.212702518722404
+    },
+    {
+      "metric": "r_squared",
+      "split": "test",
+      "value": 0.4759788554755444
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "23-hierarchical-reconciliation.ipynb",
+    "artifacts": []
+  }
+}

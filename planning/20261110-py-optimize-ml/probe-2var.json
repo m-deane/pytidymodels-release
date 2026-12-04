@@ -1,0 +1,332 @@
+{
+  "runs": [
+    {
+      "model": "boost_tree/xgboost",
+      "method": "differential_evolution+polish",
+      "n_evals": 208,
+      "predict_calls": 209,
+      "converged": true,
+      "solver_success": true,
+      "improvement": 2.9656333923339844,
+      "predicted": 13.011473655700684,
+      "baseline_predicted": 10.0458402633667,
+      "best_inputs": {
+        "x": 1.674087092137933,
+        "z": 1.805877809981277
+      },
+      "grid_max": 13.011473655700684,
+      "gap_to_grid": 0.0,
+      "polish": {
+        "L-BFGS-B": 3,
+        "Nelder-Mead": 40
+      },
+      "history_columns": [
+        "eval",
+        "feasible",
+        "violation",
+        "predicted",
+        "objective",
+        "x",
+        "z"
+      ],
+      "has_augment": false,
+      "feature_names": null,
+      "resolved_args": {
+        "trees": 40.0,
+        "tree_depth": 3.0
+      },
+      "n_warnings": 1
+    },
+    {
+      "model": "boost_tree/lightgbm",
+      "method": "differential_evolution+polish",
+      "n_evals": 224,
+      "predict_calls": 225,
+      "converged": true,
+      "solver_success": true,
+      "improvement": 2.873973269263331,
+      "predicted": 12.93238497409265,
+      "baseline_predicted": 10.05841170482932,
+      "best_inputs": {
+        "x": 1.7515296083466865,
+        "z": 1.805877809981277
+      },
+      "grid_max": 12.93238497409265,
+      "gap_to_grid": 0.0,
+      "polish": {
+        "L-BFGS-B": 3,
+        "Nelder-Mead": 40
+      },
+      "history_columns": [
+        "eval",
+        "feasible",
+        "violation",
+        "predicted",
+        "objective",
+        "x",
+        "z"
+      ],
+      "has_augment": false,
+      "feature_names": null,
+      "resolved_args": {
+        "trees": 40.0,
+        "tree_depth": 3.0
+      },
+      "n_warnings": 1
+    },
+    {
+      "model": "boost_tree/catboost",
+      "method": "differential_evolution+polish",
+      "n_evals": 240,
+      "predict_calls": 241,
+      "converged": false,
+      "solver_success": false,
+      "improvement": 2.9141457769007193,
+      "predicted": 12.927681691272,
+      "baseline_predicted": 10.01353591437128,
+      "best_inputs": {
+        "x": 1.9757180264922716,
+        "z": 1.69229608861236
+      },
+      "grid_max": 12.917052619631278,
+      "gap_to_grid": -0.010629071640721577,
+      "polish": {
+        "L-BFGS-B": 3,
+        "Nelder-Mead": 40
+      },
+      "history_columns": [
+        "eval",
+        "feasible",
+        "violation",
+        "predicted",
+        "objective",
+        "x",
+        "z"
+      ],
+      "has_augment": false,
+      "feature_names": null,
+      "resolved_args": {
+        "trees": 40.0,
+        "tree_depth": 3.0
+      },
+      "n_warnings": 1
+    },
+    {
+      "model": "rand_forest/sklearn",
+      "method": "differential_evolution+polish",
+      "n_evals": 240,
+      "predict_calls": 241,
+      "converged": false,
+      "solver_success": false,
+      "improvement": 2.8402055475789663,
+      "predicted": 12.881413750986463,
+      "baseline_predicted": 10.041208203407496,
+      "best_inputs": {
+        "x": 1.4593821234486808,
+        "z": 1.3822576167292104
+      },
+      "grid_max": 12.850439286383885,
+      "gap_to_grid": -0.030974464602577356,
+      "polish": {
+        "L-BFGS-B": 3,
+        "Nelder-Mead": 40
+      },
+      "history_columns": [
+        "eval",
+        "feasible",
+        "violation",
+        "predicted",
+        "objective",
+        "x",
+        "z"
+      ],
+      "has_augment": false,
+      "feature_names": null,
+      "resolved_args": {
+        "trees": 30.0
+      },
+      "n_warnings": 1
+    },
+    {
+      "model": "extra_trees/sklearn",
+      "method": "differential_evolution+polish",
+      "n_evals": 240,
+      "predict_calls": 241,
+      "converged": false,
+      "solver_success": false,
+      "improvement": 3.2262683740022258,
+      "predicted": 12.966065469783235,
+      "baseline_predicted": 9.73979709578101,
+      "best_inputs": {
+        "x": 1.5341983437681737,
+        "z": 1.8124354973765224
+      },
+      "grid_max": 12.928591528480688,
+      "gap_to_grid": -0.03747394130254733,
+      "polish": {
+        "L-BFGS-B": 3,
+        "Nelder-Mead": 40
+      },
+      "history_columns": [
+        "eval",
+        "feasible",
+        "violation",
+        "predicted",
+        "objective",
+        "x",
+        "z"
+      ],
+      "has_augment": false,
+      "feature_names": null,
+      "resolved_args": {
+        "trees": 30.0
+      },
+      "n_warnings": 1
+    },
+    {
+      "model": "decision_tree/sklearn",
+      "method": "differential_evolution+polish",
+      "n_evals": 144,
+      "predict_calls": 145,
+      "converged": true,
+      "solver_success": true,
+      "improvement": 2.57814957752192,
+      "predicted": 12.414277486864314,
+      "baseline_predicted": 9.836127909342395,
+      "best_inputs": {
+        "x": 1.2712610528424446,
+        "z": -0.8652958164991609
+      },
+      "grid_max": 12.414277486864314,
+      "gap_to_grid": 0.0,
+      "polish": {
+        "L-BFGS-B": 3,
+        "Nelder-Mead": 40
+      },
+      "history_columns": [
+        "eval",
+        "feasible",
+        "violation",
+        "predicted",
+        "objective",
+        "x",
+        "z"
+      ],
+      "has_augment": false,
+      "feature_names": null,
+      "resolved_args": {
+        "tree_depth": 4.0
+      },
+      "n_warnings": 1
+    },
+    {
+      "model": "bag_tree/sklearn",
+      "method": "differential_evolution+polish",
+      "n_evals": 176,
+      "predict_calls": 177,
+      "converged": true,
+      "solver_success": true,
+      "improvement": 2.505956613093913,
+      "predicted": 12.518246151282685,
+      "baseline_predicted": 10.012289538188773,
+      "best_inputs": {
+        "x": 1.9376815255792037,
+        "z": 1.5341781646351116
+      },
+      "grid_max": 12.518246151282685,
+      "gap_to_grid": 0.0,
+      "polish": {
+        "L-BFGS-B": 3,
+        "Nelder-Mead": 40
+      },
+      "history_columns": [
+        "eval",
+        "feasible",
+        "violation",
+        "predicted",
+        "objective",
+        "x",
+        "z"
+      ],
+      "has_augment": false,
+      "feature_names": null,
+      "resolved_args": {
+        "trees": 20.0,
+        "tree_depth": 4.0
+      },
+      "n_warnings": 1
+    },
+    {
+      "model": "gam/default",
+      "method": "differential_evolution+polish",
+      "n_evals": 249,
+      "predict_calls": 250,
+      "converged": false,
+      "solver_success": false,
+      "improvement": 3.27411541333648,
+      "predicted": 13.262443191036322,
+      "baseline_predicted": 9.988327777699842,
+      "best_inputs": {
+        "x": 1.5134107875703142,
+        "z": 2.0
+      },
+      "grid_max": 13.255009902088677,
+      "gap_to_grid": -0.007433288947645167,
+      "polish": {
+        "L-BFGS-B": 12,
+        "Nelder-Mead": 40
+      },
+      "history_columns": [
+        "eval",
+        "feasible",
+        "violation",
+        "predicted",
+        "objective",
+        "x",
+        "z"
+      ],
+      "has_augment": false,
+      "feature_names": null,
+      "resolved_args": {
+        "adjust_deg_free": 3.0
+      },
+      "n_warnings": 1
+    },
+    {
+      "model": "gam/df10",
+      "method": "differential_evolution+polish",
+      "n_evals": 249,
+      "predict_calls": 250,
+      "converged": false,
+      "solver_success": false,
+      "improvement": 3.2492771286971056,
+      "predicted": 13.249534146006543,
+      "baseline_predicted": 10.000257017309437,
+      "best_inputs": {
+        "x": 1.496929131893332,
+        "z": 2.0
+      },
+      "grid_max": 13.240033521770027,
+      "gap_to_grid": -0.009500624236515876,
+      "polish": {
+        "L-BFGS-B": 12,
+        "Nelder-Mead": 40
+      },
+      "history_columns": [
+        "eval",
+        "feasible",
+        "violation",
+        "predicted",
+        "objective",
+        "x",
+        "z"
+      ],
+      "has_augment": false,
+      "feature_names": null,
+      "resolved_args": {
+        "adjust_deg_free": 10.0
+      },
+      "n_warnings": 1
+    }
+  ]
+}

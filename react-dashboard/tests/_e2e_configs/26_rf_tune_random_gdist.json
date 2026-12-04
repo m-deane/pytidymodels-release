@@ -1,0 +1,85 @@
+{
+  "id": "26_rf_tune_random_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "03-forecasting-workflows-tune.ipynb",
+  "description": "Random forest with tune_random over (mtry, min_n) on GOE gasoil spread, vfold CV.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha",
+      "med_sweet_hck_margin",
+      "nwe_sweet_hck_margin",
+      "goe_total_eur_dem_all_m_kbd",
+      "goe_total_eur_sup_all_m_kbd",
+      "oecdeur_covid_stringency_index_avg"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet + nwe_naphtha + med_sweet_hck_margin + nwe_sweet_hck_margin + goe_total_eur_dem_all_m_kbd + goe_total_eur_sup_all_m_kbd + oecdeur_covid_stringency_index_avg",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "rf",
+      "model_type": "rand_forest",
+      "engine": "sklearn",
+      "params": {
+        "mtry": {
+          "type": "tune",
+          "range": [
+            2,
+            8
+          ]
+        },
+        "min_n": {
+          "type": "tune",
+          "range": [
+            2,
+            10
+          ]
+        },
+        "trees": 100
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "tune_random",
+    "size": 5
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed",
+    "cv_results": true
+  }
+}

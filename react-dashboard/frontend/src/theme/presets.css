@@ -1,0 +1,97 @@
+/*
+ * Dashboard presets (dark, light, bp).
+ *
+ * Imported after preview-orbital/theme/themes.css. A `[data-orbital-theme]`
+ * rule ties `[data-theme='light']` and is loaded later, so a light toggle
+ * left page and card surfaces on the dark orbital palette. `html[data-theme-preset]`
+ * is one element plus one attribute, which beats that single attribute selector.
+ *
+ * `bp` is a neutral placeholder derived from the light preset. The palette is
+ * pending confirmation. These rules are a token swap: replace this block to
+ * confirm a palette. Do not put logos or trademarks here.
+ */
+
+html[data-theme-preset='dark'] {
+  color-scheme: dark;
+  --background: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #334155;
+  --on-surface: #e2e8f0;
+  --on-surface-muted: #cbd5e1;
+  --muted: #b8c5d6;
+  --border: #334155;
+  --border-strong: #475569;
+  --primary: #10b981;
+  --on-primary: #0f172a;
+  --primary-hover: #34d399;
+  --accent-text: #34d399;
+  --header-bg: #047857;
+  --header-text: #ffffff;
+  --scene-bg-from: #0b1120;
+  --scene-bg-to: #0f172a;
+  --bench-bg-from: #0a0f1c;
+  --bench-bg-to: #0f172a;
+  --chart-text: #e2e8f0;
+  --chart-grid: #334155;
+  --chart-accent: #10b981;
+  --glass-header-bg: rgba(15, 23, 42, 0.62);
+  --glass-rail-bg: rgba(15, 23, 42, 0.86);
+  --glass-chrome-bg: var(--glass-header-bg);
+}
+
+html[data-theme-preset='light'] {
+  color-scheme: light;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --on-surface: #1e293b;
+  --on-surface-muted: #475569;
+  --muted: #546274;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --primary: #059669;
+  --on-primary: #0f172a;
+  --primary-hover: #10b981;
+  --accent-text: #047857;
+  --header-bg: #047857;
+  --header-text: #ffffff;
+  --scene-bg-from: #ecfdf5;
+  --scene-bg-to: #f8fafc;
+  --bench-bg-from: #eef6f2;
+  --bench-bg-to: #f8fafc;
+  --chart-text: #1e293b;
+  --chart-grid: #e2e8f0;
+  --chart-accent: #059669;
+  --glass-header-bg: rgba(255, 255, 255, 0.72);
+  --glass-rail-bg: rgba(255, 255, 255, 0.90);
+  --glass-chrome-bg: var(--glass-header-bg);
+}
+
+html[data-theme-preset='bp'] {
+  color-scheme: light;
+  /* Neutral placeholder derived from the light preset. Pending confirmation. */
+  --background: #f4f4f5;
+  --surface: #ffffff;
+  --surface-2: #e4e4e7;
+  --on-surface: #18181b;
+  --on-surface-muted: #3f3f46;
+  --muted: #52525b;
+  --border: #d4d4d8;
+  --border-strong: #a1a1aa;
+  --primary: #3f3f46;
+  --on-primary: #fafafa;
+  --primary-hover: #27272a;
+  --accent-text: #3f3f46;
+  --header-bg: #27272a;
+  --header-text: #fafafa;
+  --scene-bg-from: #f4f4f5;
+  --scene-bg-to: #f4f4f5;
+  --bench-bg-from: #e4e4e7;
+  --bench-bg-to: #f4f4f5;
+  --chart-text: #18181b;
+  --chart-grid: #d4d4d8;
+  --chart-accent: #3f3f46;
+  --glass-header-bg: rgba(255, 255, 255, 0.78);
+  --glass-rail-bg: rgba(255, 255, 255, 0.92);
+  --glass-chrome-bg: var(--glass-header-bg);
+}

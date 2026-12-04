@@ -1,0 +1,12 @@
+API Reference has no page for py_core
+API Reference has no page for py_optimize
+API Reference has no page for py_skills_ai
+sphinx/api/tidysignals.md does not name py_signals
+sphinx/api/tidysignals.md does not document signals_from_workflow
+sphinx/api/mcp.md does not document tidy_model
+sphinx/api/mcp.md does not document glance_model
+sphinx/api/mcp.md does not document augment_model
+sphinx/api/mcp.md does not document multi_predict_model
+sphinx/api/mcp.md does not document forecast_table_model
+API Reference: 21 site copies missing or different: sphinx/api/backtest.md, sphinx/api/bayes.md, sphinx/api/causal.md, sphinx/api/hardhat.md, sphinx/api/interpret.md, sphinx/api/mcp.md, sphinx/api/mlflow.md, sphinx/api/parsnip.md (+13 more)
+FAIL 11

@@ -1,0 +1,56 @@
+{
+  "notebook": "36-the-model-catalog-in-depth.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "constructed 76 factories"
+  ],
+  "claims_falsified": [
+    "tidy: tidy() missing 1 required positional argument: 'fit'",
+    "multi_predict: multi_predict() missing 2 required positional arguments: 'fit' and 'new_data'",
+    "glance: glance() missing 1 required positional argument: 'fit'",
+    "augment: augment() missing 1 required positional argument: 'fit'",
+    "seasonal_reg: At least seasonal_period_1 must be specified",
+    "recursive_reg: recursive_reg() missing 1 required positional argument: 'base_model'",
+    "hybrid_model: Both model1 and model2 are required",
+    "rule_fit_penalty_path: rule_fit_penalty_path() missing 1 required positional argument: 'fit'",
+    "rule_fit_multi_predict: rule_fit_multi_predict() missing 2 required positional arguments: 'fit' and 'new_data'",
+    "add_conformal_intervals: add_conformal_intervals() missing 2 required positional arguments: 'outputs_df' and 'conformal_preds'",
+    "save_result_bundle: save_result_bundle() missing 4 required positional arguments: 'outputs', 'coefficients', 'stats', and 'path'",
+    "load_result_bundle: load_result_bundle() missing 1 required positional argument: 'path'",
+    "influence_outliers: influence_outliers() missing 1 required positional argument: 'fit_or_outputs'"
+  ],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test-null_model",
+      "value": 13.499312087783288
+    },
+    {
+      "metric": "rmse",
+      "split": "test-linear_reg",
+      "value": 9.226144120947655
+    },
+    {
+      "metric": "rmse",
+      "split": "test-decision_tree",
+      "value": 11.947008643541972
+    },
+    {
+      "metric": "rmse",
+      "split": "test-bayesian_ridge",
+      "value": 9.392293796062475
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "37-submodule-deep-dives.ipynb",
+    "artifacts": []
+  }
+}

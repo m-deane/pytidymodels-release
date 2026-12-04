@@ -1,0 +1,64 @@
+{
+  "id": "53_lm_global_groupvfold_cv_gas",
+  "dataset": "european_gas_demand_weather_data.csv",
+  "notebook_ref": "04-forecasting-workflowsets-tune-cv-grouped.ipynb",
+  "description": "linear_reg GLOBAL fit across countries on European gas demand with group_vfold_cv (the I10 path) producing authentic per-fold CV metrics. Each CV fold holds out whole countries (group-aware), so the per-fold rmse/mae/r_squared are genuine out-of-group estimates -- the harness asserts split=='cv' metric rows exist (not merely rank_results diagnostics). No conformal; the focus is CV authenticity on the group_vfold path.",
+  "column_roles": {
+    "target": "gas_demand",
+    "date": "date",
+    "predictors": [
+      "temperature",
+      "wind_speed"
+    ],
+    "group": "country"
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "gas_demand ~ temperature + wind_speed",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "lm",
+      "model_type": "linear_reg",
+      "engine": "sklearn",
+      "params": {}
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "global",
+    "per_group_prep": false
+  },
+  "tuning": {
+    "method": "fit_resamples"
+  },
+  "cv": {
+    "type": "group_vfold_cv",
+    "v": 4,
+    "include_cv_metrics": true
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed",
+    "cv_results": true,
+    "grouped": true
+  }
+}

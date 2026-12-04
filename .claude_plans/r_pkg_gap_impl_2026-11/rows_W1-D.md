@@ -1,0 +1,5 @@
+| gap7a scores_ table on supervised filters | IMPLEMENTED | tests/test_recipes/test_filter_supervised_scores.py::TestScoreTable (4) | probe: only private `_scores` dict existed | py_recipes/steps/filter_supervised.py |
+| gap7b top_n/top_p + threshold (combine="and" intersection / "or" union) | IMPLEMENTED | ::TestCountPlusCutoff (8) | probe: `top_n=2, threshold=1.0` -> "Can only specify one of" | py_recipes/steps/filter_supervised.py |
+| gap7c tune() on top_n/top_p | IMPLEMENTED | ::TestTuneSupport (4: tune_grid over recipe_0_top_n, tune_random discovers recipe_0_top_p) | probe: top_p=tune() -> TypeError in __post_init__; top_p had no recipe range | filter_supervised.py, py_tune/tune.py (_RECIPE_PARAM_RANGES top_p) |
+| side: RF filter docstring (impurity not permutation) | IMPLEMENTED (docstring) | n/a | code uses rf.feature_importances_ | filter_supervised.py |
+| side: default selector scored date cols; chisq/anova gave non-applicable/NaN/failed tests score=inf (ranked first) | IMPLEMENTED | ::TestDefaultSelector (2), ::TestChisqNonApplicable (1) | probe: scored ['date','grp',...] with f_regression warning | filter_supervised.py |

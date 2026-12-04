@@ -1,0 +1,91 @@
+{
+  "id": "18_linear_reg_fourier_date_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "33-recipe-steps-timeseries.ipynb",
+  "description": "linear_reg with step_date + step_fourier seasonal features on GOE gasoil spread, recipe path, time_series_cv.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "seasonal",
+      "formula": "target_gasoil_spread_m2m3 ~ .",
+      "steps": [
+        {
+          "type": "step_date",
+          "params": {
+            "features": [
+              "month",
+              "quarter"
+            ]
+          },
+          "columns": {}
+        },
+        {
+          "type": "step_fourier",
+          "params": {
+            "period": 12,
+            "K": 2
+          },
+          "columns": {}
+        },
+        {
+          "type": "step_normalize",
+          "params": {},
+          "columns": {
+            "selector": "all_numeric_predictors"
+          }
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "lm",
+      "model_type": "linear_reg",
+      "engine": "sklearn",
+      "params": {}
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "fit_resamples"
+  },
+  "cv": {
+    "type": "time_series_cv",
+    "initial": 48,
+    "assess": 6,
+    "include_cv_metrics": true
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false,
+    "strict_recipe_steps": true
+  },
+  "_expect": {
+    "status": "completed",
+    "cv_results": true
+  }
+}

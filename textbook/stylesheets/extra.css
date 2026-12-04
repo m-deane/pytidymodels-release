@@ -1,0 +1,45 @@
+/* Callout box styling for blockquotes with bold leads */
+blockquote {
+  border-left: 4px solid var(--md-primary-fg-color);
+  padding: 0.8rem 1rem;
+  margin: 1.5rem 0;
+  background-color: var(--md-code-bg-color);
+  border-radius: 0 4px 4px 0;
+}
+
+/* Style the bold text in callouts */
+blockquote > p:first-child > strong:first-child {
+  display: inline-block;
+  margin-bottom: 0.2rem;
+  color: var(--md-primary-fg-color);
+}
+
+/* Chapter navigation improvements */
+.md-content h1 {
+  margin-bottom: 0.5rem;
+}
+
+.md-content h2 {
+  margin-top: 2.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+/* Code block improvements */
+.highlight code {
+  font-size: 0.82rem;
+}
+
+/* Tables */
+.md-typeset table:not([class]) {
+  font-size: 0.8rem;
+}
+
+/* Notebook links in TOC tables */
+.md-typeset table a {
+  text-decoration: none;
+}
+
+.md-typeset table a:hover {
+  text-decoration: underline;
+}

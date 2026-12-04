@@ -1,0 +1,33 @@
+{
+  "notebook": "45-quantile-vs-conformal.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "quantile coverage 0.738",
+    "conformal coverage 0.950 at nominal 0.90"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "interval_coverage",
+      "split": "test-quantile-90",
+      "value": 0.7375
+    },
+    {
+      "metric": "interval_coverage",
+      "split": "test-conformal-90",
+      "value": 0.95
+    }
+  ],
+  "interval": {
+    "method": "conformal-vs-quantile",
+    "alpha": 0.1,
+    "coverage": 0.95
+  },
+  "handoff": {
+    "next_notebook": "46-classification-workflows.ipynb",
+    "artifacts": []
+  }
+}

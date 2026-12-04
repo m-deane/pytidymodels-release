@@ -1,0 +1,1 @@
+{"outputs": [], "coefficients": [], "stats": [], "cv_results": [], "model_stats": [], "metadata": {"n_workflows": 1, "n_models": 1, "n_recipes": 1, "tuning_method": "tune_grid", "cv_type": "vfold_cv"}}

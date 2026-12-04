@@ -1,0 +1,786 @@
+/* === Font Loading === */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+/* === Marp Theme Registration === */
+/* @theme course */
+
+@import 'default';
+
+/* ════════════════════════════════════════════════════════════════════════════
+   CSS Custom Properties
+   ════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Backgrounds */
+  --bg-primary: #ffffff;
+  --bg-section-mint: #e8f5e9;
+  --bg-section-amber: #fff8e1;
+  --bg-section-blue: #e3f2fd;
+  --bg-section-lavender: #f3e5f5;
+  --bg-section-rose: #fce4ec;
+  --bg-code: #1e1e2e;
+  --bg-sidebar: #1a1a2e;
+
+  /* Accents */
+  --accent-green: #4caf50;
+  --accent-orange: #ff9800;
+  --accent-blue: #1976D2;
+  --accent-red: #ef5350;
+  --accent-purple: #7c4dff;
+
+  /* Text */
+  --text-primary: #2C3E50;
+  --text-heading: #2C3E50;
+  --text-muted: #757575;
+  --text-on-dark: #f5f5f5;
+
+  /* Borders & Shadows (sleek Style A — finalized 2026-09-17) */
+  --border-light: #D0D5DD;
+  --shadow: rgba(0, 0, 0, 0.06);
+
+  /* Font Stacks */
+  --font-heading: Georgia, 'Playfair Display', serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Base Section Styling
+   ════════════════════════════════════════════════════════════════════════════ */
+
+section {
+  font-family: var(--font-body);
+  font-size: 26px;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  padding: 40px 60px;
+  line-height: 1.6;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Headings — Editorial Serif
+   ════════════════════════════════════════════════════════════════════════════ */
+
+h1 {
+  font-family: var(--font-heading);
+  color: var(--text-heading);
+  font-size: 2.2em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.5em;
+  border-bottom: none;
+}
+
+h2 {
+  font-family: var(--font-heading);
+  color: var(--text-heading);
+  font-size: 1.6em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 0.4em;
+  margin-bottom: 0.4em;
+  padding-bottom: 0.3em;
+  position: relative;
+}
+
+h2::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 60px;
+  height: 3px;
+  background: var(--accent-orange);
+  border-radius: 2px;
+}
+
+h3 {
+  font-family: var(--font-heading);
+  color: var(--text-primary);
+  font-size: 1.2em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Lead / Title Slides
+   ════════════════════════════════════════════════════════════════════════════ */
+
+section.lead {
+  background: linear-gradient(135deg, var(--bg-sidebar) 0%, #16213e 100%);
+  color: #ffffff;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+/* Subtle radial overlay for depth */
+section.lead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+section.lead h1 {
+  font-family: var(--font-heading);
+  font-size: 2.4em;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.2em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  border-bottom: none;
+}
+
+section.lead h1::after {
+  display: none;
+}
+
+section.lead h2 {
+  font-family: var(--font-body);
+  font-size: 1.1em;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 0;
+  padding-bottom: 0;
+}
+
+section.lead h2::after {
+  display: none;
+}
+
+section.lead strong {
+  color: var(--accent-orange);
+}
+
+section.lead blockquote {
+  border-left-color: var(--accent-orange);
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Module Break Slides
+   ════════════════════════════════════════════════════════════════════════════ */
+
+section.module-break {
+  background: var(--bg-section-mint);
+  border-top: 4px solid var(--accent-green);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+section.module-break h2 {
+  font-family: var(--font-heading);
+  color: var(--text-heading);
+  font-size: 1.8em;
+}
+
+section.module-break h2::after {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Comparison Slide Class
+   ════════════════════════════════════════════════════════════════════════════ */
+
+section.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-content: start;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Code Window Component
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.code-window {
+  background: var(--bg-code);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  position: relative;
+  margin: 0.8em 0;
+}
+
+.code-header {
+  background: #2d2d44;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.code-header .dots {
+  display: flex;
+  gap: 6px;
+}
+
+.code-header .dot-red,
+.code-header .dot-yellow,
+.code-header .dot-green {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.code-header .dot-red {
+  background: #ff5f57;
+}
+
+.code-header .dot-yellow {
+  background: #ffbd2e;
+}
+
+.code-header .dot-green {
+  background: #28ca41;
+}
+
+.code-header .filename {
+  color: #a0a0b0;
+  font-family: var(--font-code);
+  font-size: 0.8em;
+}
+
+.code-window pre {
+  margin: 0;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
+/* ── Code Annotations ── */
+
+.code-annotation {
+  position: absolute;
+  background: #ffffff;
+  color: var(--text-heading);
+  font-family: var(--font-body);
+  font-size: 0.75em;
+  font-weight: 500;
+  padding: 0.3em 0.8em;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px var(--shadow);
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.code-annotation.right {
+  right: -10px;
+  transform: translateX(100%);
+}
+
+.code-annotation.right::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-right: 6px solid #ffffff;
+}
+
+.code-annotation.left {
+  left: -10px;
+  transform: translateX(-100%);
+}
+
+.code-annotation.left::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 6px solid #ffffff;
+}
+
+.code-annotation.top {
+  top: -10px;
+  transform: translateY(-100%);
+  left: 50%;
+}
+
+.code-annotation.top::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid #ffffff;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Process Flow Component
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.flow-step {
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  font-weight: 600;
+  text-align: center;
+  min-width: 140px;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.flow-step.mint {
+  background: var(--bg-section-mint);
+  border: 2px solid var(--accent-green);
+}
+
+.flow-step.amber {
+  background: var(--bg-section-amber);
+  border: 2px solid var(--accent-orange);
+}
+
+.flow-step.blue {
+  background: var(--bg-section-blue);
+  border: 2px solid var(--accent-blue);
+}
+
+.flow-step.lavender {
+  background: var(--bg-section-lavender);
+  border: 2px solid var(--accent-purple);
+}
+
+.flow-arrow {
+  font-size: 1.5em;
+  color: var(--text-muted);
+  padding: 0 0.5rem;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Callout Boxes
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.callout-insight,
+.callout-warning,
+.callout-key,
+.callout-danger,
+.callout-info {
+  padding: 1.2rem 1.5rem;
+  border-radius: 8px;
+  margin: 1rem 0;
+  border-left: 4px solid;
+  font-size: 0.95em;
+  line-height: 1.6;
+}
+
+.callout-insight {
+  background: var(--bg-section-lavender);
+  border-color: var(--accent-purple);
+}
+
+.callout-warning {
+  background: var(--bg-section-amber);
+  border-color: var(--accent-orange);
+}
+
+.callout-key {
+  background: var(--bg-section-mint);
+  border-color: var(--accent-green);
+}
+
+.callout-danger {
+  background: var(--bg-section-rose);
+  border-color: var(--accent-red);
+}
+
+.callout-info {
+  background: var(--bg-section-blue);
+  border-color: var(--accent-blue);
+}
+
+.callout-insight + .callout-warning,
+.callout-warning + .callout-key,
+.callout-key + .callout-danger,
+.callout-danger + .callout-info {
+  margin-top: 1.15rem;
+}
+
+@media (max-width: 430px) {
+  h2 {
+    margin-bottom: 1.15rem;
+  }
+
+  .callout-insight,
+  .callout-warning,
+  .callout-key,
+  .callout-danger,
+  .callout-info {
+    margin: 1.35rem 0;
+    padding: 1rem 1.1rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Comparison Cards
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.compare-card {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.compare-card .header {
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.9em;
+}
+
+.compare-card .header.before {
+  background: var(--accent-red);
+}
+
+.compare-card .header.after {
+  background: var(--accent-green);
+}
+
+.compare-card .body {
+  padding: 1rem;
+  background: #ffffff;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Table Styling
+   ════════════════════════════════════════════════════════════════════════════ */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8em 0;
+  font-size: 0.9em;
+  font-family: var(--font-body);
+}
+
+thead th {
+  background: var(--bg-sidebar);
+  color: #ffffff;
+  padding: 0.7em 1em;
+  text-align: left;
+  font-weight: 600;
+  border: none;
+}
+
+thead th:first-child {
+  border-radius: 0;
+}
+
+thead th:last-child {
+  border-radius: 0;
+}
+
+tbody td {
+  padding: 0.6em 1em;
+  border-bottom: 1px solid var(--border-light);
+}
+
+tbody tr:nth-child(even) {
+  background: #fafafa;
+}
+
+tbody tr:nth-child(odd) {
+  background: #ffffff;
+}
+
+tbody tr:hover {
+  background: var(--bg-section-blue);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Code Blocks
+   ════════════════════════════════════════════════════════════════════════════ */
+
+pre {
+  background: var(--bg-code);
+  border-radius: 12px;
+  padding: 1.2em;
+  margin: 0.8em 0;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+pre code {
+  color: var(--text-on-dark);
+  font-family: var(--font-code);
+  font-size: 0.85em;
+  line-height: 1.5;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Inline code */
+code {
+  background: #f0f0f5;
+  color: var(--text-heading);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-family: var(--font-code);
+  font-size: 0.85em;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Blockquotes
+   ════════════════════════════════════════════════════════════════════════════ */
+
+blockquote {
+  border-left: 4px solid var(--accent-orange);
+  background: var(--bg-section-amber);
+  padding: 1em 1.4em;
+  margin: 0.8em 0;
+  border-radius: 0 8px 8px 0;
+  font-style: normal;
+  color: var(--text-primary);
+}
+
+blockquote strong {
+  color: var(--accent-orange);
+}
+
+blockquote p {
+  margin: 0.3em 0;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Links
+   ════════════════════════════════════════════════════════════════════════════ */
+
+a {
+  color: var(--accent-blue);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Images
+   ════════════════════════════════════════════════════════════════════════════ */
+
+img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Lists
+   ════════════════════════════════════════════════════════════════════════════ */
+
+ul, ol {
+  margin: 0.4em 0;
+}
+
+li {
+  margin: 0.25em 0;
+}
+
+li strong {
+  color: var(--text-heading);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Emphasis and Strong
+   ════════════════════════════════════════════════════════════════════════════ */
+
+strong {
+  color: var(--text-heading);
+}
+
+em {
+  color: var(--text-muted);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Horizontal Rules
+   ════════════════════════════════════════════════════════════════════════════ */
+
+hr {
+  border: none;
+  border-top: 2px solid var(--border-light);
+  margin: 1.2em 0;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Math (MathJax)
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.MathJax {
+  font-size: 1em;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Mermaid Diagrams
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.mermaid {
+  text-align: center;
+  margin: 0.8em auto;
+  display: flex;
+  justify-content: center;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Footer / Pagination
+   ════════════════════════════════════════════════════════════════════════════ */
+
+section::after {
+  font-size: 0.65em;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Captions
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.caption {
+  font-size: 0.85em;
+  font-style: italic;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 0.4em;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Metadata Badges
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.badge {
+  display: inline-block;
+  font-size: 0.75em;
+  font-weight: 500;
+  padding: 0.2em 0.6em;
+  border-radius: 12px;
+  font-family: var(--font-body);
+}
+
+.badge.mint {
+  background: var(--bg-section-mint);
+  color: #1b5e20;
+}
+
+.badge.amber {
+  background: var(--bg-section-amber);
+  color: #e65100;
+}
+
+.badge.blue {
+  background: var(--bg-section-blue);
+  color: #0d47a1;
+}
+
+.badge.lavender {
+  background: var(--bg-section-lavender);
+  color: #4a148c;
+}
+
+.badge.rose {
+  background: var(--bg-section-rose);
+  color: #b71c1c;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Flow Step — Rose Variant
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.flow-step.rose {
+  background: var(--bg-section-rose);
+  border: 2px solid var(--accent-red);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Link Preview Card
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.link-card {
+  display: block;
+  background: #ffffff;
+  border-radius: 10px;
+  border-left: 4px solid var(--accent-blue);
+  padding: 1rem 1.2rem;
+  margin: 0.8em 0;
+  box-shadow: 0 2px 8px var(--shadow);
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+
+.link-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  text-decoration: none;
+}
+
+.link-card .link-card-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1em;
+  color: var(--text-heading);
+  margin-bottom: 0.3em;
+}
+
+.link-card .link-card-description {
+  font-size: 0.85em;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.link-card::after {
+  content: '\2192';
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2em;
+  color: var(--accent-blue);
+  transition: transform 0.2s;
+}
+
+.link-card:hover::after {
+  transform: translateY(-50%) translateX(4px);
+}

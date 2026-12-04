@@ -1,0 +1,42 @@
+{
+  "notebook": "04-the-gdist-panel.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "no missing values in the raw panel",
+    "winter_indicator is binary"
+  ],
+  "claims_falsified": [],
+  "selected_features": [
+    "diesel_crack",
+    "brent",
+    "crude_inventory_days",
+    "refinery_utilization",
+    "seasonal_factor",
+    "winter_indicator",
+    "product_inventory_days",
+    "demand_index",
+    "supply_index"
+  ],
+  "true_positive_parents": [
+    "diesel_crack",
+    "brent",
+    "crude_inventory_days",
+    "refinery_utilization",
+    "seasonal_factor",
+    "winter_indicator",
+    "product_inventory_days",
+    "demand_index",
+    "supply_index"
+  ],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "05-spending-our-data.ipynb",
+    "artifacts": []
+  }
+}

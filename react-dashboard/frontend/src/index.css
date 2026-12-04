@@ -1,0 +1,1799 @@
+@import "tailwindcss";
+/* iPad 12.9 coarse hits, labeled rail, orientation helpers. See the 768/1024 note below. */
+@import "./theme/ipad.css";
+@plugin "@tailwindcss/typography";
+
+/* ============================================
+   THEME SYSTEM - Emerald Dark / Light
+   Matching py-tidymodels Plotly Dash theme
+   ============================================ */
+
+/* --------------------------------------------------------------------------
+   CANONICAL DESIGN-SYSTEM TOKENS (roadmap section 2 — single source of truth)
+
+   Mechanism: KEEP CSS custom properties on <html data-theme>; the role
+   vocabulary is shadcn-style semantic (every surface + every accent carries
+   an explicit foreground). The legacy bg / text / accent / border / error
+   names ALIAS the new roles so existing consumers keep working during
+   migration. New code consumes the canonical roles only.
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* ---- Surfaces (dark, default) ---- */
+  --background: #0f172a;      /* slate-900 — page; foreground on it 12.0 ✓ */
+  --surface: #1e293b;         /* slate-800 — card/panel; on-surface 11.9 ✓ */
+  --surface-2: #334155;       /* slate-700 — raised/inset; on-surface 7.0 ✓ */
+
+  /* ---- Text roles ---- */
+  --on-surface: #e2e8f0;      /* slate-200 — primary text; AA all surfaces ✓ */
+  --on-surface-muted: #cbd5e1;/* slate-300 — secondary text; 12.0 on page ✓ */
+  --muted: #b8c5d6;           /* tertiary text; 5.9:1 on surface-2 #334155 (was 4.04) */
+  --text-faint: #64748b;      /* slate-500 — DECORATIVE ONLY, never AA text */
+
+  /* ---- Borders ---- */
+  --border: #334155;          /* slate-700 — UI 3:1 ✓ */
+  --border-strong: #475569;   /* slate-600 — focus/emphasis */
+
+  /* ---- Accent: emerald split into FILL vs TEXT ---- */
+  --primary: #10b981;         /* emerald-500 — action FILL (pair --on-primary) */
+  --on-primary: #0f172a;      /* slate-900 ON emerald-500 = 7.04:1 ✓ (NOT white) */
+  --primary-hover: #34d399;   /* emerald-400 — hover fill */
+  --accent-text: #34d399;     /* emerald-400 — emerald as TEXT/icon; 9.29 on page ✓ */
+
+  /* ---- Focus ring ---- */
+  --ring: #34d399;            /* emerald-400 — focus ring on neutral surfaces */
+  --ring-on-accent: #ffffff;  /* white ring inside any emerald fill (header etc.) */
+
+  /* ---- Header ---- */
+  --header-bg: #047857;       /* emerald-700 — white on it = 5.48:1 ✓ (was 3.77 FAIL) */
+  --header-text: #ffffff;
+
+  /* ---- Status roles (theme-aware) + foregrounds ---- */
+  --destructive: #f87171;     /* red-400 — lighter red so it reads as text on dark */
+  --on-destructive: #ffffff;
+  --success: #4ade80;         /* green-400 — re-hued OFF the emerald accent */
+  --on-success: #0f172a;
+  --warning: #fbbf24;         /* amber-400 */
+  --on-warning: #0f172a;
+  --info: #60a5fa;            /* blue-400 */
+  --on-info: #0f172a;
+
+  /* ---- Chart status roles (replace raw #10b981/#f59e0b/#ef4444) ---- */
+  --status-pass: var(--success);
+  --status-warn: var(--warning);
+  --status-fail: var(--destructive);
+
+  /* ---- Series palette (Okabe-Ito, colour-blind-safe) ---- */
+  --series-1: #0072b2;  /* blue */
+  --series-2: #e69f00;  /* orange */
+  --series-3: #009e73;  /* bluish green */
+  --series-4: #cc79a7;  /* reddish purple */
+  --series-5: #56b4e9;  /* sky blue */
+  --series-6: #d55e00;  /* vermillion */
+  --series-7: #f0e442;  /* yellow */
+  --series-8: #999999;  /* grey */
+
+  /* ===========================================================
+     LEGACY ALIASES — map old names onto the canonical roles.
+     Do not author new code against these; they exist so the
+     ~hundreds of existing consumers keep rendering during migration.
+     =========================================================== */
+  --bg-primary: var(--background);
+  --bg-secondary: var(--surface);
+  --bg-tertiary: var(--surface-2);
+  --bg-hover: var(--state-hover);          /* now a state-layer overlay, not a ramp colour */
+  --text-primary: var(--on-surface);
+  --text-secondary: var(--on-surface-muted);
+  --text-muted: var(--muted);
+  --border-primary: var(--border);
+  --border-secondary: var(--border-strong);
+  --accent-primary: var(--primary);
+  --accent-secondary: #059669;             /* emerald-600 — legacy secondary accent */
+  --accent-hover: var(--primary-hover);
+  --accent-muted: #065f46;                 /* emerald-800 — legacy muted accent fill */
+  --error: var(--destructive);
+
+  /* Chart colors (legacy categorical ramp — superseded by --series-1..8) */
+  --chart-primary: #10b981;
+  --chart-secondary: #f59e0b;
+  --chart-tertiary: #3b82f6;
+  --chart-quaternary: #ef4444;
+  --chart-quinary: #8b5cf6;
+
+  /* ---- Elevation: 4-level role scale (e1..e4) ---- */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);                                          /* e1 resting */
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);    /* e2 raised */
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.2);  /* e3 overlay */
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.45);                                         /* e4 popover/toast */
+  --elevation-1: var(--shadow-sm);
+  --elevation-2: var(--shadow-md);
+  --elevation-3: var(--shadow-lg);
+  --elevation-4: var(--shadow-xl);
+
+  /* ---- State layer (hover/press as an overlay, not a discrete colour) ---- */
+  --state-overlay: rgba(255, 255, 255, 0.06);   /* dark theme: light overlay */
+  --state-overlay-strong: rgba(255, 255, 255, 0.10);
+  --state-hover: var(--surface-2);              /* resolved hover background for legacy --bg-hover */
+
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  /* ---- Surfaces ---- */
+  --background: #f8fafc;      /* slate-50 */
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;       /* slate-100 */
+
+  /* ---- Text roles ---- */
+  --on-surface: #1e293b;      /* slate-800 */
+  --on-surface-muted: #475569;/* slate-600; 7.6 on page ✓ */
+  --muted: #546274;           /* tertiary text; 5.7:1 on surface-2 #f1f5f9 (was 4.34) */
+  --text-faint: #94a3b8;      /* slate-400 — decorative only */
+
+  /* ---- Borders ---- */
+  --border: #e2e8f0;          /* slate-200 */
+  --border-strong: #cbd5e1;   /* slate-300 */
+
+  /* ---- Accent ---- */
+  --primary: #059669;         /* emerald-600 — fill */
+  --on-primary: #0f172a;      /* slate-900 on it (and on emerald-500 elsewhere) ✓ */
+  --primary-hover: #10b981;   /* emerald-500 */
+  --accent-text: #047857;     /* emerald-700 — emerald as TEXT; 5.48 on white ✓ */
+
+  /* ---- Focus ring ---- */
+  --ring: #059669;            /* emerald-600 */
+  --ring-on-accent: #ffffff;
+
+  /* ---- Header ---- */
+  --header-bg: #047857;       /* emerald-700 — white = 5.48:1 ✓ */
+  --header-text: #ffffff;
+
+  /* ---- Status roles (theme-aware, darkened for AA on white) ---- */
+  --destructive: #dc2626;     /* red-600 */
+  --on-destructive: #ffffff;
+  --success: #16a34a;         /* green-600 — distinct from emerald primary */
+  --on-success: #ffffff;
+  --warning: #b45309;         /* amber-800 — darkened for AA on white */
+  --on-warning: #ffffff;
+  --info: #2563eb;            /* blue-600 */
+  --on-info: #ffffff;
+
+  /* ---- Chart status roles ---- */
+  --status-pass: var(--success);
+  --status-warn: var(--warning);
+  --status-fail: var(--destructive);
+
+  /* ---- Series palette (same Okabe-Ito set, theme-stable) ---- */
+  --series-1: #0072b2;
+  --series-2: #e69f00;
+  --series-3: #009e73;
+  --series-4: #cc79a7;
+  --series-5: #56b4e9;
+  --series-6: #d55e00;
+  --series-7: #b8a700;  /* yellow darkened for AA on white */
+  --series-8: #777777;  /* grey darkened for AA on white */
+
+  /* ---- Legacy aliases ---- */
+  --bg-primary: var(--background);
+  --bg-secondary: var(--surface);
+  --bg-tertiary: var(--surface-2);
+  --bg-hover: var(--state-hover);
+  --text-primary: var(--on-surface);
+  --text-secondary: var(--on-surface-muted);
+  --text-muted: var(--muted);
+  --border-primary: var(--border);
+  --border-secondary: var(--border-strong);
+  --accent-primary: var(--primary);
+  --accent-secondary: #047857;             /* emerald-700 */
+  --accent-hover: var(--primary-hover);
+  --accent-muted: #d1fae5;                 /* emerald-100 */
+  --error: var(--destructive);
+
+  /* ---- Elevation (theme-aware opacity) ---- */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.18);
+  --elevation-1: var(--shadow-sm);
+  --elevation-2: var(--shadow-md);
+  --elevation-3: var(--shadow-lg);
+  --elevation-4: var(--shadow-xl);
+
+  /* ---- State layer ---- */
+  --state-overlay: rgba(15, 23, 42, 0.05);      /* light theme: dark overlay */
+  --state-overlay-strong: rgba(15, 23, 42, 0.08);
+  --state-hover: var(--surface-2);
+
+  color-scheme: light;
+}
+
+/* --------------------------------------------------------------------------
+   THEME-INDEPENDENT SCALE TOKENS (roadmap §2.2–2.7)
+   Spacing, radius, type, z-index, icon, motion — declared once on :root.
+   -------------------------------------------------------------------------- */
+/*
+ * Text-safe status tokens. A status token used directly as text fails 4.5:1
+ * in the light themes (success green is about 3.3:1 on white), so text reads
+ * these: the theme's status colour mixed with its body text colour. One rule
+ * for every theme; the selector list repeats it on each element that sets
+ * theme tokens (classic themes, presets, hub palettes) so the mix is worked
+ * out from that element's own colours. Fills, borders, icons and charts keep
+ * the plain status tokens. Checked in utils/__tests__/statusTextTokens.test.ts.
+ */
+:root,
+[data-theme],
+[data-theme-preset],
+[data-orbital-theme] {
+  --success-text: color-mix(in srgb, var(--success) 40%, var(--on-surface));
+  --warning-text: color-mix(in srgb, var(--warning) 40%, var(--on-surface));
+  --destructive-text: color-mix(in srgb, var(--destructive) 40%, var(--on-surface));
+  --info-text: color-mix(in srgb, var(--info) 40%, var(--on-surface));
+  --error-text: var(--destructive-text);
+}
+
+:root {
+  /* ---- Z-index scale (replaces every z-50 / z-[9999] / z-[60]) ---- */
+  --z-base: 0;
+  --z-dropdown: 20;
+  --z-sticky: 30;
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-toast: 60;   /* ABOVE modal (50) — a toast fired while a modal is open wins */
+  --z-tooltip: 70;
+
+  /* ---- Spacing scale (4 / 8 px base) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ---- Radius scale ---- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-pill: 9999px;
+
+  /* ---- Type scale (16px default root; follows the user) ---- */
+  --text-2xl: 1.5rem;     /* 24px — page/section title */
+  --text-xl: 1.25rem;     /* 20px — card title */
+  --text-lg: 1.125rem;    /* 18px — modal title */
+  --text-base: 1rem;      /* 16px — body */
+  --text-sm: 0.875rem;    /* 14px — labels */
+  --text-xs: 0.75rem;     /* 12px — captions, table meta */
+  --leading-tight: 1.2;
+  --leading-snug: 1.3;
+  --leading-normal: 1.5;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  --track-display: -0.022em;
+  --track-title: -0.015em;
+  --track-body: 0;
+  --track-caption: 0.01em;
+  --track-eyebrow: 0.06em;
+  --leading-display: 1.05;
+  --leading-title: 1.12;
+  --text-display: clamp(1.75rem, 1.35rem + 1.1vw, 2.125rem);
+  --radius-control: 10px;
+  --radius-sheet: 20px;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Fira Code', monospace;
+  --num: tabular-nums;    /* apply via .num / font-variant-numeric on metric cells */
+
+  /* ---- Icon sizes + stroke ---- */
+  --icon-sm: 16px;   /* w-4 — inline/button */
+  --icon-md: 20px;   /* w-5 — nav/header */
+  --icon-lg: 24px;
+  --icon-stroke: 1.75;
+
+  /* ---- Motion tokens ---- */
+  --motion-fast: 120ms;   /* hover/focus state layers */
+  --motion-base: 200ms;   /* tab/section transitions, button */
+  --motion-slow: 300ms;   /* drawer/modal enter, progress bar */
+  --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);   /* enter / press */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);       /* exit */
+}
+
+/* Tabular-numerals helper — mandatory on every metric/RMSE/MAE/% cell so
+   numeric columns align. Apply `.num` (or `font-variant-numeric: var(--num)`). */
+.num,
+[data-num],
+th[data-numeric],
+td[data-numeric] {
+  font-variant-numeric: var(--num);
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background-color: var(--background);
+  color: var(--on-surface);
+  line-height: var(--leading-normal);
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior: none;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+
+/* Inner scrollers stop the rubber-band at their own edge. */
+.scroll-region,
+[role="dialog"] {
+  overscroll-behavior: contain;
+}
+
+/* Press feedback. Unlayered so it wins over Tailwind transition utilities.
+   user-select is on controls only — never on body or text fields. */
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+a,
+input,
+select,
+textarea,
+summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:active:not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(var(--press-scale, 0.97));
+  }
+
+  /* H-P2-21: press feedback proportional to the control. A full-width row or a
+     large dropzone shrinks 0.985, not 0.97 (an 18px shrink on a 600px control). */
+  button.w-full:active:not(:disabled),
+  button.p-8:active:not(:disabled) {
+    --press-scale: 0.985;
+  }
+}
+
+/* iOS zooms the page when a focused field is under 16px. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+}
+
+/* Phone rank list. The table stays mounted so desktop and jsdom tests
+   still see the sortable headers. */
+.rank-cards {
+  display: none;
+}
+@media (max-width: 767px) {
+  .rank-cards {
+    display: block;
+  }
+  .rank-table {
+    display: none !important;
+  }
+}
+
+/* ============================================
+   SCROLLBAR STYLING
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-secondary) var(--bg-secondary);
+}
+
+/* ============================================
+   PLOTLY CHART OVERRIDES
+   ============================================ */
+
+.js-plotly-plot .plotly .modebar {
+  right: max(10px, env(safe-area-inset-right, 0px)) !important;
+  top: max(10px, env(safe-area-inset-top, 0px)) !important;
+}
+
+.js-plotly-plot .plotly .modebar-btn {
+  color: var(--text-secondary) !important;
+}
+
+@media (pointer: coarse), (max-width: 639.98px) {
+  .js-plotly-plot .plotly .modebar-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: var(--hit-min, 44px) !important;
+    height: var(--hit-min, 44px) !important;
+    min-width: var(--hit-min, 44px);
+    min-height: var(--hit-min, 44px);
+  }
+
+  .js-plotly-plot .plotly .modebar-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+}
+
+/* H-P2-19: hover only where hover exists, so a tapped button does not keep the accent. */
+@media (hover: hover) and (pointer: fine) {
+  .js-plotly-plot .plotly .modebar-btn:hover {
+    color: var(--accent-primary) !important;
+  }
+}
+
+.js-plotly-plot .plotly .modebar-group {
+  background-color: var(--bg-tertiary) !important;
+  border-radius: 4px;
+}
+
+/* ============================================
+   RESPONSIVE UTILITIES
+   ============================================ */
+
+/* Supported-viewport floor: primary >=1024px, graceful >=768px (roadmap §6.10).
+   The viewport-width font-shrink and the mobile-first 44px-touch stack are
+   pruned — at 200% zoom type no longer shrinks, and dense analytics tables keep
+   their density. Layout helpers below are font-size-neutral. */
+
+/* Graceful >=768px behaviours (no font-size override).
+   iPad chrome (44px hits, labeled rail, portrait stack) is theme/ipad.css.
+   Do not add a second 768 / 1024 sidebar or header breakpoint here. */
+@media (max-width: 768px) {
+  /* Make container full width on small viewports */
+  .container {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  /* Stack grid items */
+  .mobile-stack {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Full width buttons */
+  .mobile-full-width {
+    width: 100%;
+  }
+
+  /* Horizontal scroll for tables */
+  .mobile-scroll-x {
+    overflow-x: auto;
+  }
+
+  /* Hide below the graceful floor */
+  .mobile-hidden {
+    display: none !important;
+  }
+
+  /* Compact padding */
+  .mobile-compact {
+    padding: 0.5rem;
+  }
+}
+
+/* Large screens. iPad labeled-rail rules live in theme/ipad.css, not a second copy of this block. */
+@media (min-width: 1024px) {
+  /* Show on desktop only */
+  .desktop-only {
+    display: block;
+  }
+}
+
+/* ============================================
+   ACCESSIBILITY (WCAG 2.1 AA)
+   ============================================ */
+
+/* Focus indicators - visible and high contrast (tokenised via --ring) */
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 30%, transparent);
+}
+
+/* Brand text selection (F-20, contract B craft-signals): emerald fill + the
+   documented --on-primary ink (= 7.04:1, NOT white). Tokenised so it tracks the
+   theme; static, so it never touches reduced-motion. */
+::selection {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+::-moz-selection {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+/* Ensure focus is visible even on colored backgrounds.
+
+   H5 (ultra review 2026-06-10, 04 U1): the `position: relative` lift (which
+   raises the focus ring above overlapping siblings) MUST NOT apply to
+   absolutely/fixed-positioned elements. `button:focus-visible` (0,1,1) beats
+   Tailwind's `.absolute` (0,1,0), so a focused absolute button (e.g. a
+   modal's X close) was yanked INTO the layout flow as a full-width flex row;
+   when focus moved away on mousedown the layout snapped back and the click
+   target slid out from under the pointer before mouseup — making the
+   onboarding wizard undismissable by real pointer input. */
+button:focus-visible:not(.absolute):not(.fixed):not(.sticky),
+[role="button"]:focus-visible:not(.absolute):not(.fixed):not(.sticky),
+a:focus-visible:not(.absolute):not(.fixed):not(.sticky) {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Positioned controls keep their anchoring; only the ring/z-lift applies. */
+button.absolute:focus-visible,
+button.fixed:focus-visible,
+button.sticky:focus-visible,
+[role="button"].absolute:focus-visible,
+[role="button"].fixed:focus-visible,
+[role="button"].sticky:focus-visible,
+a.absolute:focus-visible,
+a.fixed:focus-visible,
+a.sticky:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+/* Inside an emerald fill (e.g. the header), use a contrasting white ring */
+.on-accent :focus-visible,
+[data-on-accent] :focus-visible {
+  outline-color: var(--ring-on-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring-on-accent) 35%, transparent);
+}
+
+/* Skip to main content link - visible on focus for keyboard users */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min, 44px);
+  transform: translate(-50%, -120%);
+  background-color: var(--primary);
+  color: var(--on-primary);   /* slate-900 on emerald fill — never white-on-emerald */
+  padding: var(--space-3) var(--space-6);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  font-weight: 600;
+  text-decoration: none;
+  z-index: var(--z-tooltip);
+  transition: transform var(--motion-base) var(--ease-standard);
+}
+
+.skip-link:focus {
+  transform: translate(-50%, 0);
+  outline: 3px solid var(--on-surface);
+  outline-offset: 2px;
+}
+
+/* Screen reader only - visually hidden but accessible */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Make sr-only focusable elements visible when focused */
+.sr-only-focusable:focus,
+.sr-only-focusable:focus-within {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: inherit;
+  margin: inherit;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* Reduce motion: drop movement, keep a short opacity/colour fade. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 180ms !important;
+    transition-property: opacity, color, background-color, border-color, outline-color, box-shadow !important;
+  }
+
+  button:active,
+  [role="button"]:active {
+    transform: none !important;
+    opacity: 0.85;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: more) {
+  :root {
+    --border: #94a3b8;
+    --border-strong: #cbd5e1;
+  }
+
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    border-width: 2px;
+  }
+
+  :focus-visible {
+    outline-width: 4px;
+  }
+}
+
+/* Forced colors mode (Windows High Contrast) */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid CanvasText;
+    outline-offset: 3px;
+  }
+
+  button,
+  [role="button"] {
+    forced-color-adjust: none;
+    background-color: ButtonFace;
+    color: ButtonText;
+    border: 2px solid ButtonText;
+  }
+
+  button:hover,
+  [role="button"]:hover {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  a {
+    color: LinkText;
+  }
+
+  a:visited {
+    color: VisitedText;
+  }
+}
+
+/* Live region for announcements */
+.live-region {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* Ensure interactive elements have visible states */
+button:disabled,
+[role="button"][aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   ANIMATION KEYFRAMES
+   ============================================ */
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s linear infinite;
+}
+
+/* Ignition flare — ProgressBar completion (P1-8).
+   A single brightness lift + glow that ease-outs to the settled --success fill.
+   The global prefers-reduced-motion block collapses keyframe animations to
+   0.01ms, so the bar simply turns solid --success with no visible flash. */
+@keyframes ignition-fill {
+  0%   {
+    filter: brightness(1.6);
+    box-shadow: 0 0 12px 3px color-mix(in srgb, var(--success) 60%, transparent);
+  }
+  70%  {
+    filter: brightness(1.15);
+    box-shadow: 0 0 6px 1px color-mix(in srgb, var(--success) 30%, transparent);
+  }
+  100% {
+    filter: brightness(1);
+    box-shadow: none;
+  }
+}
+
+/* Accessible loading indicator */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--border-primary);
+  border-top-color: var(--accent-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation: none;
+    border-style: dotted;
+  }
+}
+
+/* Metric range slider — hide native browser thumb so custom dots show */
+.metric-slider input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+.metric-slider input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 0;
+  height: 0;
+}
+.metric-slider input[type='range']::-moz-range-thumb {
+  width: 0;
+  height: 0;
+  border: none;
+  background: transparent;
+}
+
+/* ============================================
+   MERIDIAN AURORA GRADIENT — SCOPED TO THE WORDMARK ONLY
+   Concept §2: additive tokens, never modifying legacy aliases.
+   F-19 (review 2026-06-14) chose the "scope it to the wordmark only" option:
+   the multi-stop --aurora gradient is the single brand flourish and is now
+   painted on exactly ONE surface family — the masthead wordmark
+   (.aurora-text + its GSAP-staggered spans, Header.tsx).
+   The other two former --aurora consumers were re-scoped to flat monochrome
+   emerald (var(--accent-primary)) so no gradient bleeds into general chrome:
+     - Active-tab underline  (.tab-aurora-active — TabNav.tsx)  -> flat emerald
+     - Card header hairline  (.card-header-aurora — Card.tsx)   -> flat emerald
+   The earlier dead member (.kpi-aurora-border) was already pruned. The
+   --aurora-* stop tokens remain defined because the wordmark gradient and the
+   line ~860 sentinel-glow animation (--aurora-1) still consume them; the
+   *gradient surface* is now wordmark-only, which is the F-19 contract.
+   ============================================ */
+
+/* Dark theme aurora stops */
+:root {
+  --scene-bg-from: #0b1120;
+  --scene-bg-to: #0f172a;
+  --aurora-1: #34d399;
+  --aurora-2: #10b981;
+  --aurora-3: #14b8a6;
+  --aurora-4: #0d9488;
+  --aurora-bright: #a7f3d0;
+  --aurora: linear-gradient(135deg, var(--aurora-1) 0%, var(--aurora-2) 40%, var(--aurora-3) 70%, var(--aurora-4) 100%);
+  --fog-hue: #0b1120;
+
+  /* Glass tiers. Header is the lighter sheet; the rail is heavier.
+     .glass-chrome stays on the header weight so tab pills don't stack a
+     second, equal glass. */
+  --glass-header-bg: rgba(15, 23, 42, 0.62);
+  --glass-rail-bg: rgba(15, 23, 42, 0.86);
+  --glass-header-border: rgba(255, 255, 255, 0.10);
+  --glass-rail-border: rgba(255, 255, 255, 0.16);
+  --glass-chrome-bg: var(--glass-header-bg);
+  --glass-data-bg: rgba(30, 41, 59, 0.78);
+  --glass-modal-bg: rgba(30, 41, 59, 0.97);
+  --glass-chrome-border: rgba(255, 255, 255, 0.08);
+  --glass-blur-header: blur(20px) saturate(180%);
+  --glass-blur-rail: blur(28px) saturate(160%);
+  --glass-blur-chrome: var(--glass-blur-header);
+  --glass-blur-data: blur(12px);
+  --glass-blur-modal: blur(24px);
+  --scrim: rgba(2, 6, 23, 0.48);
+  --scrim-drawer: rgba(2, 6, 23, 0.32);
+  --separator: color-mix(in srgb, var(--on-surface) 12%, transparent);
+  --shadow-glass: 0 8px 24px rgba(2, 6, 23, 0.28);
+  --shadow-glass-lg: 0 16px 40px rgba(2, 6, 23, 0.40);
+  --material-edge: rgba(255, 255, 255, 0.14);
+
+  /* Motion mirrors (concept §10) */
+  --ease-enter: cubic-bezier(0.17, 0, 0, 1);
+  --ease-move: cubic-bezier(0.45, 0, 0.55, 1);
+
+  /* Display font token */
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+
+/* Light theme overrides */
+[data-theme='light'] {
+  --scene-bg-from: #ecfdf5;
+  --scene-bg-to: #f8fafc;
+  --aurora-1: #047857;
+  --aurora-2: #0f766e;
+  --aurora-3: #115e59;
+  --aurora-4: #115e59;
+  --aurora-bright: #34d399;
+  --fog-hue: #e8f6f1;
+
+  --glass-header-bg: rgba(255, 255, 255, 0.72);
+  --glass-rail-bg: rgba(255, 255, 255, 0.90);
+  --glass-header-border: rgba(15, 23, 42, 0.06);
+  --glass-rail-border: rgba(15, 23, 42, 0.10);
+  --glass-chrome-bg: var(--glass-header-bg);
+  --glass-data-bg: rgba(255, 255, 255, 0.88);
+  --glass-modal-bg: rgba(255, 255, 255, 0.98);
+  --glass-chrome-border: rgba(15, 23, 42, 0.08);
+  --scrim: rgba(15, 23, 42, 0.36);
+  --scrim-drawer: rgba(15, 23, 42, 0.22);
+  --shadow-glass: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-glass-lg: 0 12px 32px rgba(15, 23, 42, 0.10);
+  --material-edge: rgba(255, 255, 255, 0.70);
+}
+
+/* Glass utility classes. Header and rail are different weights. */
+.glass-header {
+  background: var(--glass-header-bg);
+  backdrop-filter: var(--glass-blur-header);
+  -webkit-backdrop-filter: var(--glass-blur-header);
+  box-shadow: var(--shadow-glass), inset 0 1px 0 var(--material-edge);
+}
+.glass-rail {
+  background: var(--glass-rail-bg);
+  backdrop-filter: var(--glass-blur-rail);
+  -webkit-backdrop-filter: var(--glass-blur-rail);
+  border-right: 1px solid var(--glass-rail-border);
+  box-shadow: var(--shadow-glass-lg);
+}
+.glass-chrome {
+  background: var(--glass-chrome-bg);
+  backdrop-filter: var(--glass-blur-chrome);
+  -webkit-backdrop-filter: var(--glass-blur-chrome);
+  border: 1px solid var(--glass-chrome-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glass);
+}
+[data-theme='light'] .glass-chrome {
+  box-shadow: var(--shadow-glass);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-chrome,
+  .glass-header,
+  .glass-rail { background: var(--surface); }
+}
+
+.scroll-edge {
+  height: 12px;
+  margin-bottom: -12px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--glass-header-bg), transparent);
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+.scroll-edge.is-scrolled {
+  opacity: 1;
+}
+
+.glass-data {
+  background: var(--glass-data-bg-strong, var(--glass-data-bg)); /* G7 legibility override — falls back if VERNIER tokens absent */
+  backdrop-filter: var(--glass-blur-data);
+  -webkit-backdrop-filter: var(--glass-blur-data);
+  border: 1px solid var(--glass-chrome-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-data { background: var(--surface); }
+}
+
+.glass-modal {
+  background: var(--glass-modal-bg);
+  backdrop-filter: var(--glass-blur-modal);
+  -webkit-backdrop-filter: var(--glass-blur-modal);
+  border: 1px solid var(--glass-chrome-border);
+  border-radius: var(--radius-sheet, var(--radius-xl));
+  box-shadow: var(--shadow-xl);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-modal { background: var(--surface); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-chrome,
+  .glass-header,
+  .glass-rail,
+  .glass-data,
+  .glass-modal {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .scroll-edge {
+    background: linear-gradient(to bottom, var(--surface), transparent);
+  }
+}
+
+/* AURORA — SOLE SANCTIONED GRADIENT SURFACE: Wordmark gradient text (.aurora-text) */
+.aurora-text {
+  background: var(--aurora);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+/* background-clip:text does NOT paint through descendants that carry their own
+   transforms (the GSAP-staggered wordmark spans create compositing layers and
+   render fully transparent). Each animated span must carry its own gradient. */
+.aurora-text [data-gsap-stagger] {
+  background: var(--aurora);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Active-tab underline (.tab-aurora-active). Re-scoped by F-19 from the aurora
+   gradient to FLAT monochrome emerald (var(--accent-primary)) — the gradient is
+   now wordmark-only. Class name retained: TabNav.tsx references it. Applied on
+   the default (underline) variant only. Uses a pseudo-element so the border-b-2
+   slot stays in the layout but the accent rule covers it. */
+.tab-aurora-active {
+  position: relative;
+}
+.tab-aurora-active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent-primary);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+/* Card header 2px hairline (.card-header-aurora). Re-scoped by F-19 from the
+   aurora gradient to FLAT monochrome emerald (var(--accent-primary)) — the
+   gradient is now wordmark-only. Class name retained: Card.tsx references it.
+   Transparent header + flat accent hairline (replaces the solid green bar).
+   Concept §2: eyebrow treatment — 0.75rem uppercase, tracking 0.08em, var(--accent-text) */
+.card-header-aurora {
+  position: relative;
+}
+.card-header-aurora::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;         /* sits over the standard border-b */
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent-primary);
+  pointer-events: none;
+}
+
+/* Eyebrow label treatment (concept §9 section eyebrows) */
+.eyebrow {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Display type scale (concept §9) */
+.display-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  text-wrap: balance;   /* F-20: even ragging on multi-line display headings */
+}
+
+/* F-20 (contract B craft-signals): balance ragged wrapping on display headings
+   so long page/section titles break evenly. Static layout property — no motion. */
+h1 {
+  text-wrap: balance;
+}
+
+/* A-6 (Wave A): balance ragged wrapping on builder section titles too, so a
+   long section header breaks evenly rather than orphaning a word. Static
+   layout property — never touches motion. */
+.section-title {
+  text-wrap: balance;
+}
+
+/* M10/U5: the large page title sits over the textured topo-grain backdrop, so
+   in dark mode --on-surface (slate-200) washed out at display size. Brighten to
+   near-white and add a faint scrim shadow to lift the glyphs off the grain. The
+   ID selector intentionally outranks the inline `text-[var(--on-surface)]`
+   utility. Light mode already reads solid, so it keeps its dark ink, no shadow. */
+#page-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  letter-spacing: var(--track-display);
+  line-height: var(--leading-display);
+  font-size: var(--text-display);
+  color: var(--on-surface);
+  text-shadow: none;
+}
+[role='dialog'] h2 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: var(--track-title);
+  line-height: var(--leading-title);
+}
+
+.display-kpi {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1.05;
+  font-weight: 700;
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;   /* F-20 */
+}
+
+/* Ignition flash — header progress pill (concept §12 static/reduced-motion ignition) */
+@keyframes ignition-flash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; box-shadow: 0 0 12px 4px var(--aurora-1); }
+}
+.ignition-flash {
+  animation: ignition-flash 0.3s ease-out;
+}
+
+/* Canvas / scene root */
+#cinematic-canvas-root {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Preloader overlay */
+#scene-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+}
+
+/* What-If feature slider thumb styling */
+.whatif-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  border: 2px solid var(--primary-hover);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
+}
+/* H-P0-15: gated, so the thumb does not stay scaled after a touch. */
+@media (hover: hover) and (pointer: fine) {
+  .whatif-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 20%, transparent);
+  }
+}
+.whatif-slider::-webkit-slider-thumb:active {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 15%, transparent);
+}
+.whatif-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  border: 2px solid var(--primary-hover);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.whatif-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: transparent;
+}
+
+/* ============================================
+   CINEMATIC — VERNIER "CALIBRATED BENCH" TOKENS + UTILITIES
+   Concept 2026-06-10 §3 (palette) + §6 (chrome). STRICTLY ADDITIVE (I-12):
+   every Meridian/legacy token above stays byte-identical; the only
+   non-appended change in this file is the .glass-data background switch
+   to var(--glass-data-bg-strong, var(--glass-data-bg)) (G7).
+   New chrome is hairline-and-tick, monochrome metal + one signal color —
+   no new aurora gradient uses (R5).
+   ============================================ */
+
+/* Dark (default, data-theme absent) — "Gunmetal Verdigris" */
+:root {
+  --bench-bg-from: #0a0f1c;                       /* scene gradient origin (deeper bench shadow) */
+  --bench-bg-to: #0f172a;                         /* scene gradient edge (= --background) */
+  --graticule: #1c2a42;                           /* 3D reference-grid lines (etched steel) */
+  --tick: rgba(148, 163, 184, 0.28);              /* etched ticks: vernier scale, corner brackets */
+  --tick-strong: rgba(203, 213, 225, 0.45);       /* major ticks (every 5th), active brackets */
+  --engrave-hi: rgba(255, 255, 255, 0.05);        /* 1px top-inset bezel catch-light */
+  --engrave-lo: rgba(0, 0, 0, 0.40);              /* 1px bottom-inset bezel shadow */
+  --signal: #34d399;                              /* the measured signal (alias of --accent-text) */
+  --signal-dim: #10b98166;                        /* residual drop-lines, needle trail */
+  --led-idle: #475569;                            /* chart-card status LED, idle */
+  --led-live: #4ade80;                            /* LED, freshly rendered (= --success) */
+  --led-warn: #fbbf24;                            /* LED, error-boundary fallback (= --warning) */
+  --patina: #2dd4bf;                              /* rim-light + sweep mid-stop */
+  --sweep: linear-gradient(90deg, transparent 0%, #34d39922 35%, #2dd4bf55 50%, #34d39922 65%, transparent 100%);
+  --glass-data-bg-strong: rgba(30, 41, 59, 0.92); /* G7 legibility override (existing --glass-data-bg untouched) */
+  /* Contour Lines backdrop (additive — replaces the R3F scene, 2026-06-14) */
+  --contour-line: #34d399;                        /* minor iso-line stroke (= --accent-text) */
+  --contour-major: #2dd4bf;                       /* major line, every 4th (= --patina) */
+  --contour-opacity: 0.10;                        /* minor layer opacity (dark) */
+  --contour-major-opacity: 0.18;                  /* major layer opacity (dark) */
+  --scene-glow: rgba(16, 185, 129, 0.10);         /* faint top-right warmth behind contours */
+}
+
+/* Light — "Laboratory Bone" */
+[data-theme='light'] {
+  --bench-bg-from: #eef6f2;                       /* bone, not mint */
+  --bench-bg-to: #f8fafc;                         /* = --background */
+  --contour-line: #0f766e;                        /* teal-700 — quieter ink on bone */
+  --contour-major: #047857;                       /* emerald-700 */
+  --contour-opacity: 0.085;                       /* minor layer opacity (light) */
+  --contour-major-opacity: 0.14;                  /* major layer opacity (light) */
+  --scene-glow: rgba(4, 120, 87, 0.07);           /* faint glow on bone */
+  --graticule: #d3e3dc;                           /* grid on bone */
+  --tick: rgba(71, 85, 105, 0.25);
+  --tick-strong: rgba(51, 65, 85, 0.45);
+  --engrave-hi: rgba(255, 255, 255, 0.85);
+  --engrave-lo: rgba(15, 23, 42, 0.10);
+  --signal: #047857;                              /* emerald-700, AA on white */
+  --signal-dim: #0f766e55;
+  --led-idle: #94a3b8;
+  --led-live: #16a34a;                            /* = light --success */
+  --led-warn: #b45309;                            /* = light --warning */
+  --patina: #0d9488;                              /* teal-600 */
+  --sweep: linear-gradient(90deg, transparent 0%, #04785714 35%, #0d948833 50%, #04785714 65%, transparent 100%);
+  --glass-data-bg-strong: rgba(255, 255, 255, 0.94);
+}
+
+/* Bezel — 1px engraved inset pair (catch-light over under-shadow). */
+.bezel {
+  box-shadow: inset 0 1px 0 var(--engrave-hi), inset 0 -1px 0 var(--engrave-lo);
+}
+
+/* Corner brackets — etched registration marks on data/chart cards.
+   Pure decoration: pseudo-elements, pointer-events none (I-16). */
+.bezel-ticks {
+  position: relative;
+}
+.bezel-ticks::before,
+.bezel-ticks::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border: 1px solid var(--tick-strong);
+}
+.bezel-ticks::before {
+  top: -1px;
+  left: -1px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.bezel-ticks::after {
+  bottom: -1px;
+  right: -1px;
+  border-left: 0;
+  border-top: 0;
+}
+
+/* Vernier rail — etched tick scale along the sidebar's right edge.
+   Minor ticks every 8px, major every 40px (every 5th). */
+.vernier-rail {
+  background-image: repeating-linear-gradient(to bottom, var(--tick) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(to bottom, var(--tick-strong) 0 1px, transparent 1px 40px);
+  background-size: 6px 100%, 10px 100%;
+  background-repeat: no-repeat;
+  background-position: right center;
+}
+
+/* Status LED — 6px instrument lamp on chart cards. Presentational only:
+   data-state degrades gracefully to idle when no lifecycle signal exists. */
+.led {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--led-idle);
+  transition: background var(--motion-fast) var(--ease-standard);
+}
+.led[data-state='live'] {
+  background: var(--led-live);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--led-live) 60%, transparent);
+}
+.led[data-state='warn'] {
+  background: var(--led-warn);
+}
+
+/* Engraved eyebrow — serial-plate idiom (.eyebrow + dark-only catch-light). */
+.engraved {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-shadow: 0 1px 0 var(--engrave-hi);
+}
+[data-theme='light'] .engraved {
+  text-shadow: none;
+}
+
+/* Dial readout — mono tabular figures for plate/serial numbers. */
+.dial-readout {
+  font-family: var(--font-mono);
+  font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 0.9375rem);
+  letter-spacing: 0.02em;
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================
+   WAVE A — Builder shell craft (build_execute_reimagine 2026-06-14)
+   Institutional: no gradient/glow/3D; tokens only; one accent used
+   structurally; all transforms disabled under prefers-reduced-motion.
+   ============================================ */
+
+/* M1 — Section stepper underline.
+   ONE shared 2px hairline that translates horizontally between pills via
+   `transform: translateX()` (driven by inline left/width from JS layout
+   measurement). Only `transform` + `width` animate — no layout shift / CLS.
+   Lives in the (position:relative) <nav>; sits on its baseline so it never
+   covers the pill text. */
+.builder-stepper-underline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--accent-text);
+  border-radius: 1px;
+  pointer-events: none;
+  will-change: transform, width;
+  /* H-P2-10 (CSS part): the same critically damped settle as the Sidebar needle,
+     so a retarget mid-travel continues from the current position. The framer
+     layoutId version needs BuilderHeader.tsx (Slice B). */
+  transition:
+    transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1),
+    width 300ms cubic-bezier(0.2, 0.9, 0.3, 1),
+    opacity var(--motion-fast) var(--ease-standard);
+}
+
+/* M3-minimal — Run action slot.
+   The primary action crossfades IN PLACE (Start Workflow ⇄ View Results) rather
+   than appending a new button. Both layers stack in one grid cell; the inactive
+   one fades out and is removed from the a11y tree + tab order (handled in JSX
+   via aria-hidden / tabIndex). The slot reserves the active layer's size via
+   CSS grid stacking so neighbours never jump. */
+.run-action-slot {
+  display: inline-grid;
+  align-items: center;
+}
+.run-action-slot > .run-action-layer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3, 0.75rem);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--motion-base) var(--ease-standard),
+    visibility 0s linear var(--motion-base);
+}
+.run-action-slot > .run-action-layer[data-active='true'] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--motion-base) var(--ease-standard),
+    visibility 0s;
+}
+
+/* M3-minimal — Config dim scrim during a run.
+   While a run is in progress the config region is dimmed by lowering a SCRIM's
+   opacity (a pointer-events:none ::after), NOT the text opacity — so
+   --on-surface text stays at full contrast (≥ 4.5:1, T3 guard). The scrim is a
+   low-alpha black wash consistent with the flat elevation idiom (no glow). */
+.run-config-region {
+  position: relative;
+}
+.run-config-region::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Flat low-alpha black scrim — the documented elevation idiom (design §2.1:
+     "depth by separation, never by glow"). NOT a colour wash / tint. */
+  background-color: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 5;
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+.run-config-region.run-config-dimmed::after {
+  opacity: 1;
+}
+[data-theme='light'] .run-config-region::after {
+  background-color: rgba(15, 23, 42, 0.18);
+}
+/* The Execute section stays above the scrim so its progress bar + Cancel read
+   at full contrast while the rest of the config dims. */
+.run-config-region .run-action-anchor:not(.run-bar) {
+  position: relative;
+  z-index: 6;
+}
+
+/* #5 — Persistent sticky Run Bar.
+   The RUN trigger + live progress + result handoff are docked to the BOTTOM of
+   the config column so they are never scrolled away. `position: sticky` pins it
+   to the bottom of the #main-content scroller while it remains a child of the
+   left config pane (container-relative width — it spans only the left pane in
+   the 50/50 Show-Code split, never the viewport). It sits ABOVE the run-config
+   dim scrim (z-index 6, matching .run-action-anchor) so RUN + status stay at
+   full contrast while the rest of the config dims during a run. Flat elevation
+   idiom: a top border + an upward shadow for separation, never a glow. */
+.run-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  margin-top: var(--space-4, 1rem);
+  /* Bleed to the pane edges (the pane has px-4 in the split / -mx-4 stepper
+     idiom) so the bar reads as a full-width dock, not an inset card. */
+  margin-left: calc(-1 * var(--space-4, 1rem));
+  margin-right: calc(-1 * var(--space-4, 1rem));
+  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  /* Home-indicator inset. The bar stays sticky to the config pane
+     (bottom: 0 of this scroller). The shell header sticks to the top of
+     the same scroller, so this dock does not take a second top offset. */
+  padding-bottom: calc(var(--space-3, 0.75rem) + env(safe-area-inset-bottom, 0px));
+  /* H-P2-11: a translucent layer (rail weight keeps the controls readable);
+     the reduced-transparency block below restores the opaque surface. */
+  background-color: var(--glass-rail-bg, var(--surface));
+  backdrop-filter: var(--glass-blur-rail);
+  -webkit-backdrop-filter: var(--glass-blur-rail);
+  border-top: 1px solid var(--border);
+  /* Upward shadow so the bar separates from content scrolling beneath it. */
+  box-shadow: 0 -6px 16px -8px rgba(0, 0, 0, 0.45);
+  border-top-left-radius: var(--radius-lg, 0.75rem);
+  border-top-right-radius: var(--radius-lg, 0.75rem);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .run-bar {
+    background-color: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .run-bar { background-color: var(--surface); }
+}
+[data-theme='light'] .run-bar {
+  box-shadow: 0 -6px 16px -10px rgba(15, 23, 42, 0.18);
+}
+
+/* Feature-selection results: portrait iPad and phone widths read as cards;
+   landscape tablets and desktops keep the table. The <table> stays in the DOM
+   so row queries do not fork. Child combinators keep the score table inside
+   an expanded row a plain table. */
+@media (orientation: portrait) and (min-width: 744px), (max-width: 639px) {
+  .fs-results-responsive > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .fs-results-responsive,
+  .fs-results-responsive > tbody,
+  .fs-results-responsive > tbody > tr,
+  .fs-results-responsive > tbody > tr > td {
+    display: block;
+    width: 100%;
+  }
+
+  .fs-results-responsive > tbody > tr {
+    margin-bottom: var(--space-3, 0.75rem);
+    padding: var(--space-3, 0.75rem);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-lg, 0.75rem);
+    background: var(--bg-secondary);
+  }
+
+  .fs-results-responsive > tbody > tr > td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3, 0.75rem);
+    padding: 0.25rem 0;
+    text-align: right;
+  }
+
+  .fs-results-responsive > tbody > tr > td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: left;
+  }
+
+  .fs-results-responsive > tbody > tr > td[colspan] {
+    display: block;
+    text-align: left;
+  }
+
+  .fs-results-responsive > tbody > tr > td[colspan]::before {
+    content: none;
+  }
+}
+
+/* Feature Selection touch targets. On a coarse pointer every field, select,
+   button, disclosure and checkbox row on the page reaches the 44px hit
+   minimum in both shells (classic and Spatial Hub), so the rule is scoped to
+   the page root rather than to each component. Fine pointers keep the
+   compact rows. The catalogue's method checkboxes get their own 44px box
+   (METHOD_ROW_COARSE in FeatureSelectionPage.tsx). */
+@media (pointer: coarse) {
+  .fs-touch select,
+  .fs-touch input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .fs-touch button,
+  .fs-touch summary {
+    min-height: var(--hit-min, 44px);
+  }
+
+  .fs-touch button {
+    min-width: var(--hit-min, 44px);
+  }
+
+  .fs-touch label:has(> input[type="checkbox"]) {
+    min-height: var(--hit-min, 44px);
+    align-items: center;
+  }
+
+  .fs-touch label:has(> input[type="checkbox"]) > input[type="checkbox"] {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The global reduce rule keeps a short opacity fade. These layers also
+     slide; limit them to the same opacity/colour properties and drop the
+     compositing hint. */
+  .builder-stepper-underline,
+  .run-action-slot > .run-action-layer,
+  .run-config-region::after {
+    transition-property: opacity, color, background-color, border-color !important;
+    will-change: auto;
+  }
+}
+
+/* ============================================
+   Slice 6 — shared charts, tables, forms, status
+   ============================================ */
+
+@keyframes skeleton-opacity {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* More specific than the global `*` duration clamp, so skeletons pulse
+     opacity only and spinners hold a static ring. */
+  .skeleton-motion {
+    animation-name: skeleton-opacity !important;
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+    animation-timing-function: ease-in-out !important;
+    background-image: none !important;
+  }
+
+  .spinner,
+  .loading-spinner {
+    animation: none !important;
+    border-style: dotted;
+    border-top-color: var(--primary) !important;
+    transform: none !important;
+  }
+
+  .calibration-sweep,
+  .calibration-sweep-line {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    background: transparent !important;
+  }
+}
+
+.chart-figure {
+  max-width: 100%;
+  overflow-x: clip;
+  /* H-P2-19: contain Plotly's modebar z-index so it cannot draw over the glass header. */
+  isolation: isolate;
+}
+
+@media (orientation: portrait) {
+  .chart-portrait-legend {
+    overflow-x: clip;
+    padding-bottom: var(--space-2);
+  }
+}
+
+/* Results menu on a portrait touch screen and at any phone width (below `sm`,
+   640px), where the inline cluster would wrap "Clear All Runs" onto four
+   lines. Landscape touch and wider fine-pointer windows keep the inline cluster. */
+.results-menu-trigger {
+  display: none;
+}
+
+.results-cluster {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (pointer: coarse) and (orientation: portrait), (max-width: 639.98px) {
+  .results-menu-trigger {
+    display: inline-flex;
+  }
+
+  .results-export-label {
+    display: inline !important;
+  }
+
+  .results-cluster {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--space-2));
+    z-index: var(--z-dropdown);
+    min-width: 14rem;
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+    box-shadow: var(--shadow-glass, 0 8px 24px rgba(2, 6, 23, 0.28));
+  }
+
+  .results-cluster[data-open='true'] {
+    display: flex;
+    /* H-P2-22: opens scaled from the trigger. */
+    transform-origin: top right;
+    animation: popover-from-trigger 300ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .results-cluster > * {
+    width: 100%;
+  }
+
+  .results-cluster button {
+    min-height: var(--hit-min, 44px);
+    justify-content: flex-start;
+  }
+}
+
+/* At phone width the toolbar wraps under the page title and starts at the
+   left edge, so the menu hangs from the trigger's left edge; anchored right it
+   ran off the left of the screen. */
+@media (max-width: 639.98px) {
+  .results-cluster {
+    right: auto;
+    left: 0;
+    max-width: calc(100vw - 2 * var(--space-4, 16px));
+  }
+
+  .results-cluster[data-open='true'] {
+    transform-origin: top left;
+  }
+}
+
+@media (pointer: coarse) {
+  .form-control {
+    font-size: max(16px, 1rem);
+  }
+}
+
+/* Touch, and any viewport at phone width (below `sm`, 640px). */
+@media (pointer: coarse), (max-width: 639.98px) {
+  .form-hit {
+    min-height: var(--hit-min, 44px);
+  }
+
+  .form-switch-hit {
+    min-width: var(--hit-min, 44px);
+    min-height: var(--hit-min, 44px);
+  }
+}
+
+@media (orientation: portrait) {
+  .form-label {
+    display: block;
+  }
+
+  .form-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    width: 100%;
+  }
+
+  .form-footer > button,
+  .form-footer > [role='button'] {
+    width: 100%;
+    min-height: var(--hit-min, 44px);
+  }
+}
+
+/* Wide tables become cards in portrait. Landscape keeps the table. */
+@media (orientation: portrait) {
+  .data-table-cards {
+    overflow-x: clip;
+  }
+
+  .data-table-cards table,
+  .data-table-cards tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .data-table-cards thead {
+    display: block;
+  }
+
+  .data-table-cards thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .data-table-cards tbody tr {
+    display: block;
+    margin: var(--space-2);
+    padding: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .data-table-cards td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    border: 0;
+  }
+
+  .data-table-cards td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--on-surface-muted);
+  }
+}
+
+.data-table:not(.data-table-scroll) .data-table-sticky {
+  /* H-P2-27: the sticky parent (<main>) already sits below #root's safe-area
+     padding, so adding the inset again put the header that much too low. */
+  top: var(--chrome-header, 52px);
+}
+
+.data-table-scroll .data-table-sticky {
+  top: 0;
+}
+
+/* Builder touch targets (report 08 row 17). On a coarse pointer every text
+   field, select, range and checkbox row in the Guided split headline, the
+   Expert Model panel and the Execute section reaches the 44px hit minimum.
+   The Execute fields are rendered by components outside the recipe zone, so
+   the rule is scoped by section id instead of a per-component class. */
+@media (pointer: coarse) {
+  .touch-range {
+    min-height: var(--hit-min, 44px);
+  }
+
+  #section-model input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  #section-model select,
+  #section-execute input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  #section-execute select {
+    min-height: var(--hit-min, 44px);
+  }
+
+  #section-model label:has(> input[type="checkbox"]),
+  #section-execute label:has(> input[type="checkbox"]) {
+    min-height: var(--hit-min, 44px);
+    align-items: center;
+  }
+
+  #section-model input[type="checkbox"],
+  #section-execute input[type="checkbox"] {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}

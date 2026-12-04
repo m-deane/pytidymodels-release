@@ -1,0 +1,108 @@
+{
+  "id": "31_boost_recipe_global_refmargins",
+  "dataset": "refinery_margins.csv",
+  "notebook_ref": "02_forecasting-recipes-grouped-feature-selection.ipynb",
+  "description": "XGBoost global fit across countries with a TS recipe (lag + rolling) on refinery margins; recipe + grouped global path.",
+  "column_roles": {
+    "target": "brent_cracking_nw_europe",
+    "date": "date",
+    "predictors": [
+      "brent",
+      "dubai",
+      "wti",
+      "es_sider_cracking_med",
+      "urals_cracking_nw_europe"
+    ],
+    "group": "country"
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "ts",
+      "formula": "brent_cracking_nw_europe ~ .",
+      "steps": [
+        {
+          "type": "step_lag",
+          "params": {
+            "lags": [
+              1,
+              3
+            ]
+          },
+          "columns": {
+            "all_of": [
+              "brent",
+              "dubai",
+              "wti",
+              "es_sider_cracking_med",
+              "urals_cracking_nw_europe"
+            ]
+          }
+        },
+        {
+          "type": "step_rolling",
+          "params": {
+            "window": 3,
+            "stats": [
+              "mean"
+            ]
+          },
+          "columns": {
+            "all_of": [
+              "brent",
+              "dubai",
+              "wti",
+              "es_sider_cracking_med",
+              "urals_cracking_nw_europe"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "xgb",
+      "model_type": "boost_tree",
+      "engine": "xgboost",
+      "params": {
+        "trees": 120,
+        "tree_depth": 4,
+        "learn_rate": 0.1
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "global",
+    "per_group_prep": false
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false,
+    "strict_recipe_steps": true
+  },
+  "_expect": {
+    "status": "completed",
+    "grouped": true
+  }
+}

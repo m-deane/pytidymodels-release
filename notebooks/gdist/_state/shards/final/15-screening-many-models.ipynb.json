@@ -1,0 +1,37 @@
+{
+  "notebook": "15-screening-many-models.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "screen ranked null, linear, and tree by test RMSE"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test-linear",
+      "value": 13.089357055115924
+    },
+    {
+      "metric": "rmse",
+      "split": "test-tree",
+      "value": 14.144422351603474
+    },
+    {
+      "metric": "rmse",
+      "split": "test-null",
+      "value": 15.784142139439616
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "16-dimensionality-reduction.ipynb",
+    "artifacts": []
+  }
+}

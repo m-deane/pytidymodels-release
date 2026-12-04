@@ -1,0 +1,32 @@
+AC falsification for Agent C, run on origin/main textbook pages before any doc edit.
+Interpreter: Python 3.12.3
+Commit: b2d88809ac18af087c3791ccc099251f8618c434
+Date: 2026-11-15T20:05:39Z
+
+Command: python .claude/specs/textbook-reference-refresh/ac_checks/ac_user_guide.py
+user_guide/backtesting.md still uses vintage_dates
+user_guide/backtesting.md still uses forecast_horizon
+user_guide/backtesting.md still uses min_train_size
+user_guide/backtesting.md does not document on_all_failed
+user_guide/backtesting.md does not document VintageCV step=
+user_guide/sensitivity.md does not document the point-in-time future_predictors guard
+user_guide/recipes.md does not document bind_scores
+user_guide/recipes.md does not document fill_safe_values
+user_guide/recipes.md does not document rank_best_score
+user_guide/recipes.md does not document imp_rf_conditional
+User Guide: 22 site copies missing or different: sphinx/user_guide/backtesting.md, sphinx/user_guide/bayesian.md, sphinx/user_guide/causal_feature_selection.md, sphinx/user_guide/concepts.md, sphinx/user_guide/conformal.md, sphinx/user_guide/genetic_algorithm_selection.md, sphinx/user_guide/installation.md, sphinx/user_guide/interpretability.md (+14 more)
+FAIL 11
+Exit code: 1
+
+Command: python .claude/specs/textbook-reference-refresh/ac_checks/ac_chapter37.py
+chapter 37 tool count does not match the live @mcp.tool count 110
+chapter 37 py_optimize section does not name tree_milp
+chapter 37 py_optimize section does not name slsqp
+chapter 37 py_optimize section does not name optuna
+chapter 37 py_optimize section does not name cma
+chapter 37 py_signals section does not document target_period_format
+chapter 37 py_signals section does not document inference=
+chapter 37 py_backtest section does not document VintageCV step=
+FAIL 8
+Exit code: 1
+

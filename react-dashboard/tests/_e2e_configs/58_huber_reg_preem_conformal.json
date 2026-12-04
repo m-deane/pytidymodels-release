@@ -1,0 +1,79 @@
+{
+  "id": "58_huber_reg_preem_conformal",
+  "dataset": "preem.csv",
+  "notebook_ref": "06-forecasting-conformal-intervals.ipynb",
+  "description": "huber_reg (sklearn, robust to outliers) on the 57-row preem monthly refining-margin series, formula-only, with a multi-alpha conformal sweep (0.1/0.2) and time_series_cv. Covers the Huber robust-regression family (absent from configs 1-44) and exercises conformal ordering on a robust learner.",
+  "column_roles": {
+    "target": "target",
+    "date": "date",
+    "predictors": [
+      "mean_med_diesel_crack_input1_trade_month_lag2",
+      "mean_nwe_hsfo_crack_trade_month_lag1",
+      "mean_nwe_lsfo_crack_trade_month",
+      "mean_sing_vlsfo_crack_trade_month_lag3",
+      "new_sweet_sr_margin"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target ~ mean_med_diesel_crack_input1_trade_month_lag2 + mean_nwe_hsfo_crack_trade_month_lag1 + mean_nwe_lsfo_crack_trade_month + mean_sing_vlsfo_crack_trade_month_lag3 + new_sweet_sr_margin",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "huber",
+      "model_type": "huber_reg",
+      "engine": "sklearn",
+      "params": {
+        "epsilon": 1.35,
+        "penalty": 0.0001
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "fit_resamples"
+  },
+  "cv": {
+    "type": "time_series_cv",
+    "initial": 30,
+    "assess": 6,
+    "include_cv_metrics": true
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": true,
+    "conformal_alphas": [
+      0.1,
+      0.2
+    ],
+    "conformal_method": "auto"
+  },
+  "_expect": {
+    "status": "completed",
+    "coefficients": true,
+    "cv_results": true,
+    "conformal": true,
+    "conformal_alphas": [
+      0.1,
+      0.2
+    ]
+  }
+}

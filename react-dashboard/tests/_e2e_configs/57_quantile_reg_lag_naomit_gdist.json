@@ -1,0 +1,111 @@
+{
+  "id": "57_quantile_reg_lag_naomit_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "01-forecasting-models.ipynb",
+  "description": "quantile_reg (sklearn pinball, median q=0.5) on GOE gasoil spread, single series, with a TS recipe: step_lag(1,3) on two crack inputs + step_rolling(mean) + step_naomit (drops warm-up NaN rows) + normalize. Covers the quantile-regression family (absent from configs 1-44) on the standard path with row-removal alignment.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha",
+      "med_sweet_hck_margin"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "ts_quantile",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet + nwe_naphtha + med_sweet_hck_margin",
+      "steps": [
+        {
+          "type": "step_lag",
+          "params": {
+            "lags": [
+              1,
+              3
+            ]
+          },
+          "columns": {
+            "all_of": [
+              "med_gasoil",
+              "nwe_diesel"
+            ]
+          }
+        },
+        {
+          "type": "step_rolling",
+          "params": {
+            "window": 3,
+            "stats": [
+              "mean"
+            ],
+            "closed": "left"
+          },
+          "columns": {
+            "all_of": [
+              "med_mogas"
+            ]
+          }
+        },
+        {
+          "type": "step_naomit",
+          "params": {},
+          "columns": {}
+        },
+        {
+          "type": "step_normalize",
+          "params": {},
+          "columns": {
+            "selector": "all_numeric_predictors"
+          }
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "qreg",
+      "model_type": "quantile_reg",
+      "engine": "sklearn",
+      "params": {
+        "quantile": 0.5,
+        "penalty": 0.001
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false,
+    "strict_recipe_steps": true
+  },
+  "_expect": {
+    "status": "completed"
+  }
+}

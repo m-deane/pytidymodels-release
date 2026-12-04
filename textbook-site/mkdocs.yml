@@ -1,0 +1,316 @@
+site_name: "Tidy Modeling with py-tidymodels"
+site_description: "A practical guide to machine learning using the py-tidymodels ecosystem"
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  font:
+    text: Inter
+    code: JetBrains Mono
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+  icon:
+    logo: material/book-open-variant
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - tables
+  - toc:
+      permalink: true
+  - attr_list
+  - md_in_html
+  - footnotes
+
+plugins:
+  - search
+  - minify:
+      minify_html: true
+
+extra_css:
+  - stylesheets/extra.css
+
+nav:
+  - Home: index.md
+  - Parity API homes: parity-homes.md
+  - Gap Analysis: gap_analysis.md
+  - Subject-matter gaps: subject-matter-gaps.md
+
+  - "Part I - Foundations and data":
+    - "1. Software for Modeling": chapters/01-software-for-modeling.md
+    - "2. A Python Data Science Primer": chapters/02-a-python-data-science-primer.md
+    - "3. Review of Python Modeling Fundamentals": chapters/03-review-of-python-modeling-fundamentals.md
+    - "4. The Ames Housing Data": chapters/04-the-ames-housing-data.md
+    - "5. Spending Our Data": chapters/05-spending-our-data.md
+
+  - "Part II - Building a model":
+    - "6. Fitting Models with Parsnip": chapters/06-fitting-models-with-parsnip.md
+    - "46. Classification with parsnip and yardstick": chapters/46-classification-workflows.md
+    - "7. A Model Workflow": chapters/07-a-model-workflow.md
+    - "8. Feature Engineering with Recipes": chapters/08-feature-engineering-with-recipes.md
+    - "17. Encoding Categorical Data": chapters/17-encoding-categorical-data.md
+    - "98. Likelihood encodings, sparse PCA and UMAP": chapters/98-likelihood-encodings-and-embeddings.md
+    - "16. Dimensionality Reduction": chapters/16-dimensionality-reduction.md
+
+  - "Part III - Judging, resampling and tuning":
+    - "9. Judging Model Effectiveness": chapters/09-judging-model-effectiveness.md
+    - "79. Curves for judging a regression": chapters/79-curves-for-judging-a-regression.md
+    - "85. Diagnostic plots and residual tests": chapters/85-diagnostic-plots-and-residual-tests.md
+    - "95. WAPE, Gini, calibration and shared residuals": chapters/95-wape-gini-calibration-and-shared-residuals.md
+    - "101. Calibrators, the Diebold-Mariano test and metrics you cannot rank by": chapters/101-calibrators-forecast-comparison-and-unrankable-metrics.md
+    - "10. Resampling for Evaluating Performance": chapters/10-resampling-for-evaluating-performance.md
+    - "11. Comparing Models with Resampling": chapters/11-comparing-models-with-resampling.md
+    - "12. Model Tuning and Overfitting": chapters/12-model-tuning-and-overfitting.md
+    - "13. Grid Search": chapters/13-grid-search.md
+    - "14. Iterative Search": chapters/14-iterative-search.md
+    - "94. Tuning controls and selection steps": chapters/94-tuning-controls-and-selection-steps.md
+    - "15. Screening Many Models": chapters/15-screening-many-models.md
+    - "82. Nested cross-validation": chapters/82-nested-cross-validation.md
+    - "102. Nested tuning with the genetic, racing and annealing tuners": chapters/102-nested-tuning-with-every-tuner.md
+    - "83. Predicting sub-models with multi_predict": chapters/83-predicting-sub-models-with-multi-predict.md
+    - "91. Purged, combinatorial and walk-forward resampling for panels": chapters/91-purged-and-combinatorial-cv.md
+
+  - "Part IV - Uncertainty and combining forecasts":
+    - "19. When Should You Trust Predictions?": chapters/19-when-should-you-trust-predictions.md
+    - "45. Quantile Intervals vs Conformal Prediction": chapters/45-quantile-vs-conformal.md
+    - "39. Panel Recipe Guards and Interval Metrics": chapters/39-panel-guards-and-interval-metrics.md
+    - "43. The Hybrid Residual-Correction Family": chapters/43-hybrid-residual-correction.md
+    - "38. Residual Boosting and Multi-Objective Ranking": chapters/38-residual-boosting-and-ranking.md
+    - "49. Evaluating a Forecast by the Decision It Drives": chapters/49-evaluating-by-the-decision.md
+
+  - "Part V - Time series, panels and hierarchy":
+    - "21. Time Series Forecasting": chapters/21-time-series-forecasting.md
+    - "103. One recursive forecaster for many series, and causal one-step volatility": chapters/103-multi-series-recursion-and-causal-volatility.md
+    - "40. Special Time Series and Sparse Models": chapters/40-special-ts-and-sparse-models.md
+    - "22. Bayesian Modeling": chapters/22-bayesian-modeling.md
+    - "41. Time-Varying Regression and Sequential Bayes Update": chapters/41-dynamic-reg-and-online-bayes.md
+    - "24. Panel Data and Nested Modeling": chapters/24-panel-data-and-nested-modeling.md
+    - "23. Hierarchical Reconciliation": chapters/23-hierarchical-reconciliation.md
+    - "28. Vintage Backtesting": chapters/28-vintage-backtesting.md
+    - "93. Point-in-time backtests: unpublished predictors, fills and panel guards": chapters/93-point-in-time-backtests.md
+    - "31. Financial Time Series Analysis": chapters/31-financial-time-series-analysis.md
+    - "80. Volatility and cross-commodity correlation": chapters/80-volatility-and-cross-commodity-correlation.md
+
+  - "Part VI - Explaining and causality":
+    - "18. Explaining Models and Predictions": chapters/18-explaining-models-and-predictions.md
+    - "130. Two partial-effect curves and a signed SHAP value": chapters/130-partial-effects-and-signed-shap.md
+    - "81. Rule models and readable rules": chapters/81-rule-models-and-readable-rules.md
+    - "26. Causal Inference": chapters/26-causal-inference.md
+
+  - "Part VII - Feature selection":
+    - "47. Feature Selection Playbook": chapters/47-feature-selection-playbook.md
+    - "25. Advanced Feature Selection": chapters/25-advanced-feature-selection.md
+    - "33. Genetic Algorithm Feature Selection": chapters/33-genetic-algorithm-feature-selection.md
+    - "86. Filter scores, retained predictors and supervised-step safety": chapters/86-filter-scores-and-supervised-step-safety.md
+
+  - "Part VIII - Operating the stack":
+    - "32. Production Workflows": chapters/32-production-workflows.md
+    - "30. Interactive Visualizations and Dashboards": chapters/30-interactive-visualizations-and-dashboards.md
+    - "104. Model cards, monitoring data and the overlap plot": chapters/104-model-cards-monitoring-data-and-overlap.md
+    - "29. Experiment Tracking with MLflow": chapters/29-experiment-tracking-with-mlflow.md
+    - "44. Driving the Stack from an MCP Host": chapters/44-mcp-for-modelers.md
+    - "42. Approval gates: what exists": chapters/42-approve-gated-operator-sessions.md
+    - "48. Agentic Workflows": chapters/48-agentic-workflows.md
+
+  - "Part IX - Reference":
+    - "35. The Recipe Step Reference In Depth": chapters/35-recipe-steps-in-depth.md
+    - "36. The Model Catalog In Depth": chapters/36-the-model-catalog-in-depth.md
+    - "37. Submodule Deep Dives": chapters/37-submodule-deep-dives.md
+    - "96. Using the py-tidymodels skills": chapters/96-using-the-skills.md
+    - "105. What the skills can do, and when to use them": chapters/105-what-the-skills-can-do.md
+    - "97. How the skills are built and verified": chapters/97-how-the-skills-are-built-and-verified.md
+    - "90. The py-tidymodels skills repository": chapters/90-pytidymodels-skills-standalone.md
+
+  - "Part X - Signals":
+    - "51. Signals: Core Concepts": chapters/51-signals-core-concepts.md
+    - "52. Assessing Signals: Timing and Vintage": chapters/52-signal-assessment-timing-and-vintage.md
+    - "53. Commodity Signals: Refinery Margins and Natural Gas": chapters/53-commodity-signals-refinery-and-gas.md
+    - "54. Commodity Signals: Corn, Copper and the PSV-TTF Spread": chapters/54-commodity-signals-grains-metals-and-spreads.md
+    - "55. Bayesian Convergence Probability and Panel Operations": chapters/55-bayesian-convergence-and-panel-operations.md
+    - "76. Signals from a workflow": chapters/76-signals-from-a-workflow.md
+    - "77. Pictures of a signal panel": chapters/77-signals-plots-and-plot-config.md
+    - "78. Carry, half-life and overlapping horizons": chapters/78-signals-carry-half-life-and-inference.md
+    - "92. Cross-Sectional Ranks, Rank IC and Strategy-Return Metrics": chapters/92-ranking-signals-and-scoring-strategies.md
+    - "100. Simulating trades from a signal panel": chapters/100-simulating-trades-from-signals.md
+
+  - "Part XI - Prescriptive optimisation":
+    - "50. Choosing inputs for a fitted model": chapters/50-prescriptive-optimisation.md
+    - "56. Integer, categorical and fixed inputs": chapters/56-optimisation-input-types.md
+    - "57. Linear and callable constraints": chapters/57-optimisation-constraints.md
+    - "58. Exact solvers and search": chapters/58-optimisation-exact-vs-search.md
+    - "107. What kind of surface the fit has": chapters/107-surface-kind-trees-and-gams.md
+    - "106. Choosing slsqp, tree_milp, optuna or cma": chapters/106-choosing-a-solver.md
+    - "59. Expected signs and sign checks": chapters/59-optimisation-expected-signs.md
+    - "60. Per-refinery decisions with nested fits": chapters/60-optimisation-nested-groups.md
+    - "61. Margin against sulphur with desirability": chapters/61-optimisation-desirability.md
+    - "62. Refusals, extrapolation and what an optimum means": chapters/62-optimisation-refusals-and-limits.md
+    - "108. Reading an optimise result": chapters/108-reading-an-optimise-result.md
+    - "84. Planning a decision path over a horizon and sharing a budget": chapters/84-optimising-a-decision-path.md
+    - "87. Planning a refinery over a horizon": chapters/87-optimising-a-refinery-over-a-horizon.md
+    - "88. Gas pipeline location spreads": chapters/88-gas-pipeline-location-spreads.md
+    - "89. Gas storage injection and withdrawal": chapters/89-gas-storage-injection-and-withdrawal.md
+    - "99. Building an optimisation step by step with opt_spec": chapters/99-the-opt-spec-verb-api.md
+    - "109. Guards on the opt_spec grammar": chapters/109-opt-spec-guards.md
+    - "111. Which entry point to call": chapters/111-which-optimise-entry-point.md
+    - "110. Optimisation tools on the MCP server": chapters/110-mcp-optimisation-tools.md
+
+  - "Part XII - Sensitivity analysis":
+    - "34. Sensitivity analysis: how a fitted model responds to its inputs": chapters/34-sensitivity-analysis.md
+    - "112. Which question, which method": chapters/112-sensitivity-which-method.md
+    - "63. Effect curves: partial dependence, ICE and ALE": chapters/63-sensitivity-effect-curves.md
+    - "64. Shocks, tornadoes and elasticities": chapters/64-sensitivity-shocks-and-scenarios.md
+    - "65. Screening every input with Morris elementary effects": chapters/65-sensitivity-morris-screening.md
+    - "66. Finding interactions: 2-D PDP, 2-D ALE and the H-statistic": chapters/66-sensitivity-interactions.md
+    - "67. How much to trust an importance ranking": chapters/67-sensitivity-stability.md
+    - "68. Comparing sensitivity across models, workflow sets and groups": chapters/68-sensitivity-comparing-models.md
+    - "69. Recipes, time series and the limits of sensitivity": chapters/69-sensitivity-recipes-time-series-limits.md
+    - "113. Reading the caveat list": chapters/113-sensitivity-reading-caveats.md
+    - "114. Sensitivity on the fits a backtest kept": chapters/114-sensitivity-backtest-stored-fits.md
+    - "115. Permutation importance on a survival model": chapters/115-sensitivity-survival.md
+    - "116. Stories, the dashboard, and the MCP tools": chapters/116-sensitivity-story-dashboard-mcp.md
+    - "117. One winter stock draw": chapters/117-sensitivity-winter-plan.md
+    - "131. From a signal to a decision": chapters/131-from-a-signal-to-a-decision.md
+
+  - "Part XIII - Ensembles and model storytelling":
+    - "20. Ensembles of models": chapters/20-ensembles-of-models.md
+    - "70. Stacking with out-of-fold predictions": chapters/70-stacking-out-of-fold.md
+    - "71. Blending, uncertainty and when a stack loses": chapters/71-stack-uncertainty-and-limits.md
+    - "27. Model storytelling and reporting": chapters/27-model-storytelling-and-reporting.md
+    - "72. Importance and relationships for stakeholders": chapters/72-story-importance-relationships.md
+    - "73. Diagnostics, counterfactuals and time-varying stories": chapters/73-story-diagnostics-counterfactuals.md
+    - "74. Comparing models with StorySet and variable reports": chapters/74-storyset-variable-reports.md
+    - "75. Reports and narrative safety": chapters/75-story-reports-narrative-safety.md
+
+  - "Quickstart Guides":
+    - "Guide index": quickstart/README.md
+    - "Getting Started": quickstart/GETTING_STARTED_GUIDE.md
+    - "Data Preprocessing": quickstart/DATA_PREPROCESSING_GUIDE.md
+    - "Complete Recipe Reference": quickstart/COMPLETE_RECIPE_REFERENCE.md
+    - "Complete Model Reference": quickstart/COMPLETE_MODEL_REFERENCE.md
+    - "Complete Workflow Reference": quickstart/COMPLETE_WORKFLOW_REFERENCE.md
+    - "Optimisation": quickstart/OPTIMISATION_QUICKSTART.md
+    - "Sensitivity": quickstart/SENSITIVITY_QUICKSTART.md
+    - "Complete WorkflowSet Reference": quickstart/COMPLETE_WORKFLOWSET_REFERENCE.md
+    - "Iterative Workflow Search": quickstart/ITERATIVE_WORKFLOW_SEARCH.md
+    - "React Dashboard Studio": quickstart/REACT_DASHBOARD_STUDIO.md
+    - "Complete Tuning Reference": quickstart/COMPLETE_TUNING_REFERENCE.md
+    - "Resampling Guide": quickstart/RESAMPLING_GUIDE.md
+    - "Time Series Recipe Configuration": quickstart/TIME_SERIES_RECIPE_CONFIGURATION_GUIDE.md
+    - "Forecasting & Grouped Analysis": quickstart/FORECASTING_GROUPED_ANALYSIS.md
+    - "Panel Data & Grouped Modeling": quickstart/COMPLETE_PANEL_GROUPED_GUIDE.md
+    - "LM-GAM Hybrid Model": quickstart/LM_GAM_GUIDE.md
+    - "Genetic Algorithm Feature Selection": quickstart/GENETIC_ALGORITHM_FEATURE_SELECTION_GUIDE.md
+    - "Feature Selection Playbook": quickstart/FEATURE_SELECTION_PLAYBOOK.md
+    - "Agentic Workflows": quickstart/AGENTIC_WORKFLOWS.md
+    - "Model Storytelling & Reporting": quickstart/MODEL_STORYTELLING_GUIDE.md
+    - "MLflow Integration": quickstart/MLFLOW_INTEGRATION_QUICK_START.md
+    - "MCP Server (114 Tools)": quickstart/MCP_SERVER_GUIDE.md
+    - "Interpret a fitted model": quickstart/INTERPRET_QUICKSTART.md
+    - "Point-in-time backtests": quickstart/POINT_IN_TIME_BACKTEST_QUICKSTART.md
+    - "In-repo skills": quickstart/SKILLS_AI_QUICKSTART.md
+    - "Troubleshooting": quickstart/TROUBLESHOOTING_GUIDE.md
+    - "Signals Guide": quickstart/SIGNALS_GUIDE.md
+    - "boost_tree fill side by side": quickstart/BOOST_TREE_FILL_SIDE_BY_SIDE.md
+    - "audit_resamples cookbook": quickstart/AUDIT_RESAMPLES.md
+    - "Reference summary": quickstart/REFERENCE_DOCUMENTATION_SUMMARY.md
+
+  - "Examples":
+    - "Basic Regression": sphinx/examples/basic_regression.md
+    - "Time Series Forecasting": sphinx/examples/time_series_forecasting.md
+    - "Hyperparameter Tuning": sphinx/examples/hyperparameter_tuning.md
+    - "Conformal Prediction": sphinx/examples/conformal_prediction.md
+    - "Bayesian Modeling": sphinx/examples/bayesian_modeling.md
+    - "SHAP Interpretability": sphinx/examples/shap_interpretability.md
+    - "Panel Models": sphinx/examples/panel_models.md
+    - "Model Stacking": sphinx/examples/model_stacking.md
+    - "Prescriptive optimisation": sphinx/examples/prescriptive_optimisation.md
+    - "Signal assessment": sphinx/examples/signal_assessment.md
+    - "Sensitivity analysis": sphinx/examples/sensitivity_analysis.md
+    - "Classification workflow": sphinx/examples/classification_workflow.md
+    - "Quantile versus conformal": sphinx/examples/quantile_versus_conformal.md
+    - "Panel guards": sphinx/examples/panel_guards.md
+    - "Stacking intervals": sphinx/examples/stacking_intervals.md
+    - "Rule models": sphinx/examples/rule_models.md
+
+  - "API Reference":
+    - "py-core": sphinx/api/core.md
+    - "py-hardhat": sphinx/api/hardhat.md
+    - "py-parsnip": sphinx/api/parsnip.md
+    - "py-recipes": sphinx/api/recipes.md
+    - "py-rsample": sphinx/api/rsample.md
+    - "py-workflows": sphinx/api/workflows.md
+    - "py-workflowsets": sphinx/api/workflowsets.md
+    - "py-yardstick": sphinx/api/yardstick.md
+    - "py-tune": sphinx/api/tune.md
+    - "py-interpret": sphinx/api/interpret.md
+    - "py-visualize": sphinx/api/visualize.md
+    - "py-story": sphinx/api/story.md
+    - "py-mlflow": sphinx/api/mlflow.md
+    - "py-backtest": sphinx/api/backtest.md
+    - "py-stacks": sphinx/api/stacks.md
+    - "py-reconcile": sphinx/api/reconcile.md
+    - "py-bayes": sphinx/api/bayes.md
+    - "py-causal": sphinx/api/causal.md
+    - "py-sensitivity": sphinx/api/sensitivity.md
+    - "py-optimize": sphinx/api/optimize.md
+    - "py-mcp": sphinx/api/mcp.md
+    - "py-skills-ai": sphinx/api/skills_ai.md
+    - "py-signals": sphinx/api/tidysignals.md
+    - "Complete API Reference": sphinx/complete_api_reference.md
+
+  - "Model Reference":
+    - "Linear Models": sphinx/models/linear_models.md
+    - "Tree Models": sphinx/models/tree_models.md
+    - "Ensemble Models": sphinx/models/ensemble_models.md
+    - "Time Series Models": sphinx/models/time_series.md
+    - "Baseline Models": sphinx/models/baseline_models.md
+    - "Bayesian Models": sphinx/models/bayesian_models.md
+    - "Causal Models": sphinx/models/causal_models.md
+    - "Classification and rules": sphinx/models/classification_models.md
+    - "Count, GLM and robust": sphinx/models/count_robust_models.md
+    - "Volatility and regimes": sphinx/models/volatility_models.md
+    - "Further time series": sphinx/models/additional_time_series.md
+
+  - "Appendix":
+    - "Debugging py-tidymodels": chapters/appendix-debugging.md
+
+  - "Review Reports":
+    - "Review Report (Ch 1-23)": review_report.md
+    - "Review Report (Ch 24-32)": review_report_extras.md

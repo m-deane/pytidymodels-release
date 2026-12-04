@@ -1,0 +1,1 @@
+| step_predictor_retain dashboard wiring | IMPLEMENTED | react-dashboard/tests/test_predictor_retain_step.py (5 tests); tests/test_architecture/test_generated_catalog.py | palette test now passes 12/12 | recipeSteps.ts, recipe-methods.json fixture, recipe_build.py, routes/recipes.py, new test |

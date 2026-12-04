@@ -1,0 +1,39 @@
+{
+  "notebook": "03-review-of-python-modeling-fundamentals.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "linear core beats the train-mean baseline on the test window"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test",
+      "value": 11.830307114191639
+    },
+    {
+      "metric": "mae",
+      "split": "test",
+      "value": 9.441097397711971
+    },
+    {
+      "metric": "r_squared",
+      "split": "test",
+      "value": 0.2966297498397579
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "04-the-gdist-panel.ipynb",
+    "artifacts": [
+      "test RMSE on FORMULA_CORE"
+    ]
+  }
+}

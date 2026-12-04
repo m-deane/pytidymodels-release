@@ -1,0 +1,52 @@
+# FastAPI and server
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# Data validation
+pydantic>=2.5.0
+# BaseSettings moved to its own package in Pydantic v2; config.py imports it
+# (`from pydantic_settings import BaseSettings`), so a fresh env needs this or
+# `uvicorn main:app` crashes on startup.
+pydantic-settings>=2.0
+
+# Data processing
+pandas>=2.0.0
+numpy>=1.25.0
+
+# Async support
+aiofiles>=23.2.0
+websockets>=12.0
+
+# py-tidymodels (install from parent directory).
+# NOTE: this relative path only resolves when pip is invoked from THIS
+# directory (react-dashboard/backend/). Running
+# `pip install -r react-dashboard/backend/requirements.txt` from the repo
+# root will fail to find `../../`; cd into backend/ first.
+-e ../../
+
+# Additional dependencies for model execution
+scikit-learn>=1.5.0
+scipy>=1.8.0
+statsmodels>=0.14.0
+# GAM engines. Not a core library dependency (pygam 0.12 requires scipy<1.17).
+pygam>=0.9.0
+joblib>=1.3.0
+# SHAP views in Model Details. Same pin as the [interpret] extra (pyproject.toml).
+shap==0.48.0
+# Parquet engine: a run saves its test rows as parquet, read back by the SHAP,
+# partial-dependence, what-if and stacking routes. Same pin as pyproject.toml.
+pyarrow>=16.1.0,<26
+# Fast JSON for saved results and paged result reads (save_results and the
+# results routes fall back to the stdlib json module when it is missing).
+orjson>=3.9,<4
+
+# LLM SDKs (story narrative enhancement + AI workflow wizard)
+anthropic>=0.40.0
+openai>=1.0.0
+
+# Rate limiting
+slowapi>=0.1.9
+
+# Optional: for production
+# gunicorn>=21.0.0

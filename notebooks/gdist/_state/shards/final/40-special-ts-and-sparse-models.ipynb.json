@@ -1,0 +1,42 @@
+{
+  "notebook": "40-special-ts-and-sparse-models.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "naive_reg fit on the monthly series"
+  ],
+  "claims_falsified": [
+    "theta_reg constructed as theta_reg",
+    "croston_reg constructed as croston_reg",
+    "tbats_reg constructed as tbats_reg",
+    "stl_reg constructed as stl_reg"
+  ],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test",
+      "value": 8.047333001838556
+    },
+    {
+      "metric": "mae",
+      "split": "test",
+      "value": 6.901825224695748
+    },
+    {
+      "metric": "r_squared",
+      "split": "test",
+      "value": -2.7002123822450486e-05
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "41-dynamic-reg-and-online-bayes.ipynb",
+    "artifacts": []
+  }
+}

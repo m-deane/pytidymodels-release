@@ -1,0 +1,30 @@
+{
+  "notebook": "18-explaining-models-and-predictions.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "top PFI features ['diesel_crack', 'brent', 'crude_inventory_days']"
+  ],
+  "claims_falsified": [],
+  "selected_features": [
+    "diesel_crack",
+    "brent",
+    "crude_inventory_days",
+    "winter_indicator",
+    "seasonal_factor",
+    "product_inventory_days",
+    "demand_index",
+    "refinery_utilization"
+  ],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "19-when-should-you-trust-predictions.ipynb",
+    "artifacts": []
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "notebook": "28-6i-plot-model-comparison-matrix.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "plot_model_comparison_matrix compared formula_1_linear, formula_1_null"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "28-6j-plot-confidence-intervals.ipynb",
+    "artifacts": [
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_model_comparison_matrix.html",
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_model_comparison_matrix.png"
+    ]
+  }
+}

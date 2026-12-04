@@ -1,0 +1,115 @@
+{
+  "id": "05_decision_tree_recipe_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "33-recipe-steps-timeseries.ipynb",
+  "description": "Decision tree on GOE gasoil spread with a TS recipe (lag + rolling mean + normalize). Recipe path, time_series_cv. Uses an EXPLICIT formula naming only the ten intended predictors (a bare 'target ~ .' would feed all 91 numeric columns into a tree over ~73 train rows) and a regularized, shallow tree (tree_depth=2, min_n=10) so the fit does not memorize the small panel.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha",
+      "med_sweet_hck_margin",
+      "nwe_sweet_hck_margin",
+      "goe_total_eur_dem_all_m_kbd",
+      "goe_total_eur_sup_all_m_kbd",
+      "oecdeur_covid_stringency_index_avg"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "ts_recipe",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet + nwe_naphtha + med_sweet_hck_margin + nwe_sweet_hck_margin + goe_total_eur_dem_all_m_kbd + goe_total_eur_sup_all_m_kbd + oecdeur_covid_stringency_index_avg",
+      "steps": [
+        {
+          "type": "step_lag",
+          "params": {
+            "lags": [
+              1,
+              2,
+              3
+            ]
+          },
+          "columns": {
+            "all_of": [
+              "med_gasoil",
+              "med_mogas",
+              "nwe_diesel"
+            ]
+          }
+        },
+        {
+          "type": "step_rolling",
+          "params": {
+            "window": 3,
+            "stats": [
+              "mean"
+            ]
+          },
+          "columns": {
+            "all_of": [
+              "med_gasoil",
+              "med_mogas",
+              "nwe_diesel"
+            ]
+          }
+        },
+        {
+          "type": "step_normalize",
+          "params": {},
+          "columns": {
+            "selector": "all_numeric_predictors"
+          }
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "dt",
+      "model_type": "decision_tree",
+      "engine": "sklearn",
+      "params": {
+        "tree_depth": 2,
+        "min_n": 10
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "fit_resamples"
+  },
+  "cv": {
+    "type": "time_series_cv",
+    "initial": 48,
+    "assess": 6,
+    "include_cv_metrics": true
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false,
+    "strict_recipe_steps": true
+  },
+  "_expect": {
+    "status": "completed",
+    "cv_results": true
+  }
+}

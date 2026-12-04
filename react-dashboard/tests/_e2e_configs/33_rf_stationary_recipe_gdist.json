@@ -1,0 +1,93 @@
+{
+  "id": "33_rf_stationary_recipe_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "33-recipe-steps-timeseries.ipynb",
+  "description": "Random forest with step_stationary (ADF-based differencing) of predictors on GOE gasoil spread, recipe path. Uses an EXPLICIT formula naming only the eight intended predictors (a bare 'target ~ .' would feed all 91 numeric columns into the forest over ~76 train rows) and a regularized forest (trees=100, min_n=30) so it does not memorize the small panel; the held-out window on this synthetic series is genuinely regime-shifted, so a modest negative test R^2 is expected and correctly classified hard rather than overfit.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha",
+      "med_sweet_hck_margin",
+      "nwe_sweet_hck_margin",
+      "goe_total_eur_dem_all_m_kbd"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "stat",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet + nwe_naphtha + med_sweet_hck_margin + nwe_sweet_hck_margin + goe_total_eur_dem_all_m_kbd",
+      "steps": [
+        {
+          "type": "step_stationary",
+          "params": {
+            "test": "adf"
+          },
+          "columns": {
+            "all_of": [
+              "med_gasoil",
+              "med_mogas",
+              "nwe_diesel",
+              "nwe_jet",
+              "nwe_naphtha"
+            ]
+          }
+        },
+        {
+          "type": "step_normalize",
+          "params": {},
+          "columns": {
+            "selector": "all_numeric_predictors"
+          }
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "rf",
+      "model_type": "rand_forest",
+      "engine": "sklearn",
+      "params": {
+        "trees": 100,
+        "min_n": 30
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false,
+    "strict_recipe_steps": false
+  },
+  "_expect": {
+    "status": "completed"
+  }
+}

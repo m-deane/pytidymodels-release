@@ -1,0 +1,52 @@
+{
+  "notebook": "47-feature-selection-playbook.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "playbook compared correlation and VIF"
+  ],
+  "claims_falsified": [],
+  "selected_features": [
+    "diesel_crack",
+    "brent",
+    "crude_inventory_days",
+    "refinery_utilization",
+    "seasonal_factor",
+    "winter_indicator",
+    "product_inventory_days",
+    "supply_index",
+    "wti",
+    "dubai",
+    "gasoline_crack",
+    "temperature",
+    "port_congestion"
+  ],
+  "true_positive_parents": [
+    "diesel_crack",
+    "brent",
+    "crude_inventory_days",
+    "refinery_utilization",
+    "seasonal_factor",
+    "winter_indicator",
+    "product_inventory_days",
+    "supply_index"
+  ],
+  "false_positive_non_parents": [
+    "wti",
+    "dubai",
+    "gasoline_crack",
+    "temperature",
+    "port_congestion"
+  ],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "48-agentic-workflows.ipynb",
+    "artifacts": [
+      "vif:wti,gasoline_crack,diesel_crack,jet_crack,crude_inventory_days,product_inventory_days,refinery_utilization,demand_index,supply_index,seasonal_factor,winter_indicator,temperature"
+    ]
+  }
+}

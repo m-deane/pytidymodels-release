@@ -1,0 +1,37 @@
+{
+  "notebook": "09-judging-model-effectiveness.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "core parents beat the speculation-only baseline (Diebold-Mariano, p < 0.05)"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test",
+      "value": 13.089357055115924
+    },
+    {
+      "metric": "mae",
+      "split": "test",
+      "value": 10.289506653811378
+    },
+    {
+      "metric": "r_squared",
+      "split": "test",
+      "value": 0.17770336084084304
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "10-resampling-for-evaluating-performance.ipynb",
+    "artifacts": []
+  }
+}

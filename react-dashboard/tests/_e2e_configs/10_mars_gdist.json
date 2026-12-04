@@ -1,0 +1,64 @@
+{
+  "id": "10_mars_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "01-forecasting-models.ipynb",
+  "description": "MARS (py-earth) on GOE gasoil spread, formula-only. NOTE: the only registered mars engine is 'pyearth', which is an OPTIONAL dependency not installed in this environment. The config exercises the mars model dimension and the executor's honest optional-dep handling: the run completes_with_errors with the missing-module reason rather than fabricating a result.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha",
+      "med_sweet_hck_margin"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet + nwe_naphtha + med_sweet_hck_margin",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "mars",
+      "model_type": "mars",
+      "engine": "pyearth",
+      "params": {}
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed_with_errors"
+  }
+}

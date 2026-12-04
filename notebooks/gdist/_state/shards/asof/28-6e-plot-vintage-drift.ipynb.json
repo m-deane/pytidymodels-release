@@ -1,0 +1,24 @@
+{
+  "notebook": "28-6e-plot-vintage-drift.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "plot_vintage_drift saved a figure for GOE_MED"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "28-6f-plot-revision-impact.ipynb",
+    "artifacts": [
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_vintage_drift.html",
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_vintage_drift.png"
+    ]
+  }
+}

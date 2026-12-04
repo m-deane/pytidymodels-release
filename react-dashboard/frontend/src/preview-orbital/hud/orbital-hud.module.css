@@ -1,0 +1,436 @@
+/**
+ * orbital-hud.module.css — the shared Orbital command surface.
+ *
+ * Institutional / front-office credibility: a flat, dark, glass command bar with
+ * a restrained emerald accent, tabular-numeral status readouts, and data-justified
+ * motion only. No themed metaphors, no decorative gradients. Token-driven — every
+ * colour/radius/space resolves from src/index.css :root so the bar re-themes
+ * automatically when the global data-theme flips.
+ */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  box-shadow: var(--shadow-md, 0 1px 2px rgba(0, 0, 0, 0.3));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--on-surface);
+}
+
+/* H-P1-12: Reduce Transparency makes the bar solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .bar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--surface);
+  }
+}
+
+.barCompact {
+  gap: 2px;
+  padding: 4px;
+}
+
+/* Live status readout — the "command surface" identity. Tabular numerals so the
+   metric digits never reflow as values tick. Hidden in compact mode. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) 0 6px;
+  margin-right: 2px;
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.statusItem {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: var(--text-xs, 12px);
+  line-height: 1;
+}
+
+.statusLabel {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 10px;
+}
+
+.statusValue {
+  color: var(--on-surface);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.statusValueAccent {
+  composes: statusValue;
+  color: var(--accent-text);
+}
+
+/* A small live "run" pip that pulses only while a workflow is executing. */
+.runPip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  flex-shrink: 0;
+}
+
+.runPipActive {
+  composes: runPip;
+  background: var(--accent-text);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-text) 60%, transparent);
+  animation: hudPulse 1.8s ease-out infinite;
+}
+
+@keyframes hudPulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-text) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-text) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-text) 0%, transparent);
+  }
+}
+
+/* Grouped icon-button clusters, separated by hairline dividers. */
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 3px 2px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* Core command button: icon + optional label. Active/attention state uses the
+   emerald accent as TEXT (never a white-on-emerald fill at this size). */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--on-surface-muted);
+  font-size: var(--text-sm, 13px);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base, 160ms) var(--ease-standard, ease),
+    color var(--motion-base, 160ms) var(--ease-standard, ease),
+    border-color var(--motion-base, 160ms) var(--ease-standard, ease);
+}
+
+.buttonCompact {
+  padding: 0 8px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--surface-2);
+    color: var(--on-surface);
+  }
+}
+
+.button:focus-visible {
+  /* Keep a real outline (not outline:none) so forced-colors / Windows High
+     Contrast users — where box-shadow is dropped — still get a visible ring.
+     The box-shadow remains as an additional emerald glow in normal mode. */
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 45%, transparent);
+}
+
+.buttonActive {
+  composes: button;
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .buttonActive:hover {
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+    color: var(--accent-text);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .buttonDanger:hover {
+    background: color-mix(in srgb, var(--destructive) 14%, transparent);
+    color: var(--destructive-text);
+  }
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.label {
+  white-space: nowrap;
+}
+
+.labelCompact {
+  /* Visually hidden but kept for screen readers in compact mode. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Keyboard discoverability in compact mode: every compact label is sr-only and
+   native `title` tooltips do NOT appear on keyboard focus, so a keyboard-only
+   sighted user tabbing the compact bar would see unlabelled icons. On
+   :focus-visible, surface the otherwise-hidden label as a small token-driven
+   tooltip below the button. Hover/title still covers pointer users. */
+.button:focus-visible .labelCompact {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 4px 8px;
+  overflow: visible;
+  clip: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.35));
+  color: var(--on-surface);
+  font-size: var(--text-xs, 12px);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: var(--z-dropdown);
+}
+
+/* Count badge (history / runs) — emerald accent, tabular. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--accent-text);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* History popover. */
+.popoverWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 320px;
+  max-height: 380px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xl, 0 20px 40px rgba(0, 0, 0, 0.45));
+  z-index: var(--z-dropdown);
+  overflow: hidden;
+}
+
+.popoverHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.popoverTitle {
+  font-size: var(--text-sm, 13px);
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.popoverMeta {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.popoverScroll {
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.historyEntry {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-base, 160ms) var(--ease-standard, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .historyEntry:hover {
+    background: var(--surface-2);
+  }
+}
+
+.historyEntry:focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 40%, transparent);
+}
+
+.historyName {
+  font-size: var(--text-sm, 13px);
+  font-weight: 500;
+  color: var(--on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historySub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.popoverEmpty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: var(--text-sm, 13px);
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .historyEntry {
+    transition: none;
+  }
+  .runPipActive {
+    animation: none;
+  }
+}
+
+/* H-P0-5: 44pt command buttons on touch, with room between them. The compact
+   bar keeps icons only in portrait; landscape also shows History and Settings
+   words (the mapping of an icon alone is weak). */
+@media (pointer: coarse), (max-width: 639.98px) {
+  .button {
+    min-width: var(--hit-min, 44px);
+    min-height: var(--hit-min, 44px);
+    justify-content: center;
+  }
+
+  .group {
+    gap: 6px;
+  }
+
+  .barCompact {
+    gap: 6px;
+  }
+
+  /* H-P2-1: 44pt history rows. */
+  .historyEntry {
+    min-height: var(--hit-min, 44px);
+  }
+}
+
+/* Phone width: eight 44px targets and the Export label do not fit one row, and
+   the dock clips its overflow, so the last buttons (Keyboard shortcuts, Getting
+   started, Settings) sat off screen. Wrap onto a second row instead; the hub's
+   focus bar starts below the HUD's measured bottom edge. */
+@media (max-width: 639.98px) {
+  .bar {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 4px;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+  .labelLandscape {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    white-space: nowrap;
+  }
+}
+
+.popoverClose {
+  display: none;
+  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--on-surface);
+  font-size: var(--text-sm, 13px);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .popoverClose {
+    display: inline-flex;
+  }
+}

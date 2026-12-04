@@ -1,0 +1,42 @@
+{
+  "notebook": "37-submodule-deep-dives.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "ok: py_core freeze type mappingproxy",
+    "ok: py_hardhat mold (80, 4) forge (10, 4)",
+    "ok: py_parsnip factories in __all__ 92",
+    "ok: py_recipes normalized bake (80, 23)",
+    "ok: py_rsample train 60 test 20",
+    "ok: py_workflows predict (20, 1)",
+    "ok: py_yardstick [{'metric': 'rmse', 'value': 11.646057831277863}]",
+    "ok: py_tune py_tune",
+    "ok: py_workflowsets py_workflowsets",
+    "ok: py_bayes imported py_bayes",
+    "ok: py_interpret partial_effects partial_effects",
+    "ok: py_backtest py_backtest",
+    "ok: py_visualize plot_panel_acf",
+    "ok: py_stacks ensemble (20, 1)",
+    "ok: py_story summary chars 2796",
+    "ok: py_reconcile HierarchySpec",
+    "ok: py_causal py_causal",
+    "ok: py_sensitivity methods ale,ale_2d,elasticity,h_statistic,ice,morris,oat,pdp,pdp_2d,pfi,tornado",
+    "ok: py_mcp tool modules ['_model_constants', 'advanced', 'causal', 'composition', 'data', 'evaluation', 'governance', 'interpretation', 'lineage', 'metadata', 'model_params', 'modeling', 'optimize', 'planning', 'recipes', 'search', 'sensitivity', 'signals', 'tuning', 'visualization', 'workflowsets']"
+  ],
+  "claims_falsified": [
+    "skip: py_bayes NotImplementedError: Sequential updating is not supported by the 'sklearn' engine for model type 'linear_reg'. Supported: linear_reg (pymc / pymc_hierarchical), poisson_bayes (pymc), logistic_bayes (pymc). dynamic_reg does not implement update().",
+    "skip: py_mlflow ModuleNotFoundError: No module named 'mlflow'"
+  ],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "38-residual-boosting-and-ranking.ipynb",
+    "artifacts": []
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "notebook": "28-6c-plot-horizon-error-timeline.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "plot_horizon_error_timeline saved a figure for GOE_MED"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "28-6d-plot-horizon-model-comparison.ipynb",
+    "artifacts": [
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_horizon_error_timeline.html",
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_horizon_error_timeline.png"
+    ]
+  }
+}

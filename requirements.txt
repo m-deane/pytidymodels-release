@@ -1,0 +1,49 @@
+# py-tidymodels Core Runtime Dependencies
+# Install with: pip install -r requirements.txt
+# Or better: pip install -e .
+
+# Data manipulation
+pandas>=2.0.0
+numpy>=1.25.0  # 1.x and 2.x on Python >=3.10; NumPy 2.4 needs Python >= 3.11
+
+# Formula parsing
+formulaic>=1.0.0
+
+# Core ML libraries
+scikit-learn>=1.5.0
+scipy>=1.8.0
+
+# Statistical models
+statsmodels>=0.14.0
+
+# Time series forecasting
+prophet>=1.2.0
+# neuralprophet is NOT listed here: it pins pytorch-lightning 1.9.5, which has
+# open advisories (CVE-2024-5452, CVE-2024-5980, CVE-2024-8019). Install it
+# deliberately with: pip install -e ".[timeseries]"
+skforecast>=0.18.0
+
+# Gradient boosting
+xgboost>=2.0.0
+lightgbm>=4.0.0
+catboost>=1.2.0
+
+# Generalized additive models are the [gam] extra, not core.
+# pygam 0.12.0 requires scipy<1.17, which conflicts with scipy==1.17.1.
+#   pip install "py-tidymodels[gam]"
+
+# Statistical forecasting (TBATS, Theta, Croston, AutoARIMA)
+statsforecast>=1.5.0
+
+# Conformal prediction
+mapie>=0.9.0
+
+# Visualization
+plotly>=5.0.0
+matplotlib>=3.5.0
+
+# Time series utilities
+pytimetk>=2.0.0
+
+# Parallel execution
+joblib>=1.3.0

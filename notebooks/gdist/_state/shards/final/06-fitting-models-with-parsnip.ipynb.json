@@ -1,0 +1,37 @@
+{
+  "notebook": "06-fitting-models-with-parsnip.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "diesel_crack coefficient is positive"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test",
+      "value": 8.490648107325717
+    },
+    {
+      "metric": "mae",
+      "split": "test",
+      "value": 6.768591265255364
+    },
+    {
+      "metric": "r_squared",
+      "split": "test",
+      "value": 0.6376955724402928
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "07-a-model-workflow.ipynb",
+    "artifacts": []
+  }
+}

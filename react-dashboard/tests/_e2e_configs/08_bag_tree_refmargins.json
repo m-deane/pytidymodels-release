@@ -1,0 +1,69 @@
+{
+  "id": "08_bag_tree_refmargins",
+  "dataset": "refinery_margins.csv",
+  "notebook_ref": "01-forecasting-models.ipynb",
+  "description": "Bagged decision trees (sklearn) on Italy NW Europe cracking margin, formula-only.",
+  "column_roles": {
+    "target": "brent_cracking_nw_europe",
+    "date": "date",
+    "predictors": [
+      "brent",
+      "dubai",
+      "wti",
+      "es_sider_cracking_med",
+      "urals_cracking_nw_europe"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "filter": {
+    "country": "Italy"
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "brent_cracking_nw_europe ~ brent + dubai + wti + es_sider_cracking_med + urals_cracking_nw_europe",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "bag",
+      "model_type": "bag_tree",
+      "engine": "sklearn",
+      "params": {
+        "trees": 25,
+        "min_n": 5
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed"
+  }
+}

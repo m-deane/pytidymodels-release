@@ -1,0 +1,36 @@
+{
+  "notebook": "21-time-series-forecasting.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "arima monthly RMSE 7.770",
+    "ets monthly RMSE 8.047"
+  ],
+  "claims_falsified": [
+    "adam_reg constructed: adam_reg",
+    "neural_forecast_reg constructed: neural_forecast_reg"
+  ],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test-arima",
+      "value": 7.7698802638250495
+    },
+    {
+      "metric": "rmse",
+      "split": "test-ets",
+      "value": 8.047333001111955
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "22-bayesian-modeling.ipynb",
+    "artifacts": []
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "55_leaderboard_groupvfold_cv_foldmetrics_gas",
+  "dataset": "european_gas_demand_weather_data.csv",
+  "notebook_ref": "04-forecasting-workflowsets-tune-cv-grouped.ipynb",
+  "description": "WorkflowSet cross of two models (linear_reg + decision_tree) GLOBAL across countries on European gas demand, ranked by group_vfold_cv fit_resamples metrics. Exercises the /api leaderboard fold-metrics path (I9): the leaderboard ranks the two workflows by REAL per-fold CV series (split=='cv' metric rows), not by in-sample diagnostics. The harness asserts authentic per-fold CV metrics exist so the leaderboard ordering reflects genuine out-of-group performance.",
+  "column_roles": {
+    "target": "gas_demand",
+    "date": "date",
+    "predictors": [
+      "temperature",
+      "wind_speed"
+    ],
+    "group": "country"
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "gas_demand ~ temperature + wind_speed",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "lm",
+      "model_type": "linear_reg",
+      "engine": "sklearn",
+      "params": {}
+    },
+    {
+      "name": "dt",
+      "model_type": "decision_tree",
+      "engine": "sklearn",
+      "params": {
+        "tree_depth": 5
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "global",
+    "per_group_prep": false
+  },
+  "tuning": {
+    "method": "fit_resamples"
+  },
+  "cv": {
+    "type": "group_vfold_cv",
+    "v": 4,
+    "include_cv_metrics": true
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed",
+    "cv_results": true,
+    "grouped": true
+  }
+}

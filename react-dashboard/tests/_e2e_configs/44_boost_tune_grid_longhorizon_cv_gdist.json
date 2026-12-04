@@ -1,0 +1,89 @@
+{
+  "id": "44_boost_tune_grid_longhorizon_cv_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "03-forecasting-workflows-tune.ipynb",
+  "description": "XGBoost tuned over a time_series_cv with a LONG assessment horizon (assess=12 months per fold) and a smaller train split (prop 0.7 -> 28 OOS months). Stresses long-horizon CV folds plus a long held-out forecast window simultaneously.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha",
+      "med_sweet_hck_margin",
+      "nwe_sweet_hck_margin",
+      "goe_total_eur_dem_all_m_kbd",
+      "goe_total_eur_sup_all_m_kbd",
+      "oecdeur_covid_stringency_index_avg"
+    ]
+  },
+  "split_config": {
+    "prop": 0.7
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet + nwe_naphtha + med_sweet_hck_margin + nwe_sweet_hck_margin + goe_total_eur_dem_all_m_kbd + goe_total_eur_sup_all_m_kbd + oecdeur_covid_stringency_index_avg",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "xgb",
+      "model_type": "boost_tree",
+      "engine": "xgboost",
+      "params": {
+        "trees": {
+          "type": "tune",
+          "range": [
+            50,
+            150
+          ]
+        },
+        "tree_depth": {
+          "type": "tune",
+          "range": [
+            2,
+            4
+          ]
+        },
+        "learn_rate": 0.1
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "tune_grid",
+    "grid_levels": 2,
+    "max_grid_size": 4,
+    "enforce_max_grid_size": true
+  },
+  "cv": {
+    "type": "time_series_cv",
+    "initial": 36,
+    "assess": 12,
+    "include_cv_metrics": true
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed",
+    "cv_results": true
+  }
+}

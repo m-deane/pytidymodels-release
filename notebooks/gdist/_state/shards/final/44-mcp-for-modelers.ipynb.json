@@ -1,0 +1,43 @@
+{
+  "notebook": "44-mcp-for-modelers.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "21 MCP tool modules listed without starting a server"
+  ],
+  "claims_falsified": [],
+  "selected_features": [
+    "_model_constants",
+    "advanced",
+    "causal",
+    "composition",
+    "data",
+    "evaluation",
+    "governance",
+    "interpretation",
+    "lineage",
+    "metadata",
+    "model_params",
+    "modeling",
+    "optimize",
+    "planning",
+    "recipes",
+    "search",
+    "sensitivity",
+    "signals",
+    "tuning",
+    "visualization",
+    "workflowsets"
+  ],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "45-quantile-vs-conformal.ipynb",
+    "artifacts": []
+  }
+}

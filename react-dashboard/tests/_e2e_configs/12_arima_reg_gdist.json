@@ -1,0 +1,63 @@
+{
+  "id": "12_arima_reg_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "01-forecasting-models.ipynb",
+  "description": "ARIMA (statsmodels) univariate on GOE gasoil spread, single series, raw TS path with date.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [],
+    "exclude": ["group"]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target_gasoil_spread_m2m3 ~ 1",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "arima",
+      "model_type": "arima_reg",
+      "engine": "statsmodels",
+      "params": {
+        "non_seasonal_ar": 1,
+        "non_seasonal_differences": 1,
+        "non_seasonal_ma": 1,
+        "seasonal_period": 12
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed"
+  }
+}

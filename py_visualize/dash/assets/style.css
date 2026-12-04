@@ -1,0 +1,2654 @@
+/*
+ * py-tidymodels Model Health Check Dashboard
+ * Emerald Dark Theme for modern dashboard appearance
+ */
+
+/* ==========================================================================
+   Root Variables - Emerald Dark Theme
+   ========================================================================== */
+
+:root {
+    /* Backgrounds */
+    --bg-primary: #0f172a;      /* slate-900 - deep page background for depth */
+    --bg-secondary: #1e293b;    /* slate-800 - elevated content panels */
+    --bg-tertiary: rgba(30, 41, 59, 0.5);  /* slate-800/50 - cards */
+
+    /* Emerald Accent Colors */
+    --header-emerald: #059669;   /* emerald-600 */
+    --header-emerald-dark: #047857;  /* emerald-700 */
+    --accent-emerald: #10b981;  /* emerald-500 */
+    --accent-emerald-light: #34d399;  /* emerald-400 */
+
+    /* Supporting Colors */
+    --accent-amber: #f59e0b;    /* amber-500 */
+    --accent-red: #ef4444;      /* red-500 */
+    --accent-blue: #3b82f6;     /* blue-500 */
+    --accent-violet: #8b5cf6;   /* violet-500 */
+    --accent-teal: #14b8a6;     /* teal-500 */
+
+    /* Text Colors */
+    --text-primary: #e2e8f0;    /* slate-200 */
+    --text-secondary: #94a3b8;  /* slate-400 */
+    --text-dim: #64748b;        /* slate-500 */
+
+    /* Status Colors */
+    --status-success: #10b981;  /* emerald-500 */
+    --status-warning: #f59e0b;  /* amber-500 */
+    --status-error: #ef4444;    /* red-500 */
+
+    /* UI Elements */
+    --border-color: rgba(51, 65, 85, 0.5);  /* slate-700/50 */
+    --grid-color: #334155;      /* slate-700 */
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --hover-bg: rgba(51, 65, 85, 0.2);  /* slate-700/20 */
+}
+
+/* ==========================================================================
+   Bootstrap Table Overrides for Emerald Dark Theme
+   ========================================================================== */
+
+/* Override Bootstrap table-dark defaults */
+.table-dark {
+    --bs-table-bg: var(--bg-secondary) !important;
+    --bs-table-striped-bg: rgba(30, 41, 59, 0.7) !important;
+    --bs-table-hover-bg: rgba(51, 65, 85, 0.3) !important;
+    --bs-table-border-color: var(--grid-color) !important;
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+.table-dark th,
+.table-dark td {
+    background-color: var(--bg-secondary);  /* Removed !important to allow inline styles */
+    color: var(--text-primary) !important;
+    border-color: var(--grid-color) !important;
+}
+
+/* Ensure white text on colored cells for conditional formatting */
+.table-dark td[style*="backgroundColor"],
+.table-dark td[style*="background-color"] {
+    color: white !important;
+    font-weight: 500;
+}
+
+.table-dark thead th {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-bottom: 2px solid var(--grid-color) !important;
+}
+
+.table-dark tbody tr:hover {
+    background-color: rgba(51, 65, 85, 0.3) !important;
+}
+
+/* Striped table styling */
+.table-striped > tbody > tr:nth-of-type(odd) {
+    --bs-table-bg-type: rgba(30, 41, 59, 0.5) !important;
+    background-color: rgba(30, 41, 59, 0.5) !important;
+}
+
+/* Zebra striping for Dash DataTables */
+#compare-model-table .dash-spreadsheet-container .dash-spreadsheet-inner tbody tr:nth-child(odd) {
+    background-color: rgba(30, 41, 59, 0.7) !important;  /* slate-800/70 */
+}
+
+#compare-model-table .dash-spreadsheet-container .dash-spreadsheet-inner tbody tr:nth-child(even) {
+    background-color: rgba(30, 41, 59, 0.4) !important;  /* slate-800/40 */
+}
+
+/* Hover state for DataTable rows - more visible */
+#compare-model-table .dash-spreadsheet-container .dash-spreadsheet-inner tbody tr:hover {
+    background-color: rgba(51, 65, 85, 0.5) !important;  /* slate-700/50 */
+    transition: background-color 0.15s ease-in-out;
+}
+
+/* ==========================================================================
+   Base Styles
+   ========================================================================== */
+
+body {
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+
+.dashboard-container {
+    background-color: var(--bg-primary);
+    min-height: 100vh;
+    padding: 15px;
+}
+
+/* ==========================================================================
+   Typography & Visual Hierarchy
+   ========================================================================== */
+
+/* Labels - micro text, uppercase, tracking-wider */
+label,
+.label,
+.filter-label,
+.metric-label,
+.section-label {
+    font-size: 10px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;  /* tracking-wider */
+    color: var(--text-dim) !important;
+    font-weight: 500 !important;
+}
+
+/* Larger labels (e.g., section headers) */
+.section-header-label {
+    font-size: 12px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: var(--text-dim) !important;
+    font-weight: 600 !important;
+}
+
+/* Numeric values - monospace font */
+.numeric-value,
+.metric-value,
+.stat-value,
+td[class*="metric"],
+td[class*="value"] {
+    font-family: ui-monospace, SFMono-Regular, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace !important;
+}
+
+/* DataTable numeric cells - apply monospace */
+.dash-table-container .dash-cell[data-dash-column*="rmse"],
+.dash-table-container .dash-cell[data-dash-column*="mae"],
+.dash-table-container .dash-cell[data-dash-column*="mape"],
+.dash-table-container .dash-cell[data-dash-column*="smape"],
+.dash-table-container .dash-cell[data-dash-column*="rsq"],
+.dash-table-container .dash-cell[data-dash-column*="mda"],
+.dash-table-container .dash-cell[data-dash-column*="dw"],
+.dash-table-container .dash-cell[data-dash-column*="autocorr"],
+.dash-table-container .dash-cell[data-dash-column*="p_value"] {
+    font-family: ui-monospace, SFMono-Regular, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace !important;
+}
+
+/* Table headers - uppercase, tracking */
+.dash-header,
+.dash-table-container th,
+th {
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;  /* tracking-wider */
+    font-weight: 600 !important;
+}
+
+/* Card headers - keep bold, add slight tracking */
+.card-header-green,
+.card-header,
+.dash-spreadsheet-container .dash-spreadsheet-inner th {
+    letter-spacing: 0.025em !important;  /* tracking-wide */
+}
+
+/* Buttons - consistent sizing and typography */
+button,
+.btn,
+.button {
+    font-size: 12px !important;
+    letter-spacing: 0.025em !important;
+    font-weight: 500 !important;
+}
+
+/* Radio items - improve label typography */
+.aggregation-radio label,
+.format-radio label,
+.form-check-label {
+    font-size: 10px !important;
+    color: var(--text-secondary) !important;
+    font-weight: 500 !important;
+}
+
+/* Dropdown text - ensure readability */
+.Select-value-label,
+.Select-placeholder,
+select option {
+    font-size: 11px !important;
+}
+
+/* All filter dropdowns - wider menus for long names (workflow, model, etc.) */
+.filter-dropdown .Select-menu-outer,
+.filter-col .Select-menu-outer {
+    min-width: 500px !important;
+    max-width: 900px !important;
+    position: absolute !important;
+    z-index: 9999 !important;
+}
+
+/* Ensure dropdown container allows overflow */
+.filter-dropdown,
+.filter-col {
+    overflow: visible !important;
+}
+
+/* Filter row must allow dropdown menus to overflow */
+.filter-row {
+    overflow: visible !important;
+}
+
+/* All dropdown options - allow text wrapping and show full text */
+.filter-dropdown .Select-option,
+.filter-col .Select-option,
+.VirtualizedSelectOption {
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.3 !important;
+    padding: 8px 12px !important;
+    min-height: 40px !important;
+}
+
+/* Tooltip for dropdown options via title attribute */
+.filter-dropdown .Select-option[title],
+.VirtualizedSelectOption[title] {
+    cursor: help;
+}
+
+/* Improve input field typography */
+input[type="text"],
+input[type="number"],
+.dash-filter input {
+    font-size: 11px !important;
+    font-weight: 400 !important;
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+/* Modern Header Banner - Redesigned */
+.header-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    padding: 16px 24px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), 0 0 40px rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Subtle animated gradient accent */
+.header-banner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #059669, #10b981, #34d399, #10b981, #059669);
+    background-size: 200% 100%;
+}
+
+.header-icon {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-right: 16px;
+}
+
+.header-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.header-subtitle {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+}
+
+.header-left {
+    gap: 0;
+}
+
+.header-right {
+    gap: 16px;
+}
+
+.brand-badge {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 20px;
+    padding: 6px 16px;
+}
+
+/* Legacy header-row (keeping for backwards compatibility) */
+.header-row {
+    background-color: #1e293b;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 35px;
+    box-shadow: 0 2px 8px var(--shadow-color);
+    border: 1px solid var(--border-color);
+    border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.dashboard-title {
+    color: #10b981;
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+}
+
+.brand-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.brand-text {
+    color: var(--accent-emerald);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+}
+
+/* ==========================================================================
+   Navigation Tabs
+   ========================================================================== */
+
+.nav-tabs-dark {
+    border-bottom: 2px solid var(--header-emerald);
+}
+
+.nav-tabs-dark .nav-link {
+    color: var(--text-secondary) !important;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px 8px 0 0;
+    padding: 10px 25px;
+    margin-right: 5px;
+    transition: all 0.3s ease;
+}
+
+.nav-tabs-dark .nav-link:hover {
+    color: var(--text-primary) !important;
+    background-color: var(--hover-bg);
+}
+
+.nav-tabs-dark .nav-link.active {
+    color: white !important;
+    background: linear-gradient(to right, var(--header-emerald), var(--header-emerald-dark)) !important;
+    border: 1px solid var(--border-color);
+    border-bottom-color: transparent;
+}
+
+/* ==========================================================================
+   Page Titles
+   ========================================================================== */
+
+.page-title {
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.page-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+/* ==========================================================================
+   Cards
+   ========================================================================== */
+
+.card {
+    background-color: var(--bg-tertiary) !important;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px var(--shadow-color);
+    backdrop-filter: blur(10px);
+}
+
+.card-header-green {
+    background: linear-gradient(to right, var(--header-emerald), var(--header-emerald-dark)) !important;
+    color: white !important;
+    font-weight: 600;
+    padding: 8px 15px;
+    font-size: 0.9rem;
+    border-radius: 7px 7px 0 0 !important;
+}
+
+.card-body {
+    padding: 15px;
+    background-color: transparent;
+}
+
+.info-card,
+.metrics-card,
+.coefficients-card,
+.traffic-light-card,
+.plot-card,
+.dynamic-table-card,
+.view-card {
+    margin-bottom: 15px;
+}
+
+/* ==========================================================================
+   Filters
+   ========================================================================== */
+
+.filter-row {
+    background-color: var(--bg-secondary);
+    padding: 10px 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px var(--shadow-color);
+    border: 1px solid var(--border-color);
+}
+
+.filter-col {
+    margin-right: 10px;
+}
+
+.filter-label {
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    margin-bottom: 3px;
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.filter-dropdown .Select-control {
+    background-color: var(--bg-secondary) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.filter-dropdown .Select-menu-outer {
+    background-color: var(--bg-secondary) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.filter-dropdown .Select-option {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+.filter-dropdown .Select-option:hover,
+.filter-dropdown .Select-option.is-focused {
+    background-color: var(--accent-emerald) !important;
+    color: white !important;
+}
+
+/* Dash core component dropdown styling */
+.Select-control {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.Select-value-label,
+.Select-placeholder {
+    color: var(--text-primary) !important;
+}
+
+.Select-menu-outer {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+    min-width: 400px !important;
+    z-index: 9999 !important;
+}
+
+/* Virtualized select menu (used for larger option lists) */
+.VirtualizedSelectOption {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.3 !important;
+}
+
+.VirtualizedSelectFocusedOption {
+    background-color: var(--accent-emerald) !important;
+    color: white !important;
+}
+
+/* ==========================================================================
+   Sliders
+   ========================================================================== */
+
+.slider-row {
+    background-color: var(--bg-secondary);
+    padding: 10px 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px var(--shadow-color);
+    border: 1px solid var(--border-color);
+}
+
+.slider-label {
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+}
+
+.metric-slider .rc-slider-track {
+    background-color: var(--accent-emerald);
+}
+
+.metric-slider .rc-slider-handle {
+    border-color: var(--accent-emerald);
+    background-color: var(--bg-secondary);
+}
+
+.metric-slider .rc-slider-handle:hover {
+    border-color: var(--accent-emerald-light);
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+}
+
+/* ==========================================================================
+   Tables
+   ========================================================================== */
+
+.info-table {
+    width: 100%;
+    font-size: 0.85rem;
+}
+
+.info-table td {
+    padding: 5px 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.info-table td:first-child {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.info-table td:last-child {
+    text-align: right;
+    color: var(--text-primary);
+}
+
+.traffic-light-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.traffic-light-table th,
+.traffic-light-table td {
+    padding: 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.traffic-light-table th {
+    background: linear-gradient(to right, var(--header-emerald), var(--header-emerald-dark));
+    color: white;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.coefficients-summary-table {
+    border-collapse: collapse;
+}
+
+.coefficients-summary-table th,
+.coefficients-summary-table td {
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.coefficients-summary-table th {
+    background: linear-gradient(to right, var(--header-emerald), var(--header-emerald-dark));
+    color: white;
+    font-size: 0.75rem;
+}
+
+/* DataTable overrides for emerald dark theme */
+.dash-table-container {
+    background-color: var(--bg-tertiary) !important;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+/* DataTable tooltip styling - for long model names and formulas */
+.dash-table-tooltip {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--accent-emerald) !important;
+    border-radius: 6px !important;
+    padding: 8px 12px !important;
+    max-width: 600px !important;
+    min-width: 200px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    z-index: 10000 !important;
+}
+
+/* Model ID column - allow text to wrap for long names */
+.dash-spreadsheet-container td[data-dash-column="model_id"] {
+    max-width: 300px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.3 !important;
+}
+
+/* Variable column in coefficients table - allow text to wrap */
+.dash-spreadsheet-container td[data-dash-column="variable"] {
+    max-width: 350px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.3 !important;
+}
+
+/* ==========================================================================
+   Data Density Optimization - for Handling Hundreds of Rows
+   ========================================================================== */
+
+/* Optimize table row heights for better data density */
+.dash-spreadsheet-container .dash-spreadsheet-inner tr {
+    min-height: 32px !important;  /* Compact row height */
+}
+
+/* Reduce cell padding while maintaining readability */
+.dash-spreadsheet-container .dash-spreadsheet-inner td,
+.dash-spreadsheet-container .dash-spreadsheet-inner th {
+    padding: 6px 8px !important;  /* Optimized padding: 6px vertical, 8px horizontal */
+    line-height: 1.3 !important;  /* Tighter line height for density */
+}
+
+/* Model selection table - optimize for scanning */
+#compare-model-table .dash-spreadsheet-container .dash-spreadsheet-inner td {
+    padding: 4px 6px !important;  /* Even tighter for model list */
+}
+
+/* Summary stats table - optimize for metrics comparison */
+#compare-summary-datatable .dash-spreadsheet-container .dash-spreadsheet-inner td {
+    padding: 5px 6px !important;
+}
+
+/* Ensure scrollable areas have proper max heights */
+.dash-table-container .dash-spreadsheet {
+    max-height: 600px !important;  /* Increased from default for more visible rows */
+    overflow-y: auto !important;
+}
+
+/* Model selection table - taller for more visible models */
+#compare-model-table .dash-table-container .dash-spreadsheet {
+    max-height: 700px !important;
+}
+
+/* Summary stats table - optimized height */
+#compare-summary-datatable .dash-table-container .dash-spreadsheet {
+    max-height: 500px !important;
+}
+
+/* Optimize header heights */
+.dash-spreadsheet-container .dash-spreadsheet-inner th {
+    padding: 8px !important;  /* Slightly more padding for headers */
+    min-height: 36px !important;
+}
+
+/* Reduce margin between rows for better density */
+.dash-spreadsheet-container tbody {
+    border-spacing: 0 !important;
+}
+
+/* Optimize checkbox/radio button size for density */
+input[type="checkbox"],
+input[type="radio"] {
+    width: 16px !important;
+    height: 16px !important;
+    margin: 2px !important;
+}
+
+/* Compact filter inputs */
+.dash-filter input {
+    padding: 4px 6px !important;
+    height: 28px !important;
+}
+
+/* Reduce card padding for better density */
+.card-body {
+    padding: 12px !important;  /* Reduced from 15px */
+}
+
+/* Optimize spacing between sections */
+.info-card,
+.metrics-card,
+.coefficients-card,
+.traffic-light-card {
+    margin-bottom: 10px !important;  /* Reduced from 15px */
+}
+
+/* Tighter spacing for traffic light table */
+.traffic-light-table th,
+.traffic-light-table td {
+    padding: 6px !important;  /* Reduced from 8px */
+}
+
+/* Info table optimization */
+.info-table td {
+    padding: 4px 8px !important;  /* Reduced from 5px 10px */
+}
+
+/* Optimize dropdown height */
+.Select-control {
+    min-height: 32px !important;
+}
+
+/* Reduce spacing in filter rows */
+.filter-row {
+    padding: 8px 12px !important;  /* Reduced from 10px 15px */
+}
+
+.dash-spreadsheet-container {
+    background-color: transparent !important;
+}
+
+.dash-header {
+    background: linear-gradient(to right, var(--header-emerald), var(--header-emerald-dark)) !important;
+    color: white !important;
+    font-weight: 600 !important;
+}
+
+.dash-cell {
+    /* Note: Do NOT use !important for background-color or color here
+       as it breaks style_data_conditional for conditional formatting */
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color) !important;
+}
+
+.dash-cell.focused {
+    background-color: var(--hover-bg) !important;
+}
+
+.dash-selected-cell {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+}
+
+/* DataTable filter and pagination styling */
+.dash-filter input {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.dash-filter input::placeholder {
+    color: var(--text-secondary) !important;
+}
+
+/* More specific filter cell styling */
+.dash-spreadsheet-container .dash-filter,
+.dash-spreadsheet-container .dash-filter-cell {
+    background-color: var(--bg-tertiary) !important;
+}
+
+.dash-spreadsheet-container .dash-filter input,
+.dash-spreadsheet-container .dash-filter-cell input {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+/* Target filter row by data attribute */
+.dash-spreadsheet-container .dash-cell.dash-filter-cell {
+    background-color: var(--bg-tertiary) !important;
+}
+
+.dash-spreadsheet-container .dash-cell.dash-filter-cell input {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Specific styling for compare-model-table */
+#compare-model-table .dash-filter,
+#compare-model-table .dash-filter-cell {
+    background-color: var(--bg-tertiary) !important;
+}
+
+#compare-model-table .dash-filter input,
+#compare-model-table .dash-filter-cell input,
+#compare-model-table input[type="text"] {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+#compare-model-table .dash-cell.dash-filter-cell {
+    background-color: var(--bg-tertiary) !important;
+}
+
+#compare-model-table th.dash-header.column-header--filter {
+    background-color: var(--bg-tertiary) !important;
+}
+
+/* Global aggressive styling for all table inputs */
+.dash-table-container input,
+.dash-spreadsheet input,
+table input,
+.dash-spreadsheet-container input {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Style filter-specific header cells only (not main headers) */
+.dash-table-container th.column-header--filter,
+.dash-spreadsheet-container th.column-header--filter,
+.dash-table-container .filter-cell,
+.dash-spreadsheet-container .filter-cell {
+    background-color: var(--bg-tertiary) !important;
+}
+
+.dash-table-pagination {
+    background-color: var(--bg-secondary) !important;
+}
+
+.dash-table-pagination button {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.dash-table-pagination button:hover:not(:disabled) {
+    background-color: var(--hover-bg) !important;
+    border-color: var(--accent-emerald) !important;
+}
+
+.dash-table-pagination .current-page {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* DataTable dropdown filter styling */
+.Select-menu-outer {
+    background-color: var(--bg-tertiary) !important;
+    border-color: var(--border-color) !important;
+    min-width: 500px !important;
+    z-index: 9999 !important;
+}
+
+.Select-menu {
+    max-height: 300px !important;
+    overflow-y: auto !important;
+    min-width: 100% !important;
+}
+
+.Select-option {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.3 !important;
+    padding: 8px 12px !important;
+}
+
+.Select-option.is-selected {
+    background-color: var(--accent-emerald) !important;
+    color: white !important;
+}
+
+.Select-option.is-focused {
+    background-color: var(--hover-bg) !important;
+}
+
+/* ==========================================================================
+   View Selector Buttons
+   ========================================================================== */
+
+.view-selector {
+    margin-bottom: 10px;
+}
+
+.view-btn {
+    font-size: 0.75rem;
+    padding: 5px 12px;
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.view-btn:hover {
+    background-color: var(--hover-bg);
+    color: var(--text-primary);
+}
+
+.view-btn.active {
+    background-color: var(--accent-emerald);
+    color: white;
+    border-color: var(--accent-emerald);
+}
+
+/* ==========================================================================
+   Plots
+   ========================================================================== */
+
+.plot-card .card-body {
+    padding: 10px;
+}
+
+.js-plotly-plot .plotly .modebar {
+    background-color: transparent !important;
+}
+
+.js-plotly-plot .plotly .modebar-btn {
+    color: var(--text-secondary) !important;
+}
+
+.js-plotly-plot .plotly .modebar-btn:hover {
+    color: var(--text-primary) !important;
+    background-color: var(--hover-bg) !important;
+}
+
+/* ==========================================================================
+   Traffic Lights
+   ========================================================================== */
+
+.traffic-light-indicator {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.traffic-green {
+    background-color: var(--status-success);
+    color: white;
+}
+
+.traffic-yellow {
+    background-color: var(--status-warning);
+    color: #000;
+}
+
+.traffic-red {
+    background-color: var(--status-error);
+    color: white;
+}
+
+/* ==========================================================================
+   Alerts
+   ========================================================================== */
+
+.alert-warning {
+    background-color: rgba(245, 158, 11, 0.2) !important;
+    border-color: var(--status-warning) !important;
+    color: var(--accent-amber) !important;
+}
+
+.alert-info {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    border-color: var(--accent-emerald) !important;
+    color: var(--accent-emerald-light) !important;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.footer-hr {
+    border-color: var(--border-color);
+    margin: 20px 0 10px 0;
+}
+
+.footer-text {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.footer-text a {
+    color: var(--accent-emerald);
+    text-decoration: none;
+}
+
+.footer-text a:hover {
+    text-decoration: underline;
+    color: var(--accent-emerald-light);
+}
+
+/* ==========================================================================
+   Scrollbars
+   ========================================================================== */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--grid-color);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Metric Range Slicers (Power BI Style)
+   ========================================================================== */
+
+.metric-slicers-container {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px var(--shadow-color);
+}
+
+.metric-range-slider {
+    padding: 0 !important;
+    margin-top: 0 !important;
+}
+
+.metric-range-slider .rc-slider-track {
+    background-color: var(--accent-emerald) !important;
+    height: 4px !important;
+}
+
+.metric-range-slider .rc-slider-rail {
+    background-color: var(--grid-color) !important;
+    height: 4px !important;
+}
+
+.metric-range-slider .rc-slider-handle {
+    border-color: var(--accent-emerald) !important;
+    background-color: var(--bg-secondary) !important;
+    width: 12px !important;
+    height: 12px !important;
+    margin-top: -4px !important;
+    opacity: 1 !important;
+}
+
+.metric-range-slider .rc-slider-handle:hover,
+.metric-range-slider .rc-slider-handle:focus,
+.metric-range-slider .rc-slider-handle:active {
+    border-color: var(--accent-emerald-light) !important;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.5) !important;
+}
+
+.metric-range-slider .rc-slider-handle-dragging {
+    border-color: var(--accent-emerald-light) !important;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.7) !important;
+}
+
+/* Slicer card styling */
+.metric-slicers-container .card {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.metric-slicers-container .card:hover {
+    border-color: var(--accent-emerald);
+    box-shadow: 0 2px 12px rgba(16, 185, 129, 0.2);
+}
+
+.metric-slicers-container .card-body {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+.metric-slicers-container .card-header {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+/* Input styling within slicers */
+.metric-slicers-container .form-control {
+    border-color: var(--border-color);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.metric-slicers-container .form-control:focus {
+    border-color: var(--accent-emerald);
+    box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+/* Metric slicer text and labels */
+.metric-slicers-container label,
+.metric-slicers-container .form-label,
+.metric-slicers-container h6,
+.metric-slicers-container .card-title {
+    color: var(--text-primary) !important;
+}
+
+.metric-slicers-container .text-muted {
+    color: var(--text-secondary) !important;
+}
+
+/* Filter section title */
+.filter-section h6,
+.filter-section span {
+    color: var(--text-primary) !important;
+}
+
+/* Metric slicer input boxes for min/max values */
+.metric-slicers-container input[type="number"],
+.metric-slicers-container .input-group-text {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.metric-slicers-container input[type="number"]:focus {
+    background-color: var(--bg-tertiary) !important;
+    border-color: var(--accent-emerald) !important;
+}
+
+/* Improved metric slicer inputs - better typing experience */
+.metric-slicer-input {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+    border-radius: 4px !important;
+    font-family: ui-monospace, SFMono-Regular, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.metric-slicer-input:hover {
+    border-color: var(--grid-color) !important;
+}
+
+.metric-slicer-input:focus {
+    background-color: var(--bg-tertiary) !important;
+    border-color: var(--accent-emerald) !important;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
+    outline: none !important;
+}
+
+/* Remove spinner arrows from number inputs in metric slicers for cleaner look */
+.metric-slicer-input::-webkit-outer-spin-button,
+.metric-slicer-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.metric-slicer-input[type="number"] {
+    -moz-appearance: textfield;  /* Firefox */
+    appearance: textfield;
+}
+
+/* Show spinner on hover for accessibility */
+.metric-slicers-container .card:hover .metric-slicer-input::-webkit-outer-spin-button,
+.metric-slicers-container .card:hover .metric-slicer-input::-webkit-inner-spin-button {
+    -webkit-appearance: inner-spin-button;
+    opacity: 0.5;
+}
+
+/* Placeholder text styling */
+.metric-slicer-input::placeholder {
+    color: var(--text-secondary) !important;
+    opacity: 0.6;
+}
+
+/* Invalid state for metric slicer inputs (min > max) */
+.metric-slicer-input.is-invalid,
+.metric-slicer-invalid {
+    border-color: var(--accent-red) !important;
+    background-color: rgba(239, 68, 68, 0.1) !important;
+}
+
+.metric-slicer-input.is-invalid:focus,
+.metric-slicer-invalid:focus {
+    border-color: var(--accent-red) !important;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2) !important;
+}
+
+/* Validation message for metric slicers */
+.metric-slicer-validation-msg {
+    font-size: 10px;
+    color: var(--accent-red);
+    text-align: center;
+    margin-top: 4px;
+    padding: 2px 4px;
+    background-color: rgba(239, 68, 68, 0.1);
+    border-radius: 3px;
+}
+
+/* Additional Bootstrap component overrides for metric slicers */
+.metric-slicers-container .input-group {
+    background-color: transparent !important;
+}
+
+.metric-slicers-container .btn-outline-secondary,
+.metric-slicers-container .btn-secondary {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.metric-slicers-container .btn-outline-secondary:hover,
+.metric-slicers-container .btn-secondary:hover {
+    background-color: var(--hover-bg) !important;
+    border-color: var(--accent-emerald) !important;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.btn-primary {
+    background-color: var(--accent-emerald);
+    border-color: var(--accent-emerald);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: var(--header-emerald);
+    border-color: var(--header-emerald);
+}
+
+.btn-secondary {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+    background-color: var(--hover-bg);
+    border-color: var(--grid-color);
+    color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .filter-col {
+        margin-bottom: 10px;
+    }
+
+    .metric-slicers-container {
+        overflow-x: auto;
+    }
+
+    /* Stack plot columns on medium screens */
+    .model-comparison-page .row > [class*="col-"] {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 992px) {
+    /* Reduce font sizes */
+    .page-title {
+        font-size: 1.25rem;
+    }
+
+    .page-subtitle {
+        font-size: 0.8rem;
+    }
+
+    /* Stack filter dropdowns */
+    .model-comparison-page .row > .col-2,
+    .model-comparison-page .row > .col-3 {
+        flex: 0 0 50%;
+        max-width: 50%;
+        margin-bottom: 10px;
+    }
+
+    /* Reduce button padding */
+    .btn-sm {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.75rem;
+    }
+
+    /* Make card headers wrap */
+    .card-header-green {
+        font-size: 0.8rem;
+        padding: 6px 10px;
+    }
+
+    /* Reduce table font size */
+    .dash-table-container .dash-cell {
+        font-size: 9px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-row {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .brand-container {
+        justify-content: center;
+        margin-top: 10px;
+    }
+
+    /* Single column layout */
+    .model-comparison-page .row > [class*="col-"] {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-bottom: 15px;
+    }
+
+    /* Stack filter dropdowns vertically */
+    .model-comparison-page .row > .col-2,
+    .model-comparison-page .row > .col-3,
+    .model-comparison-page .row > .col-4 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-bottom: 10px;
+    }
+
+    /* Reduce plot heights */
+    .model-comparison-page .js-plotly-plot {
+        min-height: 250px !important;
+    }
+
+    /* Stack metric slicers */
+    .metric-slicers-container {
+        padding: 8px;
+    }
+
+    .metric-slicers-container > .mb-2 {
+        flex-direction: column !important;
+    }
+
+    /* Make slicer cards full width on mobile */
+    .metric-slicers-container .card {
+        width: 100% !important;
+        margin-right: 0 !important;
+        margin-bottom: 8px !important;
+    }
+
+    /* Reduce button group button sizes */
+    .btn-group .btn {
+        padding: 0.15rem 0.35rem;
+        font-size: 0.7rem;
+    }
+
+    /* Stack button groups */
+    .btn-group {
+        flex-wrap: wrap;
+    }
+
+    /* Reduce nav tab padding */
+    .nav-tabs-dark .nav-link {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+
+    /* Reduce card padding */
+    .card-body {
+        padding: 10px;
+    }
+
+    /* Hide expand buttons on mobile */
+    .card-header-green [title="Expand"] {
+        display: none;
+    }
+
+    /* Reduce preset selector width */
+    .model-comparison-page input[type="number"] {
+        width: 40px !important;
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        border-color: var(--border-color);
+    }
+
+    /* Stack input groups */
+    .input-group {
+        flex-wrap: wrap;
+    }
+
+    /* Full width search input */
+    .model-comparison-page input[type="text"] {
+        width: 100% !important;
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        border-color: var(--border-color);
+    }
+}
+
+@media (max-width: 576px) {
+    /* Extra small screens */
+    .dashboard-container {
+        padding: 8px;
+    }
+
+    .page-title {
+        font-size: 1.1rem;
+    }
+
+    .page-subtitle {
+        font-size: 0.75rem;
+    }
+
+    /* Even smaller table fonts */
+    .dash-table-container .dash-cell {
+        font-size: 8px !important;
+        padding: 2px !important;
+    }
+
+    .dash-table-container .dash-header {
+        font-size: 9px !important;
+        padding: 4px !important;
+    }
+
+    /* Hide less important columns on very small screens */
+    .model-comparison-page [data-dash-column="formula"] {
+        display: none;
+    }
+
+    /* Reduce margin between cards */
+    .card {
+        margin-bottom: 10px !important;
+    }
+
+    /* Compact button text */
+    .btn {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Stack Quick Compare metrics vertically */
+    .quick-compare-table td,
+    .quick-compare-table th {
+        padding: 4px !important;
+        font-size: 8px !important;
+    }
+}
+
+/* ==========================================================================
+   Form Elements (Dark Theme)
+   ========================================================================== */
+
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+textarea,
+select {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+textarea:focus,
+select:focus {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--accent-emerald) !important;
+    box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25) !important;
+}
+
+/* Checkbox and Radio styling */
+.form-check-input {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--accent-emerald) !important;
+    border-color: var(--accent-emerald) !important;
+}
+
+.form-check-label {
+    color: var(--text-primary) !important;
+}
+
+/* Aggregation checklist styling */
+.aggregation-checklist label {
+    color: var(--text-primary) !important;
+}
+
+.aggregation-checklist input[type="checkbox"] {
+    accent-color: var(--accent-emerald) !important;
+}
+
+/* ==========================================================================
+   Loading States
+   ========================================================================== */
+
+.loading-spinner {
+    border-color: var(--accent-emerald);
+    border-top-color: transparent;
+}
+
+._dash-loading-callback {
+    background-color: rgba(15, 23, 42, 0.8) !important;
+}
+
+._dash-loading::after {
+    border-color: var(--accent-emerald) transparent var(--accent-emerald) transparent !important;
+}
+
+/* ==========================================================================
+   Additional Layout Components - Theme Support
+   ========================================================================== */
+
+/* Formula display box */
+.formula-display {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+/* Filter section backgrounds */
+.filter-section {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+}
+
+/* Card styling - global overrides */
+.card {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.card-body {
+    background-color: var(--bg-secondary) !important;
+}
+
+/* Card header sections */
+.card-header-section {
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Weight display in comparison */
+.weight-display {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+}
+
+/* Progress section */
+.progress-section {
+    background-color: var(--bg-secondary);
+}
+
+/* Light theme overrides */
+body[data-theme="light"] .formula-display,
+body[data-theme="light"] .filter-section,
+body[data-theme="light"] .card-header-section,
+body[data-theme="light"] .weight-display,
+body[data-theme="light"] .progress-section {
+    background-color: #f8f9fa;
+    color: #212529;
+    border-color: #dee2e6;
+}
+
+/* ==========================================================================
+   Model Details Page - Specific Styling
+   ========================================================================== */
+
+/* Left column (info tables) - compact spacing */
+.model-details-page .left-column .card-body {
+    padding: 10px !important;  /* Even tighter for info panels */
+}
+
+.model-details-page .left-column .card {
+    margin-bottom: 8px !important;  /* Tighter spacing between info cards */
+}
+
+/* Right column (plot and tables) - optimize for content */
+.model-details-page .right-column .card-body {
+    padding: 12px !important;
+}
+
+/* Formula display - compact and readable */
+.model-details-page .formula-display {
+    font-size: 10px !important;
+    line-height: 1.4 !important;
+    max-height: 150px !important;  /* Reduced from 200px for better density */
+    padding: 8px !important;  /* Reduced from 10px */
+}
+
+/* Model ID display - monospace for consistency */
+#details-model-id-display {
+    font-family: ui-monospace, SFMono-Regular, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace !important;
+}
+
+/* Plot model name - consistent typography */
+#details-plot-model-name {
+    font-family: ui-monospace, SFMono-Regular, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace !important;
+}
+
+/* Dynamic Metrics section title - consistent hierarchy */
+.model-details-page h6 {
+    font-size: 12px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: var(--text-dim) !important;
+    font-weight: 600 !important;
+}
+
+/* Residuals plot label - consistent typography */
+.model-details-page .card-body label {
+    font-size: 10px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: var(--text-dim) !important;
+}
+
+/* Time series plots - optimize spacing */
+.model-details-page .plot-card .card-body {
+    padding: 10px !important;  /* Tighter for plot cards */
+}
+
+/* Dynamic table card - optimize for data density */
+.model-details-page .dynamic-table-card {
+    margin-bottom: 10px !important;
+}
+
+/* Model Details DataTables - apply same density optimizations as Model Comparison */
+.model-details-page .dash-spreadsheet-container .dash-spreadsheet-inner tr {
+    min-height: 32px !important;
+}
+
+.model-details-page .dash-spreadsheet-container .dash-spreadsheet-inner td {
+    padding: 6px 8px !important;
+    line-height: 1.3 !important;
+}
+
+.model-details-page .dash-spreadsheet-container .dash-spreadsheet-inner th {
+    padding: 8px !important;
+}
+
+/* Formula card - tighter spacing */
+.model-details-page .formula-card {
+    margin-bottom: 10px !important;  /* Reduced from 15px (mb-3) */
+}
+
+.model-details-page .formula-card .card-body {
+    padding: 8px !important;  /* Very tight for formula display */
+}
+
+/* Info, metrics, coefficients cards - optimize vertical spacing */
+.model-details-page .info-card,
+.model-details-page .metrics-card,
+.model-details-page .coefficients-card,
+.model-details-page .traffic-light-card {
+    margin-bottom: 8px !important;  /* Tighter than general (10px) */
+}
+
+/* Collapsible card sections - optimize button size */
+.model-details-page .card-header button {
+    font-size: 11px !important;
+    padding: 2px 6px !important;
+}
+
+/* Card header text - consistent sizing */
+.model-details-page .card-header span {
+    font-size: 14px !important;  /* Consistent with text-sm */
+}
+
+/* Aggregation selector rows - tighter spacing */
+.model-details-page .mb-2 {
+    margin-bottom: 8px !important;  /* Reduced from Bootstrap default */
+}
+
+/* Section dividers - reduce spacing */
+.model-details-page hr {
+    margin: 8px 0 !important;  /* Reduced from 10px */
+}
+
+/* ==========================================================================
+   Variable Filter Components - Emerald Dark Theme
+   ========================================================================== */
+
+/* Variable filter dropdown styling */
+.variable-filter-dropdown .Select-control {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--grid-color) !important;
+    color: var(--text-primary) !important;
+    font-size: 11px !important;
+}
+
+.variable-filter-dropdown .Select-placeholder {
+    color: var(--text-secondary) !important;
+    font-size: 11px !important;
+}
+
+.variable-filter-dropdown .Select-value-label {
+    color: var(--text-primary) !important;
+    font-size: 11px !important;
+}
+
+.variable-filter-dropdown .Select-input > input {
+    color: var(--text-primary) !important;
+}
+
+.variable-filter-dropdown .Select-menu-outer {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--grid-color) !important;
+    max-height: 300px !important;
+    min-width: 500px !important;
+    z-index: 9999 !important;
+}
+
+.variable-filter-dropdown .Select-menu {
+    max-height: 290px !important;
+    min-width: 100% !important;
+}
+
+.variable-filter-dropdown .Select-option {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    font-size: 11px !important;
+    padding: 8px 12px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.3 !important;
+}
+
+.variable-filter-dropdown .Select-option:hover {
+    background-color: var(--hover-bg) !important;
+    color: var(--accent-emerald) !important;
+}
+
+.variable-filter-dropdown .Select-option.is-selected {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    color: var(--accent-emerald) !important;
+    font-weight: 600 !important;
+}
+
+.variable-filter-dropdown .Select-option.is-focused {
+    background-color: var(--hover-bg) !important;
+}
+
+/* Variable count badges in dropdown options */
+.variable-filter-dropdown .Select-option span {
+    color: var(--text-secondary) !important;
+}
+
+/* Variable logic radio buttons - emerald theme */
+.variable-logic-radio input[type="radio"] {
+    accent-color: var(--accent-emerald) !important;
+}
+
+.variable-logic-radio label {
+    color: var(--text-primary) !important;
+    font-size: 10px !important;
+}
+
+/* Quick filter buttons */
+.variable-filter-dropdown + .btn-group .btn {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--grid-color) !important;
+    color: var(--text-primary) !important;
+    font-size: 10px !important;
+}
+
+.variable-filter-dropdown + .btn-group .btn:hover {
+    background-color: var(--hover-bg) !important;
+    border-color: var(--accent-emerald) !important;
+    color: var(--accent-emerald) !important;
+}
+
+.variable-filter-dropdown + .btn-group .btn.active {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    border-color: var(--accent-emerald) !important;
+    color: var(--accent-emerald) !important;
+}
+
+/* Highlighted formula variables in DataTable */
+.dash-table-container span[style*="color: #10b981"],
+.dash-table-container span[style*="color: rgb(16, 185, 129)"] {
+    background-color: rgba(16, 185, 129, 0.1) !important;
+    padding: 1px 3px !important;
+    border-radius: 2px !important;
+    font-weight: 600 !important;
+}
+
+/* Variable filter panel collapse button */
+#compare-variable-filter-collapse-btn {
+    background-color: transparent !important;
+    border-color: var(--grid-color) !important;
+    color: var(--text-secondary) !important;
+    font-size: 10px !important;
+    padding: 2px 6px !important;
+}
+
+#compare-variable-filter-collapse-btn:hover {
+    background-color: var(--hover-bg) !important;
+    color: var(--accent-emerald) !important;
+    border-color: var(--accent-emerald) !important;
+}
+
+/* Variable filter loading state */
+#loading-variable-filter .dash-spinner {
+    color: var(--accent-emerald) !important;
+}
+
+/* Clear buttons for variable filters */
+.variable-filter-dropdown ~ .btn-secondary {
+    background-color: transparent !important;
+    border-color: var(--grid-color) !important;
+    color: var(--text-secondary) !important;
+}
+
+.variable-filter-dropdown ~ .btn-secondary:hover {
+    background-color: var(--hover-bg) !important;
+    border-color: var(--accent-emerald) !important;
+    color: var(--accent-emerald) !important;
+}
+
+/* ==========================================================================
+   Focus View Modal - Near Full-Screen
+   ========================================================================== */
+
+/* Override Bootstrap modal dialog constraints for near full-screen view */
+.modal-fullscreen-custom .modal-dialog {
+    max-width: 99vw !important;
+    width: 99vw !important;
+    margin: 0.5vh auto !important;
+    height: 99vh !important;
+}
+
+.modal-fullscreen-custom .modal-content {
+    height: 99vh !important;
+    border-radius: 8px !important;
+    background-color: var(--bg-secondary) !important;
+}
+
+.modal-fullscreen-custom .modal-body {
+    flex: 1 1 auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+}
+
+.modal-fullscreen-custom .modal-header {
+    border-bottom: 1px solid rgba(51, 65, 85, 0.5) !important;
+    background-color: var(--bg-secondary) !important;
+}
+
+.modal-fullscreen-custom .modal-footer {
+    border-top: 1px solid rgba(51, 65, 85, 0.5) !important;
+    background-color: var(--bg-secondary) !important;
+}
+
+/* ==========================================================================
+   Accessibility - Keyboard Focus Indicators
+   ========================================================================== */
+
+/* Visible focus indicators for keyboard navigation */
+*:focus-visible {
+    outline: 2px solid var(--accent-emerald) !important;
+    outline-offset: 2px !important;
+}
+
+/* Focus styles for specific elements */
+.btn:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--accent-emerald) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25) !important;
+}
+
+.form-control:focus-visible,
+.form-select:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--accent-emerald) !important;
+    outline-offset: 0 !important;
+    border-color: var(--accent-emerald) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
+}
+
+/* Focus for DataTable rows */
+.dash-table-container tr:focus-visible {
+    outline: 2px solid var(--accent-emerald) !important;
+    outline-offset: -2px !important;
+}
+
+/* Focus for dropdown items */
+.Select-option:focus-visible,
+.Select-value:focus-visible {
+    outline: 2px solid var(--accent-emerald) !important;
+    outline-offset: -2px !important;
+}
+
+/* ==========================================================================
+   Filter Group Dividers
+   ========================================================================== */
+
+/* Vertical divider between filter groups */
+.filter-group-divider {
+    border-left: 1px solid var(--border-color);
+    margin: 0 8px;
+    height: 40px;
+    align-self: center;
+}
+
+/* Filter group label */
+.filter-group-label {
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   Table Keyboard Navigation Hints
+   ========================================================================== */
+
+/* Hint tooltip for table navigation */
+.table-nav-hint {
+    font-size: 10px;
+    color: var(--text-dim);
+    background-color: var(--bg-tertiary);
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.table-nav-hint kbd {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    padding: 1px 4px;
+    font-family: ui-monospace, SFMono-Regular, 'SF Mono', Monaco, Consolas, monospace;
+    font-size: 9px;
+}
+
+/* ==========================================================================
+   Skip to Content Link (Accessibility)
+   ========================================================================== */
+
+.skip-to-content {
+    position: absolute;
+    top: -100px;
+    left: 0;
+    background-color: var(--accent-emerald);
+    color: white;
+    padding: 12px 24px;
+    z-index: 10000;
+    font-weight: 600;
+    border-radius: 0 0 8px 0;
+    transition: top 0.2s ease;
+}
+
+.skip-to-content:focus {
+    top: 0;
+    outline: none;
+}
+
+/* ==========================================================================
+   Emerald Light Theme
+   ========================================================================== */
+
+/* Light theme CSS variables */
+body[data-theme="light"] {
+    /* Backgrounds - soft, warm tones (not stark white) */
+    --bg-primary: #f1f5f9;        /* slate-100 - softer page background */
+    --bg-secondary: #f8fafc;       /* slate-50 - elevated surfaces */
+    --bg-tertiary: rgba(248, 250, 252, 0.95);  /* cards - slight warmth */
+
+    /* Emerald Accent Colors - darker for contrast on light */
+    --header-emerald: #059669;    /* emerald-600 */
+    --header-emerald-dark: #047857;  /* emerald-700 */
+    --accent-emerald: #10b981;    /* emerald-500 */
+    --accent-emerald-light: #34d399;  /* emerald-400 */
+
+    /* Text Colors - dark for readability */
+    --text-primary: #1e293b;      /* slate-800 */
+    --text-secondary: #475569;    /* slate-600 */
+    --text-dim: #64748b;          /* slate-500 */
+
+    /* UI Elements - softer borders and shadows */
+    --border-color: rgba(203, 213, 225, 0.6);  /* slate-300/60 */
+    --grid-color: #e2e8f0;        /* slate-200 */
+    --shadow-color: rgba(0, 0, 0, 0.08);
+    --hover-bg: rgba(226, 232, 240, 0.5);  /* slate-200/50 */
+}
+
+/* Light theme body */
+body[data-theme="light"] {
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Light theme dashboard container */
+body[data-theme="light"] .dashboard-container {
+    background-color: var(--bg-primary);
+}
+
+/* Light theme header banner */
+body[data-theme="light"] .header-banner {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f8fafc 100%);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 0 40px rgba(16, 185, 129, 0.06);
+}
+
+body[data-theme="light"] .header-icon {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+body[data-theme="light"] .dashboard-title {
+    color: #059669;
+}
+
+body[data-theme="light"] .header-subtitle {
+    color: #64748b;
+}
+
+body[data-theme="light"] .brand-badge {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+/* Light theme cards */
+body[data-theme="light"] .card {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+body[data-theme="light"] .card-body {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Light theme card headers - keep emerald gradient */
+body[data-theme="light"] .card-header-green {
+    background: linear-gradient(to right, var(--header-emerald), var(--header-emerald-dark)) !important;
+    color: white !important;
+}
+
+/* Light theme navigation tabs */
+body[data-theme="light"] .nav-tabs-dark {
+    border-bottom-color: var(--header-emerald);
+}
+
+body[data-theme="light"] .nav-tabs-dark .nav-link {
+    color: var(--text-secondary) !important;
+}
+
+body[data-theme="light"] .nav-tabs-dark .nav-link:hover {
+    color: var(--text-primary) !important;
+    background-color: var(--hover-bg);
+}
+
+body[data-theme="light"] .nav-tabs-dark .nav-link.active {
+    color: white !important;
+    background: linear-gradient(to right, var(--header-emerald), var(--header-emerald-dark)) !important;
+}
+
+/* Light theme tables */
+body[data-theme="light"] .table-dark,
+body[data-theme="light"] .table-dark th,
+body[data-theme="light"] .table-dark td {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--grid-color) !important;
+}
+
+body[data-theme="light"] .table-dark thead th {
+    background-color: #e2e8f0 !important;
+    border-bottom: 2px solid var(--grid-color) !important;
+}
+
+body[data-theme="light"] .table-dark tbody tr:hover {
+    background-color: var(--hover-bg) !important;
+}
+
+/* Light theme DataTables */
+body[data-theme="light"] .dash-table-container {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color);
+}
+
+body[data-theme="light"] .dash-cell {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--grid-color) !important;
+}
+
+body[data-theme="light"] .dash-header {
+    background: linear-gradient(to right, var(--header-emerald), var(--header-emerald-dark)) !important;
+    color: white !important;
+}
+
+body[data-theme="light"] .dash-cell.focused {
+    background-color: var(--hover-bg) !important;
+}
+
+body[data-theme="light"] .dash-selected-cell {
+    background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+/* Light theme zebra striping */
+body[data-theme="light"] #compare-model-table .dash-spreadsheet-container .dash-spreadsheet-inner tbody tr:nth-child(odd) {
+    background-color: #f1f5f9 !important;
+}
+
+body[data-theme="light"] #compare-model-table .dash-spreadsheet-container .dash-spreadsheet-inner tbody tr:nth-child(even) {
+    background-color: #f8fafc !important;
+}
+
+body[data-theme="light"] #compare-model-table .dash-spreadsheet-container .dash-spreadsheet-inner tbody tr:hover {
+    background-color: rgba(16, 185, 129, 0.12) !important;
+}
+
+/* Light theme filter inputs */
+body[data-theme="light"] .dash-filter input,
+body[data-theme="light"] .dash-table-container input {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+body[data-theme="light"] .dash-filter input::placeholder {
+    color: var(--text-dim) !important;
+}
+
+/* Light theme dropdowns */
+body[data-theme="light"] .Select-control {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+}
+
+body[data-theme="light"] .Select-value-label,
+body[data-theme="light"] .Select-placeholder {
+    color: var(--text-primary) !important;
+}
+
+body[data-theme="light"] .Select-menu-outer {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+body[data-theme="light"] .Select-option {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+body[data-theme="light"] .Select-option.is-focused,
+body[data-theme="light"] .Select-option:hover {
+    background-color: rgba(16, 185, 129, 0.1) !important;
+    color: var(--header-emerald) !important;
+}
+
+body[data-theme="light"] .Select-option.is-selected {
+    background-color: var(--accent-emerald) !important;
+    color: white !important;
+}
+
+body[data-theme="light"] .VirtualizedSelectOption {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+body[data-theme="light"] .VirtualizedSelectFocusedOption {
+    background-color: rgba(16, 185, 129, 0.1) !important;
+    color: var(--header-emerald) !important;
+}
+
+/* Light theme buttons */
+body[data-theme="light"] .btn-secondary {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+body[data-theme="light"] .btn-secondary:hover {
+    background-color: var(--hover-bg);
+    border-color: var(--grid-color);
+}
+
+body[data-theme="light"] .btn-success {
+    background-color: var(--accent-emerald);
+    border-color: var(--accent-emerald);
+}
+
+body[data-theme="light"] .btn-success:hover {
+    background-color: var(--header-emerald);
+    border-color: var(--header-emerald);
+}
+
+/* Light theme filter row */
+body[data-theme="light"] .filter-row {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Light theme metric slicers */
+body[data-theme="light"] .metric-slicers-container {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+body[data-theme="light"] .metric-slicers-container .card {
+    background-color: #e2e8f0 !important;
+}
+
+body[data-theme="light"] .metric-slicers-container .card-body {
+    background-color: #e2e8f0 !important;
+}
+
+body[data-theme="light"] .metric-slicer-input {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+body[data-theme="light"] .metric-slicer-input:focus {
+    border-color: var(--accent-emerald) !important;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15) !important;
+}
+
+/* Light theme slider */
+body[data-theme="light"] .metric-range-slider .rc-slider-rail {
+    background-color: #e2e8f0 !important;
+}
+
+/* Light theme form controls */
+body[data-theme="light"] input[type="text"],
+body[data-theme="light"] input[type="number"],
+body[data-theme="light"] select,
+body[data-theme="light"] textarea {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+body[data-theme="light"] input:focus,
+body[data-theme="light"] select:focus,
+body[data-theme="light"] textarea:focus {
+    border-color: var(--accent-emerald) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+}
+
+body[data-theme="light"] .form-check-input {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+}
+
+body[data-theme="light"] .form-check-input:checked {
+    background-color: var(--accent-emerald) !important;
+    border-color: var(--accent-emerald) !important;
+}
+
+body[data-theme="light"] .form-check-label {
+    color: var(--text-primary) !important;
+}
+
+/* Light theme labels */
+body[data-theme="light"] label,
+body[data-theme="light"] .label,
+body[data-theme="light"] .filter-label {
+    color: var(--text-dim) !important;
+}
+
+/* Light theme pagination */
+body[data-theme="light"] .dash-table-pagination {
+    background-color: var(--bg-secondary) !important;
+}
+
+body[data-theme="light"] .dash-table-pagination button {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+body[data-theme="light"] .dash-table-pagination button:hover:not(:disabled) {
+    background-color: var(--hover-bg) !important;
+    border-color: var(--accent-emerald) !important;
+}
+
+/* Light theme scrollbars */
+body[data-theme="light"]::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+body[data-theme="light"]::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+}
+
+body[data-theme="light"]::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Light theme alerts */
+body[data-theme="light"] .alert-warning {
+    background-color: rgba(245, 158, 11, 0.1) !important;
+    border-color: #f59e0b !important;
+    color: #b45309 !important;
+}
+
+body[data-theme="light"] .alert-info {
+    background-color: rgba(16, 185, 129, 0.1) !important;
+    border-color: var(--accent-emerald) !important;
+    color: var(--header-emerald) !important;
+}
+
+/* Light theme modal */
+body[data-theme="light"] .modal-fullscreen-custom .modal-content,
+body[data-theme="light"] .modal-fullscreen-custom .modal-header,
+body[data-theme="light"] .modal-fullscreen-custom .modal-footer {
+    background-color: var(--bg-secondary) !important;
+}
+
+body[data-theme="light"] .modal-fullscreen-custom .modal-header,
+body[data-theme="light"] .modal-fullscreen-custom .modal-footer {
+    border-color: var(--border-color) !important;
+}
+
+/* Light theme loading */
+body[data-theme="light"] ._dash-loading-callback {
+    background-color: rgba(248, 250, 252, 0.9) !important;
+}
+
+/* Theme toggle button */
+.theme-toggle-btn {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #10b981;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.theme-toggle-btn:hover {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: rgba(16, 185, 129, 0.5);
+}
+
+body[data-theme="light"] .theme-toggle-btn {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    color: #059669;
+}
+
+body[data-theme="light"] .theme-toggle-btn:hover {
+    background: rgba(16, 185, 129, 0.15);
+}
+
+/* Theme toggle container in header */
+.theme-toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 20px;
+    padding: 6px 12px;
+}
+
+.theme-icon {
+    font-size: 14px;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+.theme-icon-dark {
+    opacity: 1;
+}
+
+.theme-icon-light {
+    opacity: 0.5;
+}
+
+body[data-theme="light"] .theme-icon-dark {
+    opacity: 0.5;
+}
+
+body[data-theme="light"] .theme-icon-light {
+    opacity: 1;
+}
+
+/* Custom switch styling */
+.theme-switch {
+    margin-bottom: 0 !important;
+}
+
+.theme-switch .form-check-input {
+    width: 38px !important;
+    height: 20px !important;
+    cursor: pointer;
+    background-color: rgba(16, 185, 129, 0.3) !important;
+    border-color: rgba(16, 185, 129, 0.4) !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23ffffff'/%3e%3c/svg%3e") !important;
+}
+
+.theme-switch .form-check-input:checked {
+    background-color: #10b981 !important;
+    border-color: #10b981 !important;
+}
+
+.theme-switch .form-check-input:focus {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25) !important;
+}
+
+body[data-theme="light"] .theme-toggle-container {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.15);
+}
+
+body[data-theme="light"] .theme-switch .form-check-input {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    border-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+/* ==========================================================================
+   Light Theme - Model Details Page Overrides
+   ========================================================================== */
+
+/* View switcher buttons */
+body[data-theme="light"] .view-switcher-btn,
+body[data-theme="light"] [id*="view-"] button,
+body[data-theme="light"] [id*="btn-"] {
+    color: var(--text-primary) !important;
+}
+
+body[data-theme="light"] .view-switcher-btn.active,
+body[data-theme="light"] .view-switcher-btn:hover {
+    color: white !important;
+}
+
+/* Inline styled elements with white text */
+body[data-theme="light"] [style*="color: white"],
+body[data-theme="light"] [style*="color:'white'"],
+body[data-theme="light"] [style*='color: "white"'] {
+    color: var(--text-primary) !important;
+}
+
+/* Semi-transparent white text */
+body[data-theme="light"] [style*="rgba(255,255,255"] {
+    color: var(--text-dim) !important;
+}
+
+/* Traffic light tables and borders */
+body[data-theme="light"] [style*="border-bottom: 1px solid #334155"],
+body[data-theme="light"] [style*="borderBottom: 1px solid #334155"] {
+    border-bottom-color: var(--grid-color) !important;
+}
+
+body[data-theme="light"] [style*="background-color: #1e293b"],
+body[data-theme="light"] [style*="backgroundColor: #1e293b"],
+body[data-theme="light"] [style*="background-color: #0f172a"],
+body[data-theme="light"] [style*="backgroundColor: #0f172a"] {
+    background-color: var(--bg-secondary) !important;
+}
+
+body[data-theme="light"] [style*="background-color: #334155"],
+body[data-theme="light"] [style*="backgroundColor: #334155"] {
+    background-color: #e2e8f0 !important;
+}
+
+/* Light text on dark backgrounds - override for light theme */
+body[data-theme="light"] [style*="color: #e2e8f0"],
+body[data-theme="light"] [style*="color:'#e2e8f0'"] {
+    color: var(--text-primary) !important;
+}
+
+/* Semi-transparent dark backgrounds */
+body[data-theme="light"] [style*="rgba(30, 41, 59"],
+body[data-theme="light"] [style*="rgba(51, 65, 85"] {
+    background-color: rgba(226, 232, 240, 0.5) !important;
+}
+
+/* Dropdown and select styling for light theme */
+body[data-theme="light"] .details-filter-dropdown .Select-control,
+body[data-theme="light"] .compare-filter-dropdown .Select-control {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Info and warning messages */
+body[data-theme="light"] [style*="color: #ff6b6b"] {
+    color: #dc2626 !important;
+}
+
+body[data-theme="light"] [style*="color: #ffc107"] {
+    color: #d97706 !important;
+}
+
+body[data-theme="light"] [style*="color: #2e7d32"] {
+    color: #059669 !important;
+}
+
+body[data-theme="light"] [style*="color: #6c757d"] {
+    color: #64748b !important;
+}
+
+body[data-theme="light"] [style*="color: #666"] {
+    color: #64748b !important;
+}
+
+/* Metric slicers in light theme */
+body[data-theme="light"] .metric-slicer-container {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Variable filters */
+body[data-theme="light"] .variable-filter-container {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Collapse buttons */
+body[data-theme="light"] .collapse-btn,
+body[data-theme="light"] [id*="collapse-btn"] {
+    color: var(--text-dim) !important;
+}
+
+body[data-theme="light"] .collapse-btn:hover {
+    color: var(--text-primary) !important;
+}
+
+/* EDA page buttons */
+body[data-theme="light"] #eda-plot-type-buttons button,
+body[data-theme="light"] .eda-control-btn {
+    color: var(--text-secondary) !important;
+    border-color: var(--border-color) !important;
+}
+
+body[data-theme="light"] #eda-plot-type-buttons button.active,
+body[data-theme="light"] .eda-control-btn.active {
+    color: white !important;
+}
+
+/* Model comparison view switcher */
+body[data-theme="light"] #compare-view-switcher button {
+    color: var(--text-secondary) !important;
+}
+
+body[data-theme="light"] #compare-view-switcher button.active,
+body[data-theme="light"] #compare-view-switcher button:hover {
+    color: white !important;
+}
+
+/* Footer */
+body[data-theme="light"] .footer-text {
+    color: var(--text-dim) !important;
+}
+
+body[data-theme="light"] .footer-text a {
+    color: var(--accent-emerald) !important;
+}
+
+body[data-theme="light"] .footer-hr {
+    border-color: var(--border-color) !important;
+}
+
+/* ==========================================================================
+   Light Theme - Info Tables (Model Info panel)
+   ========================================================================== */
+
+/* Info table in light theme - ensure readable text */
+body[data-theme="light"] .info-table {
+    background-color: var(--bg-secondary) !important;
+}
+
+body[data-theme="light"] .info-table td {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--grid-color) !important;
+}
+
+body[data-theme="light"] .info-table td:first-child {
+    color: var(--text-secondary) !important;
+}
+
+body[data-theme="light"] .info-table td:last-child {
+    color: var(--text-primary) !important;
+}
+
+/* Bootstrap table overrides for light theme - remove dark backgrounds */
+body[data-theme="light"] .info-table.table-striped > tbody > tr:nth-of-type(odd) {
+    --bs-table-bg-type: transparent !important;
+    background-color: rgba(241, 245, 249, 0.5) !important;
+}
+
+body[data-theme="light"] .info-table.table-striped > tbody > tr:nth-of-type(even) {
+    background-color: var(--bg-secondary) !important;
+}
+
+/* Ensure card body has light background */
+body[data-theme="light"] #details-model-info,
+body[data-theme="light"] #details-metrics-table,
+body[data-theme="light"] #details-coefficients-table,
+body[data-theme="light"] #details-traffic-lights {
+    background-color: var(--bg-secondary) !important;
+}
+
+body[data-theme="light"] #details-model-info table,
+body[data-theme="light"] #details-metrics-table table,
+body[data-theme="light"] #details-coefficients-table table {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+body[data-theme="light"] #details-model-info td,
+body[data-theme="light"] #details-metrics-table td,
+body[data-theme="light"] #details-coefficients-table td {
+    color: var(--text-primary) !important;
+    background-color: var(--bg-secondary) !important;
+}

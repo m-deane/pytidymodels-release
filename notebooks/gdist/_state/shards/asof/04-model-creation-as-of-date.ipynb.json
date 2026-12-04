@@ -1,0 +1,32 @@
+{
+  "notebook": "04-model-creation-as-of-date.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "per-group VintageCV backtest ranked by assess RMSE"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "assess-GOE_MED",
+      "value": 16.373876328371804
+    },
+    {
+      "metric": "rmse",
+      "split": "assess-GOE_NW",
+      "value": 29.515578422283973
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "28-5-backtest-results.ipynb",
+    "artifacts": []
+  }
+}

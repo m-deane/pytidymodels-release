@@ -1,0 +1,3491 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > AggregatedBarChart — mean 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "<b>%{x}</b><br>Mean of col: %{y:.3f}<extra></extra>",
+      "marker": {
+        "color": [
+          "#d7e2ec",
+          "#d7e2ec",
+        ],
+        "opacity": 0.85,
+      },
+      "text": [
+        "7.20",
+        "2.16",
+      ],
+      "textposition": "outside",
+      "type": "bar",
+      "x": [
+        "EU",
+        "US",
+      ],
+      "y": [
+        7.2,
+        2.16,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 50,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickangle": 0,
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+          "size": 12,
+        },
+        "text": "region",
+      },
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+          "size": 12,
+        },
+        "text": "Mean of col",
+      },
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > AggregatedBarChart — sum 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "<b>%{x}</b><br>Sum of col: %{y:.3f}<extra></extra>",
+      "marker": {
+        "color": [
+          "#d7e2ec",
+          "#d7e2ec",
+        ],
+        "opacity": 0.85,
+      },
+      "text": [
+        "36.00",
+        "10.80",
+      ],
+      "textposition": "outside",
+      "type": "bar",
+      "x": [
+        "EU",
+        "US",
+      ],
+      "y": [
+        36,
+        10.8,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 50,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickangle": 0,
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+          "size": 12,
+        },
+        "text": "region",
+      },
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+          "size": 12,
+        },
+        "text": "Sum of col",
+      },
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > BoxPlotChart — grouped 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "boxpoints": "outliers",
+      "hovertemplate": "<b>col</b><br>%{y:.3f}<extra></extra>",
+      "marker": {
+        "color": "#d7e2ec",
+      },
+      "name": "col",
+      "type": "box",
+      "y": [
+        0,
+        1.2,
+        2.4,
+        3,
+        4.2,
+        5.4,
+        6,
+        7.2,
+        8.4,
+        9,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 40,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+      },
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "col",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > BoxPlotChart — ungrouped 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "boxpoints": "outliers",
+      "hovertemplate": "<b>col</b><br>%{y:.3f}<extra></extra>",
+      "marker": {
+        "color": "#d7e2ec",
+      },
+      "name": "col",
+      "type": "box",
+      "y": [
+        0,
+        1.2,
+        2.4,
+        3,
+        4.2,
+        5.4,
+        6,
+        7.2,
+        8.4,
+        9,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 40,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+      },
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "col",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > CVFoldChart 1`] = `
+{
+  "config": {
+    "displayModeBar": true,
+    "displaylogo": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "<b>Actual</b><br>Date: %{x}<br>Value: %{y:.2f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "dash": "dash",
+        "width": 2,
+      },
+      "mode": "lines",
+      "name": "Actuals",
+      "type": "scatter",
+      "x": [
+        "2020-01-01",
+        "2020-02-01",
+        "2020-03-01",
+      ],
+      "y": [
+        1,
+        2,
+        3,
+      ],
+    },
+    {
+      "hovertemplate": "<b>Fold 1</b><br>Date: %{x}<br>Predicted: %{y:.2f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 1.5,
+      },
+      "mode": "lines",
+      "name": "Fold 1",
+      "type": "scatter",
+      "x": [
+        "2020-01-01",
+        "2020-02-01",
+        "2020-03-01",
+      ],
+      "y": [
+        1.1,
+        1.9,
+        3.2,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+    },
+    "height": 400,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "hovermode": "x unified",
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+      "orientation": "h",
+      "x": 0.5,
+      "xanchor": "center",
+      "y": -0.15,
+    },
+    "margin": {
+      "b": 60,
+      "l": 60,
+      "r": 20,
+      "t": 64,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "title": {
+      "font": {
+        "size": 14,
+      },
+      "pad": {
+        "b": 10,
+      },
+      "text": "Cross-Validation Folds",
+      "x": 0.5,
+      "xanchor": "center",
+      "xref": "container",
+      "y": 1,
+      "yanchor": "bottom",
+      "yref": "paper",
+    },
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Date",
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Value",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 400,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > ContourPlotChart 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "colorscale": "Viridis",
+      "contours": {
+        "coloring": "fill",
+      },
+      "hovertemplate": "x: %{x:.3f}<br>y: %{y:.3f}<extra></extra>",
+      "showscale": true,
+      "type": "histogram2dcontour",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ],
+      "y": [
+        0,
+        2.5,
+        4,
+        6.5,
+        8,
+        10.5,
+        12,
+        14.5,
+        16,
+        18.5,
+      ],
+    },
+    {
+      "hoverinfo": "skip",
+      "marker": {
+        "color": "white",
+        "opacity": 0.3,
+        "size": 2,
+      },
+      "mode": "markers",
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ],
+      "y": [
+        0,
+        2.5,
+        4,
+        6.5,
+        8,
+        10.5,
+        12,
+        14.5,
+        16,
+        18.5,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 50,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "x",
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "y",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > CorrelationPairsChart 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "x: %{x:.3f}<br>z: %{y:.3f}<extra>r=1.000</extra>",
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.5,
+        "size": 3,
+      },
+      "mode": "markers",
+      "name": "r=1.00",
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ],
+      "xaxis": "x",
+      "y": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21,
+        24,
+        27,
+      ],
+      "yaxis": "y",
+    },
+    {
+      "hovertemplate": "x: %{x:.3f}<br>y: %{y:.3f}<extra>r=0.999</extra>",
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.5,
+        "size": 3,
+      },
+      "mode": "markers",
+      "name": "r=1.00",
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ],
+      "xaxis": "x2",
+      "y": [
+        0,
+        2.5,
+        4,
+        6.5,
+        8,
+        10.5,
+        12,
+        14.5,
+        16,
+        18.5,
+      ],
+      "yaxis": "y2",
+    },
+    {
+      "hovertemplate": "y: %{x:.3f}<br>z: %{y:.3f}<extra>r=0.999</extra>",
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.5,
+        "size": 3,
+      },
+      "mode": "markers",
+      "name": "r=1.00",
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        2.5,
+        4,
+        6.5,
+        8,
+        10.5,
+        12,
+        14.5,
+        16,
+        18.5,
+      ],
+      "xaxis": "x3",
+      "y": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21,
+        24,
+        27,
+      ],
+      "yaxis": "y3",
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 10,
+    },
+    "height": 500,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 50,
+      "l": 50,
+      "r": 10,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "domain": [
+        0.05,
+        0.3133333333333333,
+      ],
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+        "size": 8,
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+          "size": 9,
+        },
+        "text": "x",
+      },
+      "zerolinecolor": "#355074",
+    },
+    "xaxis2": {
+      "domain": [
+        0.3833333333333333,
+        0.6466666666666666,
+      ],
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+        "size": 8,
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+          "size": 9,
+        },
+        "text": "x",
+      },
+    },
+    "xaxis3": {
+      "domain": [
+        0.7166666666666667,
+        0.98,
+      ],
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+        "size": 8,
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+          "size": 9,
+        },
+        "text": "y",
+      },
+    },
+    "yaxis": {
+      "domain": [
+        0.08,
+        0.98,
+      ],
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+        "size": 8,
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+          "size": 9,
+        },
+        "text": "z (r=1.00)",
+      },
+      "zerolinecolor": "#355074",
+    },
+    "yaxis2": {
+      "domain": [
+        0.08,
+        0.98,
+      ],
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+        "size": 8,
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+          "size": 9,
+        },
+        "text": "y (r=1.00)",
+      },
+    },
+    "yaxis3": {
+      "domain": [
+        0.08,
+        0.98,
+      ],
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+        "size": 8,
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+          "size": 9,
+        },
+        "text": "z (r=1.00)",
+      },
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 500,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > DensityPlotChart 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "fill": "tozeroy",
+      "fillcolor": "#d7e2ec33",
+      "hovertemplate": "<b>col</b><br>Value: %{x:.3f}<br>Density: %{y:.4f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 2,
+      },
+      "mode": "lines",
+      "name": "col",
+      "type": "scatter",
+      "x": [
+        -0.9,
+        -0.8457286432160804,
+        -0.7914572864321608,
+        -0.7371859296482413,
+        -0.6829145728643217,
+        -0.6286432160804021,
+        -0.5743718592964824,
+        -0.5201005025125629,
+        -0.46582914572864326,
+        -0.4115577889447237,
+        -0.35728643216080413,
+        -0.30301507537688455,
+        -0.24874371859296485,
+        -0.19447236180904537,
+        -0.14020100502512567,
+        -0.08592964824120619,
+        -0.03165829145728649,
+        0.022613065326633097,
+        0.07688442211055257,
+        0.13115577889447227,
+        0.18542713567839175,
+        0.23969849246231145,
+        0.29396984924623093,
+        0.34824120603015063,
+        0.40251256281407033,
+        0.45678391959799003,
+        0.5110552763819093,
+        0.565326633165829,
+        0.6195979899497487,
+        0.6738693467336682,
+        0.7281407035175876,
+        0.7824120603015073,
+        0.836683417085427,
+        0.8909547738693465,
+        0.9452261306532662,
+        0.9994974874371857,
+        1.0537688442211053,
+        1.108040201005025,
+        1.1623115577889447,
+        1.216582914572864,
+        1.2708542713567836,
+        1.3251256281407033,
+        1.379396984924623,
+        1.4336683417085427,
+        1.487939698492462,
+        1.5422110552763817,
+        1.5964824120603014,
+        1.650753768844221,
+        1.7050251256281408,
+        1.75929648241206,
+        1.8135678391959802,
+        1.8678391959798994,
+        1.9221105527638187,
+        1.9763819095477388,
+        2.030653266331658,
+        2.0849246231155774,
+        2.1391959798994975,
+        2.1934673366834168,
+        2.2477386934673365,
+        2.302010050251256,
+        2.3562814070351754,
+        2.4105527638190956,
+        2.464824120603015,
+        2.5190954773869345,
+        2.573366834170854,
+        2.6276381909547735,
+        2.681909547738693,
+        2.736180904522613,
+        2.7904522613065326,
+        2.844723618090452,
+        2.8989949748743715,
+        2.953266331658291,
+        3.0075376884422105,
+        3.0618090452261306,
+        3.11608040201005,
+        3.1703517587939696,
+        3.2246231155778893,
+        3.278894472361809,
+        3.333165829145728,
+        3.3874371859296484,
+        3.441708542713567,
+        3.495979899497487,
+        3.5502512562814066,
+        3.6045226130653263,
+        3.658793969849246,
+        3.7130653266331657,
+        3.7673366834170854,
+        3.821608040201005,
+        3.875879396984924,
+        3.9301507537688436,
+        3.9844221105527633,
+        4.0386934673366826,
+        4.092964824120602,
+        4.147236180904522,
+        4.201507537688442,
+        4.255778894472361,
+        4.310050251256281,
+        4.3643216080402,
+        4.41859296482412,
+        4.472864321608039,
+        4.52713567839196,
+        4.581407035175879,
+        4.635678391959798,
+        4.689949748743717,
+        4.744221105527637,
+        4.7984924623115575,
+        4.852763819095477,
+        4.907035175879396,
+        4.961306532663316,
+        5.0155778894472345,
+        5.069849246231154,
+        5.124120603015075,
+        5.1783919597989945,
+        5.232663316582913,
+        5.286934673366833,
+        5.341206030150753,
+        5.395477386934672,
+        5.449748743718592,
+        5.504020100502512,
+        5.558291457286431,
+        5.61256281407035,
+        5.666834170854271,
+        5.721105527638191,
+        5.775376884422109,
+        5.829648241206029,
+        5.883919597989948,
+        5.9381909547738685,
+        5.992462311557788,
+        6.046733668341708,
+        6.101005025125627,
+        6.155276381909546,
+        6.209547738693467,
+        6.263819095477386,
+        6.3180904522613055,
+        6.372361809045225,
+        6.426633165829144,
+        6.480904522613065,
+        6.535175879396984,
+        6.589447236180903,
+        6.643718592964823,
+        6.6979899497487425,
+        6.752261306532663,
+        6.806532663316582,
+        6.860804020100502,
+        6.91507537688442,
+        6.96934673366834,
+        7.023618090452261,
+        7.07788944723618,
+        7.132160804020099,
+        7.186432160804019,
+        7.240703517587939,
+        7.294974874371858,
+        7.349246231155778,
+        7.403517587939698,
+        7.457788944723617,
+        7.512060301507535,
+        7.566331658291455,
+        7.6206030150753765,
+        7.674874371859296,
+        7.729145728643214,
+        7.783417085427134,
+        7.8376884422110535,
+        7.891959798994973,
+        7.946231155778893,
+        8.000502512562813,
+        8.054773869346732,
+        8.109045226130652,
+        8.163316582914572,
+        8.217587939698491,
+        8.271859296482411,
+        8.32613065326633,
+        8.380402010050249,
+        8.43467336683417,
+        8.48894472361809,
+        8.54321608040201,
+        8.597487437185928,
+        8.651758793969847,
+        8.706030150753769,
+        8.760301507537687,
+        8.814572864321606,
+        8.868844221105526,
+        8.923115577889446,
+        8.977386934673365,
+        9.031658291457285,
+        9.085929648241205,
+        9.140201005025125,
+        9.194472361809044,
+        9.248743718592964,
+        9.303015075376884,
+        9.357286432160803,
+        9.411557788944723,
+        9.465829145728641,
+        9.520100502512562,
+        9.57437185929648,
+        9.6286432160804,
+        9.682914572864322,
+        9.73718592964824,
+        9.79145728643216,
+        9.845728643216079,
+        9.899999999999999,
+      ],
+      "y": [
+        0.038226325682007685,
+        0.03926550566456496,
+        0.040312113299137274,
+        0.04136544213002943,
+        0.04242477295218425,
+        0.043489375260867914,
+        0.04455850872935067,
+        0.04563142470941719,
+        0.046707367749526725,
+        0.04778557712545653,
+        0.04886528837830438,
+        0.04994573485479372,
+        0.05102614924491871,
+        0.052105765112083015,
+        0.05318381841102491,
+        0.054259548988979625,
+        0.0553322020657063,
+        0.056401029688198025,
+        0.05746529215609952,
+        0.05852425941407196,
+        0.05957721240757014,
+        0.06062344439872815,
+        0.061662262239284615,
+        0.06269298759771634,
+        0.0637149581379861,
+        0.06472752864754452,
+        0.06573007211245802,
+        0.06672198073775805,
+        0.06770266691132602,
+        0.068671564109837,
+        0.06962812774548373,
+        0.07057183595239325,
+        0.0715021903118239,
+        0.0724187165153981,
+        0.0733209649657797,
+        0.0742085113143466,
+        0.07508095693554122,
+        0.07593792933769991,
+        0.07677908251027268,
+        0.07760409720744349,
+        0.07841268116825331,
+        0.07920456927341135,
+        0.07997952363905769,
+        0.08073733364781406,
+        0.08147781591752748,
+        0.08220081420818111,
+        0.08290619926751204,
+        0.08359386861594498,
+        0.08426374627152083,
+        0.08491578241557339,
+        0.0855499529999866,
+        0.08616625929694907,
+        0.08676472739221523,
+        0.08734540762298089,
+        0.08790837396158854,
+        0.08845372334639383,
+        0.08898157496124788,
+        0.08949206946518369,
+        0.08998536817403421,
+        0.09046165219585843,
+        0.09092112152220577,
+        0.09136399407740817,
+        0.091790504728255,
+        0.09220090425657053,
+        0.09259545829738228,
+        0.0929744462455366,
+        0.0933381601337791,
+        0.09368690348548069,
+        0.09402099014533809,
+        0.094340743091525,
+        0.09464649323289896,
+        0.09493857819498888,
+        0.09521734109858965,
+        0.0954831293348769,
+        0.09573629334101838,
+        0.09597718538030357,
+        0.09620615833083403,
+        0.0964235644868131,
+        0.09662975437644604,
+        0.09682507560040567,
+        0.09700987169473808,
+        0.0971844810219741,
+        0.09734923569407689,
+        0.09750446053069504,
+        0.09765047205600252,
+        0.09778757753719618,
+        0.09791607406748609,
+        0.09803624769615885,
+        0.09814837260801859,
+        0.09825271035421905,
+        0.09834950913619425,
+        0.0984390031440781,
+        0.09852141195067848,
+        0.09859693996174139,
+        0.09866577592290833,
+        0.09872809248344269,
+        0.09878404581647429,
+        0.0988337752951991,
+        0.09887740322416613,
+        0.0989150346245004,
+        0.09894675707163966,
+        0.0989726405839221,
+        0.09899273756013917,
+        0.09900708276397731,
+        0.09901569335311042,
+        0.09901856895057472,
+        0.09901569175596082,
+        0.09900702669389753,
+        0.09899252159727392,
+        0.0989721074226568,
+        0.09894569849540615,
+        0.09891319278206943,
+        0.0988744721877521,
+        0.09882940287630546,
+        0.09877783561135166,
+        0.09871960611636871,
+        0.09865453545228944,
+        0.09858243041131844,
+        0.09850308392594265,
+        0.09841627549239401,
+        0.09832177160811896,
+        0.09821932622310908,
+        0.09810868120525086,
+        0.09798956682015042,
+        0.09786170222618215,
+        0.09772479598578766,
+        0.0975785465943152,
+        0.09742264302792886,
+        0.09725676531233222,
+        0.09708058511423606,
+        0.09689376635765044,
+        0.09669596586719591,
+        0.09648683404070205,
+        0.09626601555339291,
+        0.09603315009594503,
+        0.09578787314864318,
+        0.09552981679375153,
+        0.09525861056806142,
+        0.0949738823573732,
+        0.09467525933441831,
+        0.0943623689414304,
+        0.09403483991823257,
+        0.09369230337632453,
+        0.09333439391903192,
+        0.09296075080732209,
+        0.09257101917040299,
+        0.09216485125970673,
+        0.09174190774432256,
+        0.0913018590453916,
+        0.09084438670641236,
+        0.09036918479583707,
+        0.08987596133777324,
+        0.08936443976604452,
+        0.08883436039632052,
+        0.08828548191050037,
+        0.08771758284703525,
+        0.08713046309041106,
+        0.08652394535258322,
+        0.0858978766387739,
+        0.08525212968970639,
+        0.08458660439207341,
+        0.08390122914881397,
+        0.08319596220061411,
+        0.08247079288995618,
+        0.08172574285901431,
+        0.080960867172742,
+        0.08017625535861476,
+        0.07937203235468221,
+        0.0785483593578471,
+        0.07770543456462475,
+        0.07684349379704201,
+        0.07596281100680999,
+        0.07506369865144431,
+        0.07414650793661039,
+        0.07321162891962997,
+        0.07225949046980144,
+        0.071290560081947,
+        0.07030534354040598,
+        0.0693043844315343,
+        0.06828826350364078,
+        0.06725759787418702,
+        0.06621304008498505,
+        0.06515527700704814,
+        0.06408502859766811,
+        0.06300304651320754,
+        0.06191011258199399,
+        0.06080703714258384,
+        0.05969465725351282,
+        0.05857383478146706,
+        0.05744545437558293,
+        0.056310421336310076,
+        0.055169659387945144,
+        0.05402410836455793,
+        0.05287472181958249,
+        0.0517224645698264,
+        0.0505683101850652,
+        0.049413238434722666,
+        0.048258232703398164,
+        0.047104277387184236,
+        0.045952355282816784,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 40,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "col",
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Density",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > EDAResidualPlotChart 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "Fitted: %{x:.3f}<br>Residual: %{y:.3f}<extra></extra>",
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.6,
+        "size": 5,
+      },
+      "mode": "markers",
+      "name": "Residuals",
+      "type": "scatter",
+      "x": [
+        0.18181818181818166,
+        2.196969696969697,
+        4.212121212121212,
+        6.227272727272727,
+        8.242424242424242,
+        10.257575757575758,
+        12.272727272727272,
+        14.287878787878787,
+        16.303030303030305,
+        18.31818181818182,
+      ],
+      "y": [
+        -0.18181818181818166,
+        0.3030303030303032,
+        -0.21212121212121193,
+        0.2727272727272734,
+        -0.2424242424242422,
+        0.2424242424242422,
+        -0.2727272727272716,
+        0.21212121212121282,
+        -0.30303030303030454,
+        0.18181818181817988,
+      ],
+    },
+    {
+      "hoverinfo": "skip",
+      "line": {
+        "color": "#d7e2ec",
+        "dash": "dash",
+        "width": 1.5,
+      },
+      "mode": "lines",
+      "name": "Zero",
+      "type": "scatter",
+      "x": [
+        0.18181818181818166,
+        18.31818181818182,
+      ],
+      "y": [
+        0,
+        0,
+      ],
+    },
+    {
+      "hoverinfo": "skip",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 2,
+      },
+      "mode": "lines",
+      "name": "Smoother",
+      "type": "scatter",
+      "x": [
+        0.18181818181818166,
+        2.196969696969697,
+        4.212121212121212,
+        6.227272727272727,
+        8.242424242424242,
+        10.257575757575758,
+        12.272727272727272,
+        14.287878787878787,
+        16.303030303030305,
+        18.31818181818182,
+      ],
+      "y": [
+        -0.030303030303030127,
+        -0.030303030303030127,
+        0.12121212121212155,
+        -0.060606060606060254,
+        0.09090909090909112,
+        -0.09090909090909054,
+        0.06060606060606114,
+        -0.1212121212121211,
+        0.030303030303029388,
+        -0.06060606060606233,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+      "x": 0.02,
+      "y": 0.98,
+    },
+    "margin": {
+      "b": 50,
+      "l": 60,
+      "r": 20,
+      "t": 40,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": true,
+    "title": {
+      "font": {
+        "size": 14,
+      },
+      "text": "Residuals vs Fitted",
+    },
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+        "text": "Fitted Values",
+      },
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+        "text": "Residuals",
+      },
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > ForecastComponentsChart 1`] = `
+{
+  "config": {
+    "displayModeBar": true,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "<b>trend</b><br>%{x}<br>%{y:.2f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 1.5,
+      },
+      "mode": "lines",
+      "name": "Trend",
+      "type": "scatter",
+      "x": [
+        "2020-01-01",
+        "2020-02-01",
+        "2020-03-01",
+      ],
+      "y": [
+        1,
+        2,
+        3,
+      ],
+      "yaxis": "y",
+    },
+    {
+      "hovertemplate": "<b>seasonality</b><br>%{x}<br>%{y:.2f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 1.5,
+      },
+      "mode": "lines",
+      "name": "Seasonality",
+      "type": "scatter",
+      "x": [
+        "2020-01-01",
+        "2020-02-01",
+        "2020-03-01",
+      ],
+      "y": [
+        0.1,
+        0.2,
+        0.3,
+      ],
+      "yaxis": "y2",
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 10,
+    },
+    "height": 380,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+      "orientation": "h",
+      "x": 0.5,
+      "xanchor": "center",
+      "y": -0.05,
+    },
+    "margin": {
+      "b": 60,
+      "l": 60,
+      "r": 20,
+      "t": 40,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": true,
+    "title": {
+      "font": {
+        "size": 14,
+      },
+      "text": "Forecast Components",
+    },
+    "xaxis": {
+      "anchor": "y2",
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Date",
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "anchor": "free",
+      "domain": [
+        0.52,
+        1,
+      ],
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+          "size": 10,
+        },
+        "text": "Trend",
+      },
+      "zerolinecolor": "#355074",
+    },
+    "yaxis2": {
+      "anchor": "x",
+      "domain": [
+        0,
+        0.48,
+      ],
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "size": 10,
+        },
+        "text": "Seasonality",
+      },
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 380,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > HexbinPlotChart 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "colorscale": "YlGnBu",
+      "hovertemplate": "x: %{x:.3f}<br>y: %{y:.3f}<br>Count: %{z}<extra></extra>",
+      "showscale": true,
+      "type": "histogram2d",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ],
+      "y": [
+        0,
+        2.5,
+        4,
+        6.5,
+        8,
+        10.5,
+        12,
+        14.5,
+        16,
+        18.5,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 50,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "x",
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "y",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > JointPlotChart 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "x: %{x:.3f}<br>y: %{y:.3f}<extra></extra>",
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.6,
+        "size": 4,
+      },
+      "mode": "markers",
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ],
+      "xaxis": "x",
+      "y": [
+        0,
+        2.5,
+        4,
+        6.5,
+        8,
+        10.5,
+        12,
+        14.5,
+        16,
+        18.5,
+      ],
+      "yaxis": "y",
+    },
+    {
+      "hoverinfo": "skip",
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.7,
+      },
+      "showlegend": false,
+      "type": "histogram",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ],
+      "xaxis": "x",
+      "yaxis": "y2",
+    },
+    {
+      "hoverinfo": "skip",
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.7,
+      },
+      "showlegend": false,
+      "type": "histogram",
+      "xaxis": "x2",
+      "y": [
+        0,
+        2.5,
+        4,
+        6.5,
+        8,
+        10.5,
+        12,
+        14.5,
+        16,
+        18.5,
+      ],
+      "yaxis": "y",
+    },
+  ],
+  "layout": {
+    "bargap": 0.05,
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 450,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 50,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "domain": [
+        0,
+        0.82,
+      ],
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "x",
+      "zerolinecolor": "#355074",
+    },
+    "xaxis2": {
+      "domain": [
+        0.85,
+        1,
+      ],
+      "gridcolor": "#16314a",
+      "showticklabels": false,
+    },
+    "yaxis": {
+      "domain": [
+        0,
+        0.82,
+      ],
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "y",
+      "zerolinecolor": "#355074",
+    },
+    "yaxis2": {
+      "domain": [
+        0.85,
+        1,
+      ],
+      "gridcolor": "#16314a",
+      "showticklabels": false,
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 450,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > ModelComparisonHeatmap 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "colorbar": {
+        "len": 0.8,
+        "thickness": 12,
+        "tickfont": {
+          "color": "#d7e2ec",
+          "size": 10,
+        },
+        "ticktext": [
+          "Worst",
+          "Mid",
+          "Best",
+        ],
+        "tickvals": [
+          0,
+          0.5,
+          1,
+        ],
+        "title": {
+          "font": {
+            "color": "#d7e2ec",
+            "size": 11,
+          },
+          "text": "Rank",
+        },
+      },
+      "colorscale": [
+        [
+          0,
+          "#ef4444",
+        ],
+        [
+          0.25,
+          "#fbbf24",
+        ],
+        [
+          0.5,
+          "#fef08a",
+        ],
+        [
+          0.75,
+          "#6ee7b7",
+        ],
+        [
+          1,
+          "#10b981",
+        ],
+      ],
+      "hovertemplate": "%{hovertext}<extra></extra>",
+      "hovertext": [
+        [
+          "linear_reg<br>rmse: 1.0000",
+          "linear_reg<br>mae: 0.8000",
+        ],
+        [
+          "rand_forest<br>rmse: 0.9000",
+          "rand_forest<br>mae: 0.7000",
+        ],
+      ],
+      "showscale": true,
+      "text": [
+        [
+          "1.000",
+          "0.800",
+        ],
+        [
+          "0.900",
+          "0.700",
+        ],
+      ],
+      "textfont": {
+        "size": 11,
+      },
+      "texttemplate": "%{text}",
+      "type": "heatmap",
+      "x": [
+        "RMSE",
+        "MAE",
+      ],
+      "xgap": 2,
+      "y": [
+        "linear_reg",
+        "rand_forest",
+      ],
+      "ygap": 2,
+      "z": [
+        [
+          0,
+          0,
+        ],
+        [
+          1,
+          1,
+        ],
+      ],
+      "zmax": 1,
+      "zmin": 0,
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+    },
+    "height": 400,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 20,
+      "l": 86,
+      "r": 60,
+      "t": 40,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "title": {
+      "font": {
+        "size": 14,
+      },
+      "text": "Model Comparison Heatmap",
+    },
+    "xaxis": {
+      "automargin": true,
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickangle": -45,
+      "tickfont": {
+        "color": "#b9c6d6",
+        "size": 10,
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+      },
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "automargin": true,
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+        "size": 10,
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+      },
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 400,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > PairPlotChart 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "diagonal": {
+        "visible": true,
+      },
+      "dimensions": [
+        {
+          "label": "x",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+          ],
+        },
+        {
+          "label": "y",
+          "values": [
+            0,
+            2.5,
+            4,
+            6.5,
+            8,
+            10.5,
+            12,
+            14.5,
+            16,
+            18.5,
+          ],
+        },
+      ],
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.5,
+        "size": 3,
+      },
+      "showupperhalf": false,
+      "type": "splom",
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 10,
+    },
+    "height": 500,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 60,
+      "l": 60,
+      "r": 20,
+      "t": 20,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "showline": true,
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+      },
+      "zeroline": false,
+      "zerolinecolor": "#355074",
+    },
+    "xaxis2": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "showline": true,
+      "zeroline": false,
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "showline": true,
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+      },
+      "zeroline": false,
+      "zerolinecolor": "#355074",
+    },
+    "yaxis2": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "showline": true,
+      "zeroline": false,
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 500,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > ParallelCoordinatesChart 1`] = `
+{
+  "config": {
+    "displayModeBar": true,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "dimensions": [
+        {
+          "label": "RMSE",
+          "range": [
+            0.895,
+            1.005,
+          ],
+          "values": [
+            1,
+            0.9,
+          ],
+        },
+        {
+          "label": "MAE",
+          "range": [
+            0.695,
+            0.805,
+          ],
+          "values": [
+            0.8,
+            0.7,
+          ],
+        },
+        {
+          "label": "RSQ",
+          "range": [
+            0.495,
+            0.605,
+          ],
+          "values": [
+            0.5,
+            0.6,
+          ],
+        },
+      ],
+      "labelfont": {
+        "color": "#d7e2ec",
+        "size": 11,
+      },
+      "line": {
+        "color": [
+          1,
+          0.9,
+        ],
+        "colorbar": {
+          "len": 0.8,
+          "thickness": 15,
+          "tickfont": {
+            "color": "#d7e2ec",
+          },
+          "title": {
+            "font": {
+              "color": "#d7e2ec",
+            },
+            "text": "RMSE",
+          },
+        },
+        "colorscale": [
+          [
+            0,
+            "#10b981",
+          ],
+          [
+            0.5,
+            "#f59e0b",
+          ],
+          [
+            1,
+            "#ef4444",
+          ],
+        ],
+        "showscale": true,
+      },
+      "rangefont": {
+        "color": "#d7e2ec",
+        "size": 10,
+      },
+      "tickfont": {
+        "color": "#d7e2ec",
+        "size": 10,
+      },
+      "type": "parcoords",
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+    },
+    "height": 400,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 30,
+      "l": 80,
+      "r": 80,
+      "t": 50,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "title": {
+      "font": {
+        "size": 14,
+      },
+      "text": "Model Comparison: Parallel Coordinates",
+    },
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+      },
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+      },
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 400,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > PredictionIntervalBands 1`] = `
+{
+  "config": {
+    "displayModeBar": true,
+    "displaylogo": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "<b>Prediction Interval Lower</b><br>%{x}<br>%{y:.2f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 0,
+      },
+      "mode": "lines",
+      "name": "Prediction Interval (lower)",
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        "2020-01-01",
+        "2020-02-01",
+        "2020-03-01",
+      ],
+      "y": [
+        0.5,
+        1.5,
+        2.5,
+      ],
+    },
+    {
+      "fill": "tonexty",
+      "fillcolor": "rgba(215, 226, 236, 0.2)",
+      "hovertemplate": "<b>Prediction Interval Upper</b><br>%{x}<br>%{y:.2f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 0,
+      },
+      "mode": "lines",
+      "name": "Prediction Interval",
+      "type": "scatter",
+      "x": [
+        "2020-01-01",
+        "2020-02-01",
+        "2020-03-01",
+      ],
+      "y": [
+        1.5,
+        2.5,
+        3.5,
+      ],
+    },
+    {
+      "hovertemplate": "<b>Prediction</b><br>%{x}<br>%{y:.2f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 2,
+      },
+      "mode": "lines",
+      "name": "Prediction",
+      "type": "scatter",
+      "x": [
+        "2020-01-01",
+        "2020-02-01",
+        "2020-03-01",
+      ],
+      "y": [
+        1,
+        2,
+        3,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+    },
+    "height": 400,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "hovermode": "x unified",
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+      "orientation": "h",
+      "x": 0.5,
+      "xanchor": "center",
+      "y": -0.15,
+    },
+    "margin": {
+      "b": 60,
+      "l": 60,
+      "r": 20,
+      "t": 64,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "title": {
+      "font": {
+        "size": 14,
+      },
+      "pad": {
+        "b": 10,
+      },
+      "text": "Prediction with Intervals",
+      "x": 0.5,
+      "xanchor": "center",
+      "xref": "container",
+      "y": 1,
+      "yanchor": "bottom",
+      "yref": "paper",
+    },
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Date",
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Value",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 400,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > QQPlotChart 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "Theoretical: %{x:.3f}<br>Sample: %{y:.3f}<extra></extra>",
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.7,
+        "size": 5,
+      },
+      "mode": "markers",
+      "name": "Sample",
+      "type": "scatter",
+      "x": [
+        -1.6448536251336814,
+        -1.036433390655823,
+        -0.6744897502234225,
+        -0.3853204662702544,
+        -0.12566134687610298,
+        0.12566134687610309,
+        0.3853204662702544,
+        0.6744897502234225,
+        1.036433390655823,
+        1.644853625133699,
+      ],
+      "y": [
+        0,
+        1.2,
+        2.4,
+        3,
+        4.2,
+        5.4,
+        6,
+        7.2,
+        8.4,
+        9,
+      ],
+    },
+    {
+      "hoverinfo": "skip",
+      "line": {
+        "color": "#ff7a85",
+        "dash": "dash",
+        "width": 2,
+      },
+      "mode": "lines",
+      "name": "Reference",
+      "type": "scatter",
+      "x": [
+        -1.6448536251336814,
+        1.644853625133699,
+      ],
+      "y": [
+        -0.069498821244939,
+        9.42949882124499,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 50,
+      "l": 60,
+      "r": 20,
+      "t": 40,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "title": {
+      "font": {
+        "size": 14,
+      },
+      "text": "Q-Q Plot: col",
+    },
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Theoretical Quantiles",
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Sample Quantiles",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > RegressionPlotChart 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "x: %{x:.3f}<br>y: %{y:.3f}<extra></extra>",
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.6,
+        "size": 5,
+      },
+      "mode": "markers",
+      "name": "Data",
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ],
+      "y": [
+        0,
+        2.5,
+        4,
+        6.5,
+        8,
+        10.5,
+        12,
+        14.5,
+        16,
+        18.5,
+      ],
+    },
+    {
+      "hoverinfo": "skip",
+      "line": {
+        "width": 0,
+      },
+      "mode": "lines",
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ],
+      "y": [
+        0.8075721622906473,
+        2.799752347502447,
+        4.797083675500617,
+        6.80004713610746,
+        8.809006313568853,
+        10.824157828720368,
+        12.845501681562006,
+        14.872841251258192,
+        16.905812953563053,
+        18.943935798654287,
+      ],
+    },
+    {
+      "fill": "tonexty",
+      "fillcolor": "#d7e2ec22",
+      "hoverinfo": "skip",
+      "line": {
+        "width": 0,
+      },
+      "mode": "lines",
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ],
+      "y": [
+        -0.443935798654284,
+        1.5941870464369468,
+        3.627158748741807,
+        5.6544983184379936,
+        7.675842171279632,
+        9.690993686431147,
+        11.699952863892538,
+        13.702916324499382,
+        15.700247652497554,
+        17.692427837709353,
+      ],
+    },
+    {
+      "hoverinfo": "skip",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 2,
+      },
+      "mode": "lines",
+      "name": "OLS (R²=0.998)",
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ],
+      "y": [
+        0.18181818181818166,
+        2.196969696969697,
+        4.212121212121212,
+        6.227272727272727,
+        8.242424242424242,
+        10.257575757575758,
+        12.272727272727272,
+        14.287878787878787,
+        16.303030303030305,
+        18.31818181818182,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+      "x": 0.02,
+      "y": 0.98,
+    },
+    "margin": {
+      "b": 50,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": true,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "x",
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "y",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > StripPlotChart 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "boxpoints": "all",
+      "fillcolor": "rgba(0,0,0,0)",
+      "hoveron": "points",
+      "hovertemplate": "<b>US</b><br>col: %{y:.3f}<extra></extra>",
+      "jitter": 0.4,
+      "line": {
+        "color": "rgba(0,0,0,0)",
+      },
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.6,
+        "size": 4,
+      },
+      "name": "US",
+      "pointpos": 0,
+      "type": "box",
+      "y": [
+        0,
+        1.2,
+        2.4,
+        3,
+        4.2,
+      ],
+    },
+    {
+      "boxpoints": "all",
+      "fillcolor": "rgba(0,0,0,0)",
+      "hoveron": "points",
+      "hovertemplate": "<b>EU</b><br>col: %{y:.3f}<extra></extra>",
+      "jitter": 0.4,
+      "line": {
+        "color": "rgba(0,0,0,0)",
+      },
+      "marker": {
+        "color": "#d7e2ec",
+        "opacity": 0.6,
+        "size": 4,
+      },
+      "name": "EU",
+      "pointpos": 0,
+      "type": "box",
+      "y": [
+        5.4,
+        6,
+        7.2,
+        8.4,
+        9,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 40,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "region",
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "col",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > ViolinPlotChart — grouped 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "box": {
+        "visible": true,
+      },
+      "hovertemplate": "<b>col</b><br>%{y:.3f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+      },
+      "marker": {
+        "color": "#d7e2ec",
+      },
+      "meanline": {
+        "visible": true,
+      },
+      "name": "col",
+      "type": "violin",
+      "y": [
+        0,
+        1.2,
+        2.4,
+        3,
+        4.2,
+        5.4,
+        6,
+        7.2,
+        8.4,
+        9,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 40,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+      },
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "col",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/charts/* pre-hydration snapshots > ViolinPlotChart — ungrouped 1`] = `
+{
+  "config": {
+    "displayModeBar": false,
+    "responsive": true,
+  },
+  "data": [
+    {
+      "box": {
+        "visible": true,
+      },
+      "hovertemplate": "<b>col</b><br>%{y:.3f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+      },
+      "marker": {
+        "color": "#d7e2ec",
+      },
+      "meanline": {
+        "visible": true,
+      },
+      "name": "col",
+      "type": "violin",
+      "y": [
+        0,
+        1.2,
+        2.4,
+        3,
+        4.2,
+        5.4,
+        6,
+        7.2,
+        8.4,
+        9,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "'Inter', system-ui, sans-serif",
+      "size": 11,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 40,
+      "l": 60,
+      "r": 20,
+      "t": 10,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": {
+        "font": {
+          "color": "#b9c6d6",
+        },
+      },
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "col",
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;

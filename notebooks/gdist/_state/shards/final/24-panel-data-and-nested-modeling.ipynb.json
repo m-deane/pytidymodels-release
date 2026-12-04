@@ -1,0 +1,21 @@
+{
+  "notebook": "24-panel-data-and-nested-modeling.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "nested fits for ['GOE_MED', 'GOE_NW']"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "25-advanced-feature-selection.ipynb",
+    "artifacts": []
+  }
+}

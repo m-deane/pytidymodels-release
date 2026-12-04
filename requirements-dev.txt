@@ -1,0 +1,33 @@
+# py-tidymodels Development Dependencies
+# Install with: pip install -r requirements-dev.txt
+# Or better: pip install -e ".[dev]"
+
+# First install core requirements
+-r requirements.txt
+
+# Testing
+pytest>=8.0.0
+# tomllib backport for architecture tests on Python 3.10 (stdlib on 3.11+)
+tomli>=1.2.2; python_version < "3.11"
+pytest-cov>=4.0.0
+coverage>=7.0.0
+
+# Jupyter and notebooks
+jupyter>=1.0.0
+notebook>=7.0.0
+ipykernel>=6.0.0
+ipywidgets>=8.0.0
+
+# Code quality
+black==26.10.1
+flake8>=7.0.0
+mypy>=1.0.0
+
+# Documentation
+sphinx>=7.0.0
+sphinx-rtd-theme>=2.0.0
+
+# Optional: py-earth (manual install recommended due to compilation issues)
+# pip install git+https://github.com/scikit-learn-contrib/py-earth.git
+# or
+# conda install -c conda-forge py-earth

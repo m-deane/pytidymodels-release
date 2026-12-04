@@ -1,0 +1,32 @@
+{
+  "notebook": "01-eda-as-of-date.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "both as-of snapshots keep both groups and respect vintage_date"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "mean_target",
+      "split": "asof-2022-06-01",
+      "value": 79.40565867760542
+    },
+    {
+      "metric": "mean_target",
+      "split": "asof-2023-06-01",
+      "value": 79.3219393093825
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "02-feature-selection-as-of-date.ipynb",
+    "artifacts": []
+  }
+}

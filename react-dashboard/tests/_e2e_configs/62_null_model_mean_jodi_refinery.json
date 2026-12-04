@@ -1,0 +1,63 @@
+{
+  "id": "62_null_model_mean_jodi_refinery",
+  "dataset": "jodi_refinery_production_data.csv",
+  "notebook_ref": "01-forecasting-models.ipynb",
+  "description": "null_model (parsnip, mean strategy) on the single-country Germany JODI refinery-intake series (270 clean monthly KBD obs). The honest baseline that predicts the train-window mean for every test point. Covers the null/mean baseline family (absent from configs 1-44). Because the Germany series has a downward level shift (train mean ~2044, test mean ~1727), a flat mean baseline is EXPECTED to score a poor (likely negative) test R^2 -- that is the correct behaviour of a real mean baseline on a non-stationary series, NOT a fabrication. The harness fabrication checks must still pass (real finite metrics, non-NaN actuals/fitted, constant-but-honest baseline fitted series).",
+  "filter": {
+    "country": "Germany"
+  },
+  "column_roles": {
+    "target": "value",
+    "date": "date",
+    "predictors": []
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "value ~ .",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "null",
+      "model_type": "null_model",
+      "engine": "parsnip",
+      "params": {
+        "strategy": "mean"
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed",
+    "allow_constant_fit": true
+  }
+}

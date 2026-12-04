@@ -1,0 +1,59 @@
+{
+  "id": "15_theta_reg_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "01-forecasting-models.ipynb",
+  "description": "Theta method (statsforecast) on GOE gasoil spread, univariate TS, single series.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": []
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target_gasoil_spread_m2m3 ~ .",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "theta",
+      "model_type": "theta_reg",
+      "engine": "statsforecast",
+      "params": {
+        "seasonal_period": 12
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed"
+  }
+}

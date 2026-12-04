@@ -1,0 +1,12 @@
+{
+  "id": "64_asof_signal_planted_vs_null",
+  "description": "As-of signal workflow on generated GOE data (seed 1, planted strength 1.0; seeds 1-3 are the pre-declared smoke seeds from the library tests): five candidates backtested point in time on the first 75% of as-of dates, Pareto + desirability selection, signal IC/hit rate by horizon with Holm, validate_signal, costed trade simulation with a once-scored holdout, planted vs null side by side. The verdict refuses constant, non-finite or fabricated output.",
+  "asof_signal": {
+    "planted_strength": 1.0,
+    "seed": 1,
+    "n_samples": 1500,
+    "n_groups": 2,
+    "min_train_months": 14
+  },
+  "_expect": {}
+}

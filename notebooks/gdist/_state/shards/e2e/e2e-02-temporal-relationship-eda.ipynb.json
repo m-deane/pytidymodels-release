@@ -1,0 +1,1020 @@
+{
+  "priors_tested": [
+    "P2"
+  ],
+  "evidence": [
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "diesel_crack 365-day rolling coefficient: 95% CI contains full-sample coefficient (share of windows)",
+      "value": 0.969,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "diesel_crack calendar-year coefficient-equality F-test p-value",
+      "value": 0.2454,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "diesel_crack coefficient of variation of 365-day rolling coefficient",
+      "value": 0.0529,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "diesel_crack 180-day rolling coefficient: 95% CI contains full-sample coefficient (share of windows)",
+      "value": 0.9477,
+      "grade": "B",
+      "cell": "step-3 robustness 180d"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "diesel_crack meets stability rule (coverage >= 0.90 and year-test p >= 0.05)",
+      "value": true,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "refinery_utilization 365-day rolling coefficient: 95% CI contains full-sample coefficient (share of windows)",
+      "value": 0.9927,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "refinery_utilization calendar-year coefficient-equality F-test p-value",
+      "value": 0.3715,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "refinery_utilization coefficient of variation of 365-day rolling coefficient",
+      "value": 0.2087,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "refinery_utilization 180-day rolling coefficient: 95% CI contains full-sample coefficient (share of windows)",
+      "value": 0.9448,
+      "grade": "B",
+      "cell": "step-3 robustness 180d"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "refinery_utilization meets stability rule (coverage >= 0.90 and year-test p >= 0.05)",
+      "value": true,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "diesel_crack 365-day rolling coefficient: 95% CI contains full-sample coefficient (share of windows)",
+      "value": 0.9298,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "diesel_crack calendar-year coefficient-equality F-test p-value",
+      "value": 0.9334,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "diesel_crack coefficient of variation of 365-day rolling coefficient",
+      "value": 0.0584,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "diesel_crack 180-day rolling coefficient: 95% CI contains full-sample coefficient (share of windows)",
+      "value": 0.8708,
+      "grade": "B",
+      "cell": "step-3 robustness 180d"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "diesel_crack meets stability rule (coverage >= 0.90 and year-test p >= 0.05)",
+      "value": true,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "refinery_utilization 365-day rolling coefficient: 95% CI contains full-sample coefficient (share of windows)",
+      "value": 0.9243,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "refinery_utilization calendar-year coefficient-equality F-test p-value",
+      "value": 0.6235,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "refinery_utilization coefficient of variation of 365-day rolling coefficient",
+      "value": 0.2986,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "refinery_utilization 180-day rolling coefficient: 95% CI contains full-sample coefficient (share of windows)",
+      "value": 0.9152,
+      "grade": "B",
+      "cell": "step-3 robustness 180d"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "refinery_utilization meets stability rule (coverage >= 0.90 and year-test p >= 0.05)",
+      "value": true,
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "CUSUM of recursive residuals (9-parent OLS): max |cusum| / 95% bound",
+      "value": 0.5913,
+      "grade": "B",
+      "cell": "step-9 CUSUM"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "CUSUM of recursive residuals (9-parent OLS): max |cusum| / 95% bound",
+      "value": 0.3905,
+      "grade": "B",
+      "cell": "step-9 CUSUM"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "smallest rolling-Chow p-value over 36 months (Bonferroni threshold 0.00139)",
+      "value": 0.104779,
+      "grade": "B",
+      "cell": "step-9 rolling Chow"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "smallest rolling-Chow p-value over 36 months (Bonferroni threshold 0.00139)",
+      "value": 0.089891,
+      "grade": "B",
+      "cell": "step-9 rolling Chow"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW vs GOE_MED",
+      "claim": "diesel_crack full-sample coefficient difference between plants, Holm-adjusted p",
+      "value": 1.0,
+      "grade": "B",
+      "cell": "step-10 group comparison"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW vs GOE_MED",
+      "claim": "refinery_utilization full-sample coefficient difference between plants, Holm-adjusted p",
+      "value": 1.0,
+      "grade": "B",
+      "cell": "step-10 group comparison"
+    },
+    {
+      "prior": "P2",
+      "group": "both",
+      "claim": "parent coefficients (9 parents x 2 plants) meeting the stability rule at 365 days",
+      "value": "15 of 18",
+      "grade": "B",
+      "cell": "step-3 stability table"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_NW",
+      "claim": "lead/lag heatmap: (predictor, lag) cells beyond the naive 95% chance band, -12..12 months",
+      "value": "76 of 500",
+      "grade": "C",
+      "cell": "step-4 lead/lag heatmap"
+    },
+    {
+      "prior": "P2",
+      "group": "GOE_MED",
+      "claim": "lead/lag heatmap: (predictor, lag) cells beyond the naive 95% chance band, -12..12 months",
+      "value": "63 of 500",
+      "grade": "C",
+      "cell": "step-4 lead/lag heatmap"
+    }
+  ],
+  "tables": {
+    "stability": [
+      {
+        "group": "GOE_NW",
+        "parent": "diesel_crack",
+        "full_coef": 1.5452,
+        "full_se": 0.0391,
+        "roll_mean": 1.5508,
+        "roll_min": 1.4133,
+        "roll_max": 1.7442,
+        "cv": 0.0529,
+        "ci_contains_full": 0.969,
+        "sign_share": 1.0,
+        "year_test_p": 0.2454,
+        "stable": true
+      },
+      {
+        "group": "GOE_NW",
+        "parent": "brent",
+        "full_coef": 0.3153,
+        "full_se": 0.0137,
+        "roll_mean": 0.312,
+        "roll_min": 0.2848,
+        "roll_max": 0.3475,
+        "cv": 0.044,
+        "ci_contains_full": 1.0,
+        "sign_share": 1.0,
+        "year_test_p": 0.4039,
+        "stable": true
+      },
+      {
+        "group": "GOE_NW",
+        "parent": "crude_inventory_days",
+        "full_coef": -0.2042,
+        "full_se": 0.0173,
+        "roll_mean": -0.2012,
+        "roll_min": -0.2677,
+        "roll_max": -0.0968,
+        "cv": 0.2265,
+        "ci_contains_full": 0.8669,
+        "sign_share": 1.0,
+        "year_test_p": 0.2244,
+        "stable": false
+      },
+      {
+        "group": "GOE_NW",
+        "parent": "refinery_utilization",
+        "full_coef": 21.1525,
+        "full_se": 2.8102,
+        "roll_mean": 23.1415,
+        "roll_min": 8.9425,
+        "roll_max": 31.4605,
+        "cv": 0.2087,
+        "ci_contains_full": 0.9927,
+        "sign_share": 1.0,
+        "year_test_p": 0.3715,
+        "stable": true
+      },
+      {
+        "group": "GOE_NW",
+        "parent": "seasonal_factor",
+        "full_coef": 1.0341,
+        "full_se": 0.0392,
+        "roll_mean": 1.0241,
+        "roll_min": 0.8645,
+        "roll_max": 1.1475,
+        "cv": 0.0599,
+        "ci_contains_full": 0.9982,
+        "sign_share": 1.0,
+        "year_test_p": 0.6092,
+        "stable": true
+      },
+      {
+        "group": "GOE_NW",
+        "parent": "winter_indicator",
+        "full_coef": 4.9957,
+        "full_se": 0.4723,
+        "roll_mean": 5.1254,
+        "roll_min": 3.4343,
+        "roll_max": 7.4835,
+        "cv": 0.2034,
+        "ci_contains_full": 0.9426,
+        "sign_share": 1.0,
+        "year_test_p": 0.2101,
+        "stable": true
+      },
+      {
+        "group": "GOE_NW",
+        "parent": "product_inventory_days",
+        "full_coef": -0.1827,
+        "full_se": 0.0232,
+        "roll_mean": -0.1926,
+        "roll_min": -0.2597,
+        "roll_max": -0.1307,
+        "cv": 0.1789,
+        "ci_contains_full": 1.0,
+        "sign_share": 1.0,
+        "year_test_p": 0.3112,
+        "stable": true
+      },
+      {
+        "group": "GOE_NW",
+        "parent": "demand_index",
+        "full_coef": 0.0953,
+        "full_se": 0.0201,
+        "roll_mean": 0.0792,
+        "roll_min": 0.011,
+        "roll_max": 0.1558,
+        "cv": 0.3998,
+        "ci_contains_full": 1.0,
+        "sign_share": 1.0,
+        "year_test_p": 0.3821,
+        "stable": true
+      },
+      {
+        "group": "GOE_NW",
+        "parent": "supply_index",
+        "full_coef": -0.0679,
+        "full_se": 0.0204,
+        "roll_mean": -0.0742,
+        "roll_min": -0.1167,
+        "roll_max": -0.0061,
+        "cv": 0.3338,
+        "ci_contains_full": 1.0,
+        "sign_share": 1.0,
+        "year_test_p": 0.296,
+        "stable": true
+      },
+      {
+        "group": "GOE_MED",
+        "parent": "diesel_crack",
+        "full_coef": 1.5094,
+        "full_se": 0.0408,
+        "roll_mean": 1.5289,
+        "roll_min": 1.3754,
+        "roll_max": 1.7082,
+        "cv": 0.0584,
+        "ci_contains_full": 0.9298,
+        "sign_share": 1.0,
+        "year_test_p": 0.9334,
+        "stable": true
+      },
+      {
+        "group": "GOE_MED",
+        "parent": "brent",
+        "full_coef": 0.2848,
+        "full_se": 0.0141,
+        "roll_mean": 0.2888,
+        "roll_min": 0.2178,
+        "roll_max": 0.3752,
+        "cv": 0.1121,
+        "ci_contains_full": 0.948,
+        "sign_share": 1.0,
+        "year_test_p": 0.8657,
+        "stable": true
+      },
+      {
+        "group": "GOE_MED",
+        "parent": "crude_inventory_days",
+        "full_coef": -0.2166,
+        "full_se": 0.0181,
+        "roll_mean": -0.2121,
+        "roll_min": -0.2562,
+        "roll_max": -0.1599,
+        "cv": 0.0863,
+        "ci_contains_full": 1.0,
+        "sign_share": 1.0,
+        "year_test_p": 0.7955,
+        "stable": true
+      },
+      {
+        "group": "GOE_MED",
+        "parent": "refinery_utilization",
+        "full_coef": 19.171,
+        "full_se": 2.9464,
+        "roll_mean": 17.6419,
+        "roll_min": 4.4381,
+        "roll_max": 27.6738,
+        "cv": 0.2986,
+        "ci_contains_full": 0.9243,
+        "sign_share": 1.0,
+        "year_test_p": 0.6235,
+        "stable": true
+      },
+      {
+        "group": "GOE_MED",
+        "parent": "seasonal_factor",
+        "full_coef": 1.0181,
+        "full_se": 0.0403,
+        "roll_mean": 0.9968,
+        "roll_min": 0.8778,
+        "roll_max": 1.1748,
+        "cv": 0.0728,
+        "ci_contains_full": 0.9954,
+        "sign_share": 1.0,
+        "year_test_p": 0.3869,
+        "stable": true
+      },
+      {
+        "group": "GOE_MED",
+        "parent": "winter_indicator",
+        "full_coef": 4.7538,
+        "full_se": 0.4854,
+        "roll_mean": 5.1559,
+        "roll_min": 2.9052,
+        "roll_max": 7.3075,
+        "cv": 0.2256,
+        "ci_contains_full": 0.8295,
+        "sign_share": 1.0,
+        "year_test_p": 0.3617,
+        "stable": false
+      },
+      {
+        "group": "GOE_MED",
+        "parent": "product_inventory_days",
+        "full_coef": -0.1649,
+        "full_se": 0.0246,
+        "roll_mean": -0.1617,
+        "roll_min": -0.2263,
+        "roll_max": -0.0792,
+        "cv": 0.2366,
+        "ci_contains_full": 1.0,
+        "sign_share": 1.0,
+        "year_test_p": 0.6692,
+        "stable": true
+      },
+      {
+        "group": "GOE_MED",
+        "parent": "demand_index",
+        "full_coef": 0.0955,
+        "full_se": 0.021,
+        "roll_mean": 0.1028,
+        "roll_min": 0.0608,
+        "roll_max": 0.157,
+        "cv": 0.1713,
+        "ci_contains_full": 1.0,
+        "sign_share": 1.0,
+        "year_test_p": 0.729,
+        "stable": true
+      },
+      {
+        "group": "GOE_MED",
+        "parent": "supply_index",
+        "full_coef": -0.087,
+        "full_se": 0.0208,
+        "roll_mean": -0.0942,
+        "roll_min": -0.2027,
+        "roll_max": -0.0058,
+        "cv": 0.5859,
+        "ci_contains_full": 0.8341,
+        "sign_share": 1.0,
+        "year_test_p": 0.693,
+        "stable": false
+      }
+    ],
+    "interactions": [
+      {
+        "group": "GOE_NW",
+        "pair": "diesel_crack x seasonal_factor",
+        "pcorr_a_given_b_mean": 0.6271,
+        "pcorr_a_given_b_sd": 0.0315,
+        "pcorr_b_given_a_mean": 0.563,
+        "pcorr_b_given_a_sd": 0.0223,
+        "interaction_full_coef": -0.0001,
+        "interaction_full_p": 0.989,
+        "share_windows_ci_excludes_0": 0.103
+      },
+      {
+        "group": "GOE_NW",
+        "pair": "diesel_crack x winter_indicator",
+        "pcorr_a_given_b_mean": 0.5924,
+        "pcorr_a_given_b_sd": 0.0309,
+        "pcorr_b_given_a_mean": 0.3991,
+        "pcorr_b_given_a_sd": 0.0332,
+        "interaction_full_coef": 0.0432,
+        "interaction_full_p": 0.7128,
+        "share_windows_ci_excludes_0": 0.0
+      },
+      {
+        "group": "GOE_NW",
+        "pair": "seasonal_factor x winter_indicator",
+        "pcorr_a_given_b_mean": 0.4032,
+        "pcorr_a_given_b_sd": 0.0298,
+        "pcorr_b_given_a_mean": 0.1863,
+        "pcorr_b_given_a_sd": 0.0623,
+        "interaction_full_coef": 0.0186,
+        "interaction_full_p": 0.9115,
+        "share_windows_ci_excludes_0": 0.0
+      },
+      {
+        "group": "GOE_MED",
+        "pair": "diesel_crack x seasonal_factor",
+        "pcorr_a_given_b_mean": 0.6103,
+        "pcorr_a_given_b_sd": 0.0181,
+        "pcorr_b_given_a_mean": 0.5582,
+        "pcorr_b_given_a_sd": 0.0417,
+        "interaction_full_coef": 0.0112,
+        "interaction_full_p": 0.2116,
+        "share_windows_ci_excludes_0": 0.144
+      },
+      {
+        "group": "GOE_MED",
+        "pair": "diesel_crack x winter_indicator",
+        "pcorr_a_given_b_mean": 0.5798,
+        "pcorr_a_given_b_sd": 0.0224,
+        "pcorr_b_given_a_mean": 0.386,
+        "pcorr_b_given_a_sd": 0.0352,
+        "interaction_full_coef": 0.0896,
+        "interaction_full_p": 0.4508,
+        "share_windows_ci_excludes_0": 0.0091
+      },
+      {
+        "group": "GOE_MED",
+        "pair": "seasonal_factor x winter_indicator",
+        "pcorr_a_given_b_mean": 0.4081,
+        "pcorr_a_given_b_sd": 0.0681,
+        "pcorr_b_given_a_mean": 0.1629,
+        "pcorr_b_given_a_sd": 0.0618,
+        "interaction_full_coef": 0.0754,
+        "interaction_full_p": 0.6472,
+        "share_windows_ci_excludes_0": 0.0
+      }
+    ],
+    "stationarity": [
+      {
+        "group": "GOE_NW",
+        "variable": "target",
+        "adf_p": 0.0099,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "diesel_crack",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "brent",
+        "adf_p": 0.0,
+        "kpss_p": 0.0961,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "crude_inventory_days",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "refinery_utilization",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "seasonal_factor",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "deterministic (ADF regression rank-deficient; test not meaningful)"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "winter_indicator",
+        "adf_p": 0.0327,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "product_inventory_days",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "demand_index",
+        "adf_p": 0.0,
+        "kpss_p": 0.0235,
+        "verdict": "stationary with shifting mean (both reject)"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "supply_index",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "wti",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "dubai",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "gasoline_crack",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "jet_crack",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "temperature",
+        "adf_p": 0.3813,
+        "kpss_p": 0.1,
+        "verdict": "inconclusive"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "economic_growth",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "industrial_production",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "shipping_cost",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "port_congestion",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "volatility_index",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_NW",
+        "variable": "speculation_ratio",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "target",
+        "adf_p": 0.0421,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "diesel_crack",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "brent",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "crude_inventory_days",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "refinery_utilization",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "seasonal_factor",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "deterministic (ADF regression rank-deficient; test not meaningful)"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "winter_indicator",
+        "adf_p": 0.0327,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "product_inventory_days",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "demand_index",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "supply_index",
+        "adf_p": 0.0,
+        "kpss_p": 0.0717,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "wti",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "dubai",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "gasoline_crack",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "jet_crack",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "temperature",
+        "adf_p": 0.338,
+        "kpss_p": 0.1,
+        "verdict": "inconclusive"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "economic_growth",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "industrial_production",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "shipping_cost",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "port_congestion",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "volatility_index",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      },
+      {
+        "group": "GOE_MED",
+        "variable": "speculation_ratio",
+        "adf_p": 0.0,
+        "kpss_p": 0.1,
+        "verdict": "stationary"
+      }
+    ],
+    "cusum": [
+      {
+        "group": "GOE_NW",
+        "n_recursive": 1341,
+        "max_abs_cusum_over_bound": 0.5913,
+        "cusum_crosses_band": false,
+        "first_crossing": "None",
+        "ols_cusum_stat": 1.2024,
+        "ols_cusum_p": 0.111
+      },
+      {
+        "group": "GOE_MED",
+        "n_recursive": 1341,
+        "max_abs_cusum_over_bound": 0.3905,
+        "cusum_crosses_band": false,
+        "first_crossing": "None",
+        "ols_cusum_stat": 0.5736,
+        "ols_cusum_p": 0.8972
+      }
+    ],
+    "chow": [
+      {
+        "group": "GOE_MED",
+        "split": "2021-01-01",
+        "F": 1.586711,
+        "p": 0.104779,
+        "n_candidates": 36,
+        "bonferroni_threshold": 0.001389,
+        "n_nominal_p_lt_05": 0,
+        "break_detected": false
+      },
+      {
+        "group": "GOE_NW",
+        "split": "2022-10-01",
+        "F": 1.640324,
+        "p": 0.089891,
+        "n_candidates": 36,
+        "bonferroni_threshold": 0.001389,
+        "n_nominal_p_lt_05": 0,
+        "break_detected": false
+      }
+    ],
+    "group_comparison": [
+      {
+        "parent": "diesel_crack",
+        "coef_NW": 1.5452,
+        "coef_MED": 1.5094,
+        "diff": 0.0359,
+        "z": 0.6346,
+        "p_two_sided": 0.5257,
+        "path_corr": 0.7521,
+        "mean_abs_gap": 0.0531,
+        "p_holm": 1.0
+      },
+      {
+        "parent": "brent",
+        "coef_NW": 0.3153,
+        "coef_MED": 0.2848,
+        "diff": 0.0305,
+        "z": 1.551,
+        "p_two_sided": 0.1209,
+        "path_corr": -0.5575,
+        "mean_abs_gap": 0.038,
+        "p_holm": 1.0
+      },
+      {
+        "parent": "crude_inventory_days",
+        "coef_NW": -0.2042,
+        "coef_MED": -0.2166,
+        "diff": 0.0124,
+        "z": 0.4932,
+        "p_two_sided": 0.6219,
+        "path_corr": -0.6736,
+        "mean_abs_gap": 0.0462,
+        "p_holm": 1.0
+      },
+      {
+        "parent": "refinery_utilization",
+        "coef_NW": 21.1525,
+        "coef_MED": 19.171,
+        "diff": 1.9815,
+        "z": 0.4867,
+        "p_two_sided": 0.6265,
+        "path_corr": -0.0717,
+        "mean_abs_gap": 7.8395,
+        "p_holm": 1.0
+      },
+      {
+        "parent": "seasonal_factor",
+        "coef_NW": 1.0341,
+        "coef_MED": 1.0181,
+        "diff": 0.016,
+        "z": 0.2849,
+        "p_two_sided": 0.7757,
+        "path_corr": 0.8018,
+        "mean_abs_gap": 0.0419,
+        "p_holm": 1.0
+      },
+      {
+        "parent": "winter_indicator",
+        "coef_NW": 4.9957,
+        "coef_MED": 4.7538,
+        "diff": 0.2418,
+        "z": 0.3571,
+        "p_two_sided": 0.721,
+        "path_corr": 0.8597,
+        "mean_abs_gap": 0.4619,
+        "p_holm": 1.0
+      },
+      {
+        "parent": "product_inventory_days",
+        "coef_NW": -0.1827,
+        "coef_MED": -0.1649,
+        "diff": -0.0179,
+        "z": -0.5297,
+        "p_two_sided": 0.5963,
+        "path_corr": 0.4175,
+        "mean_abs_gap": 0.043,
+        "p_holm": 1.0
+      },
+      {
+        "parent": "demand_index",
+        "coef_NW": 0.0953,
+        "coef_MED": 0.0955,
+        "diff": -0.0002,
+        "z": -0.0066,
+        "p_two_sided": 0.9947,
+        "path_corr": -0.5453,
+        "mean_abs_gap": 0.0401,
+        "p_holm": 1.0
+      },
+      {
+        "parent": "supply_index",
+        "coef_NW": -0.0679,
+        "coef_MED": -0.087,
+        "diff": 0.0191,
+        "z": 0.6555,
+        "p_two_sided": 0.5121,
+        "path_corr": -0.0086,
+        "mean_abs_gap": 0.055,
+        "p_holm": 1.0
+      }
+    ],
+    "stl": [
+      {
+        "group": "GOE_NW",
+        "seasonal_strength": 0.9421,
+        "trend_strength": 0.1265,
+        "seasonal_amplitude": 24.6892,
+        "trend_range": 2.9527
+      },
+      {
+        "group": "GOE_MED",
+        "seasonal_strength": 0.9474,
+        "trend_strength": 0.0292,
+        "seasonal_amplitude": 24.264,
+        "trend_range": 2.1717
+      }
+    ]
+  },
+  "information_set": "final",
+  "notebook": "e2e-02-temporal-relationship-eda.ipynb"
+}

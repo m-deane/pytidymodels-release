@@ -1,0 +1,2082 @@
+{
+  "models": [
+    {
+      "name": "null_model",
+      "engines": [
+        "parsnip"
+      ],
+      "category": "baseline",
+      "factory": "py_parsnip.null_model",
+      "description": "Baseline model returning mean/median"
+    },
+    {
+      "name": "naive_reg",
+      "engines": [
+        "parsnip"
+      ],
+      "category": "baseline",
+      "factory": "py_parsnip.naive_reg",
+      "description": "Naive forecaster (seasonal naive, drift, mean)"
+    },
+    {
+      "name": "linear_reg",
+      "engines": [
+        "sklearn",
+        "pymc",
+        "pymc_hierarchical",
+        "statsmodels"
+      ],
+      "category": "linear",
+      "factory": "py_parsnip.linear_reg",
+      "description": "Linear regression (OLS, Ridge, Lasso, ElasticNet)"
+    },
+    {
+      "name": "poisson_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "linear",
+      "factory": "py_parsnip.poisson_reg",
+      "description": "Poisson GLM for count data"
+    },
+    {
+      "name": "zero_inflated_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "linear",
+      "factory": "py_parsnip.zero_inflated_reg",
+      "description": "Zero-inflated Poisson or negative binomial (statsmodels)"
+    },
+    {
+      "name": "hurdle_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "linear",
+      "factory": "py_parsnip.hurdle_reg",
+      "description": "Hurdle count model with a separate zero process (statsmodels)"
+    },
+    {
+      "name": "gen_additive_mod",
+      "engines": [
+        "pygam",
+        "pymc"
+      ],
+      "category": "linear",
+      "factory": "py_parsnip.gen_additive_mod",
+      "description": "Generalized additive model with splines"
+    },
+    {
+      "name": "bayesian_ridge",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "linear",
+      "factory": "py_parsnip.bayesian_ridge",
+      "description": "Bayesian Ridge regression with automatic regularization (sklearn)"
+    },
+    {
+      "name": "huber_reg",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "linear",
+      "factory": "py_parsnip.huber_reg",
+      "description": "Huber regression robust to outliers (sklearn)"
+    },
+    {
+      "name": "quantile_reg",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "linear",
+      "factory": "py_parsnip.quantile_reg",
+      "description": "Quantile regression for conditional quantile estimation (sklearn). set_mode('quantile regression', quantile_levels=[...]) returns one .pred_q<level> column per level."
+    },
+    {
+      "name": "robust_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "linear",
+      "factory": "py_parsnip.robust_reg",
+      "description": "Robust regression with M-estimators (statsmodels)"
+    },
+    {
+      "name": "glm",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "linear",
+      "factory": "py_parsnip.glm",
+      "description": "Generalized Linear Model with multiple families (statsmodels)"
+    },
+    {
+      "name": "decision_tree",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "tree",
+      "factory": "py_parsnip.decision_tree",
+      "description": "Single CART decision tree"
+    },
+    {
+      "name": "rand_forest",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "tree",
+      "factory": "py_parsnip.rand_forest",
+      "description": "Random forest ensemble"
+    },
+    {
+      "name": "bag_tree",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "tree",
+      "factory": "py_parsnip.bag_tree",
+      "description": "Bagged decision tree ensemble"
+    },
+    {
+      "name": "extra_trees",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "tree",
+      "factory": "py_parsnip.extra_trees",
+      "description": "Extremely randomized trees (regression + classification)"
+    },
+    {
+      "name": "boost_tree",
+      "engines": [
+        "xgboost",
+        "catboost",
+        "hist_gradient",
+        "lightgbm"
+      ],
+      "category": "boosting",
+      "factory": "py_parsnip.boost_tree",
+      "description": "Gradient boosting (XGBoost, LightGBM, CatBoost, HistGradientBoosting). set_mode('quantile regression', quantile_levels=[...]) is supported on lightgbm, xgboost, and catboost."
+    },
+    {
+      "name": "svm_rbf",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "svm",
+      "factory": "py_parsnip.svm_rbf",
+      "description": "SVM with radial basis function kernel"
+    },
+    {
+      "name": "svm_linear",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "svm",
+      "factory": "py_parsnip.svm_linear",
+      "description": "SVM with linear kernel"
+    },
+    {
+      "name": "svm_poly",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "svm",
+      "factory": "py_parsnip.svm_poly",
+      "description": "SVM with polynomial kernel"
+    },
+    {
+      "name": "nearest_neighbor",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "instance",
+      "factory": "py_parsnip.nearest_neighbor",
+      "description": "K-nearest neighbors"
+    },
+    {
+      "name": "mars",
+      "engines": [
+        "pyearth",
+        "pymc"
+      ],
+      "category": "instance",
+      "factory": "py_parsnip.mars",
+      "description": "Multivariate adaptive regression splines"
+    },
+    {
+      "name": "mlp",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "instance",
+      "factory": "py_parsnip.mlp",
+      "description": "Multi-layer perceptron neural network"
+    },
+    {
+      "name": "arima_reg",
+      "engines": [
+        "statsmodels",
+        "auto_arima",
+        "pymc",
+        "statsforecast"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.arima_reg",
+      "description": "ARIMA/SARIMAX time series model"
+    },
+    {
+      "name": "dynamic_reg",
+      "engines": [
+        "pymc"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.dynamic_reg",
+      "description": "Dynamic Linear Model: time-varying-coefficient Bayesian regression (PyMC, GaussianRandomWalk priors)"
+    },
+    {
+      "name": "adam_reg",
+      "engines": [
+        "smooth"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.adam_reg",
+      "description": "ADAM: joint ETS + ARIMA + regression state-space model with selectable error distributions (smooth)"
+    },
+    {
+      "name": "neural_forecast_reg",
+      "engines": [
+        "nhits"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.neural_forecast_reg",
+      "description": "Deep-learning forecaster (Nixtla neuralforecast): N-HiTS window-to-window network with quantile-loss prediction intervals"
+    },
+    {
+      "name": "prophet_reg",
+      "engines": [
+        "prophet"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.prophet_reg",
+      "description": "Facebook Prophet forecaster"
+    },
+    {
+      "name": "neural_prophet_reg",
+      "engines": [
+        "neuralprophet"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.neural_prophet_reg",
+      "description": "NeuralProphet deep learning forecaster"
+    },
+    {
+      "name": "exp_smoothing",
+      "engines": [
+        "statsmodels",
+        "pymc"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.exp_smoothing",
+      "description": "Exponential smoothing (ETS)"
+    },
+    {
+      "name": "seasonal_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.seasonal_reg",
+      "description": "Seasonal decomposition regression"
+    },
+    {
+      "name": "varmax_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.varmax_reg",
+      "description": "Vector ARMA with exogenous variables"
+    },
+    {
+      "name": "vecm_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.vecm_reg",
+      "description": "Vector error-correction model for cointegrated series (statsmodels)"
+    },
+    {
+      "name": "dynamic_factor_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.dynamic_factor_reg",
+      "description": "Dynamic factor model for a small panel (statsmodels)"
+    },
+    {
+      "name": "nnetar_reg",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.nnetar_reg",
+      "description": "Neural network autoregression on lags (sklearn MLPRegressor)"
+    },
+    {
+      "name": "temporal_hierarchy",
+      "engines": [
+        "parsnip"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.temporal_hierarchy",
+      "description": "Two-level temporal hierarchy reconciled from seasonal naive"
+    },
+    {
+      "name": "tbats_reg",
+      "engines": [
+        "statsforecast"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.tbats_reg",
+      "description": "TBATS time series model"
+    },
+    {
+      "name": "theta_reg",
+      "engines": [
+        "statsforecast"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.theta_reg",
+      "description": "Theta forecasting method"
+    },
+    {
+      "name": "croston_reg",
+      "engines": [
+        "statsforecast"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.croston_reg",
+      "description": "Croston's method for intermittent demand"
+    },
+    {
+      "name": "stl_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.stl_reg",
+      "description": "STL decomposition forecasting"
+    },
+    {
+      "name": "garch_reg",
+      "engines": [
+        "arch",
+        "pymc"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.garch_reg",
+      "description": "GARCH(p,q) conditional-variance (volatility) forecasting with normal or Student-t errors (arch)"
+    },
+    {
+      "name": "garch_multivariate_reg",
+      "engines": [
+        "mgarch"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.garch_multivariate_reg",
+      "description": "Multivariate GARCH with constant (CCC) or dynamic (DCC) conditional correlation (two-stage arch + scipy)"
+    },
+    {
+      "name": "stoch_vol_reg",
+      "engines": [
+        "pymc"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.stoch_vol_reg",
+      "description": "Bayesian stochastic volatility (AR(1) latent log-variance; PyMC)"
+    },
+    {
+      "name": "arfima_reg",
+      "engines": [
+        "mle"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.arfima_reg",
+      "description": "ARFIMA(p,d,q) long-memory model with fractional d (Whittle/CSS maximum likelihood)"
+    },
+    {
+      "name": "markov_switch_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.markov_switch_reg",
+      "description": "Markov-switching regression / autoregression with regime probabilities (statsmodels)"
+    },
+    {
+      "name": "unobs_comp_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.unobs_comp_reg",
+      "description": "Unobserved-components model: local level/trend, seasonal, regression (statsmodels)"
+    },
+    {
+      "name": "auto_ces",
+      "engines": [
+        "statsforecast"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.auto_ces",
+      "description": "Automatic Complex Exponential Smoothing (statsforecast)"
+    },
+    {
+      "name": "auto_theta",
+      "engines": [
+        "statsforecast"
+      ],
+      "category": "timeseries",
+      "factory": "py_parsnip.auto_theta",
+      "description": "Automatic Theta method for time series forecasting (statsforecast)"
+    },
+    {
+      "name": "arima_boost",
+      "engines": [
+        "hybrid_arima_xgboost",
+        "hybrid_arima_catboost",
+        "hybrid_arima_lightgbm",
+        "hybrid_auto_arima_catboost",
+        "hybrid_auto_arima_lightgbm",
+        "hybrid_auto_arima_xgboost"
+      ],
+      "category": "hybrid",
+      "factory": "py_parsnip.arima_boost",
+      "description": "Hybrid ARIMA + XGBoost"
+    },
+    {
+      "name": "prophet_boost",
+      "engines": [
+        "hybrid_prophet_xgboost",
+        "hybrid_prophet_catboost",
+        "hybrid_prophet_lightgbm"
+      ],
+      "category": "hybrid",
+      "factory": "py_parsnip.prophet_boost",
+      "description": "Hybrid Prophet + XGBoost"
+    },
+    {
+      "name": "hybrid_model",
+      "engines": [
+        "generic_hybrid"
+      ],
+      "category": "hybrid",
+      "factory": "py_parsnip.hybrid_model",
+      "description": "Generic hybrid model combination"
+    },
+    {
+      "name": "lm_boost",
+      "engines": [
+        "hybrid_lm_xgboost",
+        "hybrid_lm_catboost",
+        "hybrid_lm_lightgbm"
+      ],
+      "category": "hybrid",
+      "factory": "py_parsnip.lm_boost",
+      "description": "Linear model + XGBoost hybrid for boosted residuals"
+    },
+    {
+      "name": "stl_boost",
+      "engines": [
+        "hybrid_stl_xgboost"
+      ],
+      "category": "hybrid",
+      "factory": "py_parsnip.stl_boost",
+      "description": "STL decomposition + XGBoost hybrid"
+    },
+    {
+      "name": "ets_boost",
+      "engines": [
+        "hybrid_ets_xgboost"
+      ],
+      "category": "hybrid",
+      "factory": "py_parsnip.ets_boost",
+      "description": "ETS + XGBoost hybrid"
+    },
+    {
+      "name": "gam_boost",
+      "engines": [
+        "hybrid_gam_xgboost"
+      ],
+      "category": "hybrid",
+      "factory": "py_parsnip.gam_boost",
+      "description": "GAM + XGBoost hybrid"
+    },
+    {
+      "name": "lm_gam",
+      "engines": [
+        "hybrid_lm_gam"
+      ],
+      "category": "hybrid",
+      "factory": "py_parsnip.lm_gam",
+      "description": "Two-stage hybrid: Linear Model captures linear structure, LinearGAM models smooth non-linear residuals. Use when interpretable linear coefficients are the primary story with smooth corrections."
+    },
+    {
+      "name": "panel_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "panel",
+      "factory": "py_parsnip.panel_reg",
+      "description": "Panel/grouped regression (fixed/random effects)"
+    },
+    {
+      "name": "recursive_reg",
+      "engines": [
+        "skforecast",
+        "skforecast_direct",
+        "skforecast_multiseries"
+      ],
+      "category": "recursive",
+      "factory": "py_parsnip.recursive_reg",
+      "description": "Multi-step forecasting. Engines: skforecast (recursive), skforecast_direct (ForecasterDirect), skforecast_multiseries (one global model; series_col)."
+    },
+    {
+      "name": "window_reg",
+      "engines": [
+        "parsnip"
+      ],
+      "category": "recursive",
+      "factory": "py_parsnip.window_reg",
+      "description": "Sliding window regression"
+    },
+    {
+      "name": "manual_reg",
+      "engines": [
+        "parsnip"
+      ],
+      "category": "special",
+      "factory": "py_parsnip.manual_reg",
+      "description": "Manual/custom prediction function"
+    },
+    {
+      "name": "rule_fit",
+      "engines": [
+        "imodels",
+        "xrf"
+      ],
+      "category": "special",
+      "factory": "py_parsnip.rule_fit",
+      "description": "Rule-based regression (imodels)"
+    },
+    {
+      "name": "cubist_rules",
+      "engines": [
+        "cubist"
+      ],
+      "category": "special",
+      "factory": "py_parsnip.cubist_rules",
+      "description": "Cubist rule-based model trees with committees and neighbour correction (cubist extra)"
+    },
+    {
+      "name": "C5_rules",
+      "engines": [
+        "c5"
+      ],
+      "category": "classification",
+      "factory": "py_parsnip.C5_rules",
+      "description": "C5-style rule-set classifier with boosting (pure-Python re-implementation, not the C5.0 binary)"
+    },
+    {
+      "name": "pls",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "special",
+      "factory": "py_parsnip.pls",
+      "description": "Partial least squares regression"
+    },
+    {
+      "name": "poisson_bayes",
+      "engines": [
+        "pymc"
+      ],
+      "category": "bayesian",
+      "factory": "py_parsnip.poisson_bayes",
+      "description": "Bayesian Poisson GLM (PyMC)"
+    },
+    {
+      "name": "logistic_bayes",
+      "engines": [
+        "pymc"
+      ],
+      "category": "bayesian",
+      "factory": "py_parsnip.logistic_bayes",
+      "description": "Bayesian logistic regression (PyMC)"
+    },
+    {
+      "name": "causal_forest",
+      "engines": [
+        "econml"
+      ],
+      "category": "causal",
+      "factory": "py_parsnip.causal_forest",
+      "description": "Causal forest for treatment effect estimation (econml)"
+    },
+    {
+      "name": "tlearner_reg",
+      "engines": [
+        "py_causal"
+      ],
+      "category": "causal",
+      "factory": "py_parsnip.tlearner_reg",
+      "description": "T-Learner meta-learner for heterogeneous treatment effects (py_causal)"
+    },
+    {
+      "name": "slearner_reg",
+      "engines": [
+        "py_causal"
+      ],
+      "category": "causal",
+      "factory": "py_parsnip.slearner_reg",
+      "description": "S-Learner meta-learner for heterogeneous treatment effects (py_causal)"
+    },
+    {
+      "name": "xlearner_reg",
+      "engines": [
+        "py_causal"
+      ],
+      "category": "causal",
+      "factory": "py_parsnip.xlearner_reg",
+      "description": "X-Learner meta-learner for heterogeneous treatment effects (py_causal)"
+    },
+    {
+      "name": "rlearner_reg",
+      "engines": [
+        "py_causal"
+      ],
+      "category": "causal",
+      "factory": "py_parsnip.rlearner_reg",
+      "description": "R-Learner (orthogonal) meta-learner for heterogeneous treatment effects (py_causal)"
+    },
+    {
+      "name": "naive_bayes",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "classification",
+      "factory": "py_parsnip.naive_bayes",
+      "description": "Naive Bayes classifier"
+    },
+    {
+      "name": "logistic_reg",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "classification",
+      "factory": "py_parsnip.logistic_reg",
+      "description": "Logistic regression (sklearn LogisticRegression; class and probability predictions)"
+    },
+    {
+      "name": "discrim_linear",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "discriminant",
+      "factory": "py_parsnip.discrim_linear",
+      "description": "Linear discriminant analysis (shared-covariance Gaussian classifier)"
+    },
+    {
+      "name": "discrim_quad",
+      "engines": [
+        "sklearn"
+      ],
+      "category": "discriminant",
+      "factory": "py_parsnip.discrim_quad",
+      "description": "Quadratic discriminant analysis (per-class-covariance Gaussian classifier)"
+    },
+    {
+      "name": "survival_reg",
+      "engines": [
+        "lifelines"
+      ],
+      "category": "survival",
+      "factory": "py_parsnip.survival_reg",
+      "description": "Censored regression (mode='censored'; lifelines Weibull/lognormal/loglogistic AFT and Cox PH). proportional_hazards() is survival_reg(dist='cox'). Intervals: predict type='pred_int' (.pred_lower/.pred_upper)."
+    },
+    {
+      "name": "sarimax_reg",
+      "engines": [
+        "statsmodels"
+      ],
+      "category": "deprecated",
+      "factory": "py_parsnip.sarimax_reg",
+      "description": "DEPRECATED - use arima_reg instead"
+    }
+  ],
+  "steps": [
+    {
+      "name": "step_impute_median",
+      "module": "py_recipes.steps.impute",
+      "supervised": false,
+      "category": "imputation",
+      "description": "Impute missing values with median"
+    },
+    {
+      "name": "step_impute_mean",
+      "module": "py_recipes.steps.impute",
+      "supervised": false,
+      "category": "imputation",
+      "description": "Impute missing values with mean"
+    },
+    {
+      "name": "step_impute_mode",
+      "module": "py_recipes.steps.impute",
+      "supervised": false,
+      "category": "imputation",
+      "description": "Impute missing values with mode"
+    },
+    {
+      "name": "step_impute_knn",
+      "module": "py_recipes.steps.impute",
+      "supervised": false,
+      "category": "imputation",
+      "description": "Impute missing values with KNN"
+    },
+    {
+      "name": "step_impute_linear",
+      "module": "py_recipes.steps.impute",
+      "supervised": false,
+      "category": "imputation",
+      "description": "Impute missing values with linear interpolation"
+    },
+    {
+      "name": "step_impute_bag",
+      "module": "py_recipes.steps.impute",
+      "supervised": false,
+      "category": "imputation",
+      "description": "Impute missing values using bagged tree models"
+    },
+    {
+      "name": "step_impute_roll",
+      "module": "py_recipes.steps.impute",
+      "supervised": false,
+      "category": "imputation",
+      "description": "Impute missing values using a rolling window statistic"
+    },
+    {
+      "name": "step_impute_mice",
+      "module": "py_recipes.steps.impute_mice",
+      "supervised": false,
+      "category": "imputation",
+      "description": "Impute missing values using MICE (Multiple Imputation by Chained Equations)"
+    },
+    {
+      "name": "step_impute_locf",
+      "module": "py_recipes.steps.impute",
+      "supervised": false,
+      "category": "imputation",
+      "description": "Last-observation-carried-forward / next-observation-carried-backward fill"
+    },
+    {
+      "name": "step_indicate_na",
+      "module": "py_recipes.steps.categorical_extended",
+      "supervised": false,
+      "category": "imputation",
+      "description": "Create indicator columns for missing values"
+    },
+    {
+      "name": "step_normalize",
+      "module": "py_recipes.steps.normalize",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Standardize columns to zero mean, unit variance"
+    },
+    {
+      "name": "step_range",
+      "module": "py_recipes.steps.scaling",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Scale columns to specified range"
+    },
+    {
+      "name": "step_center",
+      "module": "py_recipes.steps.scaling",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Center columns to zero mean"
+    },
+    {
+      "name": "step_scale",
+      "module": "py_recipes.steps.scaling",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Scale columns by standard deviation"
+    },
+    {
+      "name": "step_boxcox",
+      "module": "py_recipes.steps.transformations",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Box-Cox power transformation"
+    },
+    {
+      "name": "step_yeojohnson",
+      "module": "py_recipes.steps.transformations",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Yeo-Johnson power transformation"
+    },
+    {
+      "name": "step_log",
+      "module": "py_recipes.steps.transformations",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Logarithmic transformation"
+    },
+    {
+      "name": "step_sqrt",
+      "module": "py_recipes.steps.transformations",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Square root transformation"
+    },
+    {
+      "name": "step_inverse",
+      "module": "py_recipes.steps.transformations",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Inverse transformation (1/x)"
+    },
+    {
+      "name": "step_percentile",
+      "module": "py_recipes.steps.discretization",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Convert numeric columns to percentile ranks"
+    },
+    {
+      "name": "step_cs_rank",
+      "module": "py_recipes.steps.cs_rank",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Within-date cross-sectional percentile rank (groupby date, rank pct=True)"
+    },
+    {
+      "name": "step_best_normalize",
+      "module": "py_recipes.steps.best_normalize",
+      "supervised": false,
+      "category": "normalization",
+      "description": "Automatically select best normalizing transformation"
+    },
+    {
+      "name": "step_dummy",
+      "module": "py_recipes.steps.dummy",
+      "supervised": false,
+      "category": "encoding",
+      "description": "Encode categoricals. contrasts=treatment (full one-hot), sum, helmert, or poly (ordered factors only)."
+    },
+    {
+      "name": "step_integer",
+      "module": "py_recipes.steps.categorical_extended",
+      "supervised": false,
+      "category": "encoding",
+      "description": "Integer encode categorical variables"
+    },
+    {
+      "name": "step_other",
+      "module": "py_recipes.steps.categorical_extended",
+      "supervised": false,
+      "category": "encoding",
+      "description": "Collapse rare factor levels into 'other'"
+    },
+    {
+      "name": "step_novel",
+      "module": "py_recipes.steps.categorical_extended",
+      "supervised": false,
+      "category": "encoding",
+      "description": "Handle unseen factor levels at prediction time"
+    },
+    {
+      "name": "step_unknown",
+      "module": "py_recipes.steps.categorical_extended",
+      "supervised": false,
+      "category": "encoding",
+      "description": "Assign missing categorical values to 'unknown' level"
+    },
+    {
+      "name": "step_splitwise",
+      "module": "py_recipes.steps.splitwise",
+      "supervised": true,
+      "category": "encoding",
+      "description": "Adaptive dummy encoding using shallow decision trees"
+    },
+    {
+      "name": "step_quantile_encode",
+      "module": "py_recipes.steps.quantile_encode",
+      "supervised": true,
+      "category": "encoding",
+      "description": "Quantile-based encoding for categorical variables"
+    },
+    {
+      "name": "step_cyclic_encode",
+      "module": "py_recipes.steps.timeseries",
+      "supervised": false,
+      "category": "encoding",
+      "description": "Cyclic (sin/cos) encoding for circular/periodic datetime features"
+    },
+    {
+      "name": "step_target_encode",
+      "module": "py_recipes.steps.target_encode",
+      "supervised": true,
+      "category": "encoding",
+      "description": "Target (mean) encoding of categorical variables with smoothing"
+    },
+    {
+      "name": "step_lencode_bayes",
+      "module": "py_recipes.steps.likelihood_encode",
+      "supervised": true,
+      "category": "encoding",
+      "description": "Empirical-Bayes shrinkage of category means toward the grand mean"
+    },
+    {
+      "name": "step_lencode_glm",
+      "module": "py_recipes.steps.likelihood_encode",
+      "supervised": true,
+      "category": "encoding",
+      "description": "Ridge-on-one-hot likelihood encoding (numeric outcome, not a binomial GLM)"
+    },
+    {
+      "name": "step_lencode_mixed",
+      "module": "py_recipes.steps.likelihood_encode",
+      "supervised": true,
+      "category": "encoding",
+      "description": "Method-of-moments partial pooling of category means (not a MixedLM fit)"
+    },
+    {
+      "name": "step_woe",
+      "module": "py_recipes.steps.woe",
+      "supervised": true,
+      "category": "encoding",
+      "description": "Weight of Evidence encoding for categorical variables (binary target)"
+    },
+    {
+      "name": "step_poly",
+      "module": "py_recipes.steps.basis",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Generate polynomial features"
+    },
+    {
+      "name": "step_interact",
+      "module": "py_recipes.steps.interactions",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Create interaction terms"
+    },
+    {
+      "name": "step_bs",
+      "module": "py_recipes.steps.basis",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "B-spline basis expansion"
+    },
+    {
+      "name": "step_ns",
+      "module": "py_recipes.steps.basis",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Natural spline basis expansion"
+    },
+    {
+      "name": "step_pca",
+      "module": "py_recipes.steps.feature_selection",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Principal component analysis"
+    },
+    {
+      "name": "step_ica",
+      "module": "py_recipes.steps.reduction",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Independent component analysis"
+    },
+    {
+      "name": "step_kpca",
+      "module": "py_recipes.steps.reduction",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Kernel PCA"
+    },
+    {
+      "name": "step_pca_sparse",
+      "module": "py_recipes.steps.sparse_pca",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Sparse PCA (L1-penalized components)"
+    },
+    {
+      "name": "step_umap",
+      "module": "py_recipes.steps.umap_step",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "UMAP embedding (optional umap-learn extra)"
+    },
+    {
+      "name": "step_pls",
+      "module": "py_recipes.steps.reduction",
+      "supervised": true,
+      "category": "feature_engineering",
+      "description": "Partial least squares components"
+    },
+    {
+      "name": "step_ratio",
+      "module": "py_recipes.steps.interactions",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Create ratio features between columns"
+    },
+    {
+      "name": "step_mutate",
+      "module": "py_recipes.steps.mutate",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Create new columns via expressions"
+    },
+    {
+      "name": "step_h_stat",
+      "module": "py_recipes.steps.timeseries_transformations",
+      "supervised": true,
+      "category": "feature_engineering",
+      "description": "Detect interactions using Friedman's H-statistic"
+    },
+    {
+      "name": "step_safe",
+      "module": "py_recipes.steps.feature_extraction",
+      "supervised": true,
+      "category": "feature_engineering",
+      "description": "Surrogate Assisted Feature Extraction (SAFE)"
+    },
+    {
+      "name": "step_safe_v2",
+      "module": "py_recipes.steps.feature_extraction",
+      "supervised": true,
+      "category": "feature_engineering",
+      "description": "SAFE v2: Surrogate Assisted Feature Extraction with unfitted model"
+    },
+    {
+      "name": "step_eix",
+      "module": "py_recipes.steps.interaction_detection",
+      "supervised": true,
+      "category": "feature_engineering",
+      "description": "EIX - Explain Interactions in XGBoost/LightGBM"
+    },
+    {
+      "name": "step_dt_features",
+      "module": "py_recipes.steps.feature_engine_steps",
+      "supervised": true,
+      "category": "feature_engineering",
+      "description": "Create new features using decision trees"
+    },
+    {
+      "name": "step_sir",
+      "module": "py_recipes.steps.sir",
+      "supervised": true,
+      "category": "feature_engineering",
+      "description": "Sliced Inverse Regression for supervised dimensionality reduction"
+    },
+    {
+      "name": "step_scaled_pca",
+      "module": "py_recipes.steps.scaled_pca",
+      "supervised": true,
+      "category": "feature_engineering",
+      "description": "Scaled PCA (supervised scaling before PCA)"
+    },
+    {
+      "name": "step_fpca",
+      "module": "py_recipes.steps.fpca",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Functional PCA for time series features"
+    },
+    {
+      "name": "step_math_features",
+      "module": "py_recipes.steps.math_features",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Create mathematical combination features"
+    },
+    {
+      "name": "step_relative_features",
+      "module": "py_recipes.steps.relative_features",
+      "supervised": false,
+      "category": "feature_engineering",
+      "description": "Create relative/ratio features between columns"
+    },
+    {
+      "name": "step_dt_pred_features",
+      "module": "py_recipes.steps.dt_pred_features",
+      "supervised": true,
+      "category": "feature_engineering",
+      "description": "Create prediction features from decision tree models"
+    },
+    {
+      "name": "step_discretize",
+      "module": "py_recipes.steps.discretization",
+      "supervised": false,
+      "category": "discretization",
+      "description": "Discretize numeric columns into bins"
+    },
+    {
+      "name": "step_cut",
+      "module": "py_recipes.steps.discretization",
+      "supervised": false,
+      "category": "discretization",
+      "description": "Cut numeric columns at specified thresholds"
+    },
+    {
+      "name": "step_dt_discretiser",
+      "module": "py_recipes.steps.feature_engine_steps",
+      "supervised": true,
+      "category": "discretization",
+      "description": "Discretize continuous variables using decision trees"
+    },
+    {
+      "name": "step_optimal_bin",
+      "module": "py_recipes.steps.optimal_bin",
+      "supervised": true,
+      "category": "discretization",
+      "description": "Optimal binning using supervised decision tree splits"
+    },
+    {
+      "name": "step_select_corr",
+      "module": "py_recipes.steps.feature_selection",
+      "supervised": true,
+      "category": "filtering",
+      "description": "Remove highly correlated features using an outcome"
+    },
+    {
+      "name": "step_corr",
+      "module": "py_recipes.steps.corr",
+      "supervised": false,
+      "category": "filtering",
+      "description": "Unsupervised high-correlation filter (recipes::step_corr); no outcome"
+    },
+    {
+      "name": "step_zv",
+      "module": "py_recipes.steps.filters",
+      "supervised": false,
+      "category": "filtering",
+      "description": "Remove zero-variance features"
+    },
+    {
+      "name": "step_nzv",
+      "module": "py_recipes.steps.filters",
+      "supervised": false,
+      "category": "filtering",
+      "description": "Remove near-zero-variance features"
+    },
+    {
+      "name": "step_filter_missing",
+      "module": "py_recipes.steps.filters",
+      "supervised": false,
+      "category": "filtering",
+      "description": "Remove features with too many missing values"
+    },
+    {
+      "name": "step_lincomb",
+      "module": "py_recipes.steps.filters",
+      "supervised": false,
+      "category": "filtering",
+      "description": "Remove linear combinations"
+    },
+    {
+      "name": "step_vif",
+      "module": "py_recipes.steps.advanced_selection",
+      "supervised": false,
+      "category": "filtering",
+      "description": "Remove features by variance inflation factor"
+    },
+    {
+      "name": "step_select_smart_corr",
+      "module": "py_recipes.steps.feature_engine_steps",
+      "supervised": true,
+      "category": "filtering",
+      "description": "Smart correlation-based feature selection"
+    },
+    {
+      "name": "step_select_variance_threshold",
+      "module": "py_recipes.steps.practical_selection",
+      "supervised": false,
+      "category": "filtering",
+      "description": "Remove low-variance features"
+    },
+    {
+      "name": "step_select_corr_cluster",
+      "module": "py_recipes.steps.corr_cluster_selection",
+      "supervised": true,
+      "category": "filtering",
+      "description": "Cluster correlated features and keep one representative per cluster"
+    },
+    {
+      "name": "step_filter_anova",
+      "module": "py_recipes.steps.filter_supervised",
+      "supervised": true,
+      "category": "filter_supervised",
+      "description": "Filter features using ANOVA F-test"
+    },
+    {
+      "name": "step_filter_chisq",
+      "module": "py_recipes.steps.filter_supervised",
+      "supervised": true,
+      "category": "filter_supervised",
+      "description": "Filter features using chi-squared or Fisher exact test"
+    },
+    {
+      "name": "step_filter_mutual_info",
+      "module": "py_recipes.steps.filter_supervised",
+      "supervised": true,
+      "category": "filter_supervised",
+      "description": "Filter features using mutual information"
+    },
+    {
+      "name": "step_filter_rf_importance",
+      "module": "py_recipes.steps.filter_supervised",
+      "supervised": true,
+      "category": "filter_supervised",
+      "description": "Filter features using Random Forest importance"
+    },
+    {
+      "name": "step_filter_roc_auc",
+      "module": "py_recipes.steps.filter_supervised",
+      "supervised": true,
+      "category": "filter_supervised",
+      "description": "Filter features using ROC AUC scores (classification)"
+    },
+    {
+      "name": "step_select_shap",
+      "module": "py_recipes.steps.filter_supervised",
+      "supervised": true,
+      "category": "selection",
+      "description": "SHAP-based feature selection"
+    },
+    {
+      "name": "step_select_permutation",
+      "module": "py_recipes.steps.filter_supervised",
+      "supervised": true,
+      "category": "selection",
+      "description": "Permutation importance selection"
+    },
+    {
+      "name": "step_boruta",
+      "module": "py_recipes.steps.feature_selection_advanced",
+      "supervised": true,
+      "category": "selection",
+      "description": "Boruta all-relevant feature selection"
+    },
+    {
+      "name": "step_rfe",
+      "module": "py_recipes.steps.feature_selection_advanced",
+      "supervised": true,
+      "category": "selection",
+      "description": "Recursive feature elimination"
+    },
+    {
+      "name": "step_vip",
+      "module": "py_recipes.steps.feature_selection_advanced",
+      "supervised": true,
+      "category": "selection",
+      "description": "Variable importance selection"
+    },
+    {
+      "name": "step_pvalue",
+      "module": "py_recipes.steps.advanced_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "P-value based feature selection"
+    },
+    {
+      "name": "step_select_lasso",
+      "module": "py_recipes.steps.lasso_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Lasso-based feature selection"
+    },
+    {
+      "name": "step_select_auto",
+      "module": "py_recipes.steps.select_auto",
+      "supervised": true,
+      "category": "selection",
+      "description": "Blend corr, variance, and mutual-information scores by desirability"
+    },
+    {
+      "name": "step_predictor_retain",
+      "module": "py_recipes.steps.predictor_retain",
+      "supervised": true,
+      "category": "selection",
+      "description": "Keep predictors whose filter scores satisfy a boolean expression"
+    },
+    {
+      "name": "step_predictors_best",
+      "module": "py_recipes.steps.select_auto",
+      "supervised": true,
+      "category": "selection",
+      "description": "Keep the highest-scoring predictors. Same selection as step_select_auto"
+    },
+    {
+      "name": "step_predictor_best",
+      "module": "py_recipes.steps.select_auto",
+      "supervised": true,
+      "category": "selection",
+      "description": "Singular spelling of step_predictors_best"
+    },
+    {
+      "name": "step_predictors_desirability",
+      "module": "py_recipes.steps.select_auto",
+      "supervised": true,
+      "category": "selection",
+      "description": "Blend corr, variance, and mutual information. Same blend as step_select_auto"
+    },
+    {
+      "name": "step_predictor_desirability",
+      "module": "py_recipes.steps.select_auto",
+      "supervised": true,
+      "category": "selection",
+      "description": "Singular spelling of step_predictors_desirability"
+    },
+    {
+      "name": "step_select_two_stage",
+      "module": "py_recipes.steps.two_stage_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Two-stage selection: run selector A then selector B"
+    },
+    {
+      "name": "step_select_elastic_net",
+      "module": "py_recipes.steps.practical_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "ElasticNet-based feature selection"
+    },
+    {
+      "name": "step_select_ridge",
+      "module": "py_recipes.steps.practical_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Ridge (L2 regularization) feature selection"
+    },
+    {
+      "name": "step_select_genetic_algorithm",
+      "module": "py_recipes.steps.genetic_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Genetic algorithm feature selection"
+    },
+    {
+      "name": "step_select_pcmci",
+      "module": "py_recipes.steps.causal_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "PCMCI causal feature selection"
+    },
+    {
+      "name": "step_select_varlingam",
+      "module": "py_recipes.steps.causal_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "VARLiNGAM causal feature selection"
+    },
+    {
+      "name": "step_select_granger",
+      "module": "py_recipes.steps.advanced_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Granger causality feature selection"
+    },
+    {
+      "name": "step_select_transfer_entropy",
+      "module": "py_recipes.steps.causal_selection_extended",
+      "supervised": true,
+      "category": "selection",
+      "description": "Transfer Entropy nonlinear causal detection"
+    },
+    {
+      "name": "step_select_causal_impact",
+      "module": "py_recipes.steps.causal_selection_extended",
+      "supervised": true,
+      "category": "selection",
+      "description": "Causal Impact intervention effect analysis"
+    },
+    {
+      "name": "step_select_ccm",
+      "module": "py_recipes.steps.causal_selection_extended",
+      "supervised": true,
+      "category": "selection",
+      "description": "Convergent Cross Mapping for dynamical systems"
+    },
+    {
+      "name": "step_select_ci_tests",
+      "module": "py_recipes.steps.causal_selection_advanced",
+      "supervised": true,
+      "category": "selection",
+      "description": "Multiple Conditional Independence tests"
+    },
+    {
+      "name": "step_select_ges",
+      "module": "py_recipes.steps.causal_selection_advanced",
+      "supervised": true,
+      "category": "selection",
+      "description": "Greedy Equivalence Search DAG structure learning"
+    },
+    {
+      "name": "step_select_dynotears",
+      "module": "py_recipes.steps.causal_selection_advanced",
+      "supervised": true,
+      "category": "selection",
+      "description": "DYNOTEARS continuous optimization DAG learning"
+    },
+    {
+      "name": "step_select_dowhy",
+      "module": "py_recipes.steps.causal_selection_advanced",
+      "supervised": true,
+      "category": "selection",
+      "description": "DoWhy causal inference framework"
+    },
+    {
+      "name": "step_select_iv",
+      "module": "py_recipes.steps.causal_selection_advanced",
+      "supervised": true,
+      "category": "selection",
+      "description": "Instrumental Variables causal inference"
+    },
+    {
+      "name": "step_select_cointegration",
+      "module": "py_recipes.steps.practical_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Select features cointegrated with outcome"
+    },
+    {
+      "name": "step_select_seasonal",
+      "module": "py_recipes.steps.practical_selection",
+      "supervised": false,
+      "category": "selection",
+      "description": "Select features with significant seasonal patterns"
+    },
+    {
+      "name": "step_select_stationary",
+      "module": "py_recipes.steps.practical_selection",
+      "supervised": false,
+      "category": "selection",
+      "description": "Select stationary time series features"
+    },
+    {
+      "name": "step_select_stepwise",
+      "module": "py_recipes.steps.advanced_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Stepwise feature selection based on AIC/BIC"
+    },
+    {
+      "name": "step_select_univariate",
+      "module": "py_recipes.steps.practical_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Select features using univariate statistical tests"
+    },
+    {
+      "name": "step_select_lofo",
+      "module": "py_recipes.steps.advanced_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Leave-One-Feature-Out importance selection"
+    },
+    {
+      "name": "step_select_probe",
+      "module": "py_recipes.steps.advanced_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Probe feature selection using random features"
+    },
+    {
+      "name": "step_select_psi",
+      "module": "py_recipes.steps.feature_engine_steps",
+      "supervised": false,
+      "category": "selection",
+      "description": "Remove features with high Population Stability Index"
+    },
+    {
+      "name": "step_select_stability",
+      "module": "py_recipes.steps.advanced_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Stability selection for robust feature selection"
+    },
+    {
+      "name": "step_mrmr",
+      "module": "py_recipes.steps.mrmr",
+      "supervised": true,
+      "category": "selection",
+      "description": "Minimum Redundancy Maximum Relevance feature selection"
+    },
+    {
+      "name": "step_select_powershap",
+      "module": "py_recipes.steps.powershap_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "PowerSHAP feature selection with statistical testing"
+    },
+    {
+      "name": "step_select_shaprfecv",
+      "module": "py_recipes.steps.shaprfecv_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "SHAP-based Recursive Feature Elimination with CV"
+    },
+    {
+      "name": "step_select_sgl",
+      "module": "py_recipes.steps.sparse_group_lasso",
+      "supervised": true,
+      "category": "selection",
+      "description": "Sparse Group LASSO feature selection"
+    },
+    {
+      "name": "step_select_autocorr_filter",
+      "module": "py_recipes.steps.autocorr_filter",
+      "supervised": true,
+      "category": "selection",
+      "description": "Filter features by autocorrelation profile similarity to target"
+    },
+    {
+      "name": "step_select_ts_stability",
+      "module": "py_recipes.steps.ts_stability_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Stability selection across TimeSeriesSplit folds (wraps any base step)"
+    },
+    {
+      "name": "step_select_fold_aware_importance",
+      "module": "py_recipes.steps.fold_aware_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "RF importance with holdout/embargo leakage guards for time series"
+    },
+    {
+      "name": "step_select_block_permutation",
+      "module": "py_recipes.steps.block_permutation",
+      "supervised": true,
+      "category": "selection",
+      "description": "Block permutation importance preserving autocorrelation structure"
+    },
+    {
+      "name": "step_select_hsic_lasso",
+      "module": "py_recipes.steps.hsic_lasso_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "HSIC Lasso nonlinear feature selection (requires [hsic] extra)"
+    },
+    {
+      "name": "step_select_domain_constraints",
+      "module": "py_recipes.steps.domain_constraints",
+      "supervised": false,
+      "category": "selection",
+      "description": "Enforce must-keep/forbidden/monotonicity domain rules"
+    },
+    {
+      "name": "step_select_for_model",
+      "module": "py_recipes.steps.model_coupling",
+      "supervised": true,
+      "category": "selection",
+      "description": "Route to model-type-appropriate selection (tree/linear/ts/neural)"
+    },
+    {
+      "name": "step_select_knockoff",
+      "module": "py_recipes.steps.knockoff_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Knockoff FDR-controlled selection (requires [knockoff] extra)"
+    },
+    {
+      "name": "step_select_grouped",
+      "module": "py_recipes.steps.grouped_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Two-phase panel selection: pooled then per-group pruning"
+    },
+    {
+      "name": "step_select_ts_cv",
+      "module": "py_recipes.steps.ts_cv_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Stable selection across expanding TimeSeriesSplit folds (base selector repeated per fold)"
+    },
+    {
+      "name": "step_select_purged_background_shap",
+      "module": "py_recipes.steps.purged_background_shap",
+      "supervised": true,
+      "category": "selection",
+      "description": "SHAP selection with a temporally purged background set to avoid leakage in time series"
+    },
+    {
+      "name": "step_select_sage",
+      "module": "py_recipes.steps.sage_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "SAGE (Shapley Additive Global importancE) feature selection"
+    },
+    {
+      "name": "step_select_screening",
+      "module": "py_recipes.steps.ensemble_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Two-stage selection: fast screening then refined selection"
+    },
+    {
+      "name": "step_select_consensus_boruta",
+      "module": "py_recipes.steps.ensemble_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Multi-run Boruta with bootstrap aggregation"
+    },
+    {
+      "name": "step_select_ensemble",
+      "module": "py_recipes.steps.ensemble_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Combine selection methods via voting or rank aggregation"
+    },
+    {
+      "name": "step_select_aggregator",
+      "module": "py_recipes.steps.ensemble_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Aggregate results from multiple prepared selection steps"
+    },
+    {
+      "name": "step_select_genetic_rl",
+      "module": "py_recipes.steps.genetic_rl_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "GA+RL hybrid selection (learned RL mutation policy over a GA)"
+    },
+    {
+      "name": "step_select_monotonic",
+      "module": "py_recipes.steps.ensemble_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Select features with a monotonic relationship to the outcome"
+    },
+    {
+      "name": "step_select_regime_aware",
+      "module": "py_recipes.steps.ensemble_selection",
+      "supervised": true,
+      "category": "selection",
+      "description": "Regime-switching feature selection for time series"
+    },
+    {
+      "name": "step_best_lag",
+      "module": "py_recipes.steps.timeseries_transformations",
+      "supervised": true,
+      "category": "ensemble_selection",
+      "description": "Select optimal lags using Granger causality test"
+    },
+    {
+      "name": "step_lag",
+      "module": "py_recipes.steps.timeseries",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Create lagged features"
+    },
+    {
+      "name": "step_lead",
+      "module": "py_recipes.steps.timeseries_extended",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Create lead features"
+    },
+    {
+      "name": "step_temporal_resample",
+      "module": "py_recipes.steps.timeseries_resample",
+      "supervised": true,
+      "category": "timeseries",
+      "description": "Aggregate a series onto a coarser pandas offset"
+    },
+    {
+      "name": "step_diff",
+      "module": "py_recipes.steps.timeseries",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Differencing transformation"
+    },
+    {
+      "name": "step_fractional_diff",
+      "module": "py_recipes.steps.financial_ml",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Fractional differentiation preserving memory"
+    },
+    {
+      "name": "step_pct_change",
+      "module": "py_recipes.steps.timeseries",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Percentage change features"
+    },
+    {
+      "name": "step_rolling",
+      "module": "py_recipes.steps.timeseries",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Rolling window statistics"
+    },
+    {
+      "name": "step_expanding",
+      "module": "py_recipes.steps.timeseries_extended",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Expanding window statistics"
+    },
+    {
+      "name": "step_ewm",
+      "module": "py_recipes.steps.timeseries_extended",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Exponentially weighted statistics"
+    },
+    {
+      "name": "step_date",
+      "module": "py_recipes.steps.timeseries",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Extract date components (year, month, etc.)"
+    },
+    {
+      "name": "step_ragged_edge",
+      "module": "py_recipes.steps.ragged_edge",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Aggregate an incomplete current period using only observations available at the as-of date"
+    },
+    {
+      "name": "step_degree_days",
+      "module": "py_recipes.steps.degree_days",
+      "supervised": true,
+      "category": "timeseries",
+      "description": "Heating/cooling degree days with a base-temperature search and a kink test"
+    },
+    {
+      "name": "step_inverse_log",
+      "module": "py_recipes.steps.smearing",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Back-transform a log-scale column with Duan smearing bias correction"
+    },
+    {
+      "name": "step_timeseries_signature",
+      "module": "py_recipes.steps.timeseries_extended",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Extract comprehensive time-based features from dates"
+    },
+    {
+      "name": "step_holiday",
+      "module": "py_recipes.steps.timeseries_extended",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Holiday indicator features"
+    },
+    {
+      "name": "step_fourier",
+      "module": "py_recipes.steps.timeseries_extended",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Fourier seasonal features"
+    },
+    {
+      "name": "step_harmonic",
+      "module": "py_recipes.steps.basis",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Create harmonic (Fourier) basis functions"
+    },
+    {
+      "name": "step_stationary",
+      "module": "py_recipes.steps.timeseries_transformations",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Stationarity transformation (ADF/KPSS)"
+    },
+    {
+      "name": "step_detrend",
+      "module": "py_recipes.steps.timeseries_transformations",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Remove trend from time series"
+    },
+    {
+      "name": "step_deseasonalize",
+      "module": "py_recipes.steps.timeseries_transformations",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Remove seasonal component from time series"
+    },
+    {
+      "name": "step_detect_regime",
+      "module": "py_recipes.steps.step_regime",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Changepoint/regime detection"
+    },
+    {
+      "name": "step_detect_regime_causal",
+      "module": "py_recipes.steps.step_regime_causal",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Point-in-time changepoint/regime detection (expanding window)"
+    },
+    {
+      "name": "step_permutation_entropy",
+      "module": "py_recipes.steps.financial_ml",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Calculate permutation entropy for time series"
+    },
+    {
+      "name": "step_weight_time_decay",
+      "module": "py_recipes.steps.financial_ml",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Apply time decay weighting to observations"
+    },
+    {
+      "name": "step_vmd",
+      "module": "py_recipes.steps.vmd",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Variational Mode Decomposition for time series"
+    },
+    {
+      "name": "step_breakpoint_dummies",
+      "module": "py_recipes.steps.breakpoint_dummies",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Create dummy variables for structural breakpoints"
+    },
+    {
+      "name": "step_lag_auto",
+      "module": "py_recipes.steps.timeseries_auto",
+      "supervised": true,
+      "category": "timeseries",
+      "description": "Auto-select lag features via ACF/PACF/CCF significance"
+    },
+    {
+      "name": "step_spectral",
+      "module": "py_recipes.steps.spectral",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Extract frequency-domain (FFT / spectral) features"
+    },
+    {
+      "name": "step_tsfresh",
+      "module": "py_recipes.steps.tsfresh_integration",
+      "supervised": true,
+      "category": "timeseries",
+      "description": "Automated time series feature extraction using tsfresh"
+    },
+    {
+      "name": "step_wavelet",
+      "module": "py_recipes.steps.spectral",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Extract wavelet transform (time-frequency) features"
+    },
+    {
+      "name": "step_cumcount_sign",
+      "module": "py_recipes.steps.cumcount_sign",
+      "supervised": false,
+      "category": "timeseries",
+      "description": "Consecutive same-sign run length (sign streak) features"
+    },
+    {
+      "name": "step_oscillators",
+      "module": "py_recipes.steps.financial_oscillators",
+      "supervised": false,
+      "category": "financial",
+      "description": "Technical oscillators (MACD, RSI, Stochastic)"
+    },
+    {
+      "name": "step_volatility",
+      "module": "py_recipes.steps.financial_volatility",
+      "supervised": false,
+      "category": "financial",
+      "description": "Volatility indicators (ATR, Bollinger Bands)"
+    },
+    {
+      "name": "step_volatility_ewm",
+      "module": "py_recipes.steps.financial_ml",
+      "supervised": false,
+      "category": "financial",
+      "description": "Exponentially weighted moving volatility"
+    },
+    {
+      "name": "step_trend",
+      "module": "py_recipes.steps.financial_trend",
+      "supervised": false,
+      "category": "financial",
+      "description": "Trend indicators (SMA, EMA, ADX)"
+    },
+    {
+      "name": "step_risk",
+      "module": "py_recipes.steps.financial_risk",
+      "supervised": false,
+      "category": "financial",
+      "description": "Financial risk metrics (Drawdown, Hurst Exponent)"
+    },
+    {
+      "name": "step_naomit",
+      "module": "py_recipes.steps.naomit",
+      "supervised": false,
+      "category": "row_ops",
+      "description": "Remove rows with missing values"
+    },
+    {
+      "name": "step_arrange",
+      "module": "py_recipes.steps.arrange",
+      "supervised": false,
+      "category": "row_ops",
+      "description": "Sort rows by columns or expressions (recipes::step_arrange)"
+    },
+    {
+      "name": "step_rm",
+      "module": "py_recipes.steps.remove",
+      "supervised": false,
+      "category": "row_ops",
+      "description": "Remove/drop specified columns"
+    },
+    {
+      "name": "step_select",
+      "module": "py_recipes.steps.remove",
+      "supervised": false,
+      "category": "row_ops",
+      "description": "Select (keep) only specified columns"
+    },
+    {
+      "name": "step_remove_original_predictors",
+      "module": "py_recipes.steps.remove",
+      "supervised": false,
+      "category": "row_ops",
+      "description": "Drop the original predictor columns, keeping only engineered features (lags, rolling, \u2026) + outcome + date/group"
+    },
+    {
+      "name": "step_outlier",
+      "module": "py_recipes.steps.outlier",
+      "supervised": false,
+      "category": "row_ops",
+      "description": "Detect and treat outliers in numeric columns"
+    },
+    {
+      "name": "step_outlier_trimmer",
+      "module": "py_recipes.steps.feature_engine_steps",
+      "supervised": false,
+      "category": "row_ops",
+      "description": "Remove observations with outliers"
+    },
+    {
+      "name": "step_winsorizer",
+      "module": "py_recipes.steps.feature_engine_steps",
+      "supervised": false,
+      "category": "row_ops",
+      "description": "Cap extreme values using Winsorization"
+    },
+    {
+      "name": "step_clean_anomalies",
+      "module": "py_recipes.steps.timeseries_transformations",
+      "supervised": false,
+      "category": "row_ops",
+      "description": "Detect and clean anomalies in time series data"
+    },
+    {
+      "name": "step_hampel",
+      "module": "py_recipes.steps.hampel",
+      "supervised": false,
+      "category": "row_ops",
+      "description": "Rolling-MAD Hampel despiker (flag / impute / cap)"
+    }
+  ],
+  "aliases": [
+    {
+      "name": "step_adx",
+      "target": "step_trend"
+    },
+    {
+      "name": "step_atr",
+      "target": "step_volatility"
+    },
+    {
+      "name": "step_bin",
+      "target": "step_discretize"
+    },
+    {
+      "name": "step_bollinger",
+      "target": "step_volatility"
+    },
+    {
+      "name": "step_ema",
+      "target": "step_ewm"
+    },
+    {
+      "name": "step_filter",
+      "target": null
+    },
+    {
+      "name": "step_macd",
+      "target": "step_oscillators"
+    },
+    {
+      "name": "step_one_hot",
+      "target": "step_dummy"
+    },
+    {
+      "name": "step_ordinal",
+      "target": "step_integer"
+    },
+    {
+      "name": "step_rsi",
+      "target": "step_oscillators"
+    },
+    {
+      "name": "step_sample",
+      "target": null
+    },
+    {
+      "name": "step_shuffle",
+      "target": null
+    },
+    {
+      "name": "step_slice",
+      "target": null
+    },
+    {
+      "name": "step_sma",
+      "target": "step_rolling"
+    },
+    {
+      "name": "step_spline",
+      "target": "step_ns"
+    },
+    {
+      "name": "step_spline_b",
+      "target": "step_bs"
+    },
+    {
+      "name": "step_target",
+      "target": "step_target_encode"
+    }
+  ]
+}

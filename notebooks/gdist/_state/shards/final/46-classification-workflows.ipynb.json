@@ -1,0 +1,33 @@
+{
+  "notebook": "46-classification-workflows.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "outcome is winter_indicator",
+    "formula excludes winter_indicator as a predictor"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "accuracy",
+      "split": "test-majority",
+      "value": 0.76
+    },
+    {
+      "metric": "accuracy",
+      "split": "test-tree",
+      "value": 0.792
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "47-feature-selection-playbook.ipynb",
+    "artifacts": []
+  }
+}

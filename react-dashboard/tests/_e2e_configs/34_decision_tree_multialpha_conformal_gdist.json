@@ -1,0 +1,83 @@
+{
+  "id": "34_decision_tree_multialpha_conformal_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "06-forecasting-conformal-intervals.ipynb",
+  "description": "decision_tree (sklearn) on GOE gasoil spread with a MULTI-ALPHA conformal sweep (0.05/0.1/0.2) on a single-series tree model. Stresses the standard-path conformal re-predict across three coverage levels on a tree learner.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha",
+      "med_sweet_hck_margin",
+      "nwe_sweet_hck_margin",
+      "goe_total_eur_dem_all_m_kbd",
+      "goe_total_eur_sup_all_m_kbd",
+      "oecdeur_covid_stringency_index_avg"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet + nwe_naphtha + med_sweet_hck_margin + nwe_sweet_hck_margin + goe_total_eur_dem_all_m_kbd + goe_total_eur_sup_all_m_kbd + oecdeur_covid_stringency_index_avg",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "dtree",
+      "model_type": "decision_tree",
+      "engine": "sklearn",
+      "params": {
+        "tree_depth": 5,
+        "min_n": 3
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": true,
+    "conformal_alphas": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "conformal_method": "auto"
+  },
+  "_expect": {
+    "status": "completed",
+    "conformal": true,
+    "conformal_alphas": [
+      0.05,
+      0.1,
+      0.2
+    ]
+  }
+}

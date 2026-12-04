@@ -1,0 +1,242 @@
+{
+  "GOE_NW": [
+    "diesel_crack",
+    "seasonal_factor",
+    "winter_indicator",
+    "temperature"
+  ],
+  "GOE_MED": [
+    "diesel_crack",
+    "seasonal_factor",
+    "winter_indicator",
+    "temperature"
+  ],
+  "vintage_date": "2022-12-31",
+  "method_kept": {
+    "GOE_NW": {
+      "vif_ts": [
+        "diesel_crack",
+        "crude_inventory_days",
+        "refinery_utilization",
+        "winter_indicator",
+        "product_inventory_days",
+        "demand_index",
+        "supply_index",
+        "dubai",
+        "gasoline_crack",
+        "jet_crack",
+        "temperature",
+        "economic_growth",
+        "industrial_production",
+        "shipping_cost",
+        "port_congestion",
+        "volatility_index",
+        "speculation_ratio"
+      ],
+      "pvalue": [
+        "diesel_crack",
+        "winter_indicator"
+      ],
+      "select_for_model": [
+        "diesel_crack",
+        "seasonal_factor",
+        "demand_index",
+        "supply_index",
+        "gasoline_crack",
+        "jet_crack",
+        "temperature",
+        "shipping_cost",
+        "port_congestion"
+      ],
+      "boruta": [
+        "seasonal_factor",
+        "temperature"
+      ],
+      "rfe": [
+        "diesel_crack",
+        "crude_inventory_days",
+        "refinery_utilization",
+        "seasonal_factor",
+        "winter_indicator",
+        "gasoline_crack",
+        "economic_growth",
+        "port_congestion",
+        "speculation_ratio"
+      ],
+      "ts_stability": [
+        "seasonal_factor",
+        "winter_indicator",
+        "demand_index",
+        "temperature"
+      ],
+      "fold_aware": [
+        "diesel_crack",
+        "crude_inventory_days",
+        "seasonal_factor",
+        "demand_index",
+        "gasoline_crack",
+        "jet_crack",
+        "temperature",
+        "economic_growth",
+        "shipping_cost"
+      ],
+      "block_permutation": [
+        "temperature"
+      ],
+      "knockoff": [
+        "winter_indicator"
+      ]
+    },
+    "GOE_MED": {
+      "vif_ts": [
+        "diesel_crack",
+        "crude_inventory_days",
+        "refinery_utilization",
+        "seasonal_factor",
+        "winter_indicator",
+        "product_inventory_days",
+        "demand_index",
+        "supply_index",
+        "dubai",
+        "gasoline_crack",
+        "jet_crack",
+        "economic_growth",
+        "industrial_production",
+        "shipping_cost",
+        "port_congestion",
+        "volatility_index",
+        "speculation_ratio"
+      ],
+      "pvalue": [
+        "diesel_crack",
+        "winter_indicator"
+      ],
+      "select_for_model": [
+        "diesel_crack",
+        "refinery_utilization",
+        "seasonal_factor",
+        "supply_index",
+        "gasoline_crack",
+        "jet_crack",
+        "temperature",
+        "port_congestion",
+        "volatility_index"
+      ],
+      "boruta": [
+        "diesel_crack",
+        "seasonal_factor",
+        "temperature"
+      ],
+      "rfe": [
+        "diesel_crack",
+        "brent",
+        "refinery_utilization",
+        "seasonal_factor",
+        "winter_indicator",
+        "dubai",
+        "gasoline_crack",
+        "port_congestion",
+        "speculation_ratio"
+      ],
+      "ts_stability": [
+        "diesel_crack",
+        "crude_inventory_days",
+        "seasonal_factor",
+        "winter_indicator",
+        "gasoline_crack",
+        "temperature"
+      ],
+      "fold_aware": [
+        "diesel_crack",
+        "brent",
+        "seasonal_factor",
+        "winter_indicator",
+        "supply_index",
+        "wti",
+        "temperature",
+        "industrial_production",
+        "shipping_cost"
+      ],
+      "block_permutation": [
+        "temperature"
+      ],
+      "knockoff": [
+        "winter_indicator"
+      ]
+    }
+  },
+  "method_status": {
+    "GOE_NW": {
+      "vif_ts": "ok",
+      "pvalue": "ok",
+      "select_for_model": "ok",
+      "boruta": "ok",
+      "rfe": "ok",
+      "ts_stability": "ok",
+      "fold_aware": "ok",
+      "block_permutation": "ok",
+      "knockoff": "ok (fallback)"
+    },
+    "GOE_MED": {
+      "vif_ts": "ok",
+      "pvalue": "ok",
+      "select_for_model": "ok",
+      "boruta": "ok",
+      "rfe": "ok",
+      "ts_stability": "ok",
+      "fold_aware": "ok",
+      "block_permutation": "ok",
+      "knockoff": "ok (fallback)"
+    }
+  },
+  "fallback_to_static": {
+    "GOE_NW": false,
+    "GOE_MED": false
+  },
+  "fold_frequency": {
+    "GOE_NW": {
+      "diesel_crack": 0.2,
+      "brent": 0.0,
+      "crude_inventory_days": 0.0,
+      "refinery_utilization": 0.0,
+      "seasonal_factor": 0.8,
+      "winter_indicator": 1.0,
+      "product_inventory_days": 0.0,
+      "demand_index": 0.2,
+      "supply_index": 0.0,
+      "wti": 0.0,
+      "dubai": 0.0,
+      "gasoline_crack": 0.2,
+      "jet_crack": 0.2,
+      "temperature": 1.0,
+      "economic_growth": 0.0,
+      "industrial_production": 0.0,
+      "shipping_cost": 0.0,
+      "port_congestion": 0.0,
+      "volatility_index": 0.0,
+      "speculation_ratio": 0.0
+    },
+    "GOE_MED": {
+      "diesel_crack": 1.0,
+      "brent": 0.0,
+      "crude_inventory_days": 0.4,
+      "refinery_utilization": 0.6,
+      "seasonal_factor": 1.0,
+      "winter_indicator": 1.0,
+      "product_inventory_days": 0.2,
+      "demand_index": 0.0,
+      "supply_index": 0.0,
+      "wti": 0.0,
+      "dubai": 0.0,
+      "gasoline_crack": 0.2,
+      "jet_crack": 0.0,
+      "temperature": 1.0,
+      "economic_growth": 0.0,
+      "industrial_production": 0.0,
+      "shipping_cost": 0.0,
+      "port_congestion": 0.2,
+      "volatility_index": 0.0,
+      "speculation_ratio": 0.0
+    }
+  }
+}

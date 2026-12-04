@@ -1,0 +1,7 @@
+{
+  "status_code": 200,
+  "body": {
+    "status": "healthy",
+    "version": "1.0.0"
+  }
+}

@@ -1,0 +1,970 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`M-S3: components/visualizations/* pre-hydration snapshots > ALEPlot — continuous feature 1`] = `
+{
+  "config": {
+    "displayModeBar": true,
+    "modeBarButtonsToRemove": [
+      "lasso2d",
+      "select2d",
+    ],
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "<b>Bin Count</b><br>Bin: %{x:.3f}<br>Count: %{text}<extra></extra>",
+      "marker": {
+        "color": "#b9c6d6",
+      },
+      "name": "Data Distribution",
+      "opacity": 0.3,
+      "showlegend": false,
+      "text": [
+        "5",
+        "5",
+        "5",
+        "5",
+        "5",
+      ],
+      "type": "bar",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+      ],
+      "y": [
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+      ],
+      "yaxis": "y2",
+    },
+    {
+      "hovertemplate": "<b>x1</b><br>Value: %{x:.3f}<br>ALE: %{y:.4f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 2.5,
+      },
+      "marker": {
+        "color": "#d7e2ec",
+        "line": {
+          "color": "#16314a",
+          "width": 1,
+        },
+        "size": 6,
+      },
+      "mode": "lines+markers",
+      "name": "x1",
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        4,
+      ],
+      "y": [
+        0,
+        0.2,
+        0.4,
+        0.3,
+        0.1,
+      ],
+    },
+    {
+      "hovertemplate": "",
+      "line": {
+        "color": "#16314a",
+        "dash": "dash",
+        "width": 1,
+      },
+      "mode": "lines",
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        4,
+      ],
+      "y": [
+        0,
+        0,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "Inter, sans-serif",
+      "size": 12,
+    },
+    "height": 400,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "hovermode": "closest",
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 60,
+      "l": 60,
+      "r": 40,
+      "t": 64,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "title": {
+      "font": {
+        "family": "Inter, sans-serif",
+        "size": 14,
+      },
+      "pad": {
+        "b": 10,
+      },
+      "text": "Accumulated Local Effects: x1",
+      "x": 0.5,
+      "xanchor": "center",
+      "xref": "container",
+      "y": 1,
+      "yanchor": "bottom",
+      "yref": "paper",
+    },
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "x1",
+      "zeroline": false,
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Accumulated Local Effect",
+      "zeroline": true,
+      "zerolinecolor": "#355074",
+    },
+    "yaxis2": {
+      "overlaying": "y",
+      "showgrid": false,
+      "showticklabels": false,
+      "side": "right",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 400,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/visualizations/* pre-hydration snapshots > ALEPlot — with confidence interval 1`] = `
+{
+  "config": {
+    "displayModeBar": true,
+    "modeBarButtonsToRemove": [
+      "lasso2d",
+      "select2d",
+    ],
+    "responsive": true,
+  },
+  "data": [
+    {
+      "fill": "toself",
+      "fillcolor": "rgba(215, 226, 236, 0.15)",
+      "hovertemplate": "",
+      "line": {
+        "color": "transparent",
+      },
+      "mode": "lines",
+      "name": "Confidence Interval",
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+        3,
+        2,
+        1,
+        0,
+      ],
+      "y": [
+        0.1,
+        0.4,
+        0.6,
+        0.3,
+        0.1,
+        0.4,
+        0.2,
+        -0.1,
+      ],
+    },
+    {
+      "hovertemplate": "<b>x1</b><br>Value: %{x:.3f}<br>ALE: %{y:.4f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 2.5,
+      },
+      "marker": {
+        "color": "#d7e2ec",
+        "line": {
+          "color": "#16314a",
+          "width": 1,
+        },
+        "size": 6,
+      },
+      "mode": "lines+markers",
+      "name": "x1",
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+      ],
+      "y": [
+        0,
+        0.3,
+        0.5,
+        0.2,
+      ],
+    },
+    {
+      "hovertemplate": "",
+      "line": {
+        "color": "#16314a",
+        "dash": "dash",
+        "width": 1,
+      },
+      "mode": "lines",
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        3,
+      ],
+      "y": [
+        0,
+        0,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "Inter, sans-serif",
+      "size": 12,
+    },
+    "height": 400,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "hovermode": "closest",
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 60,
+      "l": 60,
+      "r": 20,
+      "t": 64,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "title": {
+      "font": {
+        "family": "Inter, sans-serif",
+        "size": 14,
+      },
+      "pad": {
+        "b": 10,
+      },
+      "text": "Accumulated Local Effects: x1",
+      "x": 0.5,
+      "xanchor": "center",
+      "xref": "container",
+      "y": 1,
+      "yanchor": "bottom",
+      "yref": "paper",
+    },
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "x1",
+      "zeroline": false,
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Accumulated Local Effect",
+      "zeroline": true,
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 400,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/visualizations/* pre-hydration snapshots > CategoricalALEPlot 1`] = `
+{
+  "config": {
+    "displayModeBar": true,
+    "modeBarButtonsToRemove": [
+      "lasso2d",
+      "select2d",
+    ],
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "<b>%{x}</b><br>ALE: %{y:.4f}<br>Count: undefined<extra></extra>",
+      "marker": {
+        "color": [
+          "#5ccb8e",
+          "#ff7a85",
+          "#5ccb8e",
+        ],
+        "line": {
+          "color": "#16314a",
+          "width": 1,
+        },
+      },
+      "name": "region",
+      "text": [
+        "0.100",
+        "-0.200",
+        "0.400",
+      ],
+      "textposition": "outside",
+      "type": "bar",
+      "x": [
+        "US",
+        "EU",
+        "APAC",
+      ],
+      "y": [
+        0.1,
+        -0.2,
+        0.4,
+      ],
+    },
+    {
+      "hovertemplate": "",
+      "line": {
+        "color": "#16314a",
+        "dash": "dash",
+        "width": 1,
+      },
+      "mode": "lines",
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        "US",
+        "EU",
+        "APAC",
+      ],
+      "y": [
+        0,
+        0,
+        0,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "Inter, sans-serif",
+      "size": 12,
+    },
+    "height": 350,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "hovermode": "closest",
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "margin": {
+      "b": 60,
+      "l": 60,
+      "r": 20,
+      "t": 64,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "title": {
+      "font": {
+        "family": "Inter, sans-serif",
+        "size": 14,
+      },
+      "pad": {
+        "b": 10,
+      },
+      "text": "ALE: region (Categorical)",
+      "x": 0.5,
+      "xanchor": "center",
+      "xref": "container",
+      "y": 1,
+      "yanchor": "bottom",
+      "yref": "paper",
+    },
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickangle": 0,
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "region",
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Accumulated Local Effect",
+      "zeroline": true,
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 350,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/visualizations/* pre-hydration snapshots > CenteredICEPlot 1`] = `
+{
+  "config": {
+    "displayModeBar": true,
+    "modeBarButtonsToRemove": [
+      "lasso2d",
+      "select2d",
+    ],
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "<b>Instance 1</b><br>x1: %{x:.3f}<br>Prediction: %{y:.4f}<extra></extra>",
+      "line": {
+        "color": "#b9c6d6",
+        "width": 1,
+      },
+      "mode": "lines",
+      "name": "Instance 1",
+      "opacity": 0.3,
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+      ],
+      "y": [
+        0,
+        0.4,
+        0.8,
+      ],
+    },
+    {
+      "hovertemplate": "<b>Instance 2</b><br>x1: %{x:.3f}<br>Prediction: %{y:.4f}<extra></extra>",
+      "line": {
+        "color": "#b9c6d6",
+        "width": 1,
+      },
+      "mode": "lines",
+      "name": "Instance 2",
+      "opacity": 0.3,
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+      ],
+      "y": [
+        0,
+        0.39999999999999997,
+        0.8,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "Inter, sans-serif",
+      "size": 12,
+    },
+    "height": 450,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "hovermode": "closest",
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+      "x": 1.02,
+      "xanchor": "left",
+      "y": 1,
+    },
+    "margin": {
+      "b": 60,
+      "l": 60,
+      "r": 20,
+      "t": 64,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "title": {
+      "font": {
+        "family": "Inter, sans-serif",
+        "size": 14,
+      },
+      "pad": {
+        "b": 10,
+      },
+      "text": "Centered ICE Plot: x1",
+      "x": 0.5,
+      "xanchor": "center",
+      "xref": "container",
+      "y": 1,
+      "yanchor": "bottom",
+      "yref": "paper",
+    },
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "x1",
+      "zeroline": false,
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Prediction",
+      "zeroline": false,
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 450,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/visualizations/* pre-hydration snapshots > ICEPlot 1`] = `
+{
+  "config": {
+    "displayModeBar": true,
+    "modeBarButtonsToRemove": [
+      "lasso2d",
+      "select2d",
+    ],
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "<b>Instance 1</b><br>x1: %{x:.3f}<br>Prediction: %{y:.4f}<extra></extra>",
+      "line": {
+        "color": "#b9c6d6",
+        "width": 1,
+      },
+      "mode": "lines",
+      "name": "Instance 1",
+      "opacity": 0.3,
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+      ],
+      "y": [
+        0.1,
+        0.5,
+        0.9,
+      ],
+    },
+    {
+      "hovertemplate": "<b>Instance 2</b><br>x1: %{x:.3f}<br>Prediction: %{y:.4f}<extra></extra>",
+      "line": {
+        "color": "#b9c6d6",
+        "width": 1,
+      },
+      "mode": "lines",
+      "name": "Instance 2",
+      "opacity": 0.3,
+      "showlegend": false,
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+      ],
+      "y": [
+        0.2,
+        0.6,
+        1,
+      ],
+    },
+    {
+      "hovertemplate": "<b>Average Effect</b><br>x1: %{x:.3f}<br>Prediction: %{y:.4f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "dash": "dash",
+        "width": 3,
+      },
+      "mode": "lines",
+      "name": "PDP (Average)",
+      "opacity": 1,
+      "showlegend": true,
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+      ],
+      "y": [
+        0.15,
+        0.55,
+        0.95,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "Inter, sans-serif",
+      "size": 12,
+    },
+    "height": 450,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "hovermode": "closest",
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+      "x": 1.02,
+      "xanchor": "left",
+      "y": 1,
+    },
+    "margin": {
+      "b": 60,
+      "l": 60,
+      "r": 20,
+      "t": 64,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": true,
+    "title": {
+      "font": {
+        "family": "Inter, sans-serif",
+        "size": 14,
+      },
+      "pad": {
+        "b": 10,
+      },
+      "text": "Individual Conditional Expectation: x1",
+      "x": 0.5,
+      "xanchor": "center",
+      "xref": "container",
+      "y": 1,
+      "yanchor": "bottom",
+      "yref": "paper",
+    },
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "x1",
+      "zeroline": false,
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Prediction",
+      "zeroline": false,
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 450,
+    "width": "100%",
+  },
+}
+`;
+
+exports[`M-S3: components/visualizations/* pre-hydration snapshots > PDPPlot — continuous feature 1`] = `
+{
+  "config": {
+    "displayModeBar": true,
+    "modeBarButtonsToRemove": [
+      "lasso2d",
+      "select2d",
+    ],
+    "responsive": true,
+  },
+  "data": [
+    {
+      "hovertemplate": "<b>x1</b><br>Value: %{x:.3f}<br>PDP: %{y:.4f}<extra></extra>",
+      "line": {
+        "color": "#d7e2ec",
+        "width": 2.5,
+      },
+      "marker": {
+        "color": "#d7e2ec",
+        "size": 6,
+      },
+      "mode": "lines+markers",
+      "name": "x1",
+      "type": "scatter",
+      "x": [
+        0,
+        1,
+        2,
+        3,
+      ],
+      "y": [
+        0.1,
+        0.3,
+        0.6,
+        0.9,
+      ],
+    },
+  ],
+  "layout": {
+    "colorway": [
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+      "#d7e2ec",
+    ],
+    "font": {
+      "color": "#d7e2ec",
+      "family": "Inter, sans-serif",
+      "size": 12,
+    },
+    "height": 400,
+    "hoverlabel": {
+      "bgcolor": "#1e293b",
+      "font": {
+        "color": "#d7e2ec",
+      },
+    },
+    "hovermode": "closest",
+    "legend": {
+      "bgcolor": "#1e293b",
+      "bordercolor": "#243b57",
+      "borderwidth": 0,
+      "font": {
+        "color": "#d7e2ec",
+      },
+      "x": 1.02,
+      "xanchor": "left",
+      "y": 1,
+    },
+    "margin": {
+      "b": 60,
+      "l": 60,
+      "r": 20,
+      "t": 64,
+    },
+    "paper_bgcolor": "#1e293b",
+    "plot_bgcolor": "transparent",
+    "showlegend": false,
+    "title": {
+      "font": {
+        "family": "Inter, sans-serif",
+        "size": 14,
+      },
+      "pad": {
+        "b": 10,
+      },
+      "text": "Partial Dependence Plot: x1",
+      "x": 0.5,
+      "xanchor": "center",
+      "xref": "container",
+      "y": 1,
+      "yanchor": "bottom",
+      "yref": "paper",
+    },
+    "xaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "x1",
+      "zeroline": false,
+      "zerolinecolor": "#355074",
+    },
+    "yaxis": {
+      "gridcolor": "#16314a",
+      "linecolor": "#243b57",
+      "tickfont": {
+        "color": "#b9c6d6",
+      },
+      "title": "Partial Dependence",
+      "zeroline": true,
+      "zerolinecolor": "#355074",
+    },
+  },
+  "onInitialized": "[Function]",
+  "onPurge": "[Function]",
+  "onUpdate": "[Function]",
+  "style": {
+    "height": 400,
+    "width": "100%",
+  },
+}
+`;

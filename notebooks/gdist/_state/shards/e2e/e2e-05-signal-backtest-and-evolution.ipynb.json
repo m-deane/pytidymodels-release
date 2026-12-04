@@ -1,0 +1,184 @@
+{
+  "priors_tested": [
+    "P5",
+    "P6"
+  ],
+  "evidence": [
+    {
+      "prior": "P5",
+      "group": "GOE_NW",
+      "claim": "linear_reg GOE_NW M+1 holdout IC (n=7); Holm p across M+1..M+3 < 0.05?",
+      "value": "IC=-0.0714, p_holm=0.5802, significant=False",
+      "grade": "A",
+      "cell": "cell 22 (Step 7)"
+    },
+    {
+      "prior": "P5",
+      "group": "GOE_MED",
+      "claim": "linear_reg GOE_MED M+1 holdout IC (n=7); Holm p across M+1..M+3 < 0.05?",
+      "value": "IC=0.4643, p_holm=0.2417, significant=False",
+      "grade": "A",
+      "cell": "cell 22 (Step 7)"
+    },
+    {
+      "prior": "P5",
+      "group": "GOE_NW",
+      "claim": "boost_tree GOE_NW M+1 holdout IC (n=7); Holm p across M+1..M+3 < 0.05?",
+      "value": "IC=-0.3214, p_holm=0.7778, significant=False",
+      "grade": "A",
+      "cell": "cell 22 (Step 7)"
+    },
+    {
+      "prior": "P5",
+      "group": "GOE_MED",
+      "claim": "boost_tree GOE_MED M+1 holdout IC (n=7); Holm p across M+1..M+3 < 0.05?",
+      "value": "IC=0.4286, p_holm=0.3536, significant=False",
+      "grade": "A",
+      "cell": "cell 22 (Step 7)"
+    },
+    {
+      "prior": "P5",
+      "group": "pooled",
+      "claim": "linear_reg pooled M+1 holdout IC (n=14); Holm p across M+1..M+3 < 0.05?",
+      "value": "IC=0.2615, p_holm=0.1832, significant=False",
+      "grade": "A",
+      "cell": "cell 22 (Step 7)"
+    },
+    {
+      "prior": "P5",
+      "group": "pooled",
+      "claim": "boost_tree pooled M+1 holdout IC (n=14); Holm p across M+1..M+3 < 0.05?",
+      "value": "IC=0.1033, p_holm=0.3626, significant=False",
+      "grade": "A",
+      "cell": "cell 22 (Step 7)"
+    },
+    {
+      "prior": "P5",
+      "group": "pooled",
+      "claim": "linear_reg pooled M+1 tuning IC (in-sample, n=42)",
+      "value": "IC=0.1957, p_holm=0.1071",
+      "grade": "B",
+      "cell": "cell 21 (Step 7)"
+    },
+    {
+      "prior": "P5",
+      "group": "pooled",
+      "claim": "boost_tree pooled M+1 tuning IC (in-sample, n=42)",
+      "value": "IC=0.1145, p_holm=0.2351",
+      "grade": "B",
+      "cell": "cell 21 (Step 7)"
+    },
+    {
+      "prior": "P5",
+      "group": "pooled",
+      "claim": "linear_reg M+1 holdout HAC slope / hit-rate 95% bootstrap CI (n=14)",
+      "value": "slope=0.1017, hac_p=0.5564, hit=0.714 [0.429, 0.929]",
+      "grade": "A",
+      "cell": "cell 25 (Step 8)"
+    },
+    {
+      "prior": "P5",
+      "group": "pooled",
+      "claim": "boost_tree M+1 holdout HAC slope / hit-rate 95% bootstrap CI (n=14)",
+      "value": "slope=0.0855, hac_p=0.5746, hit=0.571 [0.286, 0.857]",
+      "grade": "A",
+      "cell": "cell 25 (Step 8)"
+    },
+    {
+      "prior": "P6",
+      "group": "both (one book)",
+      "claim": "linear_reg (primary) holdout net PnL vs random-entry baseline, entry M+3",
+      "value": "trades=5, net_pnl=13.9405, random_mean=-3.0103, percentile=0.990, p=0.011, beats_mean=True",
+      "grade": "A",
+      "cell": "cell 51 (Step 15)"
+    },
+    {
+      "prior": "P6",
+      "group": "both (one book)",
+      "claim": "boost_tree holdout net PnL vs random-entry baseline, entry M+3",
+      "value": "trades=4, net_pnl=10.9061, random_mean=-3.1143, percentile=0.995, p=0.006, beats_mean=True",
+      "grade": "A",
+      "cell": "cell 51 (Step 15)"
+    },
+    {
+      "prior": "P6",
+      "group": "both (one book)",
+      "claim": "linear_reg tuning net PnL vs random-entry baseline (in-sample)",
+      "value": "trades=25, net_pnl=54.8829, random_mean=-17.4672, percentile=1.000",
+      "grade": "B",
+      "cell": "cell 51 (Step 15)"
+    },
+    {
+      "prior": "P6",
+      "group": "both (one book)",
+      "claim": "boost_tree tuning net PnL vs random-entry baseline (in-sample)",
+      "value": "trades=26, net_pnl=44.0054, random_mean=-21.0275, percentile=1.000",
+      "grade": "B",
+      "cell": "cell 51 (Step 15)"
+    },
+    {
+      "prior": "P6",
+      "group": "both (one book)",
+      "claim": "linear_reg control: holdout net PnL against the efficient (null) forward",
+      "value": "trades=2, net_pnl=-2.3223, percentile=0.315",
+      "grade": "A",
+      "cell": "cell 76 (Control)"
+    },
+    {
+      "prior": "P6",
+      "group": "both (one book)",
+      "claim": "boost_tree control: holdout net PnL against the efficient (null) forward",
+      "value": "trades=1, net_pnl=-2.4224, percentile=0.137",
+      "grade": "A",
+      "cell": "cell 76 (Control)"
+    },
+    {
+      "prior": "P6",
+      "group": "both",
+      "claim": "equity curve and holdout-vs-random bar chart",
+      "value": "see figure e2e-05-equity-and-baseline",
+      "grade": "C",
+      "cell": "cell 53 (Step 15)"
+    }
+  ],
+  "information_set": "asof",
+  "groups": [
+    "GOE_NW",
+    "GOE_MED"
+  ],
+  "models": [
+    "linear_reg",
+    "boost_tree"
+  ],
+  "features": {
+    "GOE_NW": [
+      "diesel_crack",
+      "seasonal_factor",
+      "winter_indicator",
+      "temperature"
+    ],
+    "GOE_MED": [
+      "diesel_crack",
+      "seasonal_factor",
+      "winter_indicator",
+      "temperature"
+    ]
+  },
+  "forward_source": "generate_forward_settlement(variant='planted', seed=42); control variant='null'",
+  "tuning_cutoff": "2023-04-01",
+  "n_tuning_dates": 22,
+  "n_holdout_dates": 8,
+  "primary_model": "linear_reg",
+  "entry_horizon": {
+    "linear_reg": 3,
+    "boost_tree": 3
+  },
+  "threshold_multiplier": {
+    "linear_reg": 0.5,
+    "boost_tree": 0.5
+  },
+  "artifacts": [
+    "notebooks/gdist/_state/e2e_signal_panels.pkl"
+  ],
+  "notebook": "e2e-05-signal-backtest-and-evolution.ipynb"
+}

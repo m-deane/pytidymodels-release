@@ -1,0 +1,2167 @@
+{
+ "deprecated": [
+  "sarimax_reg"
+ ],
+ "methods": {
+  "HierarchySpec.from_groups": [
+   "data",
+   "levels",
+   "total_name"
+  ],
+  "NestedWorkflowFit.fit_residuals": [
+   "residual_model_spec",
+   "n_iterations",
+   "verbose"
+  ],
+  "NestedWorkflowFit.get_group_residuals": [],
+  "NestedWorkflowFit.reconcile": [
+   "hierarchy",
+   "method",
+   "new_data",
+   "residuals"
+  ],
+  "Workflow.fit": [
+   "data",
+   "_prepared_recipe",
+   "verbose",
+   "_fold_context"
+  ],
+  "Workflow.fit_global": [
+   "data",
+   "group_col",
+   "verbose"
+  ],
+  "Workflow.fit_nested": [
+   "data",
+   "group_col",
+   "per_group_prep",
+   "min_group_size",
+   "n_jobs",
+   "verbose"
+  ],
+  "WorkflowFit.conformal_predict": [
+   "new_data",
+   "alpha",
+   "method",
+   "calibration_data",
+   "cv",
+   "**kwargs"
+  ],
+  "WorkflowFit.forecast": [
+   "horizon",
+   "new_data",
+   "conf_level"
+  ],
+  "WorkflowFit.sensitivity": [
+   "data",
+   "method",
+   "variables",
+   "target",
+   "perturb",
+   "history_buffer",
+   "exclude_deterministic",
+   "**kwargs"
+  ],
+  "WorkflowSet.fit_global": [
+   "data",
+   "group_col",
+   "n_jobs",
+   "verbose",
+   "show_progress",
+   "suppress_warnings"
+  ],
+  "WorkflowSet.fit_nested": [
+   "data",
+   "group_col",
+   "per_group_prep",
+   "min_group_size",
+   "n_jobs",
+   "verbose",
+   "show_progress",
+   "suppress_warnings"
+  ],
+  "WorkflowSet.from_cross": [
+   "preproc",
+   "models",
+   "ids",
+   "formulas",
+   "recipes"
+  ],
+  "WorkflowSet.sensitivity": [
+   "train_data",
+   "eval_data",
+   "method",
+   "model_ids",
+   "fits",
+   "variables",
+   "target",
+   "perturb",
+   "aggregate",
+   "include_aggregate",
+   "**kwargs"
+  ],
+  "WorkflowSetResults.desirability": [
+   "targets",
+   "weights"
+  ],
+  "WorkflowSetResults.pareto": [
+   "metrics",
+   "return_all"
+  ],
+  "rsample.initial_time_split": [
+   "data",
+   "prop",
+   "lag",
+   "date_column",
+   "train_start",
+   "train_end",
+   "test_start",
+   "test_end",
+   "target",
+   "drop_na_target",
+   "**kwargs"
+  ],
+  "rsample.time_series_cv": [
+   "data",
+   "date_column",
+   "initial",
+   "assess",
+   "skip",
+   "cumulative",
+   "lag",
+   "slice_limit",
+   "target",
+   "drop_na_target"
+  ],
+  "rsample.time_series_nested_cv": [
+   "data",
+   "group_col",
+   "date_column",
+   "initial",
+   "assess",
+   "skip",
+   "cumulative",
+   "lag",
+   "slice_limit",
+   "target",
+   "drop_na_target"
+  ]
+ },
+ "models": {
+  "arima_boost": {
+   "engines": [
+    "hybrid_arima_xgboost",
+    "hybrid_auto_arima_xgboost"
+   ],
+   "params": [
+    "seasonal_period",
+    "non_seasonal_ar",
+    "non_seasonal_differences",
+    "non_seasonal_ma",
+    "seasonal_ar",
+    "seasonal_differences",
+    "seasonal_ma",
+    "trees",
+    "tree_depth",
+    "learn_rate",
+    "min_n",
+    "loss_reduction",
+    "sample_size",
+    "mtry",
+    "engine"
+   ]
+  },
+  "arima_reg": {
+   "engines": [
+    "auto_arima",
+    "statsforecast",
+    "statsmodels"
+   ],
+   "params": [
+    "seasonal_period",
+    "non_seasonal_ar",
+    "non_seasonal_differences",
+    "non_seasonal_ma",
+    "seasonal_ar",
+    "seasonal_differences",
+    "seasonal_ma",
+    "with_intercept",
+    "engine"
+   ]
+  },
+  "auto_ces": {
+   "engines": [
+    "statsforecast"
+   ],
+   "params": [
+    "season_length",
+    "model",
+    "engine"
+   ]
+  },
+  "auto_theta": {
+   "engines": [
+    "statsforecast"
+   ],
+   "params": [
+    "season_length",
+    "decomposition_type",
+    "engine"
+   ]
+  },
+  "bag_tree": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "trees",
+    "min_n",
+    "cost_complexity",
+    "tree_depth",
+    "engine"
+   ]
+  },
+  "bayesian_ridge": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "alpha_1",
+    "alpha_2",
+    "lambda_1",
+    "lambda_2",
+    "engine"
+   ]
+  },
+  "boost_tree": {
+   "engines": [
+    "catboost",
+    "lightgbm",
+    "xgboost"
+   ],
+   "params": [
+    "trees",
+    "tree_depth",
+    "learn_rate",
+    "mtry",
+    "min_n",
+    "loss_reduction",
+    "sample_size",
+    "stop_iter",
+    "reg_alpha",
+    "reg_lambda",
+    "quantile",
+    "quantiles",
+    "seed",
+    "engine"
+   ]
+  },
+  "causal_forest": {
+   "engines": [
+    "econml"
+   ],
+   "params": [
+    "n_estimators",
+    "max_depth",
+    "min_samples_leaf",
+    "engine"
+   ]
+  },
+  "croston_reg": {
+   "engines": [
+    "statsforecast"
+   ],
+   "params": [
+    "method",
+    "alpha",
+    "engine"
+   ]
+  },
+  "decision_tree": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "tree_depth",
+    "min_n",
+    "cost_complexity",
+    "engine"
+   ]
+  },
+  "ets_boost": {
+   "engines": [
+    "hybrid_ets_xgboost"
+   ],
+   "params": [
+    "error",
+    "trend",
+    "seasonal",
+    "seasonal_period",
+    "trees",
+    "tree_depth",
+    "learn_rate",
+    "min_n",
+    "loss_reduction",
+    "sample_size",
+    "mtry",
+    "stop_iter",
+    "engine"
+   ]
+  },
+  "exp_smoothing": {
+   "engines": [
+    "statsmodels"
+   ],
+   "params": [
+    "seasonal_period",
+    "error",
+    "trend",
+    "season",
+    "damping",
+    "engine"
+   ]
+  },
+  "extra_trees": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "trees",
+    "min_n",
+    "mtry",
+    "engine"
+   ]
+  },
+  "gam_boost": {
+   "engines": [
+    "hybrid_gam_xgboost"
+   ],
+   "params": [
+    "select_features",
+    "n_splines",
+    "trees",
+    "tree_depth",
+    "learn_rate",
+    "min_n",
+    "loss_reduction",
+    "sample_size",
+    "mtry",
+    "stop_iter",
+    "engine"
+   ]
+  },
+  "gen_additive_mod": {
+   "engines": [
+    "pygam"
+   ],
+   "params": [
+    "select_features",
+    "adjust_deg_free",
+    "engine"
+   ]
+  },
+  "glm": {
+   "engines": [
+    "statsmodels"
+   ],
+   "params": [
+    "family",
+    "link",
+    "engine"
+   ]
+  },
+  "huber_reg": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "epsilon",
+    "penalty",
+    "engine"
+   ]
+  },
+  "hybrid_model": {
+   "engines": [
+    "generic_hybrid"
+   ],
+   "params": [
+    "model1",
+    "model2",
+    "strategy",
+    "weight1",
+    "weight2",
+    "split_point",
+    "blend_predictions",
+    "engine"
+   ]
+  },
+  "linear_reg": {
+   "engines": [
+    "pymc",
+    "pymc_hierarchical",
+    "sklearn",
+    "statsmodels"
+   ],
+   "params": [
+    "penalty",
+    "mixture",
+    "intercept",
+    "engine"
+   ]
+  },
+  "lm_boost": {
+   "engines": [
+    "hybrid_lm_catboost",
+    "hybrid_lm_lightgbm",
+    "hybrid_lm_xgboost"
+   ],
+   "params": [
+    "penalty",
+    "mixture",
+    "intercept",
+    "trees",
+    "tree_depth",
+    "learn_rate",
+    "min_n",
+    "loss_reduction",
+    "sample_size",
+    "mtry",
+    "stop_iter",
+    "engine"
+   ]
+  },
+  "lm_gam": {
+   "engines": [
+    "hybrid_lm_gam"
+   ],
+   "params": [
+    "penalty",
+    "mixture",
+    "intercept",
+    "n_splines",
+    "select_splines",
+    "engine"
+   ]
+  },
+  "logistic_bayes": {
+   "engines": [
+    "pymc"
+   ],
+   "params": [
+    "prior_intercept",
+    "prior_coefs",
+    "draws",
+    "tune",
+    "chains",
+    "target_accept",
+    "random_seed",
+    "progressbar",
+    "engine"
+   ]
+  },
+  "manual_reg": {
+   "engines": [
+    "parsnip"
+   ],
+   "params": [
+    "coefficients",
+    "intercept",
+    "engine"
+   ]
+  },
+  "mars": {
+   "engines": [
+    "pyearth"
+   ],
+   "params": [
+    "num_terms",
+    "prod_degree",
+    "prune_method",
+    "engine"
+   ]
+  },
+  "mlp": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "hidden_units",
+    "penalty",
+    "epochs",
+    "learn_rate",
+    "activation",
+    "early_stopping",
+    "validation_fraction",
+    "n_iter_no_change",
+    "engine"
+   ]
+  },
+  "naive_bayes": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "smoothness",
+    "engine"
+   ]
+  },
+  "naive_reg": {
+   "engines": [
+    "parsnip"
+   ],
+   "params": [
+    "strategy",
+    "seasonal_period",
+    "window_size",
+    "engine"
+   ]
+  },
+  "nearest_neighbor": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "neighbors",
+    "weight_func",
+    "dist_power",
+    "engine"
+   ]
+  },
+  "neural_prophet_reg": {
+   "engines": [
+    "neuralprophet"
+   ],
+   "params": [
+    "growth",
+    "n_changepoints",
+    "changepoints_range",
+    "trend_reg",
+    "yearly_seasonality",
+    "weekly_seasonality",
+    "daily_seasonality",
+    "seasonality_mode",
+    "seasonality_reg",
+    "n_lags",
+    "ar_reg",
+    "num_hidden_layers",
+    "d_hidden",
+    "epochs",
+    "learning_rate",
+    "batch_size",
+    "loss_func",
+    "quantiles",
+    "device",
+    "random_seed",
+    "engine"
+   ]
+  },
+  "null_model": {
+   "engines": [
+    "parsnip"
+   ],
+   "params": [
+    "strategy",
+    "engine"
+   ]
+  },
+  "panel_reg": {
+   "engines": [
+    "statsmodels"
+   ],
+   "params": [
+    "random_effects",
+    "penalty",
+    "intercept",
+    "engine"
+   ]
+  },
+  "pls": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "num_comp",
+    "predictor_prop",
+    "engine"
+   ]
+  },
+  "poisson_bayes": {
+   "engines": [
+    "pymc"
+   ],
+   "params": [
+    "prior_intercept",
+    "prior_coefs",
+    "draws",
+    "tune",
+    "chains",
+    "target_accept",
+    "random_seed",
+    "progressbar",
+    "engine"
+   ]
+  },
+  "poisson_reg": {
+   "engines": [
+    "statsmodels"
+   ],
+   "params": [
+    "penalty",
+    "mixture",
+    "engine"
+   ]
+  },
+  "prophet_boost": {
+   "engines": [
+    "hybrid_prophet_xgboost"
+   ],
+   "params": [
+    "growth",
+    "changepoint_prior_scale",
+    "seasonality_prior_scale",
+    "seasonality_mode",
+    "n_changepoints",
+    "changepoint_range",
+    "seasonality_yearly",
+    "seasonality_weekly",
+    "seasonality_daily",
+    "trees",
+    "tree_depth",
+    "learn_rate",
+    "min_n",
+    "loss_reduction",
+    "sample_size",
+    "mtry",
+    "engine"
+   ]
+  },
+  "prophet_reg": {
+   "engines": [
+    "prophet"
+   ],
+   "params": [
+    "growth",
+    "changepoint_prior_scale",
+    "seasonality_prior_scale",
+    "seasonality_mode",
+    "n_changepoints",
+    "changepoint_range",
+    "seasonality_yearly",
+    "seasonality_weekly",
+    "seasonality_daily",
+    "cap",
+    "floor",
+    "engine"
+   ]
+  },
+  "quantile_reg": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "quantile",
+    "penalty",
+    "engine"
+   ]
+  },
+  "rand_forest": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "mtry",
+    "trees",
+    "min_n",
+    "engine"
+   ]
+  },
+  "recursive_reg": {
+   "engines": [
+    "skforecast"
+   ],
+   "params": [
+    "base_model",
+    "lags",
+    "differentiation",
+    "engine"
+   ]
+  },
+  "rlearner_reg": {
+   "engines": [
+    "py_causal"
+   ],
+   "params": [
+    "base_model",
+    "n_folds",
+    "propensity_clip",
+    "engine"
+   ]
+  },
+  "robust_reg": {
+   "engines": [
+    "statsmodels"
+   ],
+   "params": [
+    "m_estimator",
+    "engine"
+   ]
+  },
+  "rule_fit": {
+   "engines": [
+    "imodels"
+   ],
+   "params": [
+    "max_rules",
+    "tree_depth",
+    "penalty",
+    "tree_generator",
+    "engine"
+   ]
+  },
+  "sarimax_reg": {
+   "engines": [
+    "statsmodels"
+   ],
+   "params": [
+    "non_seasonal_ar",
+    "non_seasonal_differences",
+    "non_seasonal_ma",
+    "seasonal_ar",
+    "seasonal_differences",
+    "seasonal_ma",
+    "seasonal_period",
+    "with_intercept",
+    "engine"
+   ]
+  },
+  "seasonal_reg": {
+   "engines": [
+    "statsmodels"
+   ],
+   "params": [
+    "seasonal_period_1",
+    "seasonal_period_2",
+    "seasonal_period_3",
+    "engine"
+   ]
+  },
+  "slearner_reg": {
+   "engines": [
+    "py_causal"
+   ],
+   "params": [
+    "base_model",
+    "engine"
+   ]
+  },
+  "stl_boost": {
+   "engines": [
+    "hybrid_stl_xgboost"
+   ],
+   "params": [
+    "season_period",
+    "trend_deg",
+    "seasonal_deg",
+    "robust",
+    "trees",
+    "tree_depth",
+    "learn_rate",
+    "min_n",
+    "loss_reduction",
+    "sample_size",
+    "mtry",
+    "stop_iter",
+    "engine"
+   ]
+  },
+  "stl_reg": {
+   "engines": [
+    "statsmodels"
+   ],
+   "params": [
+    "seasonal_period",
+    "trend_deg",
+    "seasonal_deg",
+    "low_pass_deg",
+    "robust",
+    "engine"
+   ]
+  },
+  "svm_linear": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "cost",
+    "margin",
+    "engine"
+   ]
+  },
+  "svm_poly": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "cost",
+    "degree",
+    "scale_factor",
+    "margin",
+    "engine"
+   ]
+  },
+  "svm_rbf": {
+   "engines": [
+    "sklearn"
+   ],
+   "params": [
+    "cost",
+    "rbf_sigma",
+    "margin",
+    "engine"
+   ]
+  },
+  "tbats_reg": {
+   "engines": [
+    "statsforecast"
+   ],
+   "params": [
+    "seasonal_period",
+    "use_arma_errors",
+    "use_box_cox",
+    "use_trend",
+    "use_damped_trend",
+    "engine"
+   ]
+  },
+  "theta_reg": {
+   "engines": [
+    "statsforecast"
+   ],
+   "params": [
+    "seasonal_period",
+    "decomposition_type",
+    "engine"
+   ]
+  },
+  "tlearner_reg": {
+   "engines": [
+    "py_causal"
+   ],
+   "params": [
+    "base_model",
+    "engine"
+   ]
+  },
+  "varmax_reg": {
+   "engines": [
+    "statsmodels"
+   ],
+   "params": [
+    "non_seasonal_ar",
+    "non_seasonal_ma",
+    "trend",
+    "engine"
+   ]
+  },
+  "window_reg": {
+   "engines": [
+    "parsnip"
+   ],
+   "params": [
+    "window_size",
+    "method",
+    "weights",
+    "min_periods",
+    "engine"
+   ]
+  },
+  "xlearner_reg": {
+   "engines": [
+    "py_causal"
+   ],
+   "params": [
+    "base_model",
+    "engine"
+   ]
+  }
+ },
+ "steps": {
+  "step_best_lag": [
+   "outcome",
+   "columns",
+   "max_lag",
+   "test",
+   "alpha",
+   "add_const"
+  ],
+  "step_best_normalize": [
+   "columns",
+   "cv_folds",
+   "normality_test",
+   "transforms",
+   "standardize",
+   "skip",
+   "id"
+  ],
+  "step_boruta": [
+   "outcome",
+   "max_iter",
+   "random_state",
+   "perc",
+   "alpha",
+   "n_estimators"
+  ],
+  "step_boxcox": [
+   "columns",
+   "lambdas",
+   "inplace",
+   "suffix"
+  ],
+  "step_breakpoint_dummies": [
+   "columns",
+   "n_breakpoints",
+   "method",
+   "cost_model",
+   "min_segment_size",
+   "penalty",
+   "encoding",
+   "drop_original",
+   "skip",
+   "id"
+  ],
+  "step_bs": [
+   "column",
+   "degree",
+   "df",
+   "knots"
+  ],
+  "step_center": [
+   "columns"
+  ],
+  "step_clean_anomalies": [
+   "date_column",
+   "value_columns",
+   "period",
+   "trend",
+   "method",
+   "decomp",
+   "clean",
+   "iqr_alpha",
+   "clean_alpha",
+   "max_anomalies"
+  ],
+  "step_cumcount_sign": [
+   "columns",
+   "zero_handling",
+   "nan_handling",
+   "start_at",
+   "group_by",
+   "suffix",
+   "keep_original"
+  ],
+  "step_cut": [
+   "columns",
+   "breaks",
+   "labels",
+   "include_lowest"
+  ],
+  "step_date": [
+   "column",
+   "features",
+   "keep_original_date"
+  ],
+  "step_deseasonalize": [
+   "columns",
+   "period",
+   "model",
+   "method",
+   "extrapolate_trend"
+  ],
+  "step_detect_regime": [
+   "columns",
+   "model",
+   "n_bkps",
+   "penalty",
+   "min_size",
+   "prefix",
+   "date_column"
+  ],
+  "step_detrend": [
+   "columns",
+   "method",
+   "breakpoints"
+  ],
+  "step_diff": [
+   "columns",
+   "lag",
+   "differences",
+   "lags",
+   "periods"
+  ],
+  "step_discretize": [
+   "columns",
+   "num_breaks",
+   "method",
+   "labels"
+  ],
+  "step_dt_discretiser": [
+   "outcome",
+   "columns",
+   "cv",
+   "scoring",
+   "regression",
+   "random_state"
+  ],
+  "step_dt_features": [
+   "outcome",
+   "columns",
+   "features_to_combine",
+   "cv",
+   "scoring",
+   "regression",
+   "random_state"
+  ],
+  "step_dt_pred_features": [
+   "outcome",
+   "columns",
+   "variables_per_tree",
+   "max_depth",
+   "min_samples_leaf",
+   "task",
+   "n_trees",
+   "random_state",
+   "drop_original",
+   "skip",
+   "id"
+  ],
+  "step_dummy": [
+   "columns",
+   "one_hot"
+  ],
+  "step_eix": [
+   "tree_model",
+   "outcome",
+   "option",
+   "top_n",
+   "min_gain",
+   "create_interactions",
+   "keep_original_cols"
+  ],
+  "step_ewm": [
+   "columns",
+   "span",
+   "statistics",
+   "prefix",
+   "stats"
+  ],
+  "step_expanding": [
+   "columns",
+   "statistics",
+   "prefix",
+   "min_periods",
+   "exclude_current",
+   "stats",
+   "closed"
+  ],
+  "step_filter_anova": [
+   "outcome",
+   "threshold",
+   "top_n",
+   "top_p",
+   "use_pvalue"
+  ],
+  "step_filter_chisq": [
+   "outcome",
+   "threshold",
+   "top_n",
+   "top_p",
+   "method",
+   "use_pvalue"
+  ],
+  "step_filter_missing": [
+   "columns",
+   "threshold"
+  ],
+  "step_filter_mutual_info": [
+   "outcome",
+   "threshold",
+   "top_n",
+   "top_p",
+   "n_neighbors"
+  ],
+  "step_filter_rf_importance": [
+   "outcome",
+   "threshold",
+   "top_n",
+   "top_p",
+   "trees",
+   "mtry",
+   "min_n"
+  ],
+  "step_filter_roc_auc": [
+   "outcome",
+   "threshold",
+   "top_n",
+   "top_p",
+   "multiclass_strategy"
+  ],
+  "step_fourier": [
+   "date_column",
+   "period",
+   "K",
+   "prefix"
+  ],
+  "step_fpca": [
+   "columns",
+   "n_components",
+   "smooth",
+   "n_basis",
+   "skip",
+   "id"
+  ],
+  "step_fractional_diff": [
+   "columns",
+   "d",
+   "auto_d",
+   "d_range",
+   "stationarity_test",
+   "alpha",
+   "threshold",
+   "window",
+   "date_col",
+   "group_col",
+   "prefix",
+   "skip",
+   "id"
+  ],
+  "step_h_stat": [
+   "outcome",
+   "columns",
+   "top_n",
+   "threshold",
+   "n_estimators",
+   "max_depth",
+   "grid_resolution",
+   "sample_size",
+   "random_state"
+  ],
+  "step_hampel": [
+   "columns",
+   "window",
+   "n_sigmas",
+   "strategy",
+   "center",
+   "suffix",
+   "group_by"
+  ],
+  "step_harmonic": [
+   "column",
+   "frequency",
+   "period"
+  ],
+  "step_holiday": [
+   "date_column",
+   "country",
+   "holidays",
+   "prefix"
+  ],
+  "step_ica": [
+   "columns",
+   "num_comp",
+   "algorithm",
+   "max_iter"
+  ],
+  "step_impute_bag": [
+   "columns",
+   "trees",
+   "seed_val"
+  ],
+  "step_impute_knn": [
+   "columns",
+   "neighbors",
+   "weights"
+  ],
+  "step_impute_linear": [
+   "columns",
+   "limit",
+   "limit_direction"
+  ],
+  "step_impute_locf": [
+   "columns",
+   "direction",
+   "max_gap",
+   "group_by"
+  ],
+  "step_impute_mean": [
+   "columns"
+  ],
+  "step_impute_median": [
+   "columns"
+  ],
+  "step_impute_mice": [
+   "columns",
+   "max_iter",
+   "random_state",
+   "estimator"
+  ],
+  "step_impute_mode": [
+   "columns"
+  ],
+  "step_impute_roll": [
+   "columns",
+   "window",
+   "statistic"
+  ],
+  "step_indicate_na": [
+   "columns",
+   "prefix"
+  ],
+  "step_integer": [
+   "columns",
+   "zero_based"
+  ],
+  "step_interact": [
+   "interactions",
+   "separator"
+  ],
+  "step_inverse": [
+   "columns",
+   "offset",
+   "inplace",
+   "suffix"
+  ],
+  "step_kpca": [
+   "columns",
+   "num_comp",
+   "kernel",
+   "gamma"
+  ],
+  "step_lag": [
+   "columns",
+   "lags",
+   "lag",
+   "periods",
+   "group_by"
+  ],
+  "step_lead": [
+   "columns",
+   "leads",
+   "prefix",
+   "lags",
+   "periods"
+  ],
+  "step_lincomb": [
+   "columns",
+   "threshold"
+  ],
+  "step_log": [
+   "columns",
+   "base",
+   "offset",
+   "signed",
+   "inplace",
+   "suffix"
+  ],
+  "step_math_features": [
+   "columns",
+   "functions",
+   "drop_original",
+   "prefix",
+   "missing_values",
+   "skip",
+   "id"
+  ],
+  "step_mrmr": [
+   "outcome",
+   "columns",
+   "n_features",
+   "relevance_method",
+   "redundancy_method",
+   "scheme",
+   "ts_mode",
+   "skip",
+   "id"
+  ],
+  "step_mutate": [
+   "transformations"
+  ],
+  "step_naomit": [
+   "columns",
+   "min_rows",
+   "error_on_empty"
+  ],
+  "step_normalize": [
+   "columns",
+   "method"
+  ],
+  "step_novel": [
+   "columns",
+   "novel_label"
+  ],
+  "step_ns": [
+   "column",
+   "df",
+   "knots"
+  ],
+  "step_nzv": [
+   "columns",
+   "freq_cut",
+   "unique_cut"
+  ],
+  "step_optimal_bin": [
+   "outcome",
+   "columns",
+   "max_n_bins",
+   "min_bin_size",
+   "monotonic_trend",
+   "strategy",
+   "output_type",
+   "skip",
+   "id"
+  ],
+  "step_oscillators": [
+   "date_col",
+   "close_col",
+   "group_col",
+   "rsi_periods",
+   "macd",
+   "macd_fast",
+   "macd_slow",
+   "macd_signal",
+   "stochastic",
+   "stoch_period",
+   "stoch_smooth_k",
+   "high_col",
+   "low_col",
+   "handle_na",
+   "skip",
+   "id"
+  ],
+  "step_other": [
+   "columns",
+   "threshold",
+   "other_label"
+  ],
+  "step_outlier": [
+   "columns",
+   "method",
+   "strategy",
+   "factor",
+   "threshold",
+   "contamination",
+   "n_neighbors"
+  ],
+  "step_outlier_trimmer": [
+   "columns",
+   "capping_method",
+   "tail",
+   "fold",
+   "quantiles"
+  ],
+  "step_pca": [
+   "columns",
+   "num_comp",
+   "threshold"
+  ],
+  "step_pct_change": [
+   "columns",
+   "periods",
+   "lag",
+   "lags"
+  ],
+  "step_percentile": [
+   "columns",
+   "num_breaks",
+   "as_integer"
+  ],
+  "step_permutation_entropy": [
+   "columns",
+   "window",
+   "order",
+   "normalize",
+   "date_col",
+   "group_col",
+   "prefix",
+   "skip",
+   "id"
+  ],
+  "step_pls": [
+   "columns",
+   "outcome",
+   "num_comp"
+  ],
+  "step_poly": [
+   "columns",
+   "degree",
+   "include_interactions",
+   "inplace",
+   "preserve_sign"
+  ],
+  "step_pvalue": [
+   "outcome",
+   "threshold",
+   "model_type",
+   "fdr_method",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_quantile_encode": [
+   "outcome",
+   "columns",
+   "quantile",
+   "smoothing",
+   "handle_unknown",
+   "min_samples",
+   "skip",
+   "id"
+  ],
+  "step_range": [
+   "columns",
+   "min_val",
+   "max_val"
+  ],
+  "step_ratio": [
+   "ratios",
+   "offset",
+   "separator"
+  ],
+  "step_relative_features": [
+   "columns",
+   "reference",
+   "functions",
+   "drop_original",
+   "fill_value",
+   "skip",
+   "id"
+  ],
+  "step_remove_original_predictors": [
+   "keep",
+   "numeric_only"
+  ],
+  "step_rfe": [
+   "outcome",
+   "n_features",
+   "step",
+   "estimator"
+  ],
+  "step_risk": [
+   "date_col",
+   "close_col",
+   "group_col",
+   "drawdown",
+   "hurst",
+   "hurst_window",
+   "handle_na",
+   "skip",
+   "id"
+  ],
+  "step_rm": [
+   "columns"
+  ],
+  "step_rolling": [
+   "columns",
+   "window",
+   "stats",
+   "closed",
+   "statistics",
+   "exclude_current",
+   "group_by"
+  ],
+  "step_safe": [
+   "surrogate_model",
+   "outcome",
+   "penalty",
+   "pelt_model",
+   "no_changepoint_strategy",
+   "feature_type",
+   "keep_original_cols",
+   "top_n",
+   "grid_resolution"
+  ],
+  "step_safe_v2": [
+   "surrogate_model",
+   "outcome",
+   "penalty",
+   "top_n",
+   "max_thresholds",
+   "keep_original_cols",
+   "grid_resolution",
+   "feature_type",
+   "output_mode",
+   "importance_method",
+   "columns"
+  ],
+  "step_scale": [
+   "columns"
+  ],
+  "step_scaled_pca": [
+   "outcome",
+   "columns",
+   "n_components",
+   "scale_method",
+   "skip",
+   "id"
+  ],
+  "step_select": [
+   "columns"
+  ],
+  "step_select_autocorr_filter": [
+   "outcome",
+   "p",
+   "threshold",
+   "max_lag_ccf",
+   "columns",
+   "skip",
+   "id",
+   "random_state"
+  ],
+  "step_select_block_permutation": [
+   "outcome",
+   "feature_groups",
+   "block_size",
+   "n_repeats",
+   "threshold",
+   "n_features_to_select",
+   "fdr_method",
+   "alpha",
+   "estimator",
+   "scoring",
+   "cv_splitter",
+   "random_state"
+  ],
+  "step_select_causal_impact": [
+   "outcome",
+   "intervention_index",
+   "top_n",
+   "prior_level_sd",
+   "n_samples",
+   "skip",
+   "id"
+  ],
+  "step_select_ccm": [
+   "outcome",
+   "embedding_dim",
+   "tau",
+   "lib_sizes",
+   "top_n",
+   "n_neighbors",
+   "skip",
+   "id"
+  ],
+  "step_select_ci_tests": [
+   "outcome",
+   "tests",
+   "alpha",
+   "top_n",
+   "conditioning_set_size",
+   "skip",
+   "id"
+  ],
+  "step_select_cointegration": [
+   "outcome",
+   "alpha",
+   "max_lag",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_corr": [
+   "outcome",
+   "threshold",
+   "method",
+   "corr_method",
+   "drop_policy"
+  ],
+  "step_select_corr_cluster": [
+   "outcome",
+   "threshold",
+   "corr_method",
+   "linkage",
+   "representative",
+   "random_state"
+  ],
+  "step_select_domain_constraints": [
+   "must_keep",
+   "forbidden",
+   "monotonic_increasing",
+   "monotonic_decreasing",
+   "on_violation",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_dowhy": [
+   "outcome",
+   "treatment_cols",
+   "method",
+   "top_n",
+   "skip",
+   "id"
+  ],
+  "step_select_dynotears": [
+   "outcome",
+   "max_lag",
+   "top_n",
+   "lambda_1",
+   "lambda_2",
+   "max_iter",
+   "skip",
+   "id"
+  ],
+  "step_select_elastic_net": [
+   "outcome",
+   "alpha",
+   "l1_ratio",
+   "threshold",
+   "top_n",
+   "normalize",
+   "max_iter",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_fold_aware_importance": [
+   "outcome",
+   "method",
+   "guard",
+   "n_splits",
+   "cv_initial",
+   "cv_assess",
+   "cv_skip",
+   "cv_slice_limit",
+   "cv_window",
+   "holdout_frac",
+   "threshold",
+   "n_features_to_select",
+   "estimator",
+   "random_state"
+  ],
+  "step_select_for_model": [
+   "outcome",
+   "model_type",
+   "top_n",
+   "vif_threshold",
+   "adf_p_threshold",
+   "columns",
+   "estimator",
+   "skip",
+   "id"
+  ],
+  "step_select_genetic_algorithm": [
+   "outcome",
+   "model",
+   "columns",
+   "metric",
+   "maximize",
+   "top_n",
+   "constraints",
+   "mandatory_features",
+   "forbidden_features",
+   "population_size",
+   "generations",
+   "mutation_rate",
+   "crossover_rate",
+   "cv_folds",
+   "cv_type",
+   "cv_gap",
+   "cv_initial",
+   "cv_assess",
+   "cv_skip",
+   "cv_slice_limit",
+   "cv_window",
+   "use_nsga2",
+   "nsga2_objectives",
+   "random_state",
+   "verbose",
+   "**kwargs"
+  ],
+  "step_select_ges": [
+   "outcome",
+   "score_type",
+   "top_n",
+   "max_parents",
+   "skip",
+   "id"
+  ],
+  "step_select_granger": [
+   "outcome",
+   "max_lag",
+   "test",
+   "alpha",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_grouped": [
+   "outcome",
+   "group_col",
+   "global_step",
+   "local_step",
+   "min_global_features",
+   "min_local_features",
+   "pool_mode",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_hsic_lasso": [
+   "outcome",
+   "n_features",
+   "B",
+   "M",
+   "kernel",
+   "discrete_x",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_iv": [
+   "outcome",
+   "treatment_col",
+   "instrument_cols",
+   "top_n",
+   "min_f_stat",
+   "skip",
+   "id"
+  ],
+  "step_select_knockoff": [
+   "outcome",
+   "fdr_level",
+   "ko_type",
+   "statistic",
+   "seed",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_lasso": [
+   "outcome",
+   "alpha",
+   "n_alphas",
+   "cv",
+   "cv_type",
+   "cv_initial",
+   "cv_assess",
+   "cv_skip",
+   "cv_slice_limit",
+   "cv_window",
+   "threshold",
+   "top_n",
+   "max_iter",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_lofo": [
+   "outcome",
+   "threshold",
+   "top_n",
+   "top_p",
+   "estimator",
+   "cv_folds",
+   "cv_type",
+   "cv_gap",
+   "cv_initial",
+   "cv_assess",
+   "cv_skip",
+   "cv_slice_limit",
+   "cv_window",
+   "embargo",
+   "feature_groups",
+   "scoring",
+   "columns",
+   "random_state",
+   "skip",
+   "id"
+  ],
+  "step_select_pcmci": [
+   "outcome",
+   "tau_max",
+   "pc_alpha",
+   "top_n",
+   "method",
+   "algorithm",
+   "verbosity",
+   "skip",
+   "id"
+  ],
+  "step_select_permutation": [
+   "outcome",
+   "model",
+   "threshold",
+   "top_n",
+   "top_p",
+   "n_repeats",
+   "scoring",
+   "cv_folds",
+   "cv_type",
+   "cv_gap",
+   "cv_initial",
+   "cv_assess",
+   "cv_skip",
+   "cv_slice_limit",
+   "cv_window",
+   "random_state",
+   "n_jobs"
+  ],
+  "step_select_powershap": [
+   "outcome",
+   "columns",
+   "model",
+   "iterations",
+   "power_alpha",
+   "role"
+  ],
+  "step_select_probe": [
+   "outcome",
+   "n_probes",
+   "estimator",
+   "threshold_percentile",
+   "columns",
+   "random_state",
+   "skip",
+   "id"
+  ],
+  "step_select_psi": [
+   "columns",
+   "threshold",
+   "bins",
+   "strategy"
+  ],
+  "step_select_purged_background_shap": [
+   "outcome",
+   "n_background",
+   "embargo_rows",
+   "background_mode",
+   "rolling_window",
+   "feature_perturbation",
+   "threshold",
+   "n_features_to_select",
+   "estimator",
+   "cv_splitter",
+   "random_state"
+  ],
+  "step_select_ridge": [
+   "outcome",
+   "alpha",
+   "threshold",
+   "top_n",
+   "normalize",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_sage": [
+   "outcome",
+   "estimator",
+   "loss",
+   "n_background",
+   "embargo_rows",
+   "threshold",
+   "top_n",
+   "feature_groups",
+   "n_permutations",
+   "random_state",
+   "skip",
+   "id"
+  ],
+  "step_select_seasonal": [
+   "period",
+   "threshold",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_sgl": [
+   "outcome",
+   "columns",
+   "groups",
+   "alpha",
+   "l1_ratio",
+   "penalization",
+   "model_type",
+   "max_iter",
+   "role"
+  ],
+  "step_select_shap": [
+   "outcome",
+   "model",
+   "threshold",
+   "top_n",
+   "top_p",
+   "cv_folds",
+   "cv_type",
+   "cv_gap",
+   "cv_initial",
+   "cv_assess",
+   "cv_skip",
+   "cv_slice_limit",
+   "cv_window",
+   "shap_samples",
+   "random_state"
+  ],
+  "step_select_shaprfecv": [
+   "outcome",
+   "columns",
+   "model",
+   "step",
+   "cv",
+   "cv_initial",
+   "cv_assess",
+   "cv_skip",
+   "cv_slice_limit",
+   "cv_window",
+   "scoring",
+   "n_jobs",
+   "n_features_to_select",
+   "role"
+  ],
+  "step_select_smart_corr": [
+   "outcome",
+   "columns",
+   "threshold",
+   "method",
+   "selection_method"
+  ],
+  "step_select_stability": [
+   "outcome",
+   "threshold",
+   "n_bootstrap",
+   "sample_fraction",
+   "estimator",
+   "n_features_per_bootstrap",
+   "cv_type",
+   "block_size",
+   "columns",
+   "random_state",
+   "n_jobs",
+   "skip",
+   "id"
+  ],
+  "step_select_stationary": [
+   "alpha",
+   "max_lag",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_stepwise": [
+   "outcome",
+   "direction",
+   "criterion",
+   "max_steps",
+   "model_type",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_transfer_entropy": [
+   "outcome",
+   "k",
+   "embedding_dim",
+   "delay",
+   "top_n",
+   "significance_level",
+   "n_permutations",
+   "skip",
+   "id"
+  ],
+  "step_select_ts_cv": [
+   "outcome",
+   "cv",
+   "importance_method",
+   "threshold",
+   "n_features_to_select",
+   "estimator",
+   "columns",
+   "skip",
+   "id",
+   "random_state"
+  ],
+  "step_select_ts_stability": [
+   "outcome",
+   "base_step",
+   "cv_folds",
+   "initial",
+   "assess",
+   "skip",
+   "slice_limit",
+   "cumulative",
+   "frequency_threshold",
+   "pool_mode",
+   "columns"
+  ],
+  "step_select_univariate": [
+   "outcome",
+   "score_func",
+   "threshold",
+   "top_n",
+   "top_p",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_variance_threshold": [
+   "threshold",
+   "columns",
+   "skip",
+   "id"
+  ],
+  "step_select_varlingam": [
+   "outcome",
+   "lags",
+   "top_n",
+   "prune",
+   "threshold",
+   "skip",
+   "id"
+  ],
+  "step_sir": [
+   "outcome",
+   "columns",
+   "n_directions",
+   "n_slices",
+   "standardize",
+   "prefix",
+   "drop_original",
+   "skip",
+   "id"
+  ],
+  "step_splitwise": [
+   "outcome",
+   "transformation_mode",
+   "min_support",
+   "min_improvement",
+   "criterion",
+   "feature_type",
+   "exclude_vars",
+   "columns"
+  ],
+  "step_sqrt": [
+   "columns",
+   "inplace",
+   "suffix"
+  ],
+  "step_stationary": [
+   "columns",
+   "max_diff",
+   "test",
+   "alpha",
+   "seasonal_diff",
+   "seasonal_period",
+   "group_by",
+   "suffix",
+   "keep_original"
+  ],
+  "step_target_encode": [
+   "columns",
+   "outcome",
+   "smooth"
+  ],
+  "step_timeseries_signature": [
+   "date_column",
+   "features",
+   "prefix"
+  ],
+  "step_trend": [
+   "date_col",
+   "close_col",
+   "high_col",
+   "low_col",
+   "group_col",
+   "adx",
+   "adx_periods",
+   "handle_na",
+   "skip",
+   "id"
+  ],
+  "step_unknown": [
+   "columns",
+   "unknown_label"
+  ],
+  "step_vif": [
+   "threshold",
+   "columns",
+   "outcome",
+   "method",
+   "skip",
+   "id"
+  ],
+  "step_vip": [
+   "outcome",
+   "threshold",
+   "num_comp",
+   "top_n"
+  ],
+  "step_vmd": [
+   "columns",
+   "K",
+   "alpha",
+   "tau",
+   "tol",
+   "max_iter",
+   "init",
+   "drop_original",
+   "prefix",
+   "skip",
+   "id"
+  ],
+  "step_volatility": [
+   "date_col",
+   "close_col",
+   "high_col",
+   "low_col",
+   "group_col",
+   "atr",
+   "atr_periods",
+   "bbands",
+   "bbands_period",
+   "bbands_std",
+   "handle_na",
+   "skip",
+   "id"
+  ],
+  "step_volatility_ewm": [
+   "return_col",
+   "span",
+   "use_returns",
+   "date_col",
+   "group_col",
+   "prefix",
+   "skip",
+   "id"
+  ],
+  "step_weight_time_decay": [
+   "date_col",
+   "decay_rate",
+   "method",
+   "base_weight",
+   "weight_col_name",
+   "group_col",
+   "skip",
+   "id"
+  ],
+  "step_winsorizer": [
+   "columns",
+   "capping_method",
+   "tail",
+   "fold",
+   "quantiles"
+  ],
+  "step_woe": [
+   "columns",
+   "outcome",
+   "min_bin_size"
+  ],
+  "step_yeojohnson": [
+   "columns",
+   "lambdas",
+   "inplace",
+   "suffix"
+  ],
+  "step_zv": [
+   "columns"
+  ]
+ }
+}

@@ -1,0 +1,475 @@
+/* =============================================================================
+   Data Science Library — shared theme
+   Canonical copy: m-deane/library-web  public/theme/library-theme.css
+   Served at:      https://library-web-sigma.vercel.app/theme/library-theme.css
+   Baseline doc:   m-deane/library-web  docs/DESIGN_BASELINE.md
+
+   Vendored (byte-identical, do not edit in place — edit the canonical copy and
+   re-copy) into:
+     - m-deane/py-tidymodels2  textbook/textbook/stylesheets/library-theme.css
+     - m-deane/qs-omega        html_docs/assets/library-theme.css
+     - m-deane/gen-ai-library  docs/stylesheets/library-theme.css
+
+   Load it LAST, after any site-specific stylesheet. It maps the library-web
+   chrome (warm paper, Inter UI, Source Serif 4 reading, JetBrains Mono code,
+   one blue accent) onto MkDocs Material and the qs-omega static docs layout.
+   Figures, callouts and code chrome keep DDODS Style A — the one layer every
+   site already shared.
+   ============================================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* ---------------------------------------------------------------------------
+   1. Tokens — values mirror library-web src/app/globals.css (--chrome-*)
+   --------------------------------------------------------------------------- */
+:root {
+  --lib-bg: #f7f5f1;
+  --lib-panel: #fffdf8;
+  --lib-panel-2: #efeae1;
+  --lib-border: #d9d1c4;
+  --lib-text-hi: #1c1915;
+  --lib-text-lo: #6b6258;
+  --lib-content: #1c1915;
+  --lib-accent: #1565c0;
+  --lib-accent-soft: rgba(21, 101, 192, 0.1);
+  --lib-code-bg: #f8fafc;
+  --lib-code-ink: #2c3e50;
+  --lib-radius: 0.625rem;
+  --lib-font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lib-font-reading: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+  --lib-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --lib-measure: 68ch;
+}
+
+.dark,
+[data-md-color-scheme="slate"] {
+  --lib-bg: #0d1117;
+  --lib-panel: #161b22;
+  --lib-panel-2: #1c2230;
+  --lib-border: #30363d;
+  --lib-text-hi: #e6edf3;
+  --lib-text-lo: #8b949e;
+  --lib-content: #e6edf3;
+  --lib-accent: #388bfd;
+  --lib-accent-soft: rgba(56, 139, 253, 0.14);
+  --lib-code-bg: #121821;
+  --lib-code-ink: #e8eef4;
+}
+
+/* ---------------------------------------------------------------------------
+   2. MkDocs Material
+   --------------------------------------------------------------------------- */
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --md-text-font: "Inter";
+  --md-code-font: "JetBrains Mono";
+  --md-default-bg-color: var(--lib-bg);
+  --md-default-fg-color: var(--lib-text-hi);
+  --md-default-fg-color--light: var(--lib-text-lo);
+  --md-primary-fg-color: var(--lib-panel);
+  --md-primary-fg-color--light: var(--lib-panel-2);
+  --md-primary-fg-color--dark: var(--lib-panel);
+  --md-primary-bg-color: var(--lib-text-hi);
+  --md-primary-bg-color--light: var(--lib-text-lo);
+  --md-accent-fg-color: var(--lib-accent);
+  --md-accent-fg-color--transparent: var(--lib-accent-soft);
+  --md-typeset-color: var(--lib-content);
+  --md-typeset-a-color: var(--lib-accent);
+  --md-code-bg-color: var(--lib-code-bg);
+  --md-code-fg-color: var(--lib-code-ink);
+  --md-footer-bg-color: var(--lib-panel);
+  --md-footer-bg-color--dark: var(--lib-panel-2);
+  --md-footer-fg-color: var(--lib-text-hi);
+  --md-footer-fg-color--light: var(--lib-text-lo);
+  --md-footer-fg-color--lighter: var(--lib-text-lo);
+
+  /* Neutralise the legacy DDODS chrome variables that site stylesheets read. */
+  --bg-sidebar: var(--lib-panel);
+  --accent-orange: var(--lib-accent);
+  --accent-blue: var(--lib-accent);
+  --text-primary: var(--lib-content);
+  --text-heading: var(--lib-text-hi);
+  --text-muted: var(--lib-text-lo);
+  --text-on-dark: var(--lib-text-hi);
+  --border-light: var(--lib-border);
+  --font-heading: var(--lib-font-ui);
+  --font-body: var(--lib-font-ui);
+  --font-code: var(--lib-font-mono);
+}
+
+body {
+  background: var(--lib-bg);
+}
+
+/* Header + tabs: paper panel with a hairline, like library-web's app chrome. */
+.md-header,
+.md-header--shadow {
+  background: var(--lib-panel);
+  color: var(--lib-text-hi);
+  border-bottom: 1px solid var(--lib-border);
+  box-shadow: none;
+}
+.md-header__title,
+.md-header__button,
+.md-header .md-icon,
+.md-source {
+  color: var(--lib-text-hi);
+}
+.md-header__topic:first-child {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.md-tabs {
+  background: var(--lib-panel);
+  color: var(--lib-text-lo);
+  border-bottom: 1px solid var(--lib-border);
+}
+.md-tabs__link {
+  opacity: 1;
+  color: var(--lib-text-lo);
+  font-weight: 500;
+}
+.md-tabs__link:hover,
+.md-tabs__item--active .md-tabs__link {
+  color: var(--lib-text-hi);
+}
+
+/* Search box reads as an input on paper, not a translucent overlay on navy. */
+.md-search__form {
+  background: var(--lib-bg);
+  border: 1px solid var(--lib-border);
+  border-radius: var(--lib-radius);
+}
+.md-search__form:hover {
+  background: var(--lib-panel-2);
+}
+.md-search__input,
+.md-search__icon {
+  color: var(--lib-text-hi);
+}
+.md-search__input::placeholder {
+  color: var(--lib-text-lo);
+}
+
+/* Primary sidebar: transparent on the page ground, muted links, blue active. */
+.md-sidebar--primary,
+.md-sidebar--primary .md-sidebar__scrollwrap,
+.md-sidebar--primary .md-nav,
+.md-nav--primary .md-nav__title {
+  background: transparent;
+}
+.md-nav--primary .md-nav__title {
+  color: var(--lib-text-hi);
+  font-family: var(--lib-font-ui);
+  font-weight: 600;
+}
+.md-sidebar--primary .md-nav__link,
+.md-sidebar--primary .md-nav__item .md-nav__link,
+.md-nav__link {
+  color: var(--lib-text-lo);
+}
+.md-sidebar--primary .md-nav__item--section > .md-nav__link,
+.md-nav__item--section > .md-nav__link {
+  color: var(--lib-text-hi);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.md-sidebar--primary .md-nav__link:hover,
+.md-sidebar--primary .md-nav__link:focus,
+.md-nav__link:hover,
+.md-nav__link:focus {
+  color: var(--lib-text-hi);
+  background: transparent;
+}
+.md-sidebar--primary .md-nav__link--active,
+.md-sidebar--primary .md-nav__item .md-nav__link--active,
+.md-nav__link--active {
+  color: var(--lib-accent);
+  background: transparent;
+  border-left: 0;
+  border-radius: 0;
+  font-weight: 600;
+}
+.md-sidebar--primary .md-nav__icon {
+  color: var(--lib-text-lo);
+}
+
+/* Reading column: serif body, sans headings, 68ch measure, no orange rules. */
+.md-typeset {
+  font-family: var(--lib-font-reading);
+  font-size: 0.85rem;
+  line-height: 1.75;
+  color: var(--lib-content);
+}
+.md-content__inner > p,
+.md-content__inner > ul,
+.md-content__inner > ol,
+.md-content__inner > blockquote {
+  max-width: var(--lib-measure);
+}
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4,
+.md-typeset h5,
+.md-typeset h6,
+.md-content h1,
+.md-content h2,
+.md-content h3 {
+  font-family: var(--lib-font-ui);
+  color: var(--lib-text-hi);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.md-typeset h1 {
+  font-weight: 600;
+}
+.md-typeset h2,
+.md-content h2 {
+  font-weight: 600;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.md-typeset h2::after,
+.md-content h2::after {
+  content: none;
+  display: none;
+}
+.md-typeset a {
+  color: var(--lib-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--lib-accent) 35%, transparent);
+  text-underline-offset: 0.18em;
+}
+.md-typeset a:hover {
+  text-decoration-color: currentColor;
+}
+.md-typeset .md-button,
+.md-typeset .headerlink,
+.md-nav a,
+.md-tabs a,
+.md-footer a {
+  text-decoration: none;
+}
+.md-typeset strong {
+  color: var(--lib-text-hi);
+}
+.md-typeset hr {
+  border: 0;
+  border-top: 1px solid var(--lib-border);
+}
+.md-typeset table:not([class]),
+.md-typeset .admonition,
+.md-typeset details {
+  font-family: var(--lib-font-ui);
+}
+.md-typeset table:not([class]) {
+  font-size: 0.72rem;
+  border: 1px solid var(--lib-border);
+  border-radius: var(--lib-radius);
+}
+.md-typeset table:not([class]) th {
+  background: var(--lib-panel-2);
+  color: var(--lib-text-hi);
+}
+.md-typeset code,
+.md-typeset kbd,
+.md-typeset pre {
+  font-family: var(--lib-font-mono);
+}
+.md-typeset :not(pre) > code {
+  background: var(--lib-panel-2);
+  color: var(--lib-text-hi);
+  border-radius: 4px;
+}
+.md-typeset pre > code,
+.md-typeset .highlight {
+  border-radius: var(--lib-radius);
+}
+.md-typeset .highlight {
+  border: 1px solid var(--lib-border);
+}
+.md-typeset blockquote {
+  background: var(--lib-panel);
+  border-left: 3px solid var(--lib-accent);
+  color: var(--lib-content);
+  border-radius: 0 var(--lib-radius) var(--lib-radius) 0;
+}
+.md-typeset blockquote > p:first-child > strong:first-child {
+  color: var(--lib-text-hi);
+}
+
+/* Footer: same paper panel and hairline as the header. */
+.md-footer,
+.md-footer-meta {
+  background: var(--lib-panel);
+  color: var(--lib-text-lo);
+  border-top: 1px solid var(--lib-border);
+}
+.md-footer__link,
+.md-footer-meta,
+.md-copyright,
+.md-social__link {
+  color: var(--lib-text-lo);
+}
+.md-copyright a {
+  color: var(--lib-text-hi);
+}
+
+/* Focus rings: visible and on-brand everywhere. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+label:focus-visible,
+.md-nav__link:focus-visible {
+  outline: 2px solid var(--lib-accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+   3. Static docs layout (qs-omega html_docs: .sidebar / .main / .content)
+   Light only: those pages carry inline light-palette figures.
+   --------------------------------------------------------------------------- */
+body.lib-static,
+html:has(> body > .container > .sidebar) body {
+  background: var(--lib-bg) !important;
+  color: var(--lib-content) !important;
+  font-family: var(--lib-font-ui) !important;
+}
+.container > .sidebar {
+  background: var(--lib-panel) !important;
+  color: var(--lib-text-lo);
+  border-right: 1px solid var(--lib-border);
+}
+.container > .sidebar h2 a {
+  color: var(--lib-text-hi) !important;
+}
+.container > .sidebar h2 {
+  font-family: var(--lib-font-ui) !important;
+  color: var(--lib-text-hi) !important;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.container > .sidebar h3 {
+  color: var(--lib-text-lo) !important;
+  font-size: 0.7rem !important;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.container > .sidebar a,
+.container > .sidebar strong {
+  color: var(--lib-text-lo);
+}
+.container > .sidebar strong {
+  color: var(--lib-text-hi);
+}
+.container > .sidebar a:hover {
+  color: var(--lib-text-hi);
+  background: transparent;
+}
+.container > .sidebar a.active {
+  color: var(--lib-accent);
+  background: transparent;
+  border-left-color: var(--lib-accent);
+  font-weight: 600;
+}
+.container > .main .header,
+.container > .main .content {
+  background: var(--lib-panel);
+  border: 1px solid var(--lib-border);
+  border-radius: var(--lib-radius);
+  box-shadow: none;
+}
+.container > .main .header h1,
+.container > .main .content h1,
+.container > .main .content h2,
+.container > .main .content h3,
+.container > .main .content h4 {
+  font-family: var(--lib-font-ui) !important;
+  color: var(--lib-text-hi) !important;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.container > .main .content h1,
+.container > .main .content h2 {
+  border-bottom: 0 !important;
+  font-weight: 600;
+}
+.container > .main .header .breadcrumb {
+  color: var(--lib-text-lo);
+}
+.container > .main .content p,
+.container > .main .content li,
+.container > .main .content blockquote {
+  font-family: var(--lib-font-reading);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--lib-content);
+}
+.container > .main .content p:not(td p, th p),
+.container > .main .content > ul,
+.container > .main .content > ol {
+  max-width: var(--lib-measure);
+}
+.container > .main .content a {
+  color: var(--lib-accent);
+  text-underline-offset: 0.18em;
+}
+.container > .main .content :not(pre) > code {
+  background: var(--lib-panel-2) !important;
+  color: var(--lib-text-hi) !important;
+}
+.container > .main .content blockquote {
+  background: var(--lib-bg);
+  border-left: 3px solid var(--lib-accent);
+}
+.container > .main .content table th {
+  background: var(--lib-panel-2);
+  color: var(--lib-text-hi);
+}
+.container > .main .content table th,
+.container > .main .content table td {
+  border-color: var(--lib-border);
+  font-family: var(--lib-font-ui);
+}
+.chapter-nav a {
+  color: var(--lib-accent);
+  border-color: var(--lib-border);
+  background: var(--lib-panel);
+}
+.nav-toggle-btn {
+  background: var(--lib-panel) !important;
+  color: var(--lib-text-hi) !important;
+  border-bottom: 1px solid var(--lib-border) !important;
+}
+.nav-toggle-bars,
+.nav-toggle-bars::before,
+.nav-toggle-bars::after {
+  background: var(--lib-text-hi) !important;
+}
+
+/* Back-link to the library, injected at the top of static sidebars. */
+.lib-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  font: 500 0.8rem/1.4 var(--lib-font-ui);
+  color: var(--lib-text-lo) !important;
+  text-decoration: none;
+}
+.lib-home-link:hover {
+  color: var(--lib-accent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

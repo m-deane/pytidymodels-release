@@ -1,0 +1,79 @@
+{
+  "id": "54_rf_global_grouped_multialpha_conformal_refmargins",
+  "dataset": "refinery_margins.csv",
+  "notebook_ref": "06-forecasting-conformal-intervals.ipynb",
+  "description": "Random forest GLOBAL fit across refinery countries on NW Europe cracking margins with a three-point multi-alpha conformal sweep (0.05, 0.1, 0.2) on a grouped run. PURPOSE: verify the conformal sweep on the global grouped path -- each alpha must yield ordered (.pred_lower <= .pred <= .pred_upper) positive-width intervals, and all three alphas must be present (tighter alpha => wider interval). EXPECTED_FLAG: the deep, near-unregularized forest (trees=120, min_n=5) memorizes the train window (train R^2=1.0) while the held-out refinery-margins window is regime-shifted (test R^2<0), so the harness overfit detector (train>0.5 AND test<-0.5) correctly fires. That flag is data/config-driven (cf. config 42, which uses min_n=20 to avoid it), NOT a backend defect: param/row ratio is only 0.008 (12 params / 1536 rows, no over-parameterization), there is no leakage, and train/test actuals scales are consistent. The conformal machinery under test passes all six conformal checks. 10 countries, 192 months each.",
+  "column_roles": {
+    "target": "brent_cracking_nw_europe",
+    "date": "date",
+    "predictors": [
+      "brent",
+      "dubai",
+      "wti"
+    ],
+    "group": "country"
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "brent_cracking_nw_europe ~ brent + dubai + wti",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "rf",
+      "model_type": "rand_forest",
+      "engine": "sklearn",
+      "params": {
+        "trees": 120,
+        "min_n": 5
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "global",
+    "per_group_prep": false
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": true,
+    "conformal_alphas": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "conformal_method": "auto"
+  },
+  "_expect": {
+    "status": "completed",
+    "conformal": true,
+    "conformal_alphas": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "grouped": true
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "notebook": "02-feature-selection-as-of-date.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "selection used a vintage training window whose end precedes the assess slice",
+    "diesel_crack stayed correlated with target (r = 0.58)"
+  ],
+  "claims_falsified": [],
+  "selected_features": [
+    "diesel_crack",
+    "wti",
+    "brent",
+    "refinery_utilization",
+    "dubai",
+    "volatility_index"
+  ],
+  "true_positive_parents": [
+    "diesel_crack",
+    "brent",
+    "refinery_utilization"
+  ],
+  "false_positive_non_parents": [
+    "wti",
+    "dubai",
+    "volatility_index"
+  ],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "03-feature-engineering-as-of-date.ipynb",
+    "artifacts": []
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "02_glm_gaussian_refmargins",
+  "dataset": "refinery_margins.csv",
+  "notebook_ref": "01-forecasting-models.ipynb",
+  "description": "GLM (statsmodels, Gaussian) predicting NW Europe brent cracking margin from crude prices, single-country (Germany) series, formula-only, vfold CV.",
+  "filter": {"country": "Germany"},
+  "column_roles": {
+    "target": "brent_cracking_nw_europe",
+    "date": "date",
+    "predictors": ["brent", "dubai", "wti"]
+  },
+  "split_config": {"prop": 0.8},
+  "recipes": [
+    {"name": "formula", "formula": "brent_cracking_nw_europe ~ brent + dubai + wti", "steps": []}
+  ],
+  "models": [
+    {"name": "glm", "model_type": "glm", "engine": "statsmodels", "params": {"family": "gaussian"}}
+  ],
+  "workflow_set": {"mode": "cross", "fit_mode": "standard"},
+  "tuning": {"method": "fit_resamples"},
+  "cv": {"type": "vfold_cv", "v": 4, "include_cv_metrics": true},
+  "metrics": {"primary": "rmse", "all": ["rmse", "mae", "r_squared"]},
+  "execution": {"n_jobs": 1, "generate_shap": false, "conformal_intervals": false},
+  "_expect": {"status": "completed", "coefficients": true, "cv_results": true}
+}

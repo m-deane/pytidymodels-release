@@ -1,0 +1,141 @@
+step_name,class_name,file,category,in_docs,in_textbook,notes
+step_impute_mean,StepImputeMean,impute.py,imputation,True,True,
+step_impute_median,StepImputeMedian,impute.py,imputation,True,True,
+step_impute_mode,StepImputeMode,impute.py,imputation,True,False,missing from textbook
+step_impute_knn,StepImputeKnn,impute.py,imputation,True,True,
+step_impute_linear,StepImputeLinear,impute.py,imputation,True,False,missing from textbook
+step_impute_bag,StepImputeBag,impute.py,imputation,True,False,missing from textbook
+step_impute_roll,StepImputeRoll,impute.py,imputation,True,False,missing from textbook
+step_impute_mice,StepImputeMice,impute_mice.py,imputation,True,False,missing from textbook
+step_normalize,StepNormalize,normalize.py,normalization,True,True,
+step_center,StepCenter,scaling.py,normalization,True,True,
+step_scale,StepScale,scaling.py,normalization,True,True,
+step_range,StepRange,scaling.py,normalization,True,True,
+step_dummy,StepDummy,dummy.py,encoding,True,True,
+step_integer,StepInteger,categorical_extended.py,encoding,True,True,
+step_other,StepOther,categorical_extended.py,encoding,True,True,
+step_novel,StepNovel,categorical_extended.py,encoding,True,True,
+step_unknown,StepUnknown,categorical_extended.py,encoding,True,False,missing from textbook
+step_indicate_na,StepIndicateNa,categorical_extended.py,encoding,True,True,
+step_target_encode,StepTargetEncode,target_encode.py,encoding,True,False,missing from textbook
+step_woe,StepWoe,woe.py,encoding,True,False,missing from textbook
+step_quantile_encode,StepQuantileEncode,quantile_encode.py,encoding,True,False,missing from textbook
+step_log,StepLog,transformations.py,feature_engineering,True,True,
+step_sqrt,StepSqrt,transformations.py,feature_engineering,True,True,
+step_inverse,StepInverse,transformations.py,feature_engineering,True,False,missing from textbook
+step_boxcox,StepBoxCox,transformations.py,feature_engineering,True,True,
+step_yeojohnson,StepYeoJohnson,transformations.py,feature_engineering,True,True,
+step_best_normalize,StepBestNormalize,best_normalize.py,feature_engineering,True,False,missing from textbook
+step_poly,StepPoly,basis.py,feature_engineering,True,True,
+step_ns,StepNs,basis.py,feature_engineering,True,True,
+step_bs,StepBs,basis.py,feature_engineering,True,True,
+step_harmonic,StepHarmonic,basis.py,feature_engineering,True,True,
+step_interact,StepInteract,interactions.py,feature_engineering,True,True,
+step_ratio,StepRatio,interactions.py,feature_engineering,True,True,
+step_mutate,StepMutate,mutate.py,feature_engineering,True,True,
+step_discretize,StepDiscretize,discretization.py,feature_engineering,True,True,
+step_cut,StepCut,discretization.py,feature_engineering,True,True,
+step_percentile,StepPercentile,discretization.py,feature_engineering,True,True,
+step_optimal_bin,StepOptimalBin,optimal_bin.py,feature_engineering,True,False,missing from textbook
+step_math_features,StepMathFeatures,math_features.py,feature_engineering,True,False,missing from textbook
+step_relative_features,StepRelativeFeatures,relative_features.py,feature_engineering,True,False,missing from textbook
+step_breakpoint_dummies,StepBreakpointDummies,breakpoint_dummies.py,feature_engineering,True,False,missing from textbook
+step_pca,StepPCA,feature_selection.py,reduction,True,True,
+step_ica,StepIca,reduction.py,reduction,True,True,
+step_kpca,StepKpca,reduction.py,reduction,True,True,
+step_pls,StepPls,reduction.py,reduction,True,True,
+step_scaled_pca,StepScaledPCA,scaled_pca.py,reduction,True,False,missing from textbook
+step_fpca,StepFPCA,fpca.py,reduction,True,False,missing from textbook
+step_sir,StepSIR,sir.py,reduction,True,False,missing from textbook
+step_vmd,StepVMD,vmd.py,reduction,True,False,missing from textbook
+step_spectral,StepSpectral,spectral.py,reduction,True,False,missing from textbook
+step_wavelet,StepWavelet,spectral.py,reduction,True,False,missing from textbook
+step_tsfresh,StepTsfresh,tsfresh_integration.py,reduction,True,False,missing from textbook
+step_corr,StepSelectCorr,feature_selection.py,filtering,True,True,
+step_nzv,StepNzv,filters.py,filtering,True,True,
+step_zv,StepZv,filters.py,filtering,True,True,
+step_lincomb,StepLinComb,filters.py,filtering,True,True,
+step_filter_missing,StepFilterMissing,filters.py,filtering,True,True,
+step_outlier,StepOutlier,outlier.py,filtering,True,False,missing from textbook
+step_winsorizer,StepWinsorizer,feature_engine_steps.py,filtering,True,True,
+step_outlier_trimmer,StepOutlierTrimmer,feature_engine_steps.py,filtering,True,False,missing from textbook
+step_naomit,StepNaOmit,naomit.py,row_operations,True,True,
+step_rm,StepRm,remove.py,row_operations,True,True,
+step_select,StepSelect,remove.py,row_operations,True,False,missing from textbook
+step_filter_anova,StepFilterAnova,filter_supervised.py,supervised_filtering,True,True,
+step_filter_rf_importance,StepFilterRfImportance,filter_supervised.py,supervised_filtering,True,True,
+step_filter_mutual_info,StepFilterMutualInfo,filter_supervised.py,supervised_filtering,True,True,
+step_filter_roc_auc,StepFilterRocAuc,filter_supervised.py,supervised_filtering,True,False,missing from textbook
+step_filter_chisq,StepFilterChisq,filter_supervised.py,supervised_filtering,True,False,missing from textbook
+step_vif,StepVif,advanced_selection.py,feature_selection,True,True,
+step_pvalue,StepPvalue,advanced_selection.py,feature_selection,True,True,
+step_select_corr,StepSelectCorr,feature_selection.py,feature_selection,True,True,
+step_vip,StepVip,feature_selection_advanced.py,feature_selection,True,True,
+step_boruta,StepBoruta,feature_selection_advanced.py,feature_selection,True,True,
+step_rfe,StepRfe,feature_selection_advanced.py,feature_selection,True,True,
+step_select_shap,StepSelectShap,filter_supervised.py,feature_selection,True,True,
+step_select_permutation,StepSelectPermutation,filter_supervised.py,feature_selection,True,True,
+step_mrmr,StepMRMR,mrmr.py,feature_selection,True,False,missing from textbook
+step_select_lasso,StepSelectLasso,lasso_selection.py,feature_selection,True,False,missing from textbook
+step_select_stepwise,StepSelectStepwise,advanced_selection.py,feature_selection,True,True,
+step_select_stability,StepSelectStability,advanced_selection.py,feature_selection,True,True,
+step_select_lofo,StepSelectLofo,advanced_selection.py,feature_selection,True,True,
+step_select_probe,StepSelectProbe,advanced_selection.py,feature_selection,True,True,
+step_splitwise,StepSplitwise,splitwise.py,feature_selection,True,True,
+step_dt_pred_features,StepDtPredFeatures,dt_pred_features.py,feature_selection,True,False,missing from textbook
+step_select_ridge,StepSelectRidge,practical_selection.py,feature_selection,True,False,missing from textbook
+step_select_elastic_net,StepSelectElasticNet,practical_selection.py,feature_selection,True,False,missing from textbook
+step_select_univariate,StepSelectUnivariate,practical_selection.py,feature_selection,True,False,missing from textbook
+step_select_variance_threshold,StepSelectVarianceThreshold,practical_selection.py,feature_selection,True,False,missing from textbook
+step_select_stationary,StepSelectStationary,practical_selection.py,feature_selection,True,False,missing from textbook
+step_select_cointegration,StepSelectCointegration,practical_selection.py,feature_selection,True,False,missing from textbook
+step_select_seasonal,StepSelectSeasonal,practical_selection.py,feature_selection,True,False,missing from textbook
+step_select_monotonic,StepSelectMonotonic,ensemble_selection.py,ensemble_selection,True,False,missing from textbook
+step_select_ensemble,StepSelectEnsemble,ensemble_selection.py,ensemble_selection,True,True,
+step_select_consensus_boruta,StepSelectConsensusBoruta,ensemble_selection.py,ensemble_selection,True,False,missing from textbook
+step_select_aggregator,StepSelectAggregator,ensemble_selection.py,ensemble_selection,True,False,missing from textbook
+step_select_screening,StepSelectScreening,ensemble_selection.py,ensemble_selection,True,False,missing from textbook
+step_select_regime_aware,StepSelectRegimeAware,ensemble_selection.py,ensemble_selection,True,False,missing from textbook
+step_select_pcmci,StepSelectPCMCI,causal_selection.py,causal_selection,True,True,
+step_select_varlingam,StepSelectVARLiNGAM,causal_selection.py,causal_selection,True,True,
+step_select_granger,StepSelectGranger,advanced_selection.py,causal_selection,True,True,
+step_select_genetic_algorithm,StepSelectGeneticAlgorithm,genetic_selection.py,genetic_selection,True,True,
+step_detect_regime,StepDetectRegime,step_regime.py,regime_detection,True,False,missing from textbook
+step_lag,StepLag,timeseries.py,time_series,True,True,
+step_diff,StepDiff,timeseries.py,time_series,True,True,
+step_pct_change,StepPctChange,timeseries.py,time_series,True,True,
+step_rolling,StepRolling,timeseries.py,time_series,True,True,
+step_date,StepDate,timeseries.py,time_series,True,True,
+step_cyclic_encode,StepCyclicEncode,timeseries.py,time_series,True,False,missing from textbook
+step_lag_auto,StepLagAuto,timeseries_auto.py,time_series,True,False,missing from textbook
+step_holiday,StepHoliday,timeseries_extended.py,time_series,True,False,missing from textbook
+step_fourier,StepFourier,timeseries_extended.py,time_series,True,True,
+step_timeseries_signature,StepTimeseriesSignature,timeseries_extended.py,time_series,True,True,
+step_lead,StepLead,timeseries_extended.py,time_series,True,False,missing from textbook
+step_ewm,StepEwm,timeseries_extended.py,time_series,True,True,
+step_expanding,StepExpanding,timeseries_extended.py,time_series,True,True,
+step_clean_anomalies,StepCleanAnomalies,timeseries_transformations.py,time_series,True,True,
+step_stationary,StepStationary,timeseries_transformations.py,time_series,True,True,
+step_deseasonalize,StepDeseasonalize,timeseries_transformations.py,time_series,True,True,
+step_detrend,StepDetrend,timeseries_transformations.py,time_series,True,False,missing from textbook
+step_h_stat,StepHStat,timeseries_transformations.py,time_series,True,True,
+step_best_lag,StepBestLag,timeseries_transformations.py,time_series,True,True,
+step_seasonal,StepDeseasonalize,timeseries_transformations.py,time_series,True,False,missing from textbook
+step_oscillators,StepOscillators,financial_oscillators.py,financial,True,False,missing from textbook
+step_volatility,StepVolatility,financial_volatility.py,financial,True,False,missing from textbook
+step_trend,StepTrend,financial_trend.py,financial,True,False,missing from textbook
+step_fractional_diff,StepFractionalDiff,financial_ml.py,financial,True,True,
+step_volatility_ewm,StepVolatilityEWM,financial_ml.py,financial,True,True,
+step_permutation_entropy,StepPermutationEntropy,financial_ml.py,financial,True,True,
+step_weight_time_decay,StepWeightTimeDecay,financial_ml.py,financial,True,True,
+step_dt_discretiser,StepDtDiscretiser,feature_engine_steps.py,feature_engineering,True,True,
+step_dt_features,StepDtFeatures,feature_engine_steps.py,feature_engineering,True,True,
+step_select_smart_corr,StepSelectSmartCorr,feature_engine_steps.py,filtering,True,False,missing from textbook
+step_select_psi,StepSelectPsi,feature_engine_steps.py,filtering,True,False,missing from textbook
+step_eix,StepEIX,interaction_detection.py,feature_engineering,True,True,
+step_safe,StepSafe,feature_extraction.py,feature_engineering,True,False,missing from textbook
+step_safe_v2,StepSafeV2,feature_extraction.py,feature_engineering,True,False,missing from textbook
+step_risk,StepRisk,financial_risk.py,financial,True,False,missing from textbook
+step_select_powershap,StepSelectPowershap,powershap_selection.py,feature_selection,True,False,missing from textbook
+step_select_shaprfecv,StepSelectShapRFECV,shaprfecv_selection.py,feature_selection,True,False,missing from textbook
+step_select_sgl,StepSelectSGL,sparse_group_lasso.py,feature_selection,True,False,missing from textbook

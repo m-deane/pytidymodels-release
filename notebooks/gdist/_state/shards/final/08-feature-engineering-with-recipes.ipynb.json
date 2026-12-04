@@ -1,0 +1,48 @@
+{
+  "notebook": "08-feature-engineering-with-recipes.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "step_log kept brent and added a log column"
+  ],
+  "claims_falsified": [],
+  "selected_features": [
+    "brent",
+    "wti",
+    "dubai",
+    "gasoline_crack",
+    "diesel_crack",
+    "jet_crack",
+    "crude_inventory_days",
+    "product_inventory_days",
+    "refinery_utilization",
+    "demand_index",
+    "supply_index",
+    "seasonal_factor",
+    "winter_indicator",
+    "temperature",
+    "economic_growth",
+    "industrial_production",
+    "shipping_cost",
+    "port_congestion",
+    "volatility_index",
+    "speculation_ratio",
+    "diesel_crack_lag_1",
+    "diesel_crack_lag_7",
+    "brent_lag_1",
+    "brent_lag_7",
+    "diesel_crack_rolling_7_mean",
+    "brent_log"
+  ],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "09-judging-model-effectiveness.ipynb",
+    "artifacts": []
+  }
+}

@@ -1,0 +1,344 @@
+/* ============================================================================
+   Orbital surface system — the "glass" panel that floats the REAL feature tab
+   over the ambient 3D planet backdrop. Depth via hairline border + inner shadow
+   + a translucent, blurred backsurface so the planet shows faintly behind, while
+   the *reading layer* stays opaque enough for legibility (data first).
+
+   Consumes the global design tokens only; never hard-codes hex. All transitions
+   are short + token-eased (no bouncy motion). Honours prefers-reduced-motion.
+   ============================================================================ */
+
+/* The outer shell — establishes the floating frame + depth over the backdrop. */
+.surface {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* H-P0-6: a definite height, so .body (not the host) is the single scroller
+     and its sticky children can stick. */
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  /* Translucent backsurface: the planet shows faintly behind the panel, but the
+     mix stays high (≈88%) so this never becomes a low-contrast glass gimmick. */
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(115%);
+  -webkit-backdrop-filter: blur(16px) saturate(115%);
+  /* Depth: outer drop + inner top highlight + inner shadow (etched-into-glass). */
+  box-shadow:
+    0 1px 0 0 color-mix(in srgb, var(--on-surface) 8%, transparent) inset,
+    0 18px 48px -24px rgba(0, 0, 0, 0.65),
+    0 2px 8px -4px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+/* A faint top-corner emerald warmth that ties the panel to the scene glow. */
+.surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 70% 40% at 86% -8%,
+    var(--scene-glow) 0%,
+    transparent 62%
+  );
+}
+
+/* ------------------------------------------------------------------ Header -- */
+.header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  /* Slightly denser header band so it reads as an instrument bezel. */
+  background: color-mix(in srgb, var(--surface-2) 30%, transparent);
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.eyebrowDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--primary) 65%, transparent);
+  flex-shrink: 0;
+}
+
+.eyebrowGroup {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: var(--on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Right-aligned monospace coordinate stamp — institutional instrument detail. */
+.headerMeta {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* -------------------------------------------------------------------- Body -- */
+/* The reading layer. Opaque enough for legibility over the dark 3D backdrop;
+   the real feature component renders here and keeps its own token styling. */
+.body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  /* H-P1-13: one scroll owner, no scroll chaining into the page. */
+  overscroll-behavior: contain;
+  /* H-P1-14 / H-P0-6: no floating shell header in this scrollport, and the
+     builder's full-bleed band reads its gutter from the pane. */
+  --chrome-header: 0px;
+  --pane-gutter: var(--space-5);
+  padding: var(--space-5);
+  /* Solid reading surface so dense tables/charts never fight the planet. */
+  background: color-mix(in srgb, var(--surface) 82%, var(--background));
+}
+
+/* The framer-motion swap wrapper fills the body so transitions don't collapse. */
+.swap {
+  min-height: 100%;
+}
+
+/* ---------------------------------------------------------------- Loading -- */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 360px;
+  color: var(--muted);
+}
+
+/* A calm orbital loader — a ticking ring with an orbiting node. Pure decoration;
+   freezes under prefers-reduced-motion (see media query below). */
+.loaderRing {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--graticule);
+}
+
+.loaderRing::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  border-top-color: var(--accent-text);
+  border-right-color: color-mix(in srgb, var(--accent-text) 35%, transparent);
+  animation: orbitalSpin 1100ms linear infinite;
+}
+
+.loaderNode {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--accent-text);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent-text) 70%, transparent);
+  transform-origin: 3px 31px;
+  animation: orbitalSpin 1100ms linear infinite;
+}
+
+.loaderLabel {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes orbitalSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------------------ Error -- */
+/* Local, panel-scoped error fallback so one failing tab never blanks the shell.
+   Distinct from the app-level ErrorBoundary chrome — compact + in-panel. */
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 320px;
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.errorIconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--destructive) 45%, transparent);
+  background: color-mix(in srgb, var(--destructive) 12%, transparent);
+  color: var(--destructive);
+}
+
+.errorTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.errorMsg {
+  margin: 0;
+  max-width: 42ch;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--on-surface-muted);
+}
+
+.errorCode {
+  margin: 0;
+  max-width: 52ch;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  color: var(--destructive-text);
+  word-break: break-word;
+}
+
+.errorButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--on-surface);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
+}
+
+.errorButton:hover {
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--on-surface));
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+
+.errorButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+}
+
+.errorButtonIcon {
+  width: 15px;
+  height: 15px;
+}
+
+/* --------------------------------------------------------- Reduced motion -- */
+@media (prefers-reduced-motion: reduce) {
+  .surface {
+    /* Drop the heavy blur so reduced-motion users also get a calmer, cheaper
+       composite; depth still reads from border + shadow. */
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .loaderRing::before,
+  .loaderNode {
+    animation: none;
+  }
+  /* Keep a clear "loading" affordance when the spin is frozen. */
+  .loaderNode {
+    background: var(--accent-text);
+  }
+}
+
+/* H-P1-12: Reduce Transparency makes the surface solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .surface {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--surface);
+  }
+}
+
+/* H-P2-5: the SEC stamp is decoration; fold it away on touch. */
+@media (pointer: coarse) {
+  .headerMeta {
+    display: none;
+  }
+}
+
+/* H-P2-5: header hidden visually, still exposed to assistive tech. */
+.headerHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The shared run label above a results section. */
+.runLabel {
+  margin-bottom: var(--space-4);
+}

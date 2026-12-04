@@ -1,0 +1,50 @@
+{
+  "notebook": "25-advanced-feature-selection.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "outcome-correlation screen executed at |r|>=0.05"
+  ],
+  "claims_falsified": [],
+  "selected_features": [
+    "diesel_crack",
+    "seasonal_factor",
+    "winter_indicator",
+    "temperature",
+    "brent",
+    "dubai",
+    "wti",
+    "crude_inventory_days",
+    "refinery_utilization",
+    "port_congestion",
+    "product_inventory_days",
+    "jet_crack",
+    "supply_index"
+  ],
+  "true_positive_parents": [
+    "diesel_crack",
+    "brent",
+    "crude_inventory_days",
+    "refinery_utilization",
+    "seasonal_factor",
+    "winter_indicator",
+    "product_inventory_days",
+    "supply_index"
+  ],
+  "false_positive_non_parents": [
+    "wti",
+    "dubai",
+    "jet_crack",
+    "temperature",
+    "port_congestion"
+  ],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "26-causal-inference.ipynb",
+    "artifacts": []
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "method": "sprint-m-shortlist-1",
+  "baseline": "8dd8f4183d8a86b2666ecad4bc766ef7a0ccdd12",
+  "shortlist": [
+    {
+      "score": 160,
+      "package": "py_parsnip",
+      "function": "augment",
+      "tool": "augment_model"
+    },
+    {
+      "score": 160,
+      "package": "py_parsnip",
+      "function": "glance",
+      "tool": "glance_model"
+    },
+    {
+      "score": 160,
+      "package": "py_parsnip",
+      "function": "multi_predict",
+      "tool": "multi_predict_model"
+    },
+    {
+      "score": 160,
+      "package": "py_parsnip",
+      "function": "tidy",
+      "tool": "tidy_model"
+    },
+    {
+      "score": 160,
+      "package": "py_workflows",
+      "function": "forecast_table",
+      "tool": "forecast_table_model"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+AC failure capture for Phase 2A (Quickstart Guides + Examples)
+Date: 2026-11-15
+Base: b2d88809ac18af087c3791ccc099251f8618c434 (docs(spec): record the textbook reference gap ledger (#571))
+Interpreter: Python 3.12.3
+
+Command: python3 .claude/specs/textbook-reference-refresh/ac_checks/ac_quickstart.py
+Quickstart nav does not say MCP Server (110 Tools); live @mcp.tool count is 110
+quickstart/MCP_SERVER_GUIDE.md does not document tidy_model
+quickstart/MCP_SERVER_GUIDE.md does not document glance_model
+quickstart/MCP_SERVER_GUIDE.md does not document augment_model
+quickstart/MCP_SERVER_GUIDE.md does not document multi_predict_model
+quickstart/MCP_SERVER_GUIDE.md does not document forecast_table_model
+Quickstart Guides: 22 site copies missing or different: quickstart/COMPLETE_MODEL_REFERENCE.md, quickstart/COMPLETE_PANEL_GROUPED_GUIDE.md, quickstart/COMPLETE_RECIPE_REFERENCE.md, quickstart/COMPLETE_TUNING_REFERENCE.md, quickstart/COMPLETE_WORKFLOWSET_REFERENCE.md, quickstart/COMPLETE_WORKFLOW_REFERENCE.md, quickstart/DATA_PREPROCESSING_GUIDE.md, quickstart/FORECASTING_GROUPED_ANALYSIS.md (+14 more)
+FAIL 7
+exit:1
+
+Command: python3 .claude/specs/textbook-reference-refresh/ac_checks/ac_examples.py
+Examples do not show opt_spec or py_optimize
+Examples do not show signals_from_workflow
+Examples: 8 site copies missing or different: sphinx/examples/basic_regression.md, sphinx/examples/bayesian_modeling.md, sphinx/examples/conformal_prediction.md, sphinx/examples/hyperparameter_tuning.md, sphinx/examples/model_stacking.md, sphinx/examples/panel_models.md, sphinx/examples/shap_interpretability.md, sphinx/examples/time_series_forecasting.md
+FAIL 3
+exit:1

@@ -1,0 +1,62 @@
+{
+  "id": "13_prophet_reg_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "01-forecasting-models.ipynb",
+  "description": "Prophet on GOE gasoil spread, univariate TS, single series.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [],
+    "exclude": ["group"]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target_gasoil_spread_m2m3 ~ .",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "prophet",
+      "model_type": "prophet_reg",
+      "engine": "prophet",
+      "params": {
+        "seasonality_yearly": true,
+        "seasonality_weekly": false,
+        "seasonality_daily": false
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed"
+  }
+}

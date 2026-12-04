@@ -1,0 +1,22 @@
+{
+  "notebook": "28-1-why-vintages.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "2922 group-date keys have multiple vintages",
+    "first print differs from final print on 2922 of 2922 keys (mean 4.02%)"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "28-2-vintage-data-structure.ipynb",
+    "artifacts": []
+  }
+}

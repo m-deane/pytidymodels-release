@@ -1,0 +1,23 @@
+{
+  "notebook": "28-2-vintage-data-structure.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "validate_vintage_data passed",
+    "select_vintage honored vintage_date and group_col",
+    "snapshot holds 1766 of 2922 (group, date) rows"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "28-3-vintage-cv.ipynb",
+    "artifacts": []
+  }
+}

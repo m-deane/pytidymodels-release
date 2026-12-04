@@ -1,0 +1,64 @@
+{
+  "id": "04_gam_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "36-lm-gam-model.ipynb",
+  "description": "Generalized additive model (pygam) on GOE gasoil spread, single series, formula-only, time_series_cv.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "gam",
+      "model_type": "gen_additive_mod",
+      "engine": "pygam",
+      "params": {}
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "fit_resamples"
+  },
+  "cv": {
+    "type": "time_series_cv",
+    "initial": 48,
+    "assess": 6,
+    "include_cv_metrics": true
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false
+  },
+  "_expect": {
+    "status": "completed",
+    "cv_results": true
+  }
+}

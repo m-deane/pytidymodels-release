@@ -1,0 +1,23 @@
+{
+  "dataset": "/Users/matthewdeane/Documents/Data Science/python/_projects/py-tidymodels/_md/__data/preem.csv",
+  "dataset_rows": 56,
+  "n_recipes": 24,
+  "n_models": 5,
+  "n_workflows": 120,
+  "n_output_rows": 6200,
+  "n_stat_rows": 2856,
+  "n_coef_rows": 1728,
+  "n_workflow_errors": 0,
+  "status": "completed",
+  "execute_wall_s": 11.1819,
+  "save_results_wall_s": 0.0145,
+  "json_size_bytes": 4433747,
+  "json_size_mb": 4.2284,
+  "start_rss_bytes": 600031232,
+  "peak_rss_bytes": 654016512,
+  "start_rss_mb": 572.23,
+  "peak_rss_mb": 623.72,
+  "peak_rss_delta_mb": 51.48,
+  "rss_sample_interval_s": 0.05,
+  "save_path": "/var/folders/_6/yhy5krgn18d9n4fzp832dpr00000gn/T/tmpwr006dyc/bench_heavy.json"
+}

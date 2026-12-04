@@ -1,0 +1,1804 @@
+- generic [ref=e1]:
+  - generic [ref=e3]:
+    - link "Skip to main content" [ref=e4] [cursor=pointer]:
+      - /url: "#main-content"
+    - status [ref=e5]
+    - banner [ref=e6]:
+      - generic [ref=e7]:
+        - generic [ref=e8]:
+          - img [ref=e10]
+          - generic [ref=e14]:
+            - generic [ref=e15]:
+              - generic [ref=e16]: Tidymodels
+              - generic [ref=e17]: Studio
+            - generic [ref=e18]: py-tidymodels
+        - navigation [ref=e19]:
+          - button "Workflow Builder" [ref=e20]:
+            - img [ref=e21]
+            - text: Workflow Builder
+          - button "Data Exploration" [active] [ref=e23]:
+            - img [ref=e24]
+            - text: Data Exploration
+          - button "Dashboard" [ref=e29]:
+            - img [ref=e30]
+            - text: Dashboard
+        - generic [ref=e32]:
+          - generic [ref=e35]: py-tidymodels
+          - button "Open getting started guide" [ref=e36]:
+            - img [ref=e37]
+            - generic [ref=e40]: Help
+          - group "Theme toggle" [ref=e41]:
+            - img [ref=e42]
+            - switch "Toggle theme" [ref=e45]
+            - img [ref=e46]
+    - main "Main content" [ref=e52]:
+      - generic [ref=e53]:
+        - tablist "Navigation tabs" [ref=e31288]:
+          - tab "Model Details" [selected] [ref=e34048]:
+            - img [ref=e34050]
+            - generic [ref=e34052]: Model Details
+          - tab "Model Comparison" [ref=e34053]:
+            - img [ref=e34055]
+            - generic [ref=e34060]: Model Comparison
+          - tab "Tuning" [ref=e34061]:
+            - img [ref=e34063]
+            - generic [ref=e34064]: Tuning
+          - tab "What-If" [ref=e34065]:
+            - img [ref=e34067]
+            - generic [ref=e34068]: What-If
+          - tab "Reports" [ref=e34069]:
+            - img [ref=e34071]
+            - generic [ref=e34073]: Reports
+        - generic [ref=e67]:
+          - button "Filters" [ref=e34074]:
+            - img [ref=e34075]
+            - text: Filters
+          - button "Import" [ref=e34077]:
+            - img [ref=e34078]
+            - text: Import
+          - button "Export" [ref=e34082]:
+            - img [ref=e34083]
+            - generic [ref=e34086]: Export
+            - img [ref=e34087]
+          - button "Clear All Runs (4)" [ref=e34089]:
+            - img [ref=e34090]
+            - text: Clear All Runs (4)
+      - generic [ref=e34094]:
+        - generic [ref=e34095]:
+          - img [ref=e34096]
+          - generic [ref=e34100]: "Showing results from: My Workflow"
+          - generic [ref=e34101]: 10 models
+        - generic [ref=e34104]:
+          - generic [ref=e34106] [cursor=pointer]:
+            - generic [ref=e34107]:
+              - img [ref=e34108]
+              - generic [ref=e34110]: Filters & Options
+            - generic [ref=e34111]:
+              - generic [ref=e34112]: 10 models
+              - img [ref=e34113]
+          - generic [ref=e34116]:
+            - generic [ref=e34117]:
+              - generic [ref=e34118]: Workflow
+              - generic [ref=e34120]:
+                - combobox [ref=e34121] [cursor=pointer]:
+                  - option "All Workflows" [selected]
+                  - option "recipe_1_linear_reg"
+                - img
+            - generic [ref=e34122]:
+              - generic [ref=e34123]: Model Type
+              - generic [ref=e34125]:
+                - combobox [ref=e34126] [cursor=pointer]:
+                  - option "All Model Types" [selected]
+                - img
+            - generic [ref=e34127]:
+              - generic [ref=e34128]: Model ID
+              - generic [ref=e34130]:
+                - combobox [ref=e34131] [cursor=pointer]:
+                  - option "All Model IDs" [selected]
+                  - option "recipe_1_linear_reg | linear_reg"
+                - img
+            - generic [ref=e34132]:
+              - generic [ref=e34133]: Group
+              - generic [ref=e34135]:
+                - combobox [ref=e34136] [cursor=pointer]:
+                  - option "All Groups" [selected]
+                  - option "Algeria"
+                  - option "Denmark"
+                  - option "Germany"
+                  - option "Italy"
+                  - option "Netherlands"
+                  - option "Norway"
+                  - option "Romania"
+                  - option "Russian Federation"
+                  - option "Turkey"
+                  - option "United Kingdom"
+                - img
+        - generic [ref=e34137]:
+          - generic [ref=e34138]:
+            - generic [ref=e34139]: Selected Model
+            - generic [ref=e34141]:
+              - combobox [ref=e34142] [cursor=pointer]:
+                - option "recipe_1_linear_reg | linear_reg (Algeria)" [selected]
+                - option "recipe_1_linear_reg | linear_reg (Denmark)"
+                - option "recipe_1_linear_reg | linear_reg (Germany)"
+                - option "recipe_1_linear_reg | linear_reg (Italy)"
+                - option "recipe_1_linear_reg | linear_reg (Netherlands)"
+                - option "recipe_1_linear_reg | linear_reg (Norway)"
+                - option "recipe_1_linear_reg | linear_reg (Romania)"
+                - option "recipe_1_linear_reg | linear_reg (Russian Federation)"
+                - option "recipe_1_linear_reg | linear_reg (Turkey)"
+                - option "recipe_1_linear_reg | linear_reg (United Kingdom)"
+              - img
+          - generic [ref=e34143]:
+            - button "Save model to disk" [ref=e34144]:
+              - img [ref=e34145]
+              - generic [ref=e34149]: Save
+            - button "Export all data to CSV" [ref=e34150]:
+              - img [ref=e34151]
+              - generic [ref=e34154]: Export All
+            - button "Export to PDF" [ref=e34155]:
+              - img [ref=e34156]
+              - generic [ref=e34160]: Export PDF
+        - generic [ref=e34161]:
+          - generic [ref=e34162]:
+            - generic [ref=e34165]:
+              - generic [ref=e34167] [cursor=pointer]:
+                - generic [ref=e34168]:
+                  - img [ref=e34169]
+                  - generic [ref=e34171]: Model Information
+                - img [ref=e34172]
+              - generic [ref=e34175]:
+                - generic [ref=e34176]:
+                  - generic [ref=e34177]: Workflow
+                  - generic [ref=e34178]: recipe_1_linear_reg
+                - generic [ref=e34179]:
+                  - generic [ref=e34180]: Group
+                  - generic [ref=e34181]: Algeria
+                - generic [ref=e34182]:
+                  - generic [ref=e34183]: Model Type
+                  - generic [ref=e34184]: linear_reg
+                - generic [ref=e34185]:
+                  - text: Formula
+                  - generic [ref=e34186]: refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc
+            - generic [ref=e34189]:
+              - generic [ref=e34191] [cursor=pointer]:
+                - generic [ref=e34192]:
+                  - img [ref=e34193]
+                  - generic [ref=e34195]: Performance Metrics
+                - img [ref=e34196]
+              - generic [ref=e34198]:
+                - generic [ref=e34199]:
+                  - button "Overall" [ref=e34200]
+                  - button "Train" [ref=e34201]
+                  - button "Test" [ref=e34202]
+                  - button "CV" [ref=e34203]
+                - generic [ref=e34204]:
+                  - generic [ref=e34205]:
+                    - generic [ref=e34206]:
+                      - generic [ref=e34207]: RMSE
+                      - img [ref=e34209]
+                    - generic [ref=e34212]:
+                      - generic [ref=e34213]:
+                        - text: "162.64"
+                        - generic [ref=e34214]: ↑110%
+                      - generic [ref=e34215]: "Train: 77.46"
+                  - generic [ref=e34216]:
+                    - generic [ref=e34217]:
+                      - generic [ref=e34218]: MAE
+                      - img [ref=e34220]
+                    - generic [ref=e34223]:
+                      - generic [ref=e34224]:
+                        - text: "108.95"
+                        - generic [ref=e34225]: ↑98%
+                      - generic [ref=e34226]: "Train: 54.98"
+                  - generic [ref=e34227]:
+                    - generic [ref=e34228]:
+                      - generic [ref=e34229]: SMAPE
+                      - img [ref=e34231]
+                    - generic [ref=e34234]:
+                      - generic [ref=e34235]:
+                        - text: "28.70"
+                        - generic [ref=e34236]: ↑116%
+                      - generic [ref=e34237]: "Train: 13.29"
+                  - generic [ref=e34238]:
+                    - generic [ref=e34239]:
+                      - generic [ref=e34240]: R²
+                      - img [ref=e34242]
+                    - generic [ref=e34245]:
+                      - generic [ref=e34246]:
+                        - text: "-0.08"
+                        - generic [ref=e34247]: ↓120%
+                      - generic [ref=e34248]: "Train: 0.39"
+            - generic [ref=e34253] [cursor=pointer]:
+              - generic [ref=e34254]:
+                - img [ref=e34255]
+                - generic [ref=e34259]: Hyperparameters
+                - generic [ref=e34260]: sklearn
+              - img [ref=e34261]
+            - generic [ref=e34265]:
+              - generic [ref=e34267] [cursor=pointer]:
+                - generic [ref=e34268]:
+                  - img [ref=e34269]
+                  - generic [ref=e34271]: Residual Diagnostics
+                - img [ref=e34272]
+              - generic [ref=e34275]:
+                - generic [ref=e34276]:
+                  - generic [ref=e34277]:
+                    - img [ref=e34278]
+                    - generic [ref=e34281]: Normality (Shapiro-Wilk)
+                    - img [ref=e34283]
+                  - generic [ref=e34286]: p=0.150
+                - generic [ref=e34287]:
+                  - generic [ref=e34288]:
+                    - img [ref=e34289]
+                    - generic [ref=e34292]: Autocorrelation (DW)
+                    - img [ref=e34294]
+                  - generic [ref=e34297]: DW=1.74
+                - generic [ref=e34298]:
+                  - generic [ref=e34299]:
+                    - img [ref=e34300]
+                    - generic [ref=e34303]: Outliers
+                  - generic [ref=e34304]: 5 detected
+          - generic [ref=e34305]:
+            - generic [ref=e34308]:
+              - generic [ref=e34310] [cursor=pointer]:
+                - generic [ref=e34311]:
+                  - generic [ref=e34312]: Model Formula
+                  - generic [ref=e34313]: "-"
+                  - generic [ref=e34314]: recipe_1_linear_reg | linear_reg
+                - img [ref=e34315]
+              - generic [ref=e34318]:
+                - generic [ref=e34319]:
+                  - generic [ref=e34320]: "Workflow ID:"
+                  - generic [ref=e34321]: recipe_1_linear_reg
+                - generic [ref=e34323]: refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc
+            - generic [ref=e34324]:
+              - generic [ref=e34325]:
+                - generic [ref=e34326]: "Plot Aggregation:"
+                - generic [ref=e34329]:
+                  - combobox [ref=e34330] [cursor=pointer]:
+                    - option "Daily"
+                    - option "Weekly"
+                    - option "Monthly" [selected]
+                    - option "Quarterly"
+                    - option "Yearly"
+                    - option "Month Name"
+                    - option "Split"
+                  - img
+              - generic [ref=e34331]:
+                - generic [ref=e34332]: "Split:"
+                - generic [ref=e34333]:
+                  - button "All" [ref=e34334]
+                  - button "Train" [ref=e34335]
+                  - button "Test" [ref=e34336]
+            - generic [ref=e34337]:
+              - generic [ref=e34338]:
+                - button "Forecast vs Actuals" [ref=e34339]:
+                  - img [ref=e34340]
+                  - generic [ref=e34343]: Forecast vs Actuals
+                - button "Residuals" [ref=e34344]:
+                  - img [ref=e34345]
+                  - generic [ref=e34347]: Residuals
+                - button "Histogram" [ref=e34348]:
+                  - img [ref=e34349]
+                  - generic [ref=e34351]: Histogram
+                - button "QQ Plot" [ref=e34352]:
+                  - img [ref=e34353]
+                  - generic [ref=e34355]: QQ Plot
+                - button "ACF / PACF" [ref=e34356]:
+                  - img [ref=e34357]
+                  - generic [ref=e34359]: ACF / PACF
+                - button "Actual vs Fitted" [ref=e34360]:
+                  - img [ref=e34361]
+                  - generic [ref=e34363]: Actual vs Fitted
+                - button "Feature Importance" [ref=e34364]:
+                  - img [ref=e34365]
+                  - generic [ref=e34367]: Feature Importance
+                - button "SHAP Analysis" [ref=e34368]:
+                  - img [ref=e34369]
+                  - generic [ref=e34371]: SHAP Analysis
+                - button "Relationships" [ref=e34372]:
+                  - img [ref=e34373]
+                  - generic [ref=e34377]: Relationships
+                - button "Story" [ref=e34378]:
+                  - img [ref=e34379]
+                  - generic [ref=e34381]: Story
+              - button "Export outputs to CSV" [ref=e34382]:
+                - img [ref=e34383]
+                - text: Export Data
+            - generic [ref=e34390]:
+              - generic [ref=e34392] [cursor=pointer]:
+                - checkbox "Show Prediction Intervals" [ref=e34393]
+                - text: Show Prediction Intervals
+              - generic [ref=e34396]:
+                - img:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "2010"
+                        - generic:
+                          - generic: "2015"
+                        - generic:
+                          - generic: "2020"
+                      - generic:
+                        - generic:
+                          - generic: "0"
+                        - generic:
+                          - generic: "100"
+                        - generic:
+                          - generic: "200"
+                        - generic:
+                          - generic: "300"
+                        - generic:
+                          - generic: "400"
+                        - generic:
+                          - generic: "500"
+                        - generic:
+                          - generic: "600"
+                        - generic:
+                          - generic: "700"
+                - img:
+                  - generic:
+                    - generic [ref=e34413]:
+                      - generic [ref=e34415]: Actual
+                      - generic [ref=e34418]: Fitted / Forecast
+                    - generic:
+                      - generic: Forecast vs Actuals
+                    - generic:
+                      - generic: Period
+                    - generic:
+                      - generic: Value
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Train
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Test
+                - toolbar [ref=e34420]:
+                  - button "Download plot as a PNG" [ref=e34422] [cursor=pointer]:
+                    - img [ref=e34423]
+                  - generic [ref=e34425]:
+                    - button "Zoom" [ref=e34426] [cursor=pointer]:
+                      - img [ref=e34427]
+                    - button "Pan" [ref=e34429] [cursor=pointer]:
+                      - img [ref=e34430]
+                  - generic [ref=e34432]:
+                    - button "Zoom in" [ref=e34433] [cursor=pointer]:
+                      - img [ref=e34434]
+                    - button "Zoom out" [ref=e34436] [cursor=pointer]:
+                      - img [ref=e34437]
+                    - button "Autoscale" [ref=e34439] [cursor=pointer]:
+                      - img [ref=e34440]
+                    - button "Reset axes" [ref=e34442] [cursor=pointer]:
+                      - img [ref=e34443]
+                  - link "plotly-logomark" [ref=e34446] [cursor=pointer]:
+                    - /url: https://plotly.com/
+                    - img "plotly-logomark" [ref=e34447]
+                - img
+            - generic [ref=e34462]:
+              - generic [ref=e34464]:
+                - img [ref=e34465]
+                - generic [ref=e34467]: Residuals vs Fitted (OLS Smoother)
+              - generic [ref=e34471]:
+                - img:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "350"
+                        - generic:
+                          - generic: "400"
+                        - generic:
+                          - generic: "450"
+                        - generic:
+                          - generic: "500"
+                        - generic:
+                          - generic: "550"
+                        - generic:
+                          - generic: "600"
+                      - generic:
+                        - generic:
+                          - generic: −500
+                        - generic:
+                          - generic: −400
+                        - generic:
+                          - generic: −300
+                        - generic:
+                          - generic: −200
+                        - generic:
+                          - generic: −100
+                        - generic:
+                          - generic: "0"
+                        - generic:
+                          - generic: "100"
+                        - generic:
+                          - generic: "200"
+                - img:
+                  - generic [ref=e34488]:
+                    - generic [ref=e34490]: Residuals
+                    - generic [ref=e34497]: Zero
+                    - generic [ref=e34500]: Smoother
+                - img
+            - generic [ref=e34502]:
+              - generic [ref=e34503]: "Table Aggregation:"
+              - generic [ref=e34506]:
+                - combobox [ref=e34507] [cursor=pointer]:
+                  - option "Daily"
+                  - option "Weekly"
+                  - option "Monthly" [selected]
+                  - option "Quarterly"
+                  - option "Yearly"
+                  - option "Month Name"
+                  - option "Split"
+                - img
+            - generic [ref=e34510]:
+              - generic [ref=e34512] [cursor=pointer]:
+                - generic [ref=e34513]:
+                  - img [ref=e34514]
+                  - generic [ref=e34518]: Dynamic Table
+                  - generic [ref=e34519]: Monthly
+                - img [ref=e34520]
+              - generic [ref=e34523]:
+                - generic [ref=e34524]:
+                  - generic [ref=e34525]:
+                    - button "Long" [ref=e34526]:
+                      - img [ref=e34527]
+                      - text: Long
+                    - button "Wide" [ref=e34529]:
+                      - img [ref=e34530]
+                      - text: Wide
+                  - generic [ref=e34532]:
+                    - generic [ref=e34533]: "Aggregation:"
+                    - generic [ref=e34535]:
+                      - combobox [ref=e34536] [cursor=pointer]:
+                        - option "Mean" [selected]
+                        - option "Sum"
+                        - option "Count"
+                      - img
+                - table [ref=e34539]:
+                  - rowgroup [ref=e34540]:
+                    - row "Date/Period Actuals (mean) Fitted (mean) Residuals (mean) Count" [ref=e34541]:
+                      - columnheader "Date/Period" [ref=e34542] [cursor=pointer]:
+                        - generic [ref=e34543]:
+                          - text: Date/Period
+                          - img [ref=e34544]
+                      - columnheader "Actuals (mean)" [ref=e34547] [cursor=pointer]:
+                        - generic [ref=e34548]:
+                          - text: Actuals (mean)
+                          - img [ref=e34549]
+                      - columnheader "Fitted (mean)" [ref=e34552] [cursor=pointer]:
+                        - generic [ref=e34553]:
+                          - text: Fitted (mean)
+                          - img [ref=e34554]
+                      - columnheader "Residuals (mean)" [ref=e34557] [cursor=pointer]:
+                        - generic [ref=e34558]:
+                          - text: Residuals (mean)
+                          - img [ref=e34559]
+                      - columnheader "Count" [ref=e34562] [cursor=pointer]:
+                        - generic [ref=e34563]:
+                          - text: Count
+                          - img [ref=e34564]
+                  - rowgroup [ref=e34567]:
+                    - row "2006-01 450.00 432.36 17.64 1" [ref=e34568]:
+                      - cell "2006-01" [ref=e34569]
+                      - cell "450.00" [ref=e34570]
+                      - cell "432.36" [ref=e34571]
+                      - cell "17.64" [ref=e34572]
+                      - cell "1" [ref=e34573]
+                    - row "2006-02 436.00 479.02 -43.02 1" [ref=e34574]:
+                      - cell "2006-02" [ref=e34575]
+                      - cell "436.00" [ref=e34576]
+                      - cell "479.02" [ref=e34577]
+                      - cell "-43.02" [ref=e34578]
+                      - cell "1" [ref=e34579]
+                    - row "2006-03 429.00 466.73 -37.73 1" [ref=e34580]:
+                      - cell "2006-03" [ref=e34581]
+                      - cell "429.00" [ref=e34582]
+                      - cell "466.73" [ref=e34583]
+                      - cell "-37.73" [ref=e34584]
+                      - cell "1" [ref=e34585]
+                    - row "2006-04 451.00 431.60 19.40 1" [ref=e34586]:
+                      - cell "2006-04" [ref=e34587]
+                      - cell "451.00" [ref=e34588]
+                      - cell "431.60" [ref=e34589]
+                      - cell "19.40" [ref=e34590]
+                      - cell "1" [ref=e34591]
+                    - row "2006-05 369.00 511.99 -142.99 1" [ref=e34592]:
+                      - cell "2006-05" [ref=e34593]
+                      - cell "369.00" [ref=e34594]
+                      - cell "511.99" [ref=e34595]
+                      - cell "-142.99" [ref=e34596]
+                      - cell "1" [ref=e34597]
+                    - row "2006-06 387.00 428.95 -41.95 1" [ref=e34598]:
+                      - cell "2006-06" [ref=e34599]
+                      - cell "387.00" [ref=e34600]
+                      - cell "428.95" [ref=e34601]
+                      - cell "-41.95" [ref=e34602]
+                      - cell "1" [ref=e34603]
+                    - row "2006-07 439.00 386.49 52.51 1" [ref=e34604]:
+                      - cell "2006-07" [ref=e34605]
+                      - cell "439.00" [ref=e34606]
+                      - cell "386.49" [ref=e34607]
+                      - cell "52.51" [ref=e34608]
+                      - cell "1" [ref=e34609]
+                    - row "2006-08 431.00 399.19 31.81 1" [ref=e34610]:
+                      - cell "2006-08" [ref=e34611]
+                      - cell "431.00" [ref=e34612]
+                      - cell "399.19" [ref=e34613]
+                      - cell "31.81" [ref=e34614]
+                      - cell "1" [ref=e34615]
+                    - row "2006-09 461.00 506.03 -45.03 1" [ref=e34616]:
+                      - cell "2006-09" [ref=e34617]
+                      - cell "461.00" [ref=e34618]
+                      - cell "506.03" [ref=e34619]
+                      - cell "-45.03" [ref=e34620]
+                      - cell "1" [ref=e34621]
+                    - row "2006-10 474.00 475.11 -1.11 1" [ref=e34622]:
+                      - cell "2006-10" [ref=e34623]
+                      - cell "474.00" [ref=e34624]
+                      - cell "475.11" [ref=e34625]
+                      - cell "-1.11" [ref=e34626]
+                      - cell "1" [ref=e34627]
+                    - row "2006-11 430.00 507.50 -77.50 1" [ref=e34628]:
+                      - cell "2006-11" [ref=e34629]
+                      - cell "430.00" [ref=e34630]
+                      - cell "507.50" [ref=e34631]
+                      - cell "-77.50" [ref=e34632]
+                      - cell "1" [ref=e34633]
+                    - row "2006-12 462.00 506.09 -44.09 1" [ref=e34634]:
+                      - cell "2006-12" [ref=e34635]
+                      - cell "462.00" [ref=e34636]
+                      - cell "506.09" [ref=e34637]
+                      - cell "-44.09" [ref=e34638]
+                      - cell "1" [ref=e34639]
+                    - row "2007-01 436.00 489.70 -53.70 1" [ref=e34640]:
+                      - cell "2007-01" [ref=e34641]
+                      - cell "436.00" [ref=e34642]
+                      - cell "489.70" [ref=e34643]
+                      - cell "-53.70" [ref=e34644]
+                      - cell "1" [ref=e34645]
+                    - row "2007-02 492.00 506.24 -14.24 1" [ref=e34646]:
+                      - cell "2007-02" [ref=e34647]
+                      - cell "492.00" [ref=e34648]
+                      - cell "506.24" [ref=e34649]
+                      - cell "-14.24" [ref=e34650]
+                      - cell "1" [ref=e34651]
+                    - row "2007-03 353.00 444.62 -91.62 1" [ref=e34652]:
+                      - cell "2007-03" [ref=e34653]
+                      - cell "353.00" [ref=e34654]
+                      - cell "444.62" [ref=e34655]
+                      - cell "-91.62" [ref=e34656]
+                      - cell "1" [ref=e34657]
+                    - row "2007-04 279.00 413.66 -134.66 1" [ref=e34658]:
+                      - cell "2007-04" [ref=e34659]
+                      - cell "279.00" [ref=e34660]
+                      - cell "413.66" [ref=e34661]
+                      - cell "-134.66" [ref=e34662]
+                      - cell "1" [ref=e34663]
+                    - row "2007-05 457.00 363.28 93.72 1" [ref=e34664]:
+                      - cell "2007-05" [ref=e34665]
+                      - cell "457.00" [ref=e34666]
+                      - cell "363.28" [ref=e34667]
+                      - cell "93.72" [ref=e34668]
+                      - cell "1" [ref=e34669]
+                    - row "2007-06 388.00 416.62 -28.62 1" [ref=e34670]:
+                      - cell "2007-06" [ref=e34671]
+                      - cell "388.00" [ref=e34672]
+                      - cell "416.62" [ref=e34673]
+                      - cell "-28.62" [ref=e34674]
+                      - cell "1" [ref=e34675]
+                    - row "2007-07 439.00 490.98 -51.98 1" [ref=e34676]:
+                      - cell "2007-07" [ref=e34677]
+                      - cell "439.00" [ref=e34678]
+                      - cell "490.98" [ref=e34679]
+                      - cell "-51.98" [ref=e34680]
+                      - cell "1" [ref=e34681]
+                    - row "2007-08 469.00 479.07 -10.07 1" [ref=e34682]:
+                      - cell "2007-08" [ref=e34683]
+                      - cell "469.00" [ref=e34684]
+                      - cell "479.07" [ref=e34685]
+                      - cell "-10.07" [ref=e34686]
+                      - cell "1" [ref=e34687]
+                    - row "2007-09 499.00 460.03 38.97 1" [ref=e34688]:
+                      - cell "2007-09" [ref=e34689]
+                      - cell "499.00" [ref=e34690]
+                      - cell "460.03" [ref=e34691]
+                      - cell "38.97" [ref=e34692]
+                      - cell "1" [ref=e34693]
+                    - row "2007-10 482.00 478.73 3.27 1" [ref=e34694]:
+                      - cell "2007-10" [ref=e34695]
+                      - cell "482.00" [ref=e34696]
+                      - cell "478.73" [ref=e34697]
+                      - cell "3.27" [ref=e34698]
+                      - cell "1" [ref=e34699]
+                    - row "2007-11 469.00 429.90 39.10 1" [ref=e34700]:
+                      - cell "2007-11" [ref=e34701]
+                      - cell "469.00" [ref=e34702]
+                      - cell "429.90" [ref=e34703]
+                      - cell "39.10" [ref=e34704]
+                      - cell "1" [ref=e34705]
+                    - row "2007-12 466.00 440.29 25.71 1" [ref=e34706]:
+                      - cell "2007-12" [ref=e34707]
+                      - cell "466.00" [ref=e34708]
+                      - cell "440.29" [ref=e34709]
+                      - cell "25.71" [ref=e34710]
+                      - cell "1" [ref=e34711]
+                    - row "2008-01 450.00 480.63 -30.63 1" [ref=e34712]:
+                      - cell "2008-01" [ref=e34713]
+                      - cell "450.00" [ref=e34714]
+                      - cell "480.63" [ref=e34715]
+                      - cell "-30.63" [ref=e34716]
+                      - cell "1" [ref=e34717]
+                    - row "2008-02 488.00 477.14 10.86 1" [ref=e34718]:
+                      - cell "2008-02" [ref=e34719]
+                      - cell "488.00" [ref=e34720]
+                      - cell "477.14" [ref=e34721]
+                      - cell "10.86" [ref=e34722]
+                      - cell "1" [ref=e34723]
+                    - row "2008-03 351.00 462.89 -111.89 1" [ref=e34724]:
+                      - cell "2008-03" [ref=e34725]
+                      - cell "351.00" [ref=e34726]
+                      - cell "462.89" [ref=e34727]
+                      - cell "-111.89" [ref=e34728]
+                      - cell "1" [ref=e34729]
+                    - row "2008-04 312.00 421.68 -109.68 1" [ref=e34730]:
+                      - cell "2008-04" [ref=e34731]
+                      - cell "312.00" [ref=e34732]
+                      - cell "421.68" [ref=e34733]
+                      - cell "-109.68" [ref=e34734]
+                      - cell "1" [ref=e34735]
+                    - row "2008-05 542.00 430.51 111.49 1" [ref=e34736]:
+                      - cell "2008-05" [ref=e34737]
+                      - cell "542.00" [ref=e34738]
+                      - cell "430.51" [ref=e34739]
+                      - cell "111.49" [ref=e34740]
+                      - cell "1" [ref=e34741]
+                    - row "2008-06 518.00 493.69 24.31 1" [ref=e34742]:
+                      - cell "2008-06" [ref=e34743]
+                      - cell "518.00" [ref=e34744]
+                      - cell "493.69" [ref=e34745]
+                      - cell "24.31" [ref=e34746]
+                      - cell "1" [ref=e34747]
+                    - row "2008-07 512.00 473.06 38.94 1" [ref=e34748]:
+                      - cell "2008-07" [ref=e34749]
+                      - cell "512.00" [ref=e34750]
+                      - cell "473.06" [ref=e34751]
+                      - cell "38.94" [ref=e34752]
+                      - cell "1" [ref=e34753]
+                    - row "2008-08 517.00 520.61 -3.61 1" [ref=e34754]:
+                      - cell "2008-08" [ref=e34755]
+                      - cell "517.00" [ref=e34756]
+                      - cell "520.61" [ref=e34757]
+                      - cell "-3.61" [ref=e34758]
+                      - cell "1" [ref=e34759]
+                    - row "2008-09 510.00 395.78 114.22 1" [ref=e34760]:
+                      - cell "2008-09" [ref=e34761]
+                      - cell "510.00" [ref=e34762]
+                      - cell "395.78" [ref=e34763]
+                      - cell "114.22" [ref=e34764]
+                      - cell "1" [ref=e34765]
+                    - row "2008-10 516.00 420.02 95.98 1" [ref=e34766]:
+                      - cell "2008-10" [ref=e34767]
+                      - cell "516.00" [ref=e34768]
+                      - cell "420.02" [ref=e34769]
+                      - cell "95.98" [ref=e34770]
+                      - cell "1" [ref=e34771]
+                    - row "2008-11 491.00 491.31 -0.31 1" [ref=e34772]:
+                      - cell "2008-11" [ref=e34773]
+                      - cell "491.00" [ref=e34774]
+                      - cell "491.31" [ref=e34775]
+                      - cell "-0.31" [ref=e34776]
+                      - cell "1" [ref=e34777]
+                    - row "2008-12 493.00 457.01 35.99 1" [ref=e34778]:
+                      - cell "2008-12" [ref=e34779]
+                      - cell "493.00" [ref=e34780]
+                      - cell "457.01" [ref=e34781]
+                      - cell "35.99" [ref=e34782]
+                      - cell "1" [ref=e34783]
+                    - row "2009-01 497.00 441.51 55.49 1" [ref=e34784]:
+                      - cell "2009-01" [ref=e34785]
+                      - cell "497.00" [ref=e34786]
+                      - cell "441.51" [ref=e34787]
+                      - cell "55.49" [ref=e34788]
+                      - cell "1" [ref=e34789]
+                    - row "2009-02 487.00 492.52 -5.52 1" [ref=e34790]:
+                      - cell "2009-02" [ref=e34791]
+                      - cell "487.00" [ref=e34792]
+                      - cell "492.52" [ref=e34793]
+                      - cell "-5.52" [ref=e34794]
+                      - cell "1" [ref=e34795]
+                    - row "2009-03 372.00 505.67 -133.67 1" [ref=e34796]:
+                      - cell "2009-03" [ref=e34797]
+                      - cell "372.00" [ref=e34798]
+                      - cell "505.67" [ref=e34799]
+                      - cell "-133.67" [ref=e34800]
+                      - cell "1" [ref=e34801]
+                    - row "2009-04 366.00 480.61 -114.61 1" [ref=e34802]:
+                      - cell "2009-04" [ref=e34803]
+                      - cell "366.00" [ref=e34804]
+                      - cell "480.61" [ref=e34805]
+                      - cell "-114.61" [ref=e34806]
+                      - cell "1" [ref=e34807]
+                    - row "2009-05 521.00 463.38 57.62 1" [ref=e34808]:
+                      - cell "2009-05" [ref=e34809]
+                      - cell "521.00" [ref=e34810]
+                      - cell "463.38" [ref=e34811]
+                      - cell "57.62" [ref=e34812]
+                      - cell "1" [ref=e34813]
+                    - row "2009-06 509.00 438.52 70.48 1" [ref=e34814]:
+                      - cell "2009-06" [ref=e34815]
+                      - cell "509.00" [ref=e34816]
+                      - cell "438.52" [ref=e34817]
+                      - cell "70.48" [ref=e34818]
+                      - cell "1" [ref=e34819]
+                    - row "2009-07 500.00 510.41 -10.41 1" [ref=e34820]:
+                      - cell "2009-07" [ref=e34821]
+                      - cell "500.00" [ref=e34822]
+                      - cell "510.41" [ref=e34823]
+                      - cell "-10.41" [ref=e34824]
+                      - cell "1" [ref=e34825]
+                    - row "2009-08 527.00 505.27 21.73 1" [ref=e34826]:
+                      - cell "2009-08" [ref=e34827]
+                      - cell "527.00" [ref=e34828]
+                      - cell "505.27" [ref=e34829]
+                      - cell "21.73" [ref=e34830]
+                      - cell "1" [ref=e34831]
+                    - row "2009-09 497.00 517.46 -20.46 1" [ref=e34832]:
+                      - cell "2009-09" [ref=e34833]
+                      - cell "497.00" [ref=e34834]
+                      - cell "517.46" [ref=e34835]
+                      - cell "-20.46" [ref=e34836]
+                      - cell "1" [ref=e34837]
+                    - row "2009-10 464.00 498.49 -34.49 1" [ref=e34838]:
+                      - cell "2009-10" [ref=e34839]
+                      - cell "464.00" [ref=e34840]
+                      - cell "498.49" [ref=e34841]
+                      - cell "-34.49" [ref=e34842]
+                      - cell "1" [ref=e34843]
+                    - row "2009-11 490.00 512.35 -22.35 1" [ref=e34844]:
+                      - cell "2009-11" [ref=e34845]
+                      - cell "490.00" [ref=e34846]
+                      - cell "512.35" [ref=e34847]
+                      - cell "-22.35" [ref=e34848]
+                      - cell "1" [ref=e34849]
+                    - row "2009-12 512.00 509.83 2.17 1" [ref=e34850]:
+                      - cell "2009-12" [ref=e34851]
+                      - cell "512.00" [ref=e34852]
+                      - cell "509.83" [ref=e34853]
+                      - cell "2.17" [ref=e34854]
+                      - cell "1" [ref=e34855]
+                    - row "2010-01 506.00 515.60 -9.60 1" [ref=e34856]:
+                      - cell "2010-01" [ref=e34857]
+                      - cell "506.00" [ref=e34858]
+                      - cell "515.60" [ref=e34859]
+                      - cell "-9.60" [ref=e34860]
+                      - cell "1" [ref=e34861]
+                    - row "2010-02 506.00 511.35 -5.35 1" [ref=e34862]:
+                      - cell "2010-02" [ref=e34863]
+                      - cell "506.00" [ref=e34864]
+                      - cell "511.35" [ref=e34865]
+                      - cell "-5.35" [ref=e34866]
+                      - cell "1" [ref=e34867]
+                    - row "2010-03 510.00 445.27 64.73 1" [ref=e34868]:
+                      - cell "2010-03" [ref=e34869]
+                      - cell "510.00" [ref=e34870]
+                      - cell "445.27" [ref=e34871]
+                      - cell "64.73" [ref=e34872]
+                      - cell "1" [ref=e34873]
+                    - row "2010-04 397.00 447.46 -50.46 1" [ref=e34874]:
+                      - cell "2010-04" [ref=e34875]
+                      - cell "397.00" [ref=e34876]
+                      - cell "447.46" [ref=e34877]
+                      - cell "-50.46" [ref=e34878]
+                      - cell "1" [ref=e34879]
+                    - row "2010-05 385.00 457.03 -72.03 1" [ref=e34880]:
+                      - cell "2010-05" [ref=e34881]
+                      - cell "385.00" [ref=e34882]
+                      - cell "457.03" [ref=e34883]
+                      - cell "-72.03" [ref=e34884]
+                      - cell "1" [ref=e34885]
+                    - row "2010-06 529.00 505.95 23.05 1" [ref=e34886]:
+                      - cell "2010-06" [ref=e34887]
+                      - cell "529.00" [ref=e34888]
+                      - cell "505.95" [ref=e34889]
+                      - cell "23.05" [ref=e34890]
+                      - cell "1" [ref=e34891]
+                    - row "2010-07 514.00 548.92 -34.92 1" [ref=e34892]:
+                      - cell "2010-07" [ref=e34893]
+                      - cell "514.00" [ref=e34894]
+                      - cell "548.92" [ref=e34895]
+                      - cell "-34.92" [ref=e34896]
+                      - cell "1" [ref=e34897]
+                    - row "2010-08 516.00 536.03 -20.03 1" [ref=e34898]:
+                      - cell "2010-08" [ref=e34899]
+                      - cell "516.00" [ref=e34900]
+                      - cell "536.03" [ref=e34901]
+                      - cell "-20.03" [ref=e34902]
+                      - cell "1" [ref=e34903]
+                    - row "2010-09 497.00 507.66 -10.66 1" [ref=e34904]:
+                      - cell "2010-09" [ref=e34905]
+                      - cell "497.00" [ref=e34906]
+                      - cell "507.66" [ref=e34907]
+                      - cell "-10.66" [ref=e34908]
+                      - cell "1" [ref=e34909]
+                    - row "2010-10 469.00 484.10 -15.10 1" [ref=e34910]:
+                      - cell "2010-10" [ref=e34911]
+                      - cell "469.00" [ref=e34912]
+                      - cell "484.10" [ref=e34913]
+                      - cell "-15.10" [ref=e34914]
+                      - cell "1" [ref=e34915]
+                    - row "2010-11 514.00 521.72 -7.72 1" [ref=e34916]:
+                      - cell "2010-11" [ref=e34917]
+                      - cell "514.00" [ref=e34918]
+                      - cell "521.72" [ref=e34919]
+                      - cell "-7.72" [ref=e34920]
+                      - cell "1" [ref=e34921]
+                    - row "2010-12 495.00 506.08 -11.08 1" [ref=e34922]:
+                      - cell "2010-12" [ref=e34923]
+                      - cell "495.00" [ref=e34924]
+                      - cell "506.08" [ref=e34925]
+                      - cell "-11.08" [ref=e34926]
+                      - cell "1" [ref=e34927]
+                    - row "2011-01 486.00 493.02 -7.02 1" [ref=e34928]:
+                      - cell "2011-01" [ref=e34929]
+                      - cell "486.00" [ref=e34930]
+                      - cell "493.02" [ref=e34931]
+                      - cell "-7.02" [ref=e34932]
+                      - cell "1" [ref=e34933]
+                    - row "2011-02 509.00 461.62 47.38 1" [ref=e34934]:
+                      - cell "2011-02" [ref=e34935]
+                      - cell "509.00" [ref=e34936]
+                      - cell "461.62" [ref=e34937]
+                      - cell "47.38" [ref=e34938]
+                      - cell "1" [ref=e34939]
+                    - row "2011-03 523.00 509.24 13.76 1" [ref=e34940]:
+                      - cell "2011-03" [ref=e34941]
+                      - cell "523.00" [ref=e34942]
+                      - cell "509.24" [ref=e34943]
+                      - cell "13.76" [ref=e34944]
+                      - cell "1" [ref=e34945]
+                    - row "2011-04 492.00 455.38 36.62 1" [ref=e34946]:
+                      - cell "2011-04" [ref=e34947]
+                      - cell "492.00" [ref=e34948]
+                      - cell "455.38" [ref=e34949]
+                      - cell "36.62" [ref=e34950]
+                      - cell "1" [ref=e34951]
+                    - row "2011-05 511.00 409.70 101.30 1" [ref=e34952]:
+                      - cell "2011-05" [ref=e34953]
+                      - cell "511.00" [ref=e34954]
+                      - cell "409.70" [ref=e34955]
+                      - cell "101.30" [ref=e34956]
+                      - cell "1" [ref=e34957]
+                    - row "2011-06 483.00 434.86 48.14 1" [ref=e34958]:
+                      - cell "2011-06" [ref=e34959]
+                      - cell "483.00" [ref=e34960]
+                      - cell "434.86" [ref=e34961]
+                      - cell "48.14" [ref=e34962]
+                      - cell "1" [ref=e34963]
+                    - row "2011-07 446.00 444.59 1.41 1" [ref=e34964]:
+                      - cell "2011-07" [ref=e34965]
+                      - cell "446.00" [ref=e34966]
+                      - cell "444.59" [ref=e34967]
+                      - cell "1.41" [ref=e34968]
+                      - cell "1" [ref=e34969]
+                    - row "2011-08 489.00 431.99 57.01 1" [ref=e34970]:
+                      - cell "2011-08" [ref=e34971]
+                      - cell "489.00" [ref=e34972]
+                      - cell "431.99" [ref=e34973]
+                      - cell "57.01" [ref=e34974]
+                      - cell "1" [ref=e34975]
+                    - row "2011-09 424.00 457.51 -33.51 1" [ref=e34976]:
+                      - cell "2011-09" [ref=e34977]
+                      - cell "424.00" [ref=e34978]
+                      - cell "457.51" [ref=e34979]
+                      - cell "-33.51" [ref=e34980]
+                      - cell "1" [ref=e34981]
+                    - row "2011-10 414.00 413.66 0.34 1" [ref=e34982]:
+                      - cell "2011-10" [ref=e34983]
+                      - cell "414.00" [ref=e34984]
+                      - cell "413.66" [ref=e34985]
+                      - cell "0.34" [ref=e34986]
+                      - cell "1" [ref=e34987]
+                    - row "2011-11 437.00 525.96 -88.96 1" [ref=e34988]:
+                      - cell "2011-11" [ref=e34989]
+                      - cell "437.00" [ref=e34990]
+                      - cell "525.96" [ref=e34991]
+                      - cell "-88.96" [ref=e34992]
+                      - cell "1" [ref=e34993]
+                    - row "2011-12 444.00 504.68 -60.68 1" [ref=e34994]:
+                      - cell "2011-12" [ref=e34995]
+                      - cell "444.00" [ref=e34996]
+                      - cell "504.68" [ref=e34997]
+                      - cell "-60.68" [ref=e34998]
+                      - cell "1" [ref=e34999]
+                    - row "2012-01 429.00 492.77 -63.77 1" [ref=e35000]:
+                      - cell "2012-01" [ref=e35001]
+                      - cell "429.00" [ref=e35002]
+                      - cell "492.77" [ref=e35003]
+                      - cell "-63.77" [ref=e35004]
+                      - cell "1" [ref=e35005]
+                    - row "2012-02 443.00 467.28 -24.28 1" [ref=e35006]:
+                      - cell "2012-02" [ref=e35007]
+                      - cell "443.00" [ref=e35008]
+                      - cell "467.28" [ref=e35009]
+                      - cell "-24.28" [ref=e35010]
+                      - cell "1" [ref=e35011]
+                    - row "2012-03 479.00 386.37 92.63 1" [ref=e35012]:
+                      - cell "2012-03" [ref=e35013]
+                      - cell "479.00" [ref=e35014]
+                      - cell "386.37" [ref=e35015]
+                      - cell "92.63" [ref=e35016]
+                      - cell "1" [ref=e35017]
+                    - row "2012-04 520.00 339.15 180.85 1" [ref=e35018]:
+                      - cell "2012-04" [ref=e35019]
+                      - cell "520.00" [ref=e35020]
+                      - cell "339.15" [ref=e35021]
+                      - cell "180.85" [ref=e35022]
+                      - cell "1" [ref=e35023]
+                    - row "2012-05 546.00 439.59 106.41 1" [ref=e35024]:
+                      - cell "2012-05" [ref=e35025]
+                      - cell "546.00" [ref=e35026]
+                      - cell "439.59" [ref=e35027]
+                      - cell "106.41" [ref=e35028]
+                      - cell "1" [ref=e35029]
+                    - row "2012-06 446.00 375.95 70.05 1" [ref=e35030]:
+                      - cell "2012-06" [ref=e35031]
+                      - cell "446.00" [ref=e35032]
+                      - cell "375.95" [ref=e35033]
+                      - cell "70.05" [ref=e35034]
+                      - cell "1" [ref=e35035]
+                    - row "2012-07 274.00 451.45 -177.45 1" [ref=e35036]:
+                      - cell "2012-07" [ref=e35037]
+                      - cell "274.00" [ref=e35038]
+                      - cell "451.45" [ref=e35039]
+                      - cell "-177.45" [ref=e35040]
+                      - cell "1" [ref=e35041]
+                    - row "2012-08 348.00 438.87 -90.87 1" [ref=e35042]:
+                      - cell "2012-08" [ref=e35043]
+                      - cell "348.00" [ref=e35044]
+                      - cell "438.87" [ref=e35045]
+                      - cell "-90.87" [ref=e35046]
+                      - cell "1" [ref=e35047]
+                    - row "2012-09 0.00 299.75 -299.75 1" [ref=e35048]:
+                      - cell "2012-09" [ref=e35049]
+                      - cell "0.00" [ref=e35050]
+                      - cell "299.75" [ref=e35051]
+                      - cell "-299.75" [ref=e35052]
+                      - cell "1" [ref=e35053]
+                    - row "2012-10 415.00 321.77 93.23 1" [ref=e35054]:
+                      - cell "2012-10" [ref=e35055]
+                      - cell "415.00" [ref=e35056]
+                      - cell "321.77" [ref=e35057]
+                      - cell "93.23" [ref=e35058]
+                      - cell "1" [ref=e35059]
+                    - row "2012-11 488.00 350.35 137.65 1" [ref=e35060]:
+                      - cell "2012-11" [ref=e35061]
+                      - cell "488.00" [ref=e35062]
+                      - cell "350.35" [ref=e35063]
+                      - cell "137.65" [ref=e35064]
+                      - cell "1" [ref=e35065]
+                    - row "2012-12 373.00 434.83 -61.83 1" [ref=e35066]:
+                      - cell "2012-12" [ref=e35067]
+                      - cell "373.00" [ref=e35068]
+                      - cell "434.83" [ref=e35069]
+                      - cell "-61.83" [ref=e35070]
+                      - cell "1" [ref=e35071]
+                    - row "2013-01 316.00 477.81 -161.81 1" [ref=e35072]:
+                      - cell "2013-01" [ref=e35073]
+                      - cell "316.00" [ref=e35074]
+                      - cell "477.81" [ref=e35075]
+                      - cell "-161.81" [ref=e35076]
+                      - cell "1" [ref=e35077]
+                    - row "2013-02 364.00 402.22 -38.22 1" [ref=e35078]:
+                      - cell "2013-02" [ref=e35079]
+                      - cell "364.00" [ref=e35080]
+                      - cell "402.22" [ref=e35081]
+                      - cell "-38.22" [ref=e35082]
+                      - cell "1" [ref=e35083]
+                    - row "2013-03 308.00 429.56 -121.56 1" [ref=e35084]:
+                      - cell "2013-03" [ref=e35085]
+                      - cell "308.00" [ref=e35086]
+                      - cell "429.56" [ref=e35087]
+                      - cell "-121.56" [ref=e35088]
+                      - cell "1" [ref=e35089]
+                    - row "2013-04 354.00 452.20 -98.20 1" [ref=e35090]:
+                      - cell "2013-04" [ref=e35091]
+                      - cell "354.00" [ref=e35092]
+                      - cell "452.20" [ref=e35093]
+                      - cell "-98.20" [ref=e35094]
+                      - cell "1" [ref=e35095]
+                    - row "2013-05 400.00 489.03 -89.03 1" [ref=e35096]:
+                      - cell "2013-05" [ref=e35097]
+                      - cell "400.00" [ref=e35098]
+                      - cell "489.03" [ref=e35099]
+                      - cell "-89.03" [ref=e35100]
+                      - cell "1" [ref=e35101]
+                    - row "2013-06 564.00 523.06 40.94 1" [ref=e35102]:
+                      - cell "2013-06" [ref=e35103]
+                      - cell "564.00" [ref=e35104]
+                      - cell "523.06" [ref=e35105]
+                      - cell "40.94" [ref=e35106]
+                      - cell "1" [ref=e35107]
+                    - row "2013-07 603.00 575.02 27.98 1" [ref=e35108]:
+                      - cell "2013-07" [ref=e35109]
+                      - cell "603.00" [ref=e35110]
+                      - cell "575.02" [ref=e35111]
+                      - cell "27.98" [ref=e35112]
+                      - cell "1" [ref=e35113]
+                    - row "2013-08 574.00 541.90 32.10 1" [ref=e35114]:
+                      - cell "2013-08" [ref=e35115]
+                      - cell "574.00" [ref=e35116]
+                      - cell "541.90" [ref=e35117]
+                      - cell "32.10" [ref=e35118]
+                      - cell "1" [ref=e35119]
+                    - row "2013-09 500.00 566.69 -66.69 1" [ref=e35120]:
+                      - cell "2013-09" [ref=e35121]
+                      - cell "500.00" [ref=e35122]
+                      - cell "566.69" [ref=e35123]
+                      - cell "-66.69" [ref=e35124]
+                      - cell "1" [ref=e35125]
+                    - row "2013-10 456.00 538.68 -82.68 1" [ref=e35126]:
+                      - cell "2013-10" [ref=e35127]
+                      - cell "456.00" [ref=e35128]
+                      - cell "538.68" [ref=e35129]
+                      - cell "-82.68" [ref=e35130]
+                      - cell "1" [ref=e35131]
+                    - row "2013-11 557.00 525.17 31.83 1" [ref=e35132]:
+                      - cell "2013-11" [ref=e35133]
+                      - cell "557.00" [ref=e35134]
+                      - cell "525.17" [ref=e35135]
+                      - cell "31.83" [ref=e35136]
+                      - cell "1" [ref=e35137]
+                    - row "2013-12 610.00 556.73 53.27 1" [ref=e35138]:
+                      - cell "2013-12" [ref=e35139]
+                      - cell "610.00" [ref=e35140]
+                      - cell "556.73" [ref=e35141]
+                      - cell "53.27" [ref=e35142]
+                      - cell "1" [ref=e35143]
+                    - row "2014-01 602.00 549.83 52.17 1" [ref=e35144]:
+                      - cell "2014-01" [ref=e35145]
+                      - cell "602.00" [ref=e35146]
+                      - cell "549.83" [ref=e35147]
+                      - cell "52.17" [ref=e35148]
+                      - cell "1" [ref=e35149]
+                    - row "2014-02 610.00 601.40 8.60 1" [ref=e35150]:
+                      - cell "2014-02" [ref=e35151]
+                      - cell "610.00" [ref=e35152]
+                      - cell "601.40" [ref=e35153]
+                      - cell "8.60" [ref=e35154]
+                      - cell "1" [ref=e35155]
+                    - row "2014-03 580.00 623.82 -43.82 1" [ref=e35156]:
+                      - cell "2014-03" [ref=e35157]
+                      - cell "580.00" [ref=e35158]
+                      - cell "623.82" [ref=e35159]
+                      - cell "-43.82" [ref=e35160]
+                      - cell "1" [ref=e35161]
+                    - row "2014-04 590.00 577.49 12.51 1" [ref=e35162]:
+                      - cell "2014-04" [ref=e35163]
+                      - cell "590.00" [ref=e35164]
+                      - cell "577.49" [ref=e35165]
+                      - cell "12.51" [ref=e35166]
+                      - cell "1" [ref=e35167]
+                    - row "2014-05 587.00 578.32 8.68 1" [ref=e35168]:
+                      - cell "2014-05" [ref=e35169]
+                      - cell "587.00" [ref=e35170]
+                      - cell "578.32" [ref=e35171]
+                      - cell "8.68" [ref=e35172]
+                      - cell "1" [ref=e35173]
+                    - row "2014-06 587.00 538.99 48.01 1" [ref=e35174]:
+                      - cell "2014-06" [ref=e35175]
+                      - cell "587.00" [ref=e35176]
+                      - cell "538.99" [ref=e35177]
+                      - cell "48.01" [ref=e35178]
+                      - cell "1" [ref=e35179]
+                    - row "2014-07 575.00 540.08 34.92 1" [ref=e35180]:
+                      - cell "2014-07" [ref=e35181]
+                      - cell "575.00" [ref=e35182]
+                      - cell "540.08" [ref=e35183]
+                      - cell "34.92" [ref=e35184]
+                      - cell "1" [ref=e35185]
+                    - row "2014-08 581.00 580.02 0.98 1" [ref=e35186]:
+                      - cell "2014-08" [ref=e35187]
+                      - cell "581.00" [ref=e35188]
+                      - cell "580.02" [ref=e35189]
+                      - cell "0.98" [ref=e35190]
+                      - cell "1" [ref=e35191]
+                    - row "2014-09 592.00 561.05 30.95 1" [ref=e35192]:
+                      - cell "2014-09" [ref=e35193]
+                      - cell "592.00" [ref=e35194]
+                      - cell "561.05" [ref=e35195]
+                      - cell "30.95" [ref=e35196]
+                      - cell "1" [ref=e35197]
+                    - row "2014-10 611.00 580.77 30.23 1" [ref=e35198]:
+                      - cell "2014-10" [ref=e35199]
+                      - cell "611.00" [ref=e35200]
+                      - cell "580.77" [ref=e35201]
+                      - cell "30.23" [ref=e35202]
+                      - cell "1" [ref=e35203]
+                    - row "2014-11 607.00 547.09 59.91 1" [ref=e35204]:
+                      - cell "2014-11" [ref=e35205]
+                      - cell "607.00" [ref=e35206]
+                      - cell "547.09" [ref=e35207]
+                      - cell "59.91" [ref=e35208]
+                      - cell "1" [ref=e35209]
+                    - row "2014-12 591.00 620.32 -29.32 1" [ref=e35210]:
+                      - cell "2014-12" [ref=e35211]
+                      - cell "591.00" [ref=e35212]
+                      - cell "620.32" [ref=e35213]
+                      - cell "-29.32" [ref=e35214]
+                      - cell "1" [ref=e35215]
+                    - row "2015-01 571.00 596.45 -25.45 1" [ref=e35216]:
+                      - cell "2015-01" [ref=e35217]
+                      - cell "571.00" [ref=e35218]
+                      - cell "596.45" [ref=e35219]
+                      - cell "-25.45" [ref=e35220]
+                      - cell "1" [ref=e35221]
+                    - row "2015-02 587.00 536.77 50.23 1" [ref=e35222]:
+                      - cell "2015-02" [ref=e35223]
+                      - cell "587.00" [ref=e35224]
+                      - cell "536.77" [ref=e35225]
+                      - cell "50.23" [ref=e35226]
+                      - cell "1" [ref=e35227]
+                    - row "2015-03 582.00 488.49 93.51 1" [ref=e35228]:
+                      - cell "2015-03" [ref=e35229]
+                      - cell "582.00" [ref=e35230]
+                      - cell "488.49" [ref=e35231]
+                      - cell "93.51" [ref=e35232]
+                      - cell "1" [ref=e35233]
+                    - row "2015-04 586.00 521.25 64.75 1" [ref=e35234]:
+                      - cell "2015-04" [ref=e35235]
+                      - cell "586.00" [ref=e35236]
+                      - cell "521.25" [ref=e35237]
+                      - cell "64.75" [ref=e35238]
+                      - cell "1" [ref=e35239]
+                    - row "2015-05 533.00 524.42 8.58 1" [ref=e35240]:
+                      - cell "2015-05" [ref=e35241]
+                      - cell "533.00" [ref=e35242]
+                      - cell "524.42" [ref=e35243]
+                      - cell "8.58" [ref=e35244]
+                      - cell "1" [ref=e35245]
+                    - row "2015-06 504.00 499.44 4.56 1" [ref=e35246]:
+                      - cell "2015-06" [ref=e35247]
+                      - cell "504.00" [ref=e35248]
+                      - cell "499.44" [ref=e35249]
+                      - cell "4.56" [ref=e35250]
+                      - cell "1" [ref=e35251]
+                    - row "2015-07 591.00 425.88 165.12 1" [ref=e35252]:
+                      - cell "2015-07" [ref=e35253]
+                      - cell "591.00" [ref=e35254]
+                      - cell "425.88" [ref=e35255]
+                      - cell "165.12" [ref=e35256]
+                      - cell "1" [ref=e35257]
+                    - row "2015-08 0.00 433.60 -433.60 1" [ref=e35258]:
+                      - cell "2015-08" [ref=e35259]
+                      - cell "0.00" [ref=e35260]
+                      - cell "433.60" [ref=e35261]
+                      - cell "-433.60" [ref=e35262]
+                      - cell "1" [ref=e35263]
+                    - row "2015-09 596.00 556.57 39.43 1" [ref=e35264]:
+                      - cell "2015-09" [ref=e35265]
+                      - cell "596.00" [ref=e35266]
+                      - cell "556.57" [ref=e35267]
+                      - cell "39.43" [ref=e35268]
+                      - cell "1" [ref=e35269]
+                    - row "2015-10 601.00 583.11 17.89 1" [ref=e35270]:
+                      - cell "2015-10" [ref=e35271]
+                      - cell "601.00" [ref=e35272]
+                      - cell "583.11" [ref=e35273]
+                      - cell "17.89" [ref=e35274]
+                      - cell "1" [ref=e35275]
+                    - row "2015-11 588.00 537.86 50.14 1" [ref=e35276]:
+                      - cell "2015-11" [ref=e35277]
+                      - cell "588.00" [ref=e35278]
+                      - cell "537.86" [ref=e35279]
+                      - cell "50.14" [ref=e35280]
+                      - cell "1" [ref=e35281]
+                    - row "2015-12 603.00 568.05 34.95 1" [ref=e35282]:
+                      - cell "2015-12" [ref=e35283]
+                      - cell "603.00" [ref=e35284]
+                      - cell "568.05" [ref=e35285]
+                      - cell "34.95" [ref=e35286]
+                      - cell "1" [ref=e35287]
+                    - row "2016-01 578.00 560.53 17.47 1" [ref=e35288]:
+                      - cell "2016-01" [ref=e35289]
+                      - cell "578.00" [ref=e35290]
+                      - cell "560.53" [ref=e35291]
+                      - cell "17.47" [ref=e35292]
+                      - cell "1" [ref=e35293]
+                    - row "2016-02 613.00 550.20 62.80 1" [ref=e35294]:
+                      - cell "2016-02" [ref=e35295]
+                      - cell "613.00" [ref=e35296]
+                      - cell "550.20" [ref=e35297]
+                      - cell "62.80" [ref=e35298]
+                      - cell "1" [ref=e35299]
+                    - row "2016-03 578.00 567.00 11.00 1" [ref=e35300]:
+                      - cell "2016-03" [ref=e35301]
+                      - cell "578.00" [ref=e35302]
+                      - cell "567.00" [ref=e35303]
+                      - cell "11.00" [ref=e35304]
+                      - cell "1" [ref=e35305]
+                    - row "2016-04 596.00 522.84 73.16 1" [ref=e35306]:
+                      - cell "2016-04" [ref=e35307]
+                      - cell "596.00" [ref=e35308]
+                      - cell "522.84" [ref=e35309]
+                      - cell "73.16" [ref=e35310]
+                      - cell "1" [ref=e35311]
+                    - row "2016-05 583.00 532.48 50.52 1" [ref=e35312]:
+                      - cell "2016-05" [ref=e35313]
+                      - cell "583.00" [ref=e35314]
+                      - cell "532.48" [ref=e35315]
+                      - cell "50.52" [ref=e35316]
+                      - cell "1" [ref=e35317]
+                    - row "2016-06 608.00 536.37 71.63 1" [ref=e35318]:
+                      - cell "2016-06" [ref=e35319]
+                      - cell "608.00" [ref=e35320]
+                      - cell "536.37" [ref=e35321]
+                      - cell "71.63" [ref=e35322]
+                      - cell "1" [ref=e35323]
+                    - row "2016-07 588.00 610.27 -22.27 1" [ref=e35324]:
+                      - cell "2016-07" [ref=e35325]
+                      - cell "588.00" [ref=e35326]
+                      - cell "610.27" [ref=e35327]
+                      - cell "-22.27" [ref=e35328]
+                      - cell "1" [ref=e35329]
+                    - row "2016-08 576.00 560.96 15.04 1" [ref=e35330]:
+                      - cell "2016-08" [ref=e35331]
+                      - cell "576.00" [ref=e35332]
+                      - cell "560.96" [ref=e35333]
+                      - cell "15.04" [ref=e35334]
+                      - cell "1" [ref=e35335]
+                    - row "2016-09 530.00 573.64 -43.64 1" [ref=e35336]:
+                      - cell "2016-09" [ref=e35337]
+                      - cell "530.00" [ref=e35338]
+                      - cell "573.64" [ref=e35339]
+                      - cell "-43.64" [ref=e35340]
+                      - cell "1" [ref=e35341]
+                    - row "2016-10 497.00 573.62 -76.62 1" [ref=e35342]:
+                      - cell "2016-10" [ref=e35343]
+                      - cell "497.00" [ref=e35344]
+                      - cell "573.62" [ref=e35345]
+                      - cell "-76.62" [ref=e35346]
+                      - cell "1" [ref=e35347]
+                    - row "2016-11 574.00 571.94 2.06 1" [ref=e35348]:
+                      - cell "2016-11" [ref=e35349]
+                      - cell "574.00" [ref=e35350]
+                      - cell "571.94" [ref=e35351]
+                      - cell "2.06" [ref=e35352]
+                      - cell "1" [ref=e35353]
+                    - row "2016-12 600.00 581.21 18.79 1" [ref=e35354]:
+                      - cell "2016-12" [ref=e35355]
+                      - cell "600.00" [ref=e35356]
+                      - cell "581.21" [ref=e35357]
+                      - cell "18.79" [ref=e35358]
+                      - cell "1" [ref=e35359]
+                    - row "2017-01 580.00 569.91 10.09 1" [ref=e35360]:
+                      - cell "2017-01" [ref=e35361]
+                      - cell "580.00" [ref=e35362]
+                      - cell "569.91" [ref=e35363]
+                      - cell "10.09" [ref=e35364]
+                      - cell "1" [ref=e35365]
+                    - row "2017-02 591.00 575.50 15.50 1" [ref=e35366]:
+                      - cell "2017-02" [ref=e35367]
+                      - cell "591.00" [ref=e35368]
+                      - cell "575.50" [ref=e35369]
+                      - cell "15.50" [ref=e35370]
+                      - cell "1" [ref=e35371]
+                    - row "2017-03 587.00 570.18 16.82 1" [ref=e35372]:
+                      - cell "2017-03" [ref=e35373]
+                      - cell "587.00" [ref=e35374]
+                      - cell "570.18" [ref=e35375]
+                      - cell "16.82" [ref=e35376]
+                      - cell "1" [ref=e35377]
+                    - row "2017-04 462.00 552.07 -90.07 1" [ref=e35378]:
+                      - cell "2017-04" [ref=e35379]
+                      - cell "462.00" [ref=e35380]
+                      - cell "552.07" [ref=e35381]
+                      - cell "-90.07" [ref=e35382]
+                      - cell "1" [ref=e35383]
+                    - row "2017-05 397.00 511.99 -114.99 1" [ref=e35384]:
+                      - cell "2017-05" [ref=e35385]
+                      - cell "397.00" [ref=e35386]
+                      - cell "511.99" [ref=e35387]
+                      - cell "-114.99" [ref=e35388]
+                      - cell "1" [ref=e35389]
+                    - row "2017-06 597.00 523.28 73.72 1" [ref=e35390]:
+                      - cell "2017-06" [ref=e35391]
+                      - cell "597.00" [ref=e35392]
+                      - cell "523.28" [ref=e35393]
+                      - cell "73.72" [ref=e35394]
+                      - cell "1" [ref=e35395]
+                    - row "2017-07 586.00 528.74 57.26 1" [ref=e35396]:
+                      - cell "2017-07" [ref=e35397]
+                      - cell "586.00" [ref=e35398]
+                      - cell "528.74" [ref=e35399]
+                      - cell "57.26" [ref=e35400]
+                      - cell "1" [ref=e35401]
+                    - row "2017-08 568.00 503.99 64.01 1" [ref=e35402]:
+                      - cell "2017-08" [ref=e35403]
+                      - cell "568.00" [ref=e35404]
+                      - cell "503.99" [ref=e35405]
+                      - cell "64.01" [ref=e35406]
+                      - cell "1" [ref=e35407]
+                    - row "2017-09 509.00 462.81 46.19 1" [ref=e35408]:
+                      - cell "2017-09" [ref=e35409]
+                      - cell "509.00" [ref=e35410]
+                      - cell "462.81" [ref=e35411]
+                      - cell "46.19" [ref=e35412]
+                      - cell "1" [ref=e35413]
+                    - row "2017-10 554.00 497.84 56.16 1" [ref=e35414]:
+                      - cell "2017-10" [ref=e35415]
+                      - cell "554.00" [ref=e35416]
+                      - cell "497.84" [ref=e35417]
+                      - cell "56.16" [ref=e35418]
+                      - cell "1" [ref=e35419]
+                    - row "2017-11 490.00 497.16 -7.16 1" [ref=e35420]:
+                      - cell "2017-11" [ref=e35421]
+                      - cell "490.00" [ref=e35422]
+                      - cell "497.16" [ref=e35423]
+                      - cell "-7.16" [ref=e35424]
+                      - cell "1" [ref=e35425]
+                    - row "2017-12 583.00 540.32 42.68 1" [ref=e35426]:
+                      - cell "2017-12" [ref=e35427]
+                      - cell "583.00" [ref=e35428]
+                      - cell "540.32" [ref=e35429]
+                      - cell "42.68" [ref=e35430]
+                      - cell "1" [ref=e35431]
+                    - row "2018-01 569.00 541.98 27.02 1" [ref=e35432]:
+                      - cell "2018-01" [ref=e35433]
+                      - cell "569.00" [ref=e35434]
+                      - cell "541.98" [ref=e35435]
+                      - cell "27.02" [ref=e35436]
+                      - cell "1" [ref=e35437]
+                    - row "2018-02 601.00 509.79 91.21 1" [ref=e35438]:
+                      - cell "2018-02" [ref=e35439]
+                      - cell "601.00" [ref=e35440]
+                      - cell "509.79" [ref=e35441]
+                      - cell "91.21" [ref=e35442]
+                      - cell "1" [ref=e35443]
+                    - row "2018-03 612.00 591.62 20.38 1" [ref=e35444]:
+                      - cell "2018-03" [ref=e35445]
+                      - cell "612.00" [ref=e35446]
+                      - cell "591.62" [ref=e35447]
+                      - cell "20.38" [ref=e35448]
+                      - cell "1" [ref=e35449]
+                    - row "2018-04 640.00 534.94 105.06 1" [ref=e35450]:
+                      - cell "2018-04" [ref=e35451]
+                      - cell "640.00" [ref=e35452]
+                      - cell "534.94" [ref=e35453]
+                      - cell "105.06" [ref=e35454]
+                      - cell "1" [ref=e35455]
+                    - row "2018-05 519.00 519.67 -0.67 1" [ref=e35456]:
+                      - cell "2018-05" [ref=e35457]
+                      - cell "519.00" [ref=e35458]
+                      - cell "519.67" [ref=e35459]
+                      - cell "-0.67" [ref=e35460]
+                      - cell "1" [ref=e35461]
+                    - row "2018-06 510.00 516.06 -6.06 1" [ref=e35462]:
+                      - cell "2018-06" [ref=e35463]
+                      - cell "510.00" [ref=e35464]
+                      - cell "516.06" [ref=e35465]
+                      - cell "-6.06" [ref=e35466]
+                      - cell "1" [ref=e35467]
+                    - row "2018-07 430.00 550.38 -120.38 1" [ref=e35468]:
+                      - cell "2018-07" [ref=e35469]
+                      - cell "430.00" [ref=e35470]
+                      - cell "550.38" [ref=e35471]
+                      - cell "-120.38" [ref=e35472]
+                      - cell "1" [ref=e35473]
+                    - row "2018-08 630.00 514.33 115.67 1" [ref=e35474]:
+                      - cell "2018-08" [ref=e35475]
+                      - cell "630.00" [ref=e35476]
+                      - cell "514.33" [ref=e35477]
+                      - cell "115.67" [ref=e35478]
+                      - cell "1" [ref=e35479]
+                    - row "2018-09 666.00 557.83 108.17 1" [ref=e35480]:
+                      - cell "2018-09" [ref=e35481]
+                      - cell "666.00" [ref=e35482]
+                      - cell "557.83" [ref=e35483]
+                      - cell "108.17" [ref=e35484]
+                      - cell "1" [ref=e35485]
+                    - row "2018-10 611.00 588.31 22.69 1" [ref=e35486]:
+                      - cell "2018-10" [ref=e35487]
+                      - cell "611.00" [ref=e35488]
+                      - cell "588.31" [ref=e35489]
+                      - cell "22.69" [ref=e35490]
+                      - cell "1" [ref=e35491]
+                    - row "2018-11 646.00 492.16 153.84 1" [ref=e35492]:
+                      - cell "2018-11" [ref=e35493]
+                      - cell "646.00" [ref=e35494]
+                      - cell "492.16" [ref=e35495]
+                      - cell "153.84" [ref=e35496]
+                      - cell "1" [ref=e35497]
+                    - row "2018-12 638.00 523.07 114.93 1" [ref=e35498]:
+                      - cell "2018-12" [ref=e35499]
+                      - cell "638.00" [ref=e35500]
+                      - cell "523.07" [ref=e35501]
+                      - cell "114.93" [ref=e35502]
+                      - cell "1" [ref=e35503]
+                    - row "2019-01 474.00 556.93 -82.93 1" [ref=e35504]:
+                      - cell "2019-01" [ref=e35505]
+                      - cell "474.00" [ref=e35506]
+                      - cell "556.93" [ref=e35507]
+                      - cell "-82.93" [ref=e35508]
+                      - cell "1" [ref=e35509]
+                    - row "2019-02 515.00 531.48 -16.48 1" [ref=e35510]:
+                      - cell "2019-02" [ref=e35511]
+                      - cell "515.00" [ref=e35512]
+                      - cell "531.48" [ref=e35513]
+                      - cell "-16.48" [ref=e35514]
+                      - cell "1" [ref=e35515]
+                    - row "2019-03 623.00 541.51 81.49 1" [ref=e35516]:
+                      - cell "2019-03" [ref=e35517]
+                      - cell "623.00" [ref=e35518]
+                      - cell "541.51" [ref=e35519]
+                      - cell "81.49" [ref=e35520]
+                      - cell "1" [ref=e35521]
+                    - row "2019-04 0.00 479.96 -479.96 1" [ref=e35522]:
+                      - cell "2019-04" [ref=e35523]
+                      - cell "0.00" [ref=e35524]
+                      - cell "479.96" [ref=e35525]
+                      - cell "-479.96" [ref=e35526]
+                      - cell "1" [ref=e35527]
+                    - row "2019-05 560.00 419.46 140.54 1" [ref=e35528]:
+                      - cell "2019-05" [ref=e35529]
+                      - cell "560.00" [ref=e35530]
+                      - cell "419.46" [ref=e35531]
+                      - cell "140.54" [ref=e35532]
+                      - cell "1" [ref=e35533]
+                    - row "2019-06 639.00 468.34 170.66 1" [ref=e35534]:
+                      - cell "2019-06" [ref=e35535]
+                      - cell "639.00" [ref=e35536]
+                      - cell "468.34" [ref=e35537]
+                      - cell "170.66" [ref=e35538]
+                      - cell "1" [ref=e35539]
+                    - row "2019-07 0.00 503.78 -503.78 1" [ref=e35540]:
+                      - cell "2019-07" [ref=e35541]
+                      - cell "0.00" [ref=e35542]
+                      - cell "503.78" [ref=e35543]
+                      - cell "-503.78" [ref=e35544]
+                      - cell "1" [ref=e35545]
+                    - row "2019-08 0.00 487.62 -487.62 1" [ref=e35546]:
+                      - cell "2019-08" [ref=e35547]
+                      - cell "0.00" [ref=e35548]
+                      - cell "487.62" [ref=e35549]
+                      - cell "-487.62" [ref=e35550]
+                      - cell "1" [ref=e35551]
+                    - row "2019-09 531.00 466.46 64.54 1" [ref=e35552]:
+                      - cell "2019-09" [ref=e35553]
+                      - cell "531.00" [ref=e35554]
+                      - cell "466.46" [ref=e35555]
+                      - cell "64.54" [ref=e35556]
+                      - cell "1" [ref=e35557]
+                    - row "2019-10 448.00 455.11 -7.11 1" [ref=e35558]:
+                      - cell "2019-10" [ref=e35559]
+                      - cell "448.00" [ref=e35560]
+                      - cell "455.11" [ref=e35561]
+                      - cell "-7.11" [ref=e35562]
+                      - cell "1" [ref=e35563]
+                    - row "2019-11 530.00 489.68 40.32 1" [ref=e35564]:
+                      - cell "2019-11" [ref=e35565]
+                      - cell "530.00" [ref=e35566]
+                      - cell "489.68" [ref=e35567]
+                      - cell "40.32" [ref=e35568]
+                      - cell "1" [ref=e35569]
+                    - row "2019-12 566.00 602.59 -36.59 1" [ref=e35570]:
+                      - cell "2019-12" [ref=e35571]
+                      - cell "566.00" [ref=e35572]
+                      - cell "602.59" [ref=e35573]
+                      - cell "-36.59" [ref=e35574]
+                      - cell "1" [ref=e35575]
+                    - row "2020-01 551.00 569.63 -18.63 1" [ref=e35576]:
+                      - cell "2020-01" [ref=e35577]
+                      - cell "551.00" [ref=e35578]
+                      - cell "569.63" [ref=e35579]
+                      - cell "-18.63" [ref=e35580]
+                      - cell "1" [ref=e35581]
+                    - row "2020-02 580.00 655.34 -75.34 1" [ref=e35582]:
+                      - cell "2020-02" [ref=e35583]
+                      - cell "580.00" [ref=e35584]
+                      - cell "655.34" [ref=e35585]
+                      - cell "-75.34" [ref=e35586]
+                      - cell "1" [ref=e35587]
+                    - row "2020-03 558.00 493.13 64.87 1" [ref=e35588]:
+                      - cell "2020-03" [ref=e35589]
+                      - cell "558.00" [ref=e35590]
+                      - cell "493.13" [ref=e35591]
+                      - cell "64.87" [ref=e35592]
+                      - cell "1" [ref=e35593]
+                    - row "2020-04 520.00 340.60 179.40 1" [ref=e35594]:
+                      - cell "2020-04" [ref=e35595]
+                      - cell "520.00" [ref=e35596]
+                      - cell "340.60" [ref=e35597]
+                      - cell "179.40" [ref=e35598]
+                      - cell "1" [ref=e35599]
+                    - row "2020-05 547.00 605.46 -58.46 1" [ref=e35600]:
+                      - cell "2020-05" [ref=e35601]
+                      - cell "547.00" [ref=e35602]
+                      - cell "605.46" [ref=e35603]
+                      - cell "-58.46" [ref=e35604]
+                      - cell "1" [ref=e35605]
+                    - row "2020-06 587.00 634.04 -47.04 1" [ref=e35606]:
+                      - cell "2020-06" [ref=e35607]
+                      - cell "587.00" [ref=e35608]
+                      - cell "634.04" [ref=e35609]
+                      - cell "-47.04" [ref=e35610]
+                      - cell "1" [ref=e35611]
+                    - row "2020-07 570.00 594.45 -24.45 1" [ref=e35612]:
+                      - cell "2020-07" [ref=e35613]
+                      - cell "570.00" [ref=e35614]
+                      - cell "594.45" [ref=e35615]
+                      - cell "-24.45" [ref=e35616]
+                      - cell "1" [ref=e35617]
+                    - row "2020-08 564.00 608.03 -44.03 1" [ref=e35618]:
+                      - cell "2020-08" [ref=e35619]
+                      - cell "564.00" [ref=e35620]
+                      - cell "608.03" [ref=e35621]
+                      - cell "-44.03" [ref=e35622]
+                      - cell "1" [ref=e35623]
+                    - row "2020-09 552.00 570.98 -18.98 1" [ref=e35624]:
+                      - cell "2020-09" [ref=e35625]
+                      - cell "552.00" [ref=e35626]
+                      - cell "570.98" [ref=e35627]
+                      - cell "-18.98" [ref=e35628]
+                      - cell "1" [ref=e35629]
+                    - row "2020-10 448.00 536.63 -88.63 1" [ref=e35630]:
+                      - cell "2020-10" [ref=e35631]
+                      - cell "448.00" [ref=e35632]
+                      - cell "536.63" [ref=e35633]
+                      - cell "-88.63" [ref=e35634]
+                      - cell "1" [ref=e35635]
+                    - row "2020-11 444.00 641.18 -197.18 1" [ref=e35636]:
+                      - cell "2020-11" [ref=e35637]
+                      - cell "444.00" [ref=e35638]
+                      - cell "641.18" [ref=e35639]
+                      - cell "-197.18" [ref=e35640]
+                      - cell "1" [ref=e35641]
+                    - row "2020-12 580.00 637.47 -57.47 1" [ref=e35642]:
+                      - cell "2020-12" [ref=e35643]
+                      - cell "580.00" [ref=e35644]
+                      - cell "637.47" [ref=e35645]
+                      - cell "-57.47" [ref=e35646]
+                      - cell "1" [ref=e35647]
+                    - row "2021-01 585.00 661.27 -76.27 1" [ref=e35648]:
+                      - cell "2021-01" [ref=e35649]
+                      - cell "585.00" [ref=e35650]
+                      - cell "661.27" [ref=e35651]
+                      - cell "-76.27" [ref=e35652]
+                      - cell "1" [ref=e35653]
+                    - row "2021-02 599.00 664.04 -65.04 1" [ref=e35654]:
+                      - cell "2021-02" [ref=e35655]
+                      - cell "599.00" [ref=e35656]
+                      - cell "664.04" [ref=e35657]
+                      - cell "-65.04" [ref=e35658]
+                      - cell "1" [ref=e35659]
+                    - row "2021-03 574.00 664.36 -90.36 1" [ref=e35660]:
+                      - cell "2021-03" [ref=e35661]
+                      - cell "574.00" [ref=e35662]
+                      - cell "664.36" [ref=e35663]
+                      - cell "-90.36" [ref=e35664]
+                      - cell "1" [ref=e35665]
+                    - row "2021-04 542.00 622.68 -80.68 1" [ref=e35666]:
+                      - cell "2021-04" [ref=e35667]
+                      - cell "542.00" [ref=e35668]
+                      - cell "622.68" [ref=e35669]
+                      - cell "-80.68" [ref=e35670]
+                      - cell "1" [ref=e35671]
+                    - row "2021-05 526.00 624.46 -98.46 1" [ref=e35672]:
+                      - cell "2021-05" [ref=e35673]
+                      - cell "526.00" [ref=e35674]
+                      - cell "624.46" [ref=e35675]
+                      - cell "-98.46" [ref=e35676]
+                      - cell "1" [ref=e35677]
+                    - row "2021-06 551.00 599.46 -48.46 1" [ref=e35678]:
+                      - cell "2021-06" [ref=e35679]
+                      - cell "551.00" [ref=e35680]
+                      - cell "599.46" [ref=e35681]
+                      - cell "-48.46" [ref=e35682]
+                      - cell "1" [ref=e35683]
+                    - row "2021-07 539.00 635.00 -96.00 1" [ref=e35684]:
+                      - cell "2021-07" [ref=e35685]
+                      - cell "539.00" [ref=e35686]
+                      - cell "635.00" [ref=e35687]
+                      - cell "-96.00" [ref=e35688]
+                      - cell "1" [ref=e35689]
+                    - row "2021-08 516.00 538.47 -22.47 1" [ref=e35690]:
+                      - cell "2021-08" [ref=e35691]
+                      - cell "516.00" [ref=e35692]
+                      - cell "538.47" [ref=e35693]
+                      - cell "-22.47" [ref=e35694]
+                      - cell "1" [ref=e35695]
+                    - row "2021-09 463.00 541.63 -78.63 1" [ref=e35696]:
+                      - cell "2021-09" [ref=e35697]
+                      - cell "463.00" [ref=e35698]
+                      - cell "541.63" [ref=e35699]
+                      - cell "-78.63" [ref=e35700]
+                      - cell "1" [ref=e35701]
+                    - row "2021-10 426.00 558.40 -132.40 1" [ref=e35702]:
+                      - cell "2021-10" [ref=e35703]
+                      - cell "426.00" [ref=e35704]
+                      - cell "558.40" [ref=e35705]
+                      - cell "-132.40" [ref=e35706]
+                      - cell "1" [ref=e35707]
+                    - row "2021-11 595.00 566.82 28.18 1" [ref=e35708]:
+                      - cell "2021-11" [ref=e35709]
+                      - cell "595.00" [ref=e35710]
+                      - cell "566.82" [ref=e35711]
+                      - cell "28.18" [ref=e35712]
+                      - cell "1" [ref=e35713]
+                    - row "2021-12 557.00 624.69 -67.69 1" [ref=e35714]:
+                      - cell "2021-12" [ref=e35715]
+                      - cell "557.00" [ref=e35716]
+                      - cell "624.69" [ref=e35717]
+                      - cell "-67.69" [ref=e35718]
+                      - cell "1" [ref=e35719]
+        - generic [ref=e35722]:
+          - generic [ref=e35724] [cursor=pointer]:
+            - generic [ref=e35725]:
+              - img [ref=e35726]
+              - generic [ref=e35729]: Model Coefficients
+              - generic [ref=e35730]: Algeria
+            - generic [ref=e35731]:
+              - button "Export coefficients to CSV" [ref=e35732]:
+                - img [ref=e35733]
+              - img [ref=e35736]
+          - table [ref=e35740]:
+            - rowgroup [ref=e35741]:
+              - row "Variable Coef Std Err P-Val VIF" [ref=e35742]:
+                - columnheader "Variable" [ref=e35743] [cursor=pointer]:
+                  - generic [ref=e35744]:
+                    - text: Variable
+                    - img [ref=e35745]
+                - columnheader "Coef" [ref=e35748] [cursor=pointer]:
+                  - generic [ref=e35749]:
+                    - generic [ref=e35750]:
+                      - generic [ref=e35751]: Coef
+                      - img [ref=e35753]
+                    - img [ref=e35756]
+                - columnheader "Std Err" [ref=e35759] [cursor=pointer]:
+                  - generic [ref=e35760]:
+                    - generic [ref=e35761]:
+                      - generic [ref=e35762]: Std Err
+                      - img [ref=e35764]
+                    - img [ref=e35767]
+                - columnheader "P-Val" [ref=e35770] [cursor=pointer]:
+                  - generic [ref=e35771]:
+                    - generic [ref=e35772]:
+                      - generic [ref=e35773]: P-Val
+                      - img [ref=e35775]
+                    - img [ref=e35778]
+                - columnheader "VIF" [ref=e35781] [cursor=pointer]:
+                  - generic [ref=e35782]:
+                    - generic [ref=e35783]:
+                      - generic [ref=e35784]: VIF
+                      - img [ref=e35786]
+                    - img [ref=e35789]
+            - rowgroup [ref=e35792]:
+              - row "Intercept 496.2403 6.6425 0.0000 -" [ref=e35793]:
+                - cell "Intercept" [ref=e35794]
+                - cell "496.2403" [ref=e35795]
+                - cell "6.6425" [ref=e35796]
+                - cell "0.0000" [ref=e35797]
+                - cell "-" [ref=e35798]
+              - row "brent -493.9147 240.3180 0.0418 1308.93" [ref=e35799]:
+                - cell "brent" [ref=e35800]
+                - cell "-493.9147" [ref=e35801]
+                - cell "240.3180" [ref=e35802]
+                - cell "0.0418" [ref=e35803]
+                - cell "1308.93" [ref=e35804]:
+                  - generic "VIF 1308.93 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35805]: "1308.93"
+              - row "dubai 287.5553 237.7122 0.2285 1280.70" [ref=e35806]:
+                - cell "dubai" [ref=e35807]
+                - cell "287.5553" [ref=e35808]
+                - cell "237.7122" [ref=e35809]
+                - cell "0.2285" [ref=e35810]
+                - cell "1280.70" [ref=e35811]:
+                  - generic "VIF 1280.70 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35812]: "1280.70"
+              - row "wti 185.4616 88.8097 0.0386 178.76" [ref=e35813]:
+                - cell "wti" [ref=e35814]
+                - cell "185.4616" [ref=e35815]
+                - cell "88.8097" [ref=e35816]
+                - cell "0.0386" [ref=e35817]
+                - cell "178.76" [ref=e35818]:
+                  - generic "VIF 178.76 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35819]: "178.76"
+              - row "brent_cracking_nw_europe -185.2925 113.7783 0.1057 293.40" [ref=e35820]:
+                - cell "brent_cracking_nw_europe" [ref=e35821]
+                - cell "-185.2925" [ref=e35822]
+                - cell "113.7783" [ref=e35823]
+                - cell "0.1057" [ref=e35824]
+                - cell "293.40" [ref=e35825]:
+                  - generic "VIF 293.40 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35826]: "293.40"
+              - row "brent_hydroskimming_nw_europe 63.2305 89.6933 0.4820 182.33" [ref=e35827]:
+                - cell "brent_hydroskimming_nw_europe" [ref=e35828]
+                - cell "63.2305" [ref=e35829]
+                - cell "89.6933" [ref=e35830]
+                - cell "0.4820" [ref=e35831]
+                - cell "182.33" [ref=e35832]:
+                  - generic "VIF 182.33 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35833]: "182.33"
+              - row "urals_cracking_nw_europe 73.0814 119.1105 0.5405 321.55" [ref=e35834]:
+                - cell "urals_cracking_nw_europe" [ref=e35835]
+                - cell "73.0814" [ref=e35836]
+                - cell "119.1105" [ref=e35837]
+                - cell "0.5405" [ref=e35838]
+                - cell "321.55" [ref=e35839]:
+                  - generic "VIF 321.55 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35840]: "321.55"
+              - row "urals_hydroskimming_nw_europe -39.1903 98.8249 0.6923 221.35" [ref=e35841]:
+                - cell "urals_hydroskimming_nw_europe" [ref=e35842]
+                - cell "-39.1903" [ref=e35843]
+                - cell "98.8249" [ref=e35844]
+                - cell "0.6923" [ref=e35845]
+                - cell "221.35" [ref=e35846]:
+                  - generic "VIF 221.35 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35847]: "221.35"
+              - row "es_sider_cracking_med 230.8006 114.0388 0.0449 294.75" [ref=e35848]:
+                - cell "es_sider_cracking_med" [ref=e35849]
+                - cell "230.8006" [ref=e35850]
+                - cell "114.0388" [ref=e35851]
+                - cell "0.0449" [ref=e35852]
+                - cell "294.75" [ref=e35853]:
+                  - generic "VIF 294.75 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35854]: "294.75"
+              - row "es_sider_hydroskimming_med -112.3539 98.0527 0.2539 217.90" [ref=e35855]:
+                - cell "es_sider_hydroskimming_med" [ref=e35856]
+                - cell "-112.3539" [ref=e35857]
+                - cell "98.0527" [ref=e35858]
+                - cell "0.2539" [ref=e35859]
+                - cell "217.90" [ref=e35860]:
+                  - generic "VIF 217.90 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35861]: "217.90"
+              - row "urals_cracking_med -177.7273 93.3521 0.0590 197.51" [ref=e35862]:
+                - cell "urals_cracking_med" [ref=e35863]
+                - cell "-177.7273" [ref=e35864]
+                - cell "93.3521" [ref=e35865]
+                - cell "0.0590" [ref=e35866]
+                - cell "197.51" [ref=e35867]:
+                  - generic "VIF 197.51 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35868]: "197.51"
+              - row "urals_hydroskimming_med 76.9775 72.9786 0.2934 120.71" [ref=e35869]:
+                - cell "urals_hydroskimming_med" [ref=e35870]
+                - cell "76.9775" [ref=e35871]
+                - cell "72.9786" [ref=e35872]
+                - cell "0.2934" [ref=e35873]
+                - cell "120.71" [ref=e35874]:
+                  - generic "VIF 120.71 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35875]: "120.71"
+              - row "dubai_cracking_singapore 62.9339 31.6537 0.0488 22.71" [ref=e35876]:
+                - cell "dubai_cracking_singapore" [ref=e35877]
+                - cell "62.9339" [ref=e35878]
+                - cell "31.6537" [ref=e35879]
+                - cell "0.0488" [ref=e35880]
+                - cell "22.71" [ref=e35881]:
+                  - generic "VIF 22.71 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35882]: "22.71"
+              - row "dubai_hydroskimming_singapore -19.7964 32.5921 0.5446 24.07" [ref=e35883]:
+                - cell "dubai_hydroskimming_singapore" [ref=e35884]
+                - cell "-19.7964" [ref=e35885]
+                - cell "32.5921" [ref=e35886]
+                - cell "0.5446" [ref=e35887]
+                - cell "24.07" [ref=e35888]:
+                  - generic "VIF 24.07 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35889]: "24.07"
+              - row "tapis_hydroskimming_singapore -4.6115 31.0737 0.8822 21.88" [ref=e35890]:
+                - cell "tapis_hydroskimming_singapore" [ref=e35891]
+                - cell "-4.6115" [ref=e35892]
+                - cell "31.0737" [ref=e35893]
+                - cell "0.8822" [ref=e35894]
+                - cell "21.88" [ref=e35895]:
+                  - generic "VIF 21.88 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35896]: "21.88"
+              - row "x50_50_hls_lls_cracking_usgc 0.1918 30.9141 0.9951 21.66" [ref=e35897]:
+                - cell "x50_50_hls_lls_cracking_usgc" [ref=e35898]
+                - cell "0.1918" [ref=e35899]
+                - cell "30.9141" [ref=e35900]
+                - cell "0.9951" [ref=e35901]
+                - cell "21.66" [ref=e35902]:
+                  - generic "VIF 21.66 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35903]: "21.66"
+              - row "x30_70_wcs_bakken_cracking_usmc 129.2755 260.8827 0.6210 1542.53" [ref=e35904]:
+                - cell "x30_70_wcs_bakken_cracking_usmc" [ref=e35905]
+                - cell "129.2755" [ref=e35906]
+                - cell "260.8827" [ref=e35907]
+                - cell "0.6210" [ref=e35908]
+                - cell "1542.53" [ref=e35909]:
+                  - generic "VIF 1542.53 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35910]: "1542.53"
+              - row "bakken_coking_usmc -125.4216 244.6869 0.6091 1356.95" [ref=e35911]:
+                - cell "bakken_coking_usmc" [ref=e35912]
+                - cell "-125.4216" [ref=e35913]
+                - cell "244.6869" [ref=e35914]
+                - cell "0.6091" [ref=e35915]
+                - cell "1356.95" [ref=e35916]:
+                  - generic "VIF 1356.95 — multicollinearity detected. Consider step_vif(threshold=10) or step_corr in the recipe." [ref=e35917]: "1356.95"
+  - img [ref=e15962]

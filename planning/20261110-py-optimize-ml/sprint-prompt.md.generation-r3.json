@@ -1,0 +1,129 @@
+{
+  "round": 3,
+  "candidates": [
+    {
+      "id": "incumbent",
+      "per_example": [
+        {
+          "example": "w1",
+          "overall": 0.5714
+        },
+        {
+          "example": "w2",
+          "overall": 1.0
+        },
+        {
+          "example": "w3",
+          "overall": 1.0
+        },
+        {
+          "example": "w4",
+          "overall": 1.0
+        },
+        {
+          "example": "contracts",
+          "overall": 1.0
+        }
+      ],
+      "criteria": {
+        "completeness": 0.9143,
+        "hedge_quality": 0.3333,
+        "structure": 1.0,
+        "overall": 0.7819
+      }
+    },
+    {
+      "id": "r3-a",
+      "per_example": [
+        {
+          "example": "w1",
+          "overall": 1.0
+        },
+        {
+          "example": "w2",
+          "overall": 1.0
+        },
+        {
+          "example": "w3",
+          "overall": 1.0
+        },
+        {
+          "example": "w4",
+          "overall": 1.0
+        },
+        {
+          "example": "contracts",
+          "overall": 1.0
+        }
+      ],
+      "criteria": {
+        "completeness": 1.0,
+        "hedge_quality": 1.0,
+        "structure": 1.0,
+        "overall": 1.0
+      }
+    },
+    {
+      "id": "r3-b",
+      "per_example": [
+        {
+          "example": "w1",
+          "overall": 1.0
+        },
+        {
+          "example": "w2",
+          "overall": 1.0
+        },
+        {
+          "example": "w3",
+          "overall": 1.0
+        },
+        {
+          "example": "w4",
+          "overall": 1.0
+        },
+        {
+          "example": "contracts",
+          "overall": 1.0
+        }
+      ],
+      "criteria": {
+        "completeness": 1.0,
+        "hedge_quality": 1.0,
+        "structure": 1.0,
+        "overall": 1.0
+      }
+    },
+    {
+      "id": "r3-c",
+      "per_example": [
+        {
+          "example": "w1",
+          "overall": 1.0
+        },
+        {
+          "example": "w2",
+          "overall": 1.0
+        },
+        {
+          "example": "w3",
+          "overall": 1.0
+        },
+        {
+          "example": "w4",
+          "overall": 1.0
+        },
+        {
+          "example": "contracts",
+          "overall": 0.8333
+        }
+      ],
+      "criteria": {
+        "completeness": 0.9667,
+        "hedge_quality": 0.8333,
+        "structure": 1.0,
+        "overall": 0.9383
+      }
+    }
+  ]
+}

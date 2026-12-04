@@ -1,0 +1,53 @@
+{
+  "posteriors": [
+    {
+      "prior": "P1",
+      "prior_credence": 0.55,
+      "posterior": 0.4,
+      "grade": "B",
+      "source": "e2e-01 cell 15",
+      "note": "Consensus recall 3/9 (0.33) in both groups, precision 0.75: recall bar missed. Grade-B evidence, so the move is capped at 0.15. Selection used all rows, including the CV windows."
+    },
+    {
+      "prior": "P2",
+      "prior_credence": 0.75,
+      "posterior": 0.9,
+      "grade": "B",
+      "source": "e2e-02 step-3 stability table",
+      "note": "diesel_crack and refinery_utilization pass coverage >=0.90 and year-test p>=0.05 in both groups. Grade B, capped at +0.15."
+    },
+    {
+      "prior": "P3",
+      "prior_credence": 0.55,
+      "posterior": 0.4,
+      "grade": "B",
+      "source": "e2e-03 static-vs-as-of diff",
+      "note": "As-of keeps 3 true parents vs static 3 (difference 0) in both groups, so 'fewer' is falsified. Grade B, capped."
+    },
+    {
+      "prior": "P4",
+      "prior_credence": 0.6,
+      "posterior": 0.1,
+      "grade": "A",
+      "source": "e2e-04 horizon table (post-fix, strict PIT)",
+      "note": "Monotone M+1<M+2<M+3 RMSE in 5 of 12 workflow x group cells; DM-HLN M+3>M+1 significant in 2 of 12. Horizons cover different target months (reviewer, minor)."
+    },
+    {
+      "prior": "P5",
+      "prior_credence": 0.35,
+      "posterior": 0.15,
+      "grade": "A",
+      "source": "e2e-05 holdout IC table",
+      "note": "No M+1 holdout IC survives Holm (best p_holm 0.18 pooled, n=14; n=7 per group). Low power, so not pushed lower."
+    },
+    {
+      "prior": "P6",
+      "prior_credence": 0.4,
+      "posterior": 0.65,
+      "grade": "A",
+      "source": "e2e-05 trade study",
+      "note": "Holdout net PnL beats random entry (linear 13.9 vs -3.0, p=0.011; boost 10.9, p=0.006); the null-forward control fails as expected. Only 4-5 trades, entry at M+3, signal planted by the generator."
+    }
+  ],
+  "notebook": "orchestrator-posteriors"
+}

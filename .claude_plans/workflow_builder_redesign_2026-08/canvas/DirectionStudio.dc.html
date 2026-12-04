@@ -1,0 +1,270 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    html { font-size: 14px; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.5; }
+    a { color: #34d399; } a:hover { color: #10b981; }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, 'Fira Code', monospace; }
+    svg.i { width: 1rem; height: 1rem; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    svg.i.xs { width: .875rem; height: .875rem; }
+    svg.i.md { width: 1.25rem; height: 1.25rem; }
+    .pill { display: flex; flex-direction: column; align-items: flex-start; gap: .125rem; padding: .375rem .75rem; border-radius: .375rem; white-space: nowrap; background: var(--surface-2); color: var(--on-surface-muted); font-size: .75rem; font-weight: 500; line-height: 1rem; }
+    .pill.active { color: var(--accent-text); box-shadow: inset 0 -2px 0 0 var(--accent-text); }
+    .pill.gated { color: var(--text-faint); opacity: .6; }
+    .pill .sum { font-size: .65rem; font-weight: 400; line-height: 1.2; color: var(--muted); max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .375rem; border-radius: 6px; font-weight: 500; font-size: .75rem; line-height: 1rem; padding: .375rem .75rem; border: 1px solid transparent; white-space: nowrap; }
+    .btn.primary { background: var(--primary); color: var(--on-primary); }
+    .btn.outline { border-color: var(--primary); color: var(--accent-text); background: transparent; }
+    .btn.accent-soft { border-color: var(--primary); color: var(--accent-text); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+    .btn.tool { background: var(--surface-2); color: var(--on-surface-muted); border-color: var(--border); }
+    .btn.ghost { background: transparent; color: var(--muted); }
+    .hatch { display: inline-flex; align-items: center; gap: .375rem; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--accent-text) 38%, transparent); background: var(--state-overlay); padding: .375rem .625rem; font-size: .75rem; font-weight: 600; color: var(--accent-text); }
+    .chip { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .5rem; border-radius: 6px; font-size: .75rem; line-height: 1rem; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--on-surface); }
+    .chip.add { background: transparent; border-style: dashed; color: var(--accent-text); }
+    .badge { display: inline-flex; align-items: center; gap: .25rem; border-radius: 9999px; font-weight: 500; font-size: .75rem; line-height: 1rem; padding: .125rem .375rem; }
+    .badge.default { background: var(--surface-2); color: var(--on-surface); }
+    .badge.info { background: color-mix(in srgb, var(--info) 20%, transparent); color: var(--info); border: 1px solid color-mix(in srgb, var(--info) 30%, transparent); }
+    .badge.warning { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent); }
+    .badge.success { background: color-mix(in srgb, var(--success) 20%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
+    .section { border: 1px solid var(--border); border-radius: .5rem; overflow: hidden; flex-shrink: 0; }
+    .row, .field, fieldset, .step, .librow { flex-shrink: 0; }
+    .section > .head { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; background: var(--surface); }
+    .section > .head .title { font-weight: 500; color: var(--on-surface); font-size: 1rem; }
+    .section > .body { padding: 1rem; background: var(--bg); display: flex; flex-direction: column; gap: .75rem; }
+    .sentence { font-size: .875rem; color: var(--on-surface); margin: 0; }
+    .row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .field { display: flex; flex-direction: column; gap: .25rem; }
+    .label { font-size: .75rem; color: var(--muted); }
+    .input { width: 100%; border-radius: .375rem; border: 1px solid var(--border); padding: .5rem .75rem; font-size: .875rem; background: var(--surface-2); color: var(--on-surface); display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .switch { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; color: var(--on-surface); }
+    .track { width: 2rem; height: 1rem; border-radius: 9999px; background: var(--surface-2); position: relative; border: 1px solid var(--border-strong); }
+    .track.on { background: var(--primary); border-color: var(--primary); }
+    .thumb { position: absolute; top: 1px; left: 1px; width: .75rem; height: .75rem; border-radius: 9999px; background: #ffffff; }
+    .track.on .thumb { left: auto; right: 1px; }
+    fieldset { border: 1px solid var(--border); border-radius: .5rem; padding: .75rem 1rem 1rem; margin: 0; display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+    legend { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 0 .375rem; }
+    .seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+    .seg span { padding: .25rem .625rem; border-radius: 4px; font-size: .75rem; font-weight: 500; color: var(--muted); line-height: 1rem; }
+    .seg span.on { background: var(--surface); color: var(--on-surface); box-shadow: 0 1px 2px 0 rgba(0,0,0,.3); }
+    .range { position: relative; height: .375rem; border-radius: 9999px; background: var(--surface-2); border: 1px solid var(--border); flex: 1; min-width: 12rem; }
+    .range .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 80%; border-radius: 9999px; background: var(--primary); }
+    .range .knob { position: absolute; top: 50%; left: 80%; width: .875rem; height: .875rem; border-radius: 9999px; background: var(--surface); border: 2px solid var(--primary); transform: translate(-50%, -50%); }
+  
+    .tab { padding: .25rem .5rem; font-size: .75rem; font-weight: 500; border-radius: .25rem; color: var(--on-surface-muted); }
+    .tab.on { background: var(--primary); color: var(--on-primary); }
+    .tbtn { display: inline-flex; align-items: center; gap: .375rem; border-radius: .25rem; padding: .25rem .5rem; font-size: .75rem; color: var(--on-surface-muted); white-space: nowrap; }
+    .tbtn.accent { color: var(--accent-text); }
+    .step { display: flex; align-items: center; gap: .75rem; padding: .625rem .75rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); }
+    .step.sel { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .step .n { width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: var(--surface-2); color: var(--muted); font-size: .65rem; display: inline-flex; align-items: center; justify-content: center; }
+    .step .name { font-size: .875rem; font-weight: 500; color: var(--on-surface); }
+    .step .meta { font-size: .75rem; color: var(--muted); }
+    .ico { width: 1.75rem; height: 1.75rem; border-radius: .375rem; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+    .libcat { display: flex; align-items: center; justify-content: space-between; padding: .25rem .5rem; border-radius: .375rem; font-size: .75rem; color: var(--muted); }
+    .libcat.on { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--on-surface); font-weight: 500; }
+    .librow { display: flex; align-items: center; gap: .5rem; padding: .375rem .5rem; border-radius: .375rem; border: 1px solid var(--border); background: var(--surface); }
+    .librow .nm { font-size: .75rem; font-weight: 500; color: var(--on-surface); }
+    .librow .ds { font-size: .65rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wire { border: 1.5px dashed var(--border-strong); border-radius: .5rem; background: transparent; color: var(--muted); font-size: .75rem; display: flex; align-items: center; justify-content: center; text-align: center; padding: .5rem; }
+    .wire.solid { border-style: solid; background: var(--surface); }
+    .wire.accent { border-color: var(--accent-text); color: var(--accent-text); }
+
+    .vstep { display:flex; align-items:flex-start; gap:.625rem; padding:.625rem .75rem; border-radius:.5rem; }
+    .vstep.on { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+    .vstep .lbl { display:flex; align-items:center; gap:.375rem; font-size:.8125rem; font-weight:500; color:var(--on-surface); }
+    .vstep .sum { font-size:.65rem; color:var(--muted); margin-top:.125rem; }
+    .vstep.gated { opacity:.55; }
+    .card { border:1px solid var(--border); border-radius:.5rem; background:var(--surface); padding:.75rem; display:flex; flex-direction:column; gap:.5rem; }
+    .card .hd { display:flex; align-items:center; gap:.375rem; font-size:.75rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .node { display:flex; flex-direction:column; align-items:center; gap:.25rem; padding:.75rem 1rem; border:1px solid var(--border-strong); border-radius:.625rem; background:var(--surface); min-width:8rem; text-align:center; }
+    .node.sel { border-color:var(--primary); box-shadow:0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent); }
+    .node .nm { font-size:.8125rem; font-weight:600; color:var(--on-surface); }
+    .node .ds { font-size:.65rem; color:var(--muted); }
+    .arrow { color:var(--muted); flex-shrink:0; }
+    .canvasgrid { background-image: radial-gradient(circle, var(--border) 1px, transparent 1px); background-size: 22px 22px; }
+    .runbar { margin-top:auto; position:sticky; bottom:0; z-index:6; padding:.75rem 1rem; background:var(--surface); border-top:1px solid var(--border); box-shadow:0 -6px 16px -8px rgba(0,0,0,.45); border-top-left-radius:8px; border-top-right-radius:8px; display:flex; align-items:center; gap:1rem; }
+  </style>
+</helmet>
+<div style="position: relative; display: flex; flex-direction: column; gap: 1rem; width: 1440px; min-height: 1080px; padding: 1rem; --bg: #0f172a; --surface: #1e293b; --surface-2: #334155; --on-surface: #e2e8f0; --on-surface-muted: #cbd5e1; --muted: #94a3b8; --text-faint: #64748b; --border: #334155; --border-strong: #475569; --primary: #10b981; --on-primary: #0f172a; --accent-text: #34d399; --warning: #fbbf24; --info: #60a5fa; --success: #4ade80; --destructive: #f87171; --state-overlay: rgba(255,255,255,0.06); background: var(--bg); color: var(--on-surface); font-family: 'Inter', system-ui, sans-serif;">
+  <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+    <defs>
+      <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5"></path><path d="M3 12a9 3 0 0 0 18 0"></path></symbol>
+      <symbol id="i-chef" viewBox="0 0 24 24"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"></path><path d="M6 17h12"></path></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"></path></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol>
+      <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle></symbol>
+      <symbol id="i-circle-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3" fill="currentColor"></circle></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"></path></symbol>
+      <symbol id="i-wand" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"></path><path d="m14 7 3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9"></path></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="19" cy="12" r="1" fill="currentColor"></circle><circle cx="5" cy="12" r="1" fill="currentColor"></circle></symbol>
+      <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+      <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"></path></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></symbol>
+      <symbol id="i-layout" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18M9 21V9"></path></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1" fill="currentColor"></circle><circle cx="9" cy="12" r="1" fill="currentColor"></circle><circle cx="9" cy="19" r="1" fill="currentColor"></circle><circle cx="15" cy="5" r="1" fill="currentColor"></circle><circle cx="15" cy="12" r="1" fill="currentColor"></circle><circle cx="15" cy="19" r="1" fill="currentColor"></circle></symbol>
+    </defs>
+  </svg>
+<div style="display:flex; gap:2rem; align-items:flex-start; padding:.75rem 1rem; border:1px solid var(--border); border-radius:.5rem; background: var(--surface);">
+      <span style="font-size:1.25rem; font-weight:600; white-space:nowrap;">Direction: Studio</span>
+      <span style="font-size:.875rem; color: var(--on-surface-muted);"><strong style="color: var(--accent-text);">Why:</strong> maximum focus per decision — a wizard-like left stepper puts exactly one section on screen at a time, with Next/Previous, so nothing competes for attention while you configure it.</span>
+      <span style="font-size:.875rem; color: var(--on-surface-muted);"><strong style="color: var(--warning);">Trade-off:</strong> loses the at-a-glance overview and scroll-spy spine the Ledger keeps; cross-section context (the fit-cost ledger reacting to a CV change) needs its own persistent rail anyway; biggest structural departure from today, so the most test churn to ship.</span>
+      <span class="badge default" style="margin-left:auto; white-space:nowrap;">full mockup · vs Ledger (shipped) &amp; Canvas</span>
+    </div><div style="display:flex; gap:1.25rem; flex:1; min-height:0;"><div style="display:flex; flex-direction:column; gap:.25rem; width:15rem; flex-shrink:0;">
+  <span style="font-size:.7rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); padding:0 .75rem .375rem;">Build &amp; Execute</span>
+  <div class="vstep">
+      <svg class="i" style="color:var(--accent-text); margin-top:.0625rem;" aria-hidden="true"><use href="#i-check-circle"></use></svg>
+      <span style="display:flex; flex-direction:column; min-width:0;">
+        <span class="lbl"><svg class="i xs" style="color:var(--muted);" aria-hidden="true"><use href="#i-database"></use></svg>Data</span>
+        <span class="sum num">sales_weekly.csv · 312 × 9</span>
+      </span>
+    </div>
+  <div class="vstep on">
+      <svg class="i" style="color:var(--on-surface-muted); margin-top:.0625rem;" aria-hidden="true"><use href="#i-circle-dot"></use></svg>
+      <span style="display:flex; flex-direction:column; min-width:0;">
+        <span class="lbl"><svg class="i xs" style="color:var(--muted);" aria-hidden="true"><use href="#i-chef"></use></svg>Recipe</span>
+        <span class="sum num">1 recipe · 2 steps</span>
+      </span>
+    </div>
+  <div class="vstep">
+      <svg class="i" style="color:var(--accent-text); margin-top:.0625rem;" aria-hidden="true"><use href="#i-check-circle"></use></svg>
+      <span style="display:flex; flex-direction:column; min-width:0;">
+        <span class="lbl"><svg class="i xs" style="color:var(--muted);" aria-hidden="true"><use href="#i-cpu"></use></svg>Model</span>
+        <span class="sum num">1 model enabled</span>
+      </span>
+    </div>
+  <div class="vstep">
+      <svg class="i" style="color:var(--accent-text); margin-top:.0625rem;" aria-hidden="true"><use href="#i-check-circle"></use></svg>
+      <span style="display:flex; flex-direction:column; min-width:0;">
+        <span class="lbl"><svg class="i xs" style="color:var(--muted);" aria-hidden="true"><use href="#i-layers"></use></svg>Split</span>
+        <span class="sum num">80% train · TS CV, 5 slices</span>
+      </span>
+    </div>
+  <div class="vstep">
+      <svg class="i" style="color:var(--text-faint); margin-top:.0625rem;" aria-hidden="true"><use href="#i-circle"></use></svg>
+      <span style="display:flex; flex-direction:column; min-width:0;">
+        <span class="lbl"><svg class="i xs" style="color:var(--muted);" aria-hidden="true"><use href="#i-sliders"></use></svg>Tuning</span>
+        <span class="sum num">No tunables</span>
+      </span>
+    </div>
+  <div class="vstep gated">
+      <svg class="i" style="color:var(--text-faint); margin-top:.0625rem;" aria-hidden="true"><use href="#i-lock"></use></svg>
+      <span style="display:flex; flex-direction:column; min-width:0;">
+        <span class="lbl"><svg class="i xs" style="color:var(--muted);" aria-hidden="true"><use href="#i-play"></use></svg>Execute</span>
+        <span class="sum num">Needs Recipe + Model complete</span>
+      </span>
+    </div>
+  <div style="flex:1;"></div>
+  <div style="display:flex; flex-direction:column; gap:.5rem; padding:.75rem; border-top:1px solid var(--border);">
+    <span class="label">Depth</span>
+    <div class="seg" role="radiogroup" aria-label="Builder depth" style="width:100%;"><span class="on" style="flex:1; text-align:center;">Guided</span><span style="flex:1; text-align:center;">Standard</span><span style="flex:1; text-align:center;">Expert</span></div>
+    <span class="tbtn tool" style="justify-content:center;"><svg class="i xs" aria-hidden="true"><use href="#i-code"></use></svg>Show code for this step</span>
+  </div>
+</div><div style="display:flex; flex-direction:column; gap:.75rem; flex:1; min-width:0;">
+  <div style="display:flex; align-items:center; gap:.75rem;">
+    <svg class="i md" style="color:var(--muted);" aria-hidden="true"><use href="#i-chef"></use></svg>
+    <span style="font-size:1.125rem; font-weight:600;">Recipe</span>
+    <span class="badge info num">1 recipe</span>
+    <span style="font-size:.75rem; color:var(--muted); margin-left:auto;">Step 2 of 6</span>
+  </div>
+  <p class="sentence">Predict <strong>sales</strong> from 4 predictors; normalise the predictors, then add lags 1 and 7 of sales.</p>
+
+  <div style="display:flex; align-items:center; gap:.75rem; padding:.5rem .75rem; border:1px solid var(--border); border-radius:.5rem; background: var(--surface);">
+    <svg class="i" style="color: var(--muted);" aria-hidden="true"><use href="#i-layout"></use></svg><span style="font-size:.875rem; font-weight:500;">Variable shortlist</span><span class="badge default num">No shortlists yet</span>
+    <span class="tbtn" style="margin-left:auto;">Show <svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span>
+  </div>
+
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; padding-bottom:.5rem; border-bottom:1px solid var(--border);">
+    <div style="display:flex; align-items:center; gap:.25rem;" role="tablist" aria-label="Recipes">
+      <span class="tab on">Basic Recipe <span class="num" style="opacity:.7; margin-left:.25rem;">2</span></span>
+      <span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add</span>
+      <span class="tbtn"><svg class="i xs" aria-hidden="true"><use href="#i-layout"></use></svg>Duplicate</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:.25rem; flex-wrap:wrap;">
+      <span class="tbtn accent">Formula grid</span>
+      <span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-layers"></use></svg>Recipe grid</span>
+      <span class="tbtn accent"><svg class="i xs" aria-hidden="true"><use href="#i-wand"></use></svg>Advanced formula</span>
+      <span style="width:1px; height:1rem; background: var(--border);"></span>
+      <span class="tbtn"><svg class="i xs" aria-hidden="true"><use href="#i-download"></use></svg>Save as template</span>
+      <span class="tbtn"><svg class="i xs" aria-hidden="true"><use href="#i-code"></use></svg>Preview</span>
+      <span class="btn primary"><svg class="i xs" aria-hidden="true"><use href="#i-plus"></use></svg>Add step</span>
+    </div>
+  </div>
+
+  <div style="display:flex; align-items:center; gap:.75rem; padding:.5rem .75rem; border:1px solid var(--border); border-radius:.5rem; background: var(--surface);">
+    <span class="label">Formula</span><span class="mono" style="font-size:.875rem; color: var(--on-surface);">sales ~ price + promo + temp + holiday</span><span class="badge default num">4 predictors</span>
+    <span class="hatch" style="margin-left:auto;"><svg class="i xs" aria-hidden="true"><use href="#i-chev-r"></use></svg>Configure</span>
+  </div>
+
+  <div style="display:grid; grid-template-columns: minmax(0,1fr) 18rem; gap:1rem; align-items:start; flex:1;">
+    <div style="display:flex; flex-direction:column; gap:.5rem;">
+      <div style="display:flex; align-items:center; gap:.5rem;"><span style="font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color: var(--muted);">Pipeline</span><span class="badge default num">2 steps</span></div>
+      <div class="step">
+        <span class="ico" style="cursor: grab;"><svg class="i xs" aria-hidden="true"><use href="#i-grip"></use></svg></span>
+        <span class="n num">1</span>
+        <span style="display:flex; flex-direction:column; flex:1; min-width:0;"><span class="name">Normalize</span><span class="meta">all numeric predictors</span></span>
+        <span class="switch"><span class="track on"><span class="thumb"></span></span></span>
+        <span class="ico" aria-label="Open settings for Normalize"><svg class="i xs" aria-hidden="true"><use href="#i-sliders"></use></svg></span>
+      </div>
+      <div class="step sel">
+        <span class="ico" style="cursor: grab;"><svg class="i xs" aria-hidden="true"><use href="#i-grip"></use></svg></span>
+        <span class="n num">2</span>
+        <span style="display:flex; flex-direction:column; flex:1; min-width:0;"><span class="name">Lag</span><span class="meta">sales · lags 1, 7</span></span>
+        <span class="switch"><span class="track on"><span class="thumb"></span></span></span>
+        <span class="ico" aria-label="Open settings for Lag"><svg class="i xs" aria-hidden="true"><use href="#i-sliders"></use></svg></span>
+      </div>
+      <div class="wire" style="padding:.75rem;">Press <strong style="margin:0 .25rem;">+ Add step</strong> above to insert another</div>
+      <div class="row"><span class="hatch"><svg class="i xs" aria-hidden="true"><use href="#i-chev-r"></use></svg>Compare preprocessing strategies ▸</span></div>
+    </div>
+    <div style="border:1px solid var(--border); border-radius:.5rem; background: var(--surface); display:flex; flex-direction:column; gap:.75rem; padding:.75rem 1rem; position: sticky; top: 1rem;">
+      <div style="display:flex; align-items:center; gap:.5rem;"><span style="font-size:.875rem; font-weight:600;">Lag</span><span class="badge default">step 2</span></div>
+      <p style="margin:0; font-size:.75rem; color: var(--muted);">Adds lagged copies of the selected columns. Leak-safe: uses past values only.</p>
+      <div class="field"><span class="label">Columns</span><span class="input"><span class="chip" style="padding:.125rem .375rem;">sales</span><span style="flex:1;"></span><svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+      <div class="field"><span class="label">Lags</span><span class="input mono num">1, 7</span></div>
+      <div class="field"><span class="label">Group by (panel)</span><span class="input">— <svg class="i xs" aria-hidden="true"><use href="#i-chev-d"></use></svg></span></div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:.75rem;">
+    <span class="btn tool" style="flex:1; justify-content:flex-start;"><svg class="i xs" style="transform:rotate(180deg);" aria-hidden="true"><use href="#i-chev-r"></use></svg>Previous: Data</span>
+    <span class="btn accent-soft" style="flex:1; justify-content:flex-end;">Next: Model<svg class="i xs" aria-hidden="true"><use href="#i-chev-r"></use></svg></span>
+  </div>
+</div><div style="display:flex; flex-direction:column; gap:.75rem; width:16rem; flex-shrink:0;">
+  <div class="card">
+    <span class="hd"><svg class="i xs" aria-hidden="true"><use href="#i-layout"></use></svg>Fit-cost ledger</span>
+    <span style="font-size:.8125rem; color:var(--on-surface);">1 recipe × 1 model × 5 folds</span>
+    <span class="num" style="font-size:1.125rem; font-weight:700; color:var(--accent-text);">6 fits <span style="font-size:.75rem; font-weight:400; color:var(--muted);">≈ 10 s</span></span>
+  </div>
+  <span class="btn accent-soft" style="justify-content:flex-start;"><svg class="i xs" aria-hidden="true"><use href="#i-wand"></use></svg>Setup with AI</span>
+  <span class="btn outline" style="justify-content:flex-start;"><svg class="i xs" aria-hidden="true"><use href="#i-layout"></use></svg>Start from a template</span>
+  <span class="btn tool" style="justify-content:flex-start;"><svg class="i xs" aria-hidden="true"><use href="#i-more"></use></svg>Clear all · reset</span>
+  <div style="flex:1;"></div>
+  <div class="card" style="gap:.625rem;">
+    <span style="font-size:.8125rem; color:var(--on-surface);"><strong>Will do:</strong> fit 1 recipe × 1 model, 5-slice time-series CV</span>
+    <span class="btn primary" style="justify-content:center;"><svg class="i xs" aria-hidden="true"><use href="#i-play"></use></svg>Start workflow</span>
+    <span style="font-size:.65rem; color:var(--muted); text-align:center;">Reachable from any step</span>
+  </div>
+</div></div>
+</div>
+</x-dc>
+
+</body>
+</html>

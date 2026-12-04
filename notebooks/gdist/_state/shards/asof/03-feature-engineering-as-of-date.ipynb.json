@@ -1,0 +1,27 @@
+{
+  "notebook": "03-feature-engineering-as-of-date.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "assess window starts after the vintage training window",
+    "lag columns ['diesel_crack_lag_1', 'diesel_crack_lag_7', 'target_lag_1', 'target_lag_7']"
+  ],
+  "claims_falsified": [],
+  "selected_features": [
+    "diesel_crack_lag_1",
+    "diesel_crack_lag_7",
+    "target_lag_1",
+    "target_lag_7"
+  ],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "04-model-creation-as-of-date.ipynb",
+    "artifacts": []
+  }
+}

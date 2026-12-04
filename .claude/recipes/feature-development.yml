@@ -1,0 +1,23 @@
+name: feature-development
+description: End-to-end new feature development
+trigger-phrases:
+  - "full feature pipeline"
+  - "end to end feature"
+  - "complete feature workflow"
+steps:
+  - skill: run-spec-first
+    gate: user-approval
+    description: Define scope and acceptance criteria (the spec-lock — the only recipe-level human gate)
+  - skill: run-phase-gate
+    gate: ac-commands-fail
+    description: Auto-advance plan/tasks when every AC names a command that currently fails on HEAD; spec-lock stays on run-spec-first
+    consumes: "spec from run-spec-first"
+  - skill: run-tdd-feature
+    gate: tests-pass
+    description: Implement test-first until green
+  - skill: code-review
+    gate: no-critical-findings
+    description: Review for quality, security, performance
+  - skill: verify-implementation
+    gate: all-pass
+    description: Run full quality gate

@@ -1,0 +1,589 @@
+{
+  "01-eda-as-of-date.ipynb": {
+    "notebook": "01-eda-as-of-date.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "both as-of snapshots keep both groups and respect vintage_date"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "mean_target",
+        "split": "asof-2022-06-01",
+        "value": 79.40565867760542
+      },
+      {
+        "metric": "mean_target",
+        "split": "asof-2023-06-01",
+        "value": 79.3219393093825
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "02-feature-selection-as-of-date.ipynb",
+      "artifacts": []
+    }
+  },
+  "02-feature-selection-as-of-date.ipynb": {
+    "notebook": "02-feature-selection-as-of-date.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "selection used a vintage training window whose end precedes the assess slice",
+      "diesel_crack stayed correlated with target (r = 0.58)"
+    ],
+    "claims_falsified": [],
+    "selected_features": [
+      "diesel_crack",
+      "wti",
+      "brent",
+      "refinery_utilization",
+      "dubai",
+      "volatility_index"
+    ],
+    "true_positive_parents": [
+      "diesel_crack",
+      "brent",
+      "refinery_utilization"
+    ],
+    "false_positive_non_parents": [
+      "wti",
+      "dubai",
+      "volatility_index"
+    ],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "03-feature-engineering-as-of-date.ipynb",
+      "artifacts": []
+    }
+  },
+  "03-feature-engineering-as-of-date.ipynb": {
+    "notebook": "03-feature-engineering-as-of-date.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "assess window starts after the vintage training window",
+      "lag columns ['diesel_crack_lag_1', 'diesel_crack_lag_7', 'target_lag_1', 'target_lag_7']"
+    ],
+    "claims_falsified": [],
+    "selected_features": [
+      "diesel_crack_lag_1",
+      "diesel_crack_lag_7",
+      "target_lag_1",
+      "target_lag_7"
+    ],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "04-model-creation-as-of-date.ipynb",
+      "artifacts": []
+    }
+  },
+  "04-model-creation-as-of-date.ipynb": {
+    "notebook": "04-model-creation-as-of-date.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "per-group VintageCV backtest ranked by assess RMSE"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "assess-GOE_MED",
+        "value": 16.373876328371804
+      },
+      {
+        "metric": "rmse",
+        "split": "assess-GOE_NW",
+        "value": 29.515578422283973
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-5-backtest-results.ipynb",
+      "artifacts": []
+    }
+  },
+  "28-1-why-vintages.ipynb": {
+    "notebook": "28-1-why-vintages.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "2922 group-date keys have multiple vintages",
+      "first print differs from final print on 2922 of 2922 keys (mean 4.02%)"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-2-vintage-data-structure.ipynb",
+      "artifacts": []
+    }
+  },
+  "28-2-vintage-data-structure.ipynb": {
+    "notebook": "28-2-vintage-data-structure.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "validate_vintage_data passed",
+      "select_vintage honored vintage_date and group_col",
+      "snapshot holds 1766 of 2922 (group, date) rows"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-3-vintage-cv.ipynb",
+      "artifacts": []
+    }
+  },
+  "28-3-vintage-cv.ipynb": {
+    "notebook": "28-3-vintage-cv.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "period folds 2",
+      "exact-selection folds 2",
+      "fold vintage dates advance"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-4-vintage-split.ipynb",
+      "artifacts": []
+    }
+  },
+  "28-4-vintage-split.ipynb": {
+    "notebook": "28-4-vintage-split.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "VintageRSplit training and testing frames match the info counts and boundaries"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-5-backtest-results.ipynb",
+      "artifacts": []
+    }
+  },
+  "28-5-backtest-results.ipynb": {
+    "notebook": "28-5-backtest-results.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "ranked GOE_MED by assess RMSE",
+      "revision magnitude used the vintage frame",
+      "final_revision_metrics scored the stored backtest predictions against the latest revision"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "assess-GOE_MED",
+        "value": 16.373876328371804
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-6a-plot-accuracy-over-time.ipynb",
+      "artifacts": []
+    }
+  },
+  "28-6a-plot-accuracy-over-time.ipynb": {
+    "notebook": "28-6a-plot-accuracy-over-time.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "plot_accuracy_over_time saved a figure for GOE_MED"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-6b-plot-horizon-comparison.ipynb",
+      "artifacts": [
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_accuracy_over_time.html",
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_accuracy_over_time.png"
+      ]
+    }
+  },
+  "28-6b-plot-horizon-comparison.ipynb": {
+    "notebook": "28-6b-plot-horizon-comparison.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "plot_horizon_comparison saved a figure for GOE_MED"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-6c-plot-horizon-error-timeline.ipynb",
+      "artifacts": [
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_horizon_comparison.html",
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_horizon_comparison.png"
+      ]
+    }
+  },
+  "28-6c-plot-horizon-error-timeline.ipynb": {
+    "notebook": "28-6c-plot-horizon-error-timeline.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "plot_horizon_error_timeline saved a figure for GOE_MED"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-6d-plot-horizon-model-comparison.ipynb",
+      "artifacts": [
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_horizon_error_timeline.html",
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_horizon_error_timeline.png"
+      ]
+    }
+  },
+  "28-6d-plot-horizon-model-comparison.ipynb": {
+    "notebook": "28-6d-plot-horizon-model-comparison.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "plot_horizon_model_comparison saved a figure for GOE_MED"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-6e-plot-vintage-drift.ipynb",
+      "artifacts": [
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_horizon_model_comparison.html",
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_horizon_model_comparison.png"
+      ]
+    }
+  },
+  "28-6e-plot-vintage-drift.ipynb": {
+    "notebook": "28-6e-plot-vintage-drift.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "plot_vintage_drift saved a figure for GOE_MED"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-6f-plot-revision-impact.ipynb",
+      "artifacts": [
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_vintage_drift.html",
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_vintage_drift.png"
+      ]
+    }
+  },
+  "28-6f-plot-revision-impact.ipynb": {
+    "notebook": "28-6f-plot-revision-impact.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "plot_revision_impact saved a figure for GOE_MED"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-6g-plot-residual-diagnostics.ipynb",
+      "artifacts": [
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_revision_impact.html",
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_revision_impact.png"
+      ]
+    }
+  },
+  "28-6g-plot-residual-diagnostics.ipynb": {
+    "notebook": "28-6g-plot-residual-diagnostics.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "plot_residual_diagnostics saved a figure for GOE_MED workflow formula_1_linear"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-6h-plot-forecast-vs-actual.ipynb",
+      "artifacts": [
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_residual_diagnostics.html",
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_residual_diagnostics.png"
+      ]
+    }
+  },
+  "28-6h-plot-forecast-vs-actual.ipynb": {
+    "notebook": "28-6h-plot-forecast-vs-actual.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "plot_forecast_vs_actual saved a figure for GOE_MED workflow formula_1_linear"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-6i-plot-model-comparison-matrix.ipynb",
+      "artifacts": [
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_forecast_vs_actual.html",
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_forecast_vs_actual.png"
+      ]
+    }
+  },
+  "28-6i-plot-model-comparison-matrix.ipynb": {
+    "notebook": "28-6i-plot-model-comparison-matrix.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "plot_model_comparison_matrix compared formula_1_linear, formula_1_null"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-6j-plot-confidence-intervals.ipynb",
+      "artifacts": [
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_model_comparison_matrix.html",
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_model_comparison_matrix.png"
+      ]
+    }
+  },
+  "28-6j-plot-confidence-intervals.ipynb": {
+    "notebook": "28-6j-plot-confidence-intervals.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "plot_confidence_intervals saved a figure for GOE_MED"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-6k-plot-vintage-cv-folds.ipynb",
+      "artifacts": [
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_confidence_intervals.html",
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_confidence_intervals.png"
+      ]
+    }
+  },
+  "28-6k-plot-vintage-cv-folds.ipynb": {
+    "notebook": "28-6k-plot-vintage-cv-folds.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "plot_vintage_cv_folds drew 2 folds"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-7-practical-indicator-backtest.ipynb",
+      "artifacts": [
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_vintage_cv_folds.html",
+        "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_vintage_cv_folds.png"
+      ]
+    }
+  },
+  "28-7-practical-indicator-backtest.ipynb": {
+    "notebook": "28-7-practical-indicator-backtest.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "practical backtest scored both plants"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [
+      {
+        "metric": "rmse",
+        "split": "assess-GOE_MED",
+        "value": 16.373876328371804
+      },
+      {
+        "metric": "rmse",
+        "split": "assess-GOE_NW",
+        "value": 29.515578422283973
+      }
+    ],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-8-fold-aware-feature-selection.ipynb",
+      "artifacts": []
+    }
+  },
+  "28-8-fold-aware-feature-selection.ipynb": {
+    "notebook": "28-8-fold-aware-feature-selection.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "two folds carried different vintage dates into FoldContext",
+      "the folds ended training on different dates"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "28-9-grouped-panel-backtest.ipynb",
+      "artifacts": []
+    }
+  },
+  "28-9-grouped-panel-backtest.ipynb": {
+    "notebook": "28-9-grouped-panel-backtest.ipynb",
+    "information_set": "asof",
+    "claims_supported": [
+      "pooled VintageCV on panel data was refused: VintageCV: data has multiple rows for the same observation date and as-of vintage, and group_col (formerly group_by) is missing. Vintage selection would collaps",
+      "group_by groups {'GOE_MED': 180, 'GOE_NW': 180}",
+      "fit_backtests_grouped returned per-group backtest results"
+    ],
+    "claims_falsified": [],
+    "selected_features": [],
+    "true_positive_parents": [],
+    "false_positive_non_parents": [],
+    "metrics": [],
+    "interval": {
+      "method": null,
+      "alpha": 0.05,
+      "coverage": null
+    },
+    "handoff": {
+      "next_notebook": "",
+      "artifacts": []
+    }
+  }
+}

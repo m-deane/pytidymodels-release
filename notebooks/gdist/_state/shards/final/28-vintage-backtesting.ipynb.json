@@ -1,0 +1,22 @@
+{
+  "notebook": "28-vintage-backtesting.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "vintage rows 8766",
+    "groups ['GOE_MED', 'GOE_NW']"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "29-experiment-tracking-with-mlflow.ipynb",
+    "artifacts": []
+  }
+}

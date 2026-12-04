@@ -1,0 +1,25 @@
+{
+  "notebook": "16-dimensionality-reduction.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "PCA produced 3 component columns"
+  ],
+  "claims_falsified": [],
+  "selected_features": [
+    "PC1",
+    "PC2",
+    "PC3"
+  ],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "17-encoding-categorical-data.ipynb",
+    "artifacts": []
+  }
+}

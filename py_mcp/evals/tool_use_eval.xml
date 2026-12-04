@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  py-tidymodels MCP tool-use evaluation (roadmap F-27).
+
+  Format follows the mcp-builder evaluation guide: <evaluation> of <qa_pair>
+  with <question> and a single string-comparable <answer>. Each pair also
+  carries a <reference> (JSON): the tool-call sequence that produces the
+  answer and how to read the answer from the last tool output. The LLM
+  harness ignores <reference>; `python -m py_mcp.evals.run_eval` (offline
+  mode, the default) replays it through an in-memory fastmcp.Client and
+  checks it still yields <answer>.
+
+  Paths are relative to the repository root (start the server with
+  MCP_DATA_ROOT=<repo root>). Datasets: tests/test_mcp/fixtures/*.csv and the
+  real refinery-margin series _md/__data/preem.csv.
+
+  Questions are read-only with respect to anything outside the session: the
+  only state they create is the session's in-memory registry entries from
+  load_dataset / build_and_fit_workflow. Every answer is deterministic
+  (positional/date-ordered splits, CV seeded or time-ordered).
+-->
+<evaluation>
+   <qa_pair>
+      <question>I want gradient boosted trees. How many different engine backends can fit a boost_tree model in this library? Answer with the number only.</question>
+      <answer>4</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "list_engines", "args": {"model_type": "boost_tree"}}],
+ "extract": {"regex": "Total: (\\d+) unique engines"}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>If I create an ARIMA regression model and never call set_engine, which engine backend is used? Answer with the engine name only.</question>
+      <answer>statsmodels</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "get_model_info", "args": {"model_type": "arima_reg"}}],
+ "extract": {"regex": "\\*\\*engine:\\*\\* `([^`]+)`"}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>For evaluating probabilistic or quantile forecasts (not point forecasts), how many metrics does the server offer in that category? Answer with the number only.</question>
+      <answer>4</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "list_metrics", "args": {}}],
+ "extract": {"count": "^\\| `", "within": "## Probabilistic"}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>Load the refinery dataset _md/__data/preem.csv (its date column is 'date'). Which single numeric column has the strongest linear correlation, in absolute value, with the column 'target'? Answer with the column name only.</question>
+      <answer>new_sweet_sr_margin</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "load_dataset", "args": {"file_path": "_md/__data/preem.csv", "date_columns": ["date"]},
+            "save": {"ds": "\\*\\*Dataset loaded\\*\\*: `([^`]+)`"}},
+           {"tool": "profile_for_modeling", "args": {"dataset_id": "$ds", "target": "target"}}],
+ "extract": {"table": {"after": "Predictor Correlations", "index": 0, "column": "predictor"}}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>In _md/__data/preem.csv (date column 'date'), what is the average value of 'target' over the whole file? Round to 1 decimal place.</question>
+      <answer>105.8</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "load_dataset", "args": {"file_path": "_md/__data/preem.csv", "date_columns": ["date"]},
+            "save": {"ds": "\\*\\*Dataset loaded\\*\\*: `([^`]+)`"}},
+           {"tool": "explore_dataset", "args": {"dataset_id": "$ds"}}],
+ "extract": {"table": {"after": "Numeric Summary", "row": {"stat": "mean"}, "column": "target"}, "round": 1}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>Using tests/test_mcp/fixtures/regression.csv, fit an ordinary linear regression of y on x1, x2 and x3 with the server's default 80/20 train/test split. What is the RMSE on the held-out test rows? Round to 3 decimal places.</question>
+      <answer>0.164</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "load_dataset", "args": {"file_path": "tests/test_mcp/fixtures/regression.csv"},
+            "save": {"ds": "\\*\\*Dataset loaded\\*\\*: `([^`]+)`"}},
+           {"tool": "build_and_fit_workflow", "args": {"dataset_id": "$ds", "formula": "y ~ x1 + x2 + x3", "model_type": "linear_reg"}}],
+ "extract": {"table": {"after": "Test Metrics", "row": {"metric": "rmse"}, "column": "value"}, "round": 3}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>Fit the same model as before on tests/test_mcp/fixtures/regression.csv (y ~ x1 + x2 + x3, plain linear regression, default split). By how much does the predicted y change for a one-unit increase in x1, holding x2 and x3 fixed? Round to 2 decimal places.</question>
+      <answer>3.95</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "load_dataset", "args": {"file_path": "tests/test_mcp/fixtures/regression.csv"},
+            "save": {"ds": "\\*\\*Dataset loaded\\*\\*: `([^`]+)`"}},
+           {"tool": "build_and_fit_workflow", "args": {"dataset_id": "$ds", "formula": "y ~ x1 + x2 + x3", "model_type": "linear_reg"},
+            "save": {"mid": "\\*\\*model_id\\*\\*: `([^`]+)`"}},
+           {"tool": "extract_outputs", "args": {"model_id": "$mid"}}],
+ "extract": {"table": {"after": "Coefficients", "row": {"variable": "x1"}, "column": "coefficient"}, "round": 2}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>On tests/test_mcp/fixtures/timeseries.csv (date column 'date'), compare a linear regression of value on temperature and humidity against a mean-only baseline using 3-fold time-series cross-validation. What is the baseline's mean cross-validated RMSE? Round to 2 decimal places.</question>
+      <answer>4.20</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "load_dataset", "args": {"file_path": "tests/test_mcp/fixtures/timeseries.csv", "date_columns": ["date"]},
+            "save": {"ds": "\\*\\*Dataset loaded\\*\\*: `([^`]+)`"}},
+           {"tool": "compare_workflows", "args": {"dataset_id": "$ds", "formula": "value ~ temperature + humidity",
+             "model_specs": [{"model_type": "linear_reg"}, {"model_type": "null_model", "engine": "parsnip"}],
+             "cv_folds": 3, "date_column": "date"}}],
+ "extract": {"table": {"after": "Rankings", "row": {"model": "null_model"}, "column": "rmse_mean"}, "round": 2}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>For a penalized linear regression of y on x1, x2 and x3 in tests/test_mcp/fixtures/regression.csv, which penalty among 0.001, 0.1 and 1.0 gives the lowest 3-fold cross-validated RMSE on the training split? Answer with the penalty value only.</question>
+      <answer>0.001</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "load_dataset", "args": {"file_path": "tests/test_mcp/fixtures/regression.csv"},
+            "save": {"ds": "\\*\\*Dataset loaded\\*\\*: `([^`]+)`"}},
+           {"tool": "tune_hyperparameters", "args": {"dataset_id": "$ds", "formula": "y ~ x1 + x2 + x3", "model_type": "linear_reg",
+             "param_grid": {"penalty": [0.001, 0.1, 1.0]}, "cv_folds": 3}}],
+ "extract": {"regex": "\\*\\*penalty\\*\\*: ([^\\s]+)"}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>Treat tests/test_mcp/fixtures/timeseries.csv as a time series ordered by 'date'. Fit a linear regression of value on temperature and humidity, holding out the most recent 20% of dates. What is the mean absolute error on the held-out period? Round to 2 decimal places.</question>
+      <answer>0.33</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "load_dataset", "args": {"file_path": "tests/test_mcp/fixtures/timeseries.csv", "date_columns": ["date"]},
+            "save": {"ds": "\\*\\*Dataset loaded\\*\\*: `([^`]+)`"}},
+           {"tool": "build_and_fit_workflow", "args": {"dataset_id": "$ds", "formula": "value ~ temperature + humidity",
+             "model_type": "linear_reg", "date_column": "date"}}],
+ "extract": {"table": {"after": "Test Metrics", "row": {"metric": "mae"}, "column": "value"}, "round": 2}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>For the boost_tree model with the catboost engine, which hyperparameter does the engine ignore that comes first alphabetically? Answer with the hyperparameter name only.</question>
+      <answer>loss_reduction</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "get_engine_capabilities", "args": {"model_type": "boost_tree", "engine": "catboost"}}],
+ "extract": {"regex": "\"unsupported_params\": \\[\\s*\"([^\"]+)\""}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>Load _md/__data/preem.csv (date column 'date'). Plan an expanding-window time series cross-validation with date_column='date', initial='24', assess='6' and skip='6' (row counts). How many folds does the plan contain? Answer with the number only.</question>
+      <answer>3</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "load_dataset", "args": {"file_path": "_md/__data/preem.csv", "date_columns": ["date"]},
+            "save": {"ds": "\\*\\*Dataset loaded\\*\\*: `([^`]+)`"}},
+           {"tool": "plan_resamples", "args": {"dataset_id": "$ds", "scheme": "time_series_cv", "date_column": "date", "initial": "24", "assess": "6", "skip": "6"}}],
+ "extract": {"regex": "\"n_folds\": (\\d+)"}}
+      ]]></reference>
+   </qa_pair>
+   <qa_pair>
+      <question>Load _md/__data/preem.csv (date column 'date'). Plan a time series cross-validation with initial='24', assess='6', skip='6', lag='0' and target_horizon=5. What is the code of the first audit finding? Answer with the code only.</question>
+      <answer>insufficient_gap</answer>
+      <reference><![CDATA[
+{"steps": [{"tool": "load_dataset", "args": {"file_path": "_md/__data/preem.csv", "date_columns": ["date"]},
+            "save": {"ds": "\\*\\*Dataset loaded\\*\\*: `([^`]+)`"}},
+           {"tool": "plan_resamples", "args": {"dataset_id": "$ds", "scheme": "time_series_cv", "date_column": "date", "initial": "24", "assess": "6", "skip": "6", "lag": "0", "target_horizon": 5}}],
+ "extract": {"regex": "\"code\": \"([a-z_]+)\""}}
+      ]]></reference>
+   </qa_pair>
+</evaluation>

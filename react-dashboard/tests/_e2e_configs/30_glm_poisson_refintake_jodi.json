@@ -1,0 +1,25 @@
+{
+  "id": "30_glm_poisson_refintake_jodi",
+  "dataset": "jodi_refinery_production_data.csv",
+  "notebook_ref": "03-forecasting-workflows-global.ipynb",
+  "description": "GLM Gaussian family (statsmodels) on JODI refinery intake fit GLOBALLY across all countries (country as feature). A panel/global GLM path distinct from config 02 (single-country, formula-only). Poisson/Tweedie IRLS diverge on this scale (zeros, negative net values, KBD magnitudes), so Gaussian is the numerically stable choice the dashboard would fall back to.",
+  "column_roles": {
+    "target": "value",
+    "date": "date",
+    "group": "country",
+    "predictors": ["mean_production", "pct_zero"]
+  },
+  "split_config": {"prop": 0.8},
+  "recipes": [
+    {"name": "formula", "formula": "value ~ mean_production + pct_zero", "steps": []}
+  ],
+  "models": [
+    {"name": "glmg", "model_type": "glm", "engine": "statsmodels", "params": {"family": "gaussian"}}
+  ],
+  "workflow_set": {"mode": "cross", "fit_mode": "global", "per_group_prep": false},
+  "tuning": {"method": "none"},
+  "cv": {"type": "vfold_cv", "v": 3, "enabled": false},
+  "metrics": {"primary": "rmse", "all": ["rmse", "mae", "r_squared"]},
+  "execution": {"n_jobs": 1, "generate_shap": false, "conformal_intervals": false},
+  "_expect": {"status": "completed", "coefficients": true, "grouped": true}
+}

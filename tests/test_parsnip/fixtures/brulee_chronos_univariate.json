@@ -1,0 +1,20 @@
+{
+  "name": "brulee_chronos_univariate_horizon",
+  "r_reference": "predict.brulee_chronos: .pred is the median (0.5 quantile); the returned horizon is nrow(new_data) and must not exceed prediction_length; a single series omits the id column.",
+  "prediction_length": 4,
+  "quantile_levels": [0.1, 0.5, 0.9],
+  "context_y": [1.0, 2.0, 3.0, 4.0, 5.0],
+  "new_data_rows": 3,
+  "point_rule": "100 + horizon_index",
+  "quantile_rule": "point + (q - 0.5) * 20",
+  "expected_numeric": {
+    ".pred": [100.0, 101.0, 102.0]
+  },
+  "expected_quantile": {
+    ".pred": [100.0, 101.0, 102.0],
+    ".pred_q10": [92.0, 93.0, 94.0],
+    ".pred_q50": [100.0, 101.0, 102.0],
+    ".pred_q90": [108.0, 109.0, 110.0]
+  },
+  "too_long_rows": 5
+}

@@ -1,0 +1,512 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "py-tidymodels"
+version = "1.1.0"
+description = "Python port of R's tidymodels ecosystem for time series forecasting and machine learning"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Matthew Deane"}
+]
+keywords = [
+    "time-series",
+    "forecasting",
+    "machine-learning",
+    "tidymodels",
+    "modeling",
+    "data-science",
+    "statistics",
+    "bayesian",
+    "interpretability"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+# Core runtime dependencies (required for basic functionality)
+dependencies = [
+    "pandas>=2.0.0",
+    # Python >=3.10. NumPy 1.x and 2.x both install (qs-omega resolves
+    # numpy==2.4.6 on 3.11+). NumPy 2.4 needs Python >=3.11; on 3.10 pip
+    # selects a 3.10-compatible 2.x release. PyArrow <26, imodels <2,
+    # nlopt <2.8, and the [bayes] caps stay so a NumPy 1.x environment
+    # still resolves. CI and the Space image install NumPy 2.
+    "numpy>=1.25.0",
+    # pytimetk pulls pyarrow. 26.0.0 requires NumPy >= 2, which would drop
+    # NumPy 1.x installs. 16.1–25 publish wheels for both ABIs.
+    "pyarrow>=16.1.0,<26",
+    "formulaic>=1.0.0",
+    "joblib>=1.3.0",
+    "scikit-learn>=1.5.0",
+    "scipy>=1.8.0",
+    "statsmodels>=0.14.0",
+    "skforecast>=0.18.0",
+    "plotly>=5.0.0",
+    "mapie>=0.9.0",
+    "xgboost>=2.0.0",
+    "lightgbm>=4.0.0",
+    "catboost>=1.2.0",
+    # pygam lives in the [gam] extra. PyPI pygam 0.12.0 requires scipy<1.17,
+    # which cannot resolve next to an environment locked at scipy==1.17.1
+    # (qs-omega). Core and [mcp] stay installable there.
+    "pytimetk>=2.0.0",
+    "statsforecast>=1.5.0",  # TBATS, Theta, Croston, AutoARIMA
+    "pmdarima>=2.0.0",  # arima_reg "auto_arima" engine
+    "imodels>=1.4.0,<2.0.0",  # rule_fit "imodels" engine; <2 keeps NumPy 1.x resolvable (1.4.6 installs on NumPy 2)
+    "tigramite>=5.0.0",  # step_select_pcmci causal-discovery feature selection
+    # Note: joblib is included above for parallel processing with loky backend
+    "matplotlib>=3.5.0",  # Visualizations
+]
+
+[project.optional-dependencies]
+# Time series models requiring large/complex dependencies
+# prophet: requires cmdstan (C++ backend); use conda-forge on Windows
+# neuralprophet: requires PyTorch (~2GB); install separately if needed
+timeseries = [
+    "prophet>=1.2.0",
+    "neuralprophet>=0.9.0",
+]
+
+# Bayesian modeling with PyMC
+# Cap pymc/pytensor so [bayes] still installs on NumPy 1.x. pymc>=5.26 /
+# pytensor>=2.35 declare numpy>=2. The capped releases do not declare
+# numpy<2. CI test-bayes installs NumPy 2 (the post-3.9 gate) and does
+# not rely on the core pin to choose the ABI.
+bayes = [
+    "pymc>=5.10.0,<5.26",
+    "pytensor>=2.30.2,<2.32",
+    "arviz>=0.16.0,<1.0",
+    # BART for mars(engine="pymc"). 0.10+ needs NumPy 2; on NumPy 1.x pip resolves 0.9.x
+    # (pymc<=5.23), so the extra still installs there.
+    "pymc-bart>=0.9.0,<0.12",
+]
+
+# GARCH conditional-variance forecasting (garch_reg).
+garch = [
+    "arch>=6.0",
+]
+
+# Generalized additive models: gen_additive_mod, lm_gam, gam_boost.
+# pygam 0.12.0 declares scipy<1.17,>=1.11.1. That pin is unsatisfiable in an
+# environment that already locks scipy==1.17.1, so GAM stays off core and off
+# [mcp]. Specs still import without this extra; fitting raises ImportError.
+gam = [
+    "pygam>=0.9.0",
+]
+
+# Black-box solvers for py_optimize. SciPy remains the core solver
+# dependency. The only optional solvers are cma and optuna.
+optimize = [
+    "cma>=3.3.0",
+    "optuna>=3.0.0",
+]
+
+# Censored/survival regression (survival_reg)
+survival = [
+    "lifelines>=0.28",
+]
+
+# Deep-learning forecasters (neural_forecast_reg, nhits engine).
+# Pulls torch + pytorch-lightning + ray. Library-only: not installed on the
+# dashboard Space image.
+neural = [
+    "neuralforecast>=3.2,<4",
+]
+
+# Chronos-2 pretrained forecasting (chronos_reg, brulee_chronos engine).
+# Pulls torch + transformers. Not part of [all] and not installed on the
+# dashboard Space image. Weights are a separate download; chronos_reg does
+# not fetch them unless allow_download=True.
+chronos = [
+    "chronos-forecasting>=2.0,<3",
+]
+
+# ADAM: joint ETS + ARIMA + regression state-space model (adam_reg).
+# Requires Python >= 3.11. nlopt>=2.8 declares numpy>=2, which would force
+# NumPy 2 for [adam] and [all]. 2.7.x allows numpy>=1.14, so both ABIs install.
+adam = [
+    "smooth>=1.0.8,<1.1",
+    "nlopt<2.8",
+]
+
+# HTML-to-PDF for variable reports. WeasyPrint 67+ requires Python >=3.10,
+# which is the package floor, so the 3.9 cap (<67) is gone.
+# Not in ``all``: the dashboard Space image does not install Pango, and
+# WeasyPrint cannot render without it (react-dashboard/deploy/Dockerfile).
+report = [
+    "weasyprint>=67",
+]
+
+# Model interpretability with SHAP.
+# probatus 3.1.3 declares numpy<2.0.0, which cannot resolve next to the
+# NumPy 2 the CI jobs install ("pip install -e .[dev,interpret] numpy>=2" fails with
+# ResolutionImpossible). probatus 3.2.x allows NumPy 2 and requires shap>=0.49.1
+# (Python 3.10) or shap>=0.50.0 (Python 3.11+). Verified with step_select_shap /
+# step_select_shaprfecv and tests/test_interpret on Python 3.10 (shap 0.49.1) and
+# 3.12 (shap 0.50.0) with NumPy 2.
+interpret = [
+    "shap>=0.49.1,<0.51",
+    "probatus>=3.2.1,<3.3",
+]
+
+# UMAP embeddings for step_umap. 0.5.x declares numpy>=1.23 (both ABIs).
+# Not installed on the dashboard Space image.
+umap = [
+    "umap-learn>=0.5.5,<0.6",
+]
+
+# Cubist rule-based model trees for cubist_rules(engine="cubist").
+# Binding of Quinlan's open-source Cubist C code; wheels for CPython 3.10-3.13.
+cubist = [
+    "cubist>=1.0,<2",
+]
+
+# MLflow experiment tracking
+mlflow = [
+    "mlflow>=2.10.0",
+    "cloudpickle>=2.2.0",
+    "pyyaml>=6.0",  # Required for MLflow model serialization
+]
+
+# Vintage data backtesting (no additional dependencies)
+backtest = []
+
+# SQL/DuckDB ingestion connector (py_hardhat.io.read_sql)
+sql = [
+    "duckdb>=0.9.0",
+]
+
+# Causal inference (econml for CausalForest)
+causal = [
+    "econml>=0.14.0",
+]
+
+# Interactive Dash dashboards (py_visualize)
+dashboard = [
+    "dash>=2.14.0",
+    "dash-bootstrap-components>=1.5.0",
+]
+
+# MCP server for AI tool integration (py_mcp)
+mcp = [
+    # 3.0.0 is the first release with Context.lifespan_context while decorated
+    # tools stay plain callables; 4.0.10 is the newest release verified. 2.x
+    # (incl. 2.14.7) lacks lifespan_context and wraps tools, so it is refused.
+    "fastmcp>=3.0.0,<4.1",
+    "tabulate>=0.9.0",  # pandas.DataFrame.to_markdown used by tool responses
+]
+
+# LLM-backed features (py_story narratives, dashboard wizard/story routes)
+llm = [
+    "anthropic>=0.40.0",
+    "openai>=1.0.0",
+]
+
+# RL-guided GA feature selection (StepSelectGeneticRL).
+# Adds a torch-backed mutation policy + offline trainers (CQL/IQL/BC).
+rl = [
+    "torch>=2.0",
+]
+
+# Regime/changepoint detection (StepDetectRegime in py_recipes); also backs
+# step_safe/step_safe_v2's elbow-point feature-importance cutoff (kneed).
+regime = [
+    "ruptures>=1.1.0",
+    "kneed>=0.8.0",
+]
+
+# Model sensitivity analysis (py_sensitivity).
+# Core methods (PFI, OAT, tornado, elasticity, vendored ALE, PDP, ICE) have
+# no extra dependencies beyond scikit-learn (already in core). The optional
+# extras enable Morris elementary effects (SALib) and 2D ALE (PyALE).
+sensitivity = [
+    "SALib>=1.4.0",
+    "PyALE>=1.2.0",
+]
+
+# HSIC Lasso nonlinear feature selection (StepSelectHsicLasso in py_recipes).
+# Uses the Hilbert-Schmidt Independence Criterion with group LASSO to select
+# features that are jointly relevant to the target without redundancy.
+hsic = [
+    "pyHSICLasso>=1.4.0",
+]
+
+# Model-X knockoff filter for FDR-controlled feature selection (StepSelectKnockoff).
+# Provides a rigorous finite-sample FDR guarantee via the knockoff framework
+# (Candès, Fan, Janson & Lv 2018).
+knockoff = [
+    "knockpy>=1.3.0",
+]
+
+# py_signals: xarray conversion helpers. Core dependencies (scipy, statsmodels,
+# plotly) already cover the rest; seaborn and kaleido are intentionally not used.
+signals = [
+    "xarray>=2023.1",
+]
+
+# Execute the `_md/` notebook corpus. This extra is the CI/smoke runner
+# (nbclient), **not** a dump of every notebook optional dep. Heavy or
+# plot-only libraries stay on their own extras:
+#   prophet / neuralprophet → [timeseries]
+#   shap                   → [interpret]
+#   dash                   → [dashboard]
+#   torch                  → [rl]
+#   ruptures               → [regime]
+#   mlflow                 → [mlflow]
+#   seaborn                → not a repo extra (R-N07 dropped the imports)
+#   py-trelliscope2        → third-party; see `_md/README.md` (R-L04)
+# Interactive Trelliscope / Dash `app.run()` cells are excluded from CI.
+notebooks = [
+    "nbclient>=0.10.0",
+    "nbformat>=5.10.0",
+]
+
+# All optional features (includes timeseries heavyweights: prophet / neuralprophet).
+# Prefer a focused extra (e.g. ``.[bayes]``, ``.[timeseries]``) when you do not
+# need every optional stack — neuralprophet pulls PyTorch.
+all = [
+    "duckdb>=0.9.0",
+    "xarray>=2023.1",  # py_signals DivergencePanel.to_xarray() (also in [signals])
+    "pymc>=5.10.0,<5.26",
+    "pytensor>=2.30.2,<2.32",
+    "arviz>=0.16.0,<1.0",
+    "shap>=0.49.1,<0.51",  # keep in sync with [interpret]
+    "probatus>=3.2.1,<3.3",  # 3.1.3 pinned numpy<2
+    "mlflow>=2.10.0",
+    "cloudpickle>=2.2.0",
+    "pyyaml>=6.0",
+    "econml>=0.14.0",
+    "lifelines>=0.28",  # survival_reg (also installable via [survival])
+    "smooth>=1.0.8,<1.1; python_version >= '3.11'",  # adam_reg (also installable via [adam])
+    "nlopt<2.8; python_version >= '3.11'",  # nlopt >= 2.8 declares numpy>=2; 2.7.x allows both ABIs
+    "tabulate>=0.9.0",  # [mcp] extra; without it dataframe_to_markdown degrades silently
+    "neuralforecast>=3.2,<4",  # neural_forecast_reg (also installable via [neural])
+    "dash>=2.14.0",
+    "dash-bootstrap-components>=1.5.0",
+    "fastmcp>=3.0.0,<4.1",
+    "anthropic>=0.40.0",
+    "openai>=1.0.0",
+    "ruptures>=1.1.0",
+    "kneed>=0.8.0",
+    "SALib>=1.4.0",
+    "PyALE>=1.2.0",
+    "torch>=2.0",  # StepSelectGeneticRL (also installable via [rl])
+    "pyHSICLasso>=1.4.0",  # StepSelectHsicLasso (also installable via [hsic])
+    "knockpy>=1.3.0",  # StepSelectKnockoff (also installable via [knockoff])
+    "pygam>=0.9.0",  # gen_additive_mod / lm_gam / gam_boost (also [gam]); pulls scipy<1.17
+    "prophet>=1.2.0",  # timeseries extra
+    "neuralprophet>=0.9.0",  # timeseries extra (pulls PyTorch)
+]
+
+# Development dependencies
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "psutil>=5.9.0",  # react-dashboard/tests/test_perf_recipe_grid_scale_2026_06_25.py imports it
+    # tomllib is stdlib on 3.11+; architecture tests that read pyproject.toml
+    # use this backport on the 3.10 matrix jobs.
+    "tomli>=1.2.2; python_version < '3.11'",
+    "pytest-cov>=4.0.0",
+    "pytest-xdist>=3.0.0",
+    "hypothesis>=6.0.0",
+    "jupyter>=1.0.0",
+    "notebook>=7.0.0",
+    "ipykernel>=6.0.0",
+    "black==26.10.1",
+    "flake8>=7.0.0",
+    "mypy>=1.0.0",
+    # tests/dashboard_review_regression imports the React dashboard FastAPI app.
+    "fastapi>=0.104.0",
+    "pydantic-settings>=2.0",
+    "python-multipart>=0.0.6",
+    "slowapi>=0.1.9",
+    "aiofiles>=23.2.0",
+    "websockets>=12.0",
+]
+
+# Documentation dependencies
+docs = [
+    "sphinx>=7.0.0",
+    "sphinx-rtd-theme>=2.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/m-deane/py-tidymodels2"
+Documentation = "https://github.com/m-deane/py-tidymodels2/blob/main/CLAUDE.md"
+Repository = "https://github.com/m-deane/py-tidymodels2"
+Issues = "https://github.com/m-deane/py-tidymodels2/issues"
+Changelog = "https://github.com/m-deane/py-tidymodels2/blob/main/CHANGELOG.md"
+
+# Ultrareview PKG-LIST: discover all py_* packages/subpackages instead of an
+# incomplete explicit list that relied on MANIFEST.in for nested modules.
+# py_optimize (prescriptive optimisation, R21) is included by this pattern.
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["py_*", "py_*.*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.yaml", "*.yml"]
+# load_skill reads these at run time; without them a wheel or git install raised FileNotFoundError.
+"py_skills_ai" = ["skills/*/SKILL.md", "README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--strict-markers",
+    "--tb=short",
+]
+# E-B1 (F-105): dropped "--disable-warnings" so the suite is no longer blind to
+# warnings — this is what made pytest.warns/catch_warnings assertions silently
+# fail (fixed 3 pre-existing baseline failures).
+# Ultrareview release-gate: ``default`` (show-once) suppresses identical
+# UserWarnings after the first emitter in a long session, so later
+# ``pytest.warns`` / ``catch_warnings`` assertions flake with DID NOT WARN.
+# Use ``always`` so each test can observe its own warnings; the root conftest
+# still clears ``__warningregistry__`` between tests.
+filterwarnings = [
+    "always",
+]
+# pytest-asyncio: strict mode runs only tests marked asyncio. The dashboard
+# capability-filter test is an async route handler.
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "asyncio: async tests run by pytest-asyncio",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+    "mcp: marks tests for the MCP server tools",
+    "mcp_slow: marks MCP tests that are slower (large data)",
+    "mcp_integration: marks MCP integration tests",
+    "e2e: marks tests as end-to-end tests requiring a running backend/frontend",
+    "performance: marks performance/benchmark tests (deselect with '-m \"not performance\"')",
+]
+
+[tool.coverage.run]
+source = [
+    "py_core",
+    "py_hardhat",
+    "py_parsnip",
+    "py_recipes",
+    "py_workflows",
+    "py_rsample",
+    "py_yardstick",
+    "py_tune",
+    "py_workflowsets",
+    "py_visualize",
+    "py_stacks",
+    "py_bayes",
+    "py_interpret",
+    "py_backtest",
+    "py_mlflow",
+    "py_story",
+    "py_reconcile",
+    "py_causal",
+    "py_mcp",
+    "py_sensitivity",
+    "py_optimize",
+    "py_signals",
+    "py_skills_ai",
+]
+omit = [
+    "*/tests/*",
+    "*/test_*.py",
+    "*/__pycache__/*",
+]
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if __name__ == .__main__.:",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if False:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311", "py312"]
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | venv
+  | _build
+  | buck-out
+  | build
+  | dist
+  | reference
+  | docs
+)/
+| tests/test_yardstick/fixtures/qs_strategy_lab_metrics_7350089\.py  # pinned by git blob hash
+'''
+
+[tool.mypy]
+# Checker targets the package floor.
+python_version = "3.10"
+follow_imports = "silent"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = [
+    "formulaic.*",
+    "prophet.*",
+    "statsmodels.*",
+    "sklearn.*",
+    "xgboost.*",
+    "lightgbm.*",
+    "catboost.*",
+    "pygam.*",
+    "skforecast.*",
+    "pymc.*",
+    "arviz.*",
+    "shap.*",
+    "mlflow.*",
+    "plotly.*",
+    "mapie.*",
+    "econml.*",
+    "duckdb.*",
+    "chronos.*",
+    "torch.*",
+]
+ignore_missing_imports = true

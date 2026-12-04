@@ -1,0 +1,27 @@
+{
+  "notebook": "19-when-should-you-trust-predictions.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "split conformal coverage 0.860 at nominal 0.95"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "interval_coverage",
+      "split": "test",
+      "value": 0.86
+    }
+  ],
+  "interval": {
+    "method": "split conformal",
+    "alpha": 0.05,
+    "coverage": 0.86
+  },
+  "handoff": {
+    "next_notebook": "20-ensembles-of-models.ipynb",
+    "artifacts": []
+  }
+}

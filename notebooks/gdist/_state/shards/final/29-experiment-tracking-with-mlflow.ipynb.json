@@ -1,0 +1,27 @@
+{
+  "notebook": "29-experiment-tracking-with-mlflow.ipynb",
+  "information_set": "final",
+  "claims_supported": [],
+  "claims_falsified": [
+    "mlflow skipped: ModuleNotFoundError: No module named 'mlflow'"
+  ],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test",
+      "value": 10.115138866011304
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "30-interactive-visualizations-and-dashboards.ipynb",
+    "artifacts": []
+  }
+}

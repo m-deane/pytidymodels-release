@@ -1,0 +1,31 @@
+{
+  "id": "03_poisson_reg_jodi_crude",
+  "dataset": "jodi_crude_production_data.csv",
+  "notebook_ref": "03-forecasting-workflows-global.ipynb",
+  "description": "Poisson GLM (statsmodels) on JODI crude production (non-negative KBD) fit GLOBALLY across all 49 countries. Predictors are LEAK-FREE: country fixed effects (estimated on the train window only) capture the large cross-country level differences in production, and recipe-generated Fourier terms capture annual seasonality. The previously-used mean_production / pct_zero columns are deterministic FULL-SERIES aggregates of the target (they encode the held-out test window) and are deliberately excluded by the explicit 'value ~ country' formula so the held-out signal is genuinely out-of-sample.",
+  "column_roles": {
+    "target": "value",
+    "date": "date",
+    "group": "country",
+    "predictors": ["country"]
+  },
+  "split_config": {"prop": 0.8},
+  "recipes": [
+    {
+      "name": "seasonal",
+      "formula": "value ~ country",
+      "steps": [
+        {"type": "step_fourier", "params": {"period": 12, "K": 2}, "columns": {}}
+      ]
+    }
+  ],
+  "models": [
+    {"name": "pois", "model_type": "poisson_reg", "engine": "statsmodels", "params": {}}
+  ],
+  "workflow_set": {"mode": "cross", "fit_mode": "global", "per_group_prep": false},
+  "tuning": {"method": "none"},
+  "cv": {"type": "vfold_cv", "v": 3, "enabled": false},
+  "metrics": {"primary": "rmse", "all": ["rmse", "mae", "r_squared"]},
+  "execution": {"n_jobs": 1, "generate_shap": false, "conformal_intervals": false},
+  "_expect": {"status": "completed", "coefficients": true, "grouped": true}
+}

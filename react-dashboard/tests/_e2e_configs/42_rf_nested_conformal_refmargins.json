@@ -1,0 +1,71 @@
+{
+  "id": "42_rf_nested_conformal_refmargins",
+  "dataset": "refinery_margins.csv",
+  "notebook_ref": "03-forecasting-workflows-grouped.ipynb",
+  "description": "Random forest fit per-country (NESTED) on refinery margins with conformal intervals requested per panel. Stresses the nested fit + per-group conformal path (one RF and one conformal calibration per country, 10 panels, 192 months each). Uses a regularized forest (trees=100, min_n=20) so the per-country fit does not memorize the train window; the held-out window is regime-shifted, so a modest negative test R^2 is expected and correctly classified hard rather than overfit.",
+  "column_roles": {
+    "target": "brent_cracking_nw_europe",
+    "date": "date",
+    "predictors": [
+      "brent",
+      "dubai",
+      "wti"
+    ],
+    "group": "country"
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "formula",
+      "formula": "brent_cracking_nw_europe ~ brent + dubai + wti",
+      "steps": []
+    }
+  ],
+  "models": [
+    {
+      "name": "rf",
+      "model_type": "rand_forest",
+      "engine": "sklearn",
+      "params": {
+        "trees": 100,
+        "min_n": 20
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "nested",
+    "per_group_prep": true,
+    "min_group_size": 50
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": true,
+    "conformal_alpha": 0.1,
+    "conformal_method": "auto"
+  },
+  "_expect": {
+    "status": "completed",
+    "grouped": true,
+    "conformal": true
+  }
+}

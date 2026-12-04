@@ -1,0 +1,22 @@
+{
+  "notebook": "41-dynamic-reg-and-online-bayes.ipynb",
+  "information_set": "final",
+  "claims_supported": [],
+  "claims_falsified": [
+    "dynamic_reg skipped: ImportError: PyMC and ArviZ are required for Bayesian models. Install with: pip install pymc>=5.10.0 arviz>=0.16.0",
+    "sklearn update NotImplementedError: Sequential updating is not supported by the 'sklearn' engine for model type 'linear_reg'. Supported: linear_reg (pymc / pymc_hierarchical), poisson_bayes (pymc), logistic_bayes (pymc). dynamic_reg does not implement update()."
+  ],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "42-approve-gated-operator-sessions.ipynb",
+    "artifacts": []
+  }
+}

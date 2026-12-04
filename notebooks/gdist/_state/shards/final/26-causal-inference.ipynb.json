@@ -1,0 +1,34 @@
+{
+  "notebook": "26-causal-inference.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "speculation treatment coefficient -0.7467",
+    "diesel_crack treatment coefficient 13.5373",
+    "tlearner_reg constructed with engine py_causal"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "ate_speculation",
+      "split": "full-sample-ols",
+      "value": -0.7467492182008191
+    },
+    {
+      "metric": "ate_diesel_crack_control",
+      "split": "full-sample-ols",
+      "value": 13.537276012618547
+    }
+  ],
+  "interval": {
+    "method": "ols coefficient",
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "27-model-storytelling-and-reporting.ipynb",
+    "artifacts": []
+  }
+}

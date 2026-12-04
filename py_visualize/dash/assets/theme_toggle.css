@@ -1,0 +1,184 @@
+/* ========================================
+   Theme Toggle Component Styles
+   ======================================== */
+
+/* Theme toggle container */
+.theme-toggle-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 4px 8px;
+    background: rgba(16, 185, 129, 0.1);
+    border-radius: 20px;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    transition: all 200ms ease-in-out;
+}
+
+.theme-toggle-container:hover {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.5);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+}
+
+/* Theme icons */
+.theme-icon {
+    font-size: 18px;
+    line-height: 1;
+    transition: all 200ms ease-in-out;
+    user-select: none;
+}
+
+.theme-icon-dark {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.6));
+}
+
+.theme-icon-light {
+    opacity: 0.4;
+    filter: grayscale(1);
+}
+
+/* When toggle is off (light mode) */
+.theme-toggle-container:has(.theme-switch input:not(:checked)) .theme-icon-dark {
+    opacity: 0.4;
+    filter: grayscale(1);
+}
+
+.theme-toggle-container:has(.theme-switch input:not(:checked)) .theme-icon-light {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.8));
+}
+
+/* Custom switch styling */
+.theme-switch {
+    margin: 0 !important;
+    position: relative;
+}
+
+.theme-switch .form-check-input {
+    width: 40px;
+    height: 22px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    cursor: pointer;
+    transition: all 200ms ease-in-out;
+}
+
+.theme-switch .form-check-input:checked {
+    background-color: #10b981;
+    border-color: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+}
+
+.theme-switch .form-check-input:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
+}
+
+.theme-switch .form-check-input:hover {
+    border-color: rgba(16, 185, 129, 0.8);
+}
+
+/* Switch thumb */
+.theme-switch .form-check-input::before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    border-radius: 50%;
+    transition: all 200ms ease-in-out;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.theme-switch .form-check-input:checked::before {
+    transform: translateX(18px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Smooth transitions for theme changes */
+.dashboard-container,
+.dashboard-title,
+.brand-text,
+.nav-tabs-dark,
+.nav-tab,
+.card,
+.table,
+.header-row,
+.footer-row {
+    transition: background-color 200ms ease-in-out,
+                color 200ms ease-in-out,
+                border-color 200ms ease-in-out;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .theme-toggle-container {
+        gap: 6px;
+        padding: 3px 6px;
+    }
+
+    .theme-icon {
+        font-size: 16px;
+    }
+
+    .theme-switch .form-check-input {
+        width: 36px;
+        height: 20px;
+    }
+
+    .theme-switch .form-check-input::before {
+        height: 14px;
+        width: 14px;
+    }
+
+    .theme-switch .form-check-input:checked::before {
+        transform: translateX(16px);
+    }
+}
+
+/* Accessibility improvements */
+.theme-switch .form-check-input:focus-visible {
+    outline: 2px solid #10b981;
+    outline-offset: 2px;
+}
+
+/* Prevent text selection on toggle */
+.theme-toggle-container * {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Loading state animation */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.theme-toggle-container.loading {
+    animation: pulse 1s ease-in-out infinite;
+}
+
+/* Dark mode specific enhancements */
+body[data-theme="dark"] .theme-toggle-container {
+    background: rgba(16, 185, 129, 0.12);
+}
+
+/* Light mode specific enhancements */
+body[data-theme="light"] .theme-toggle-container {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+body[data-theme="light"] .theme-switch .form-check-input {
+    background-color: rgba(0, 0, 0, 0.1);
+}

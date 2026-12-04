@@ -1,0 +1,45 @@
+Performance Profiling Results
+================================================================================
+
+Load Times:
+  outputs_csv: 0.315s
+  stats_csv: 0.032s
+  coefficients_csv: 0.014s
+
+Callback Times:
+  create_model_unique_id: 0.122s
+  filter_data: 0.059s
+  calculate_metric: 0.001s
+  aggregate_outputs: 0.096s
+  model_dropdown_update: 0.091s
+  split_filter_toggle: 0.084s
+  metric_calculation_6_metrics: 0.004s
+
+Memory Snapshots:
+  Iteration 10: 396.1MB (+13.1MB)
+  Iteration 20: 387.8MB (+4.8MB)
+  Iteration 30: 411.6MB (+28.6MB)
+  Iteration 40: 420.8MB (+37.8MB)
+  Iteration 50: 428.4MB (+45.4MB)
+
+Bottlenecks:
+
+1. Defensive .copy() calls
+   count: 33
+   overhead_ms: 0.5979537963867188
+   recommendation: Replace unnecessary copies with views or in-place operations
+
+2. H-CS1: Monolithic callback function
+   file: py_visualize/dash/callbacks/model_comparison_cb.py
+   lines: 5855
+   recommendation: Split into separate callback modules by functionality
+
+3. H-PERF1: Excessive DataFrame.copy() calls
+   count: 89
+   files_affected: 11
+   recommendation: Audit copy calls - use views where data is read-only
+
+4. H-CS1: Single massive callback registration
+   function: register_model_comparison_callbacks
+   lines_of_code: 4496
+   recommendation: Decompose into focused callback registration functions

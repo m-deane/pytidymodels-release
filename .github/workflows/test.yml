@@ -1,0 +1,401 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'py_*/**'
+      - 'tests/**'
+      - 'react-dashboard/**'
+      - 'pyproject.toml'
+      - 'requirements*.txt'
+      - '.github/workflows/test.yml'
+  pull_request:
+    branches:
+      - main
+      - master
+    paths:
+      - 'py_*/**'
+      - 'tests/**'
+      - 'react-dashboard/**'
+      - 'pyproject.toml'
+      - 'requirements*.txt'
+  workflow_dispatch:  # Allow manual trigger
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Gate: Python 3.10, 3.11, and 3.12 with NumPy 2. 3.9 is unsupported.
+        # macOS and Windows stay on 3.10 and 3.12; 3.11 is Ubuntu-only.
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ['3.10', '3.11', '3.12']
+        exclude:
+          - os: macos-latest
+            python-version: '3.11'
+          - os: windows-latest
+            python-version: '3.11'
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+
+    - name: Install libomp (macOS xgboost runtime dependency)
+      if: matrix.os == 'macos-latest'
+      run: brew install libomp
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        # slowapi and aiofiles (dev extra) let dashboard_review_regression import the FastAPI app.
+        # [gam] is omitted on purpose: pygam 0.12 requires scipy<1.17, and this
+        # job must stay green without it (qs-omega locks scipy==1.17.1).
+        pip install -e ".[dev]" "numpy>=2" "slowapi>=0.1.9" "aiofiles>=23.2.0"
+
+    - name: Run tests
+      run: |
+        pytest tests/ -v --tb=short --ignore=tests/test_mlflow/ --ignore=tests/test_bayes/ --ignore=tests/test_mcp/ --ignore=tests/test_interpret/ --ignore=tests/test_notebooks/
+
+    - name: Run core package tests with coverage
+      if: matrix.python-version == '3.10' && matrix.os == 'ubuntu-latest'
+      run: |
+        pytest tests/test_hardhat tests/test_parsnip tests/test_recipes tests/test_workflows tests/test_rsample tests/test_yardstick tests/test_tune tests/test_workflowsets \
+          --cov=py_hardhat --cov=py_parsnip --cov=py_recipes --cov=py_workflows --cov=py_rsample --cov=py_yardstick --cov=py_tune --cov=py_workflowsets \
+          --cov-report=xml --cov-report=term-missing \
+          -v --tb=short
+
+    - name: Upload coverage to Codecov
+      if: matrix.python-version == '3.10' && matrix.os == 'ubuntu-latest'
+      uses: codecov/codecov-action@b9fd7d16f6d7d1b5d2bec1a2887e65ceed900238  # v4
+      with:
+        files: ./coverage.xml
+        fail_ci_if_error: false
+        verbose: true
+      env:
+        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  test-optional:
+    runs-on: ubuntu-latest
+    needs: test
+    # Ultrareview CI-BLIND: run optional-package suites on PRs too, and fail
+    # the job when they regress (no continue-on-error).
+    if: always() && needs.test.result == 'success'
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+    - name: Set up Python 3.10
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      with:
+        python-version: '3.10'
+        cache: 'pip'
+
+    - name: Install dependencies with optional packages
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e ".[dev,interpret]" "numpy>=2"
+
+    - name: Run interpret tests
+      run: |
+        pytest tests/test_interpret/ -v --tb=short
+
+  test-bayes:
+    runs-on: ubuntu-latest
+    needs: test
+    # Ultrareview closeout: run Bayesian suites on PRs too (main test job
+    # still --ignore=tests/test_bayes/). Hard-fail. The gate is NumPy 2;
+    # the [bayes] caps still allow a NumPy 1.x resolve outside CI.
+    if: always() && needs.test.result == 'success'
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+    - name: Set up Python 3.10
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      with:
+        python-version: '3.10'
+        cache: 'pip'
+
+    - name: Install dependencies with bayes extras
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq python3-dev g++
+        python -m pip install --upgrade pip
+        pip install -e ".[dev,bayes]" "numpy>=2"
+        python -c "import numpy, pymc, arviz; assert numpy.__version__.startswith('2.'), numpy.__version__; print(numpy.__version__, pymc.__version__, arviz.__version__)"
+
+    - name: Run Bayesian unit tests (fast)
+      run: |
+        pytest tests/test_bayes/ -v --tb=short -m "not slow" --maxfail=10
+
+    - name: Run dynamic_reg + sequential update suites
+      run: |
+        pytest tests/test_bayes/test_pymc_dynamic_reg.py tests/test_bayes/test_pymc_update.py tests/test_bayes/test_pymc_hierarchical_update.py tests/test_bayes/test_pymc_poisson_logistic_update.py -v --tb=short --maxfail=5
+
+  test-mcp:
+    runs-on: ubuntu-latest
+    needs: test
+    if: always() && needs.test.result == 'success'
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+    - name: Set up Python 3.10
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      with:
+        python-version: '3.10'
+        cache: 'pip'
+
+    - name: Install dependencies with MCP extras
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e ".[dev,mcp]" "numpy>=2"
+
+    - name: Run MCP tests
+      run: |
+        pytest tests/test_mcp/ -v --tb=short -m "not slow" --maxfail=5
+
+  test-gam:
+    runs-on: ubuntu-latest
+    needs: test
+    if: always() && needs.test.result == 'success'
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+    - name: Set up Python 3.10
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      with:
+        python-version: '3.10'
+        cache: 'pip'
+
+    - name: Install dependencies with the GAM extra
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e ".[dev,gam]" "numpy>=2"
+        python -c "import pygam; print('pygam', pygam.__version__)"
+
+    - name: Run GAM engine tests
+      run: |
+        pytest tests/test_parsnip/test_gen_additive_mod.py tests/test_parsnip/test_lm_gam.py tests/test_parsnip/test_gam_boost.py tests/test_parsnip/test_gam_coefficients.py tests/test_parsnip/test_gam_optional_extra.py tests/test_parsnip/test_extract_outputs_date_alignment.py tests/test_parsnip/test_hybrid_ts_boost_defaults.py tests/test_parsnip/test_classical_ml_overfit_defaults.py tests/test_workflows/test_selection_boost_holdout.py -v --tb=short --maxfail=8
+
+  test-mcp-min-version:
+    runs-on: ubuntu-latest
+    needs: test
+    if: always() && needs.test.result == 'success'
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+    - name: Set up Python 3.10
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      with:
+        python-version: '3.10'
+        cache: 'pip'
+
+    - name: Install dependencies with MCP extras pinned to the minimum fastmcp
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e ".[dev,mcp]" "fastmcp==3.0.0" "numpy>=2"
+        python -c "import fastmcp; assert fastmcp.__version__ == '3.0.0', fastmcp.__version__"
+
+    - name: Run MCP tests on minimum fastmcp
+      run: |
+        pytest tests/test_mcp/ -v --tb=short -m "not slow" --maxfail=5
+
+  test-mlflow:
+    runs-on: ubuntu-latest
+    needs: test
+    if: always() && needs.test.result == 'success'
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+    - name: Set up Python 3.10
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      with:
+        python-version: '3.10'
+        cache: 'pip'
+
+    - name: Install dependencies with MLflow extras
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e ".[dev,mlflow]" "numpy>=2"
+
+    - name: Run MLflow tests
+      run: |
+        pytest tests/test_mlflow/ -v --tb=short -m "not slow" --maxfail=5
+
+  test-wheel-smoke:
+    runs-on: ubuntu-latest
+    needs: test
+    if: always() && needs.test.result == 'success'
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+    - name: Set up Python 3.10
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      with:
+        python-version: '3.10'
+        cache: 'pip'
+
+    - name: Build wheel and smoke-import packages
+      run: |
+        python -m pip install --upgrade pip build
+        python -m build --wheel
+        python -m pip install "numpy>=2" dist/*.whl
+        python -c "import numpy; assert numpy.__version__.startswith('2.'), numpy.__version__"
+        python - <<'PY'
+        import importlib
+        pkgs = [
+            "py_core", "py_hardhat", "py_parsnip", "py_recipes", "py_workflows",
+            "py_rsample", "py_yardstick", "py_tune", "py_workflowsets",
+            "py_visualize", "py_stacks", "py_bayes", "py_interpret", "py_backtest",
+            "py_mlflow", "py_story", "py_reconcile", "py_causal", "py_mcp",
+            "py_sensitivity", "py_optimize", "py_signals", "py_skills_ai", "py_parsnip.engines", "py_sensitivity.engines",
+            "py_mcp.recommend_engine",
+        ]
+        for p in pkgs:
+            importlib.import_module(p)
+            print("imported", p)
+        PY
+
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+    - name: Set up Python 3.10
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      with:
+        python-version: '3.10'
+        cache: 'pip'
+
+    - name: Install linting tools
+      run: |
+        python -m pip install --upgrade pip
+        # black is pinned to the version the tree was formatted with, so a new
+        # black release cannot fail this job on code nobody touched.
+        pip install "black==26.10.1" flake8 mypy
+
+    # Every top-level py_* package plus tests/. py_signals is deliberately left
+    # out: it must stay byte-identical to the standalone py-tidysignal repo
+    # (py_tidysignals), which is formatted at line-length 88, not 100
+    # (tests/test_signals/test_standalone_sync.py). The list is explicit so a
+    # glob cannot pick up py_tidymodels.egg-info;
+    # tests/test_architecture/test_package_list_drift.py fails if a new
+    # package is missing from it.
+    - name: Check code formatting with black
+      run: |
+        black --check --diff py_backtest py_bayes py_causal py_core py_hardhat py_interpret py_mcp py_mlflow py_optimize py_parsnip py_recipes py_reconcile py_rsample py_sensitivity py_skills_ai py_stacks py_story py_tune py_visualize py_workflows py_workflowsets py_yardstick tests
+
+    - name: Lint with flake8
+      run: |
+        flake8 py_hardhat py_parsnip py_recipes py_workflows py_rsample py_yardstick py_tune py_workflowsets --count --select=E9,F63,F7,F82 --show-source --statistics
+
+    - name: Type check with mypy
+      run: |
+        pip install -e . "numpy>=2"
+        mypy py_hardhat py_parsnip --ignore-missing-imports
+
+  test-dashboard:
+    name: dashboard pytest (ubuntu, 3.12)
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+    - name: Set up Python 3.12
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e ".[dev]" "numpy>=2" "slowapi>=0.1.9" "aiofiles>=23.2.0"
+
+    - name: Run dashboard tests
+      run: cd react-dashboard && python -m pytest tests/ -v
+
+  # Gap-review row 15. The main `test` job still ignores bayes/MCP/interpret/mlflow.
+  # Those suites already run on ubuntu + Python 3.10 in the jobs above. This
+  # matrix adds Windows (Python 3.10) for all four. Python 3.9 is unsupported.
+  # adam_reg's smooth engine is already skipped below 3.11 in
+  # tests/test_parsnip/test_adam_reg.py; this job does not run that file.
+  test-optional-extended:
+    name: optional ${{ matrix.suite }} (${{ matrix.os }}, ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            python-version: "3.10"
+            suite: bayes
+            extras: "dev,bayes"
+            paths: tests/test_bayes/
+          - os: windows-latest
+            python-version: "3.10"
+            suite: mcp
+            extras: "dev,mcp"
+            paths: tests/test_mcp/
+          - os: windows-latest
+            python-version: "3.10"
+            suite: interpret
+            extras: "dev,interpret"
+            paths: tests/test_interpret/
+          - os: windows-latest
+            python-version: "3.10"
+            suite: mlflow
+            extras: "dev,mlflow"
+            paths: tests/test_mlflow/
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: "pip"
+
+    - name: Install a C compiler for PyTensor (Ubuntu bayes)
+      if: matrix.suite == 'bayes' && runner.os == 'Linux'
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq python3-dev g++
+
+    - name: Install ${{ matrix.extras }}
+      run: |
+        python -m pip install --upgrade pip
+        pip install -e ".[${{ matrix.extras }}]" "numpy>=2"
+
+    - name: Run ${{ matrix.suite }} tests
+      run: |
+        pytest ${{ matrix.paths }} -v --tb=short -m "not slow" --maxfail=10

@@ -1,0 +1,54 @@
+Command: python .claude/specs/audit-wave-b/ac_checks/run_all.py
+Baseline: 91d2a323ec27e34142897c949857ae32819ed846 plus the Wave B spec commit.
+Working tree: approved-decision checks only. No Wave B teaching files or API changes exist yet.
+Exit: 1
+
+== .claude/specs/audit-wave-b/ac_checks/ac_b1_pytimetk.py exit 1 (FAIL)
+chapter 31 has no '## Optional pytimetk path' section
+missing textbook/textbook/notebooks/31-step-oscillators-pytimetk-parity.ipynb
+
+== .claude/specs/audit-wave-b/ac_checks/ac_b2_panel_lead.py exit 1 (FAIL)
+Recipe.step_lead does not accept group_by and forward it to StepLead
+missing tests/test_recipes/test_step_lead_group_by.py
+chapter 35 has no '## Panel forward target' section
+
+== .claude/specs/audit-wave-b/ac_checks/ac_b3_boost_fill.py exit 1 (FAIL)
+missing tests/test_parsnip/test_boost_tree_recipe_fill.py
+missing textbook/textbook/quickstart/BOOST_TREE_FILL_SIDE_BY_SIDE.md
+textbook/mkdocs.yml does not list the side-by-side quickstart
+textbook-site/mkdocs.yml does not list the side-by-side quickstart
+
+== .claude/specs/audit-wave-b/ac_checks/ac_b4_gram_schmidt.py exit 1 (FAIL)
+chapter 16 has no '## Gram-Schmidt' section
+
+== .claude/specs/audit-wave-b/ac_checks/ac_b5_regime.py exit 1 (FAIL)
+missing class StepDetectRegimeCausal in py_recipes/steps/step_regime_causal.py
+Recipe.step_detect_regime_causal does not construct StepDetectRegimeCausal
+py_recipes/steps/__init__.py does not export StepDetectRegimeCausal
+missing tests/test_recipes/test_step_regime_causal.py
+chapter 35 has no '## Per-regime fit_nested' section
+
+== .claude/specs/audit-wave-b/ac_checks/ac_b6_cookbook.py exit 1 (FAIL)
+chapter 47 has no '## Selection cookbook' section
+missing textbook/textbook/notebooks/47-selection-cookbook.ipynb
+
+== .claude/specs/audit-wave-b/ac_checks/ac_b7_ensemble.py exit 1 (FAIL)
+chapter 20 has no '## Ensemble cookbook' section
+
+== .claude/specs/audit-wave-b/ac_checks/ac_b8_trials.py exit 1 (FAIL)
+chapter 92 has no '## TuneResults and the trials ledger' section
+
+== .claude/specs/audit-wave-b/ac_checks/ac_b9_audit_quickstart.py exit 1 (FAIL)
+missing textbook/textbook/quickstart/AUDIT_RESAMPLES.md
+missing textbook-site/docs/quickstart/AUDIT_RESAMPLES.md
+textbook/mkdocs.yml does not list the audit quickstart
+textbook-site/mkdocs.yml does not list the audit quickstart
+
+== .claude/specs/audit-wave-b/ac_checks/ac_b10_arcs.py exit 1 (FAIL)
+textbook/textbook/index.md has no '## Modelling arcs' section
+textbook-site/docs/index.md has no '## Modelling arcs' section
+
+== .claude/specs/audit-wave-b/ac_checks/ac_b11_stages.py exit 1 (FAIL)
+chapter 48 has no '## Agentic stages 4 to 6' section
+
+11 of 11 scripts exited non-zero.

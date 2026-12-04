@@ -1,0 +1,2221 @@
+wflow_id,group,metric,value,split,preprocessor,model
+simple_linear_reg_1,Algeria,rmse,97.04926809518095,train,formula,linear_reg
+simple_linear_reg_1,Algeria,mae,70.24998079825446,train,formula,linear_reg
+simple_linear_reg_1,Algeria,mape,13.861720923324844,train,formula,linear_reg
+simple_linear_reg_1,Algeria,smape,15.683565615506788,train,formula,linear_reg
+simple_linear_reg_1,Algeria,r_squared,0.04113348390017313,train,formula,linear_reg
+simple_linear_reg_1,Algeria,mda,49.01960784313725,train,formula,linear_reg
+simple_linear_reg_1,Algeria,adj_r_squared,0.03482515155741117,train,formula,linear_reg
+simple_linear_reg_1,Algeria,rmse,156.01367347563595,test,formula,linear_reg
+simple_linear_reg_1,Algeria,mae,91.99376404160446,test,formula,linear_reg
+simple_linear_reg_1,Algeria,mape,10.156895407096297,test,formula,linear_reg
+simple_linear_reg_1,Algeria,smape,25.489535626746232,test,formula,linear_reg
+simple_linear_reg_1,Algeria,r_squared,0.00823303398405184,test,formula,linear_reg
+simple_linear_reg_1,Algeria,mda,40.54054054054054,test,formula,linear_reg
+simple_linear_reg_1,Algeria,durbin_watson,1.078997256839132,train,formula,linear_reg
+simple_linear_reg_1,Algeria,shapiro_wilk_stat,0.8759980753316757,train,formula,linear_reg
+simple_linear_reg_1,Algeria,shapiro_wilk_p,4.957654399401034e-10,train,formula,linear_reg
+simple_linear_reg_1,Algeria,ljung_box_stat,104.55170736463897,train,formula,linear_reg
+simple_linear_reg_1,Algeria,ljung_box_p,6.664017785973716e-18,train,formula,linear_reg
+simple_linear_reg_1,Algeria,breusch_pagan_stat,0.06440041375515548,train,formula,linear_reg
+simple_linear_reg_1,Algeria,breusch_pagan_p,0.7996714234306841,train,formula,linear_reg
+simple_linear_reg_1,Algeria,formula,refinery_kbd ~ brent,,formula,linear_reg
+simple_linear_reg_1,Algeria,model_type,linear_reg,,formula,linear_reg
+simple_linear_reg_1,Algeria,model_class,LinearRegression,,formula,linear_reg
+simple_linear_reg_1,Algeria,n_obs_train,154,train,formula,linear_reg
+simple_linear_reg_1,Algeria,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Algeria,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Denmark,rmse,17.49153977771936,train,formula,linear_reg
+simple_linear_reg_1,Denmark,mae,12.345021037866458,train,formula,linear_reg
+simple_linear_reg_1,Denmark,mape,9.096841624337843,train,formula,linear_reg
+simple_linear_reg_1,Denmark,smape,8.453281855210617,train,formula,linear_reg
+simple_linear_reg_1,Denmark,r_squared,0.011973254504543895,train,formula,linear_reg
+simple_linear_reg_1,Denmark,mda,60.130718954248366,train,formula,linear_reg
+simple_linear_reg_1,Denmark,adj_r_squared,0.005473078547336918,train,formula,linear_reg
+simple_linear_reg_1,Denmark,rmse,15.364703153179551,test,formula,linear_reg
+simple_linear_reg_1,Denmark,mae,9.05658989811165,test,formula,linear_reg
+simple_linear_reg_1,Denmark,mape,7.196894396329149,test,formula,linear_reg
+simple_linear_reg_1,Denmark,smape,6.3283472710974635,test,formula,linear_reg
+simple_linear_reg_1,Denmark,r_squared,-0.0587998667110905,test,formula,linear_reg
+simple_linear_reg_1,Denmark,mda,45.94594594594595,test,formula,linear_reg
+simple_linear_reg_1,Denmark,durbin_watson,1.1262374966365842,train,formula,linear_reg
+simple_linear_reg_1,Denmark,shapiro_wilk_stat,0.889649890518674,train,formula,linear_reg
+simple_linear_reg_1,Denmark,shapiro_wilk_p,2.518019723578066e-09,train,formula,linear_reg
+simple_linear_reg_1,Denmark,ljung_box_stat,38.697183347529226,train,formula,linear_reg
+simple_linear_reg_1,Denmark,ljung_box_p,2.8682452832054576e-05,train,formula,linear_reg
+simple_linear_reg_1,Denmark,breusch_pagan_stat,0.995351295657086,train,formula,linear_reg
+simple_linear_reg_1,Denmark,breusch_pagan_p,0.3184379788628759,train,formula,linear_reg
+simple_linear_reg_1,Denmark,formula,refinery_kbd ~ brent,,formula,linear_reg
+simple_linear_reg_1,Denmark,model_type,linear_reg,,formula,linear_reg
+simple_linear_reg_1,Denmark,model_class,LinearRegression,,formula,linear_reg
+simple_linear_reg_1,Denmark,n_obs_train,154,train,formula,linear_reg
+simple_linear_reg_1,Denmark,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Denmark,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Germany,rmse,171.3037422124441,train,formula,linear_reg
+simple_linear_reg_1,Germany,mae,134.86155779479068,train,formula,linear_reg
+simple_linear_reg_1,Germany,mape,6.723381199762203,train,formula,linear_reg
+simple_linear_reg_1,Germany,smape,6.708403408580351,train,formula,linear_reg
+simple_linear_reg_1,Germany,r_squared,0.01567217595387904,train,formula,linear_reg
+simple_linear_reg_1,Germany,mda,50.326797385620914,train,formula,linear_reg
+simple_linear_reg_1,Germany,adj_r_squared,0.009196335006207312,train,formula,linear_reg
+simple_linear_reg_1,Germany,rmse,295.0957677619845,test,formula,linear_reg
+simple_linear_reg_1,Germany,mae,275.8232324319727,test,formula,linear_reg
+simple_linear_reg_1,Germany,mape,16.258298025512953,test,formula,linear_reg
+simple_linear_reg_1,Germany,smape,14.841720436341602,test,formula,linear_reg
+simple_linear_reg_1,Germany,r_squared,-7.668396881543012,test,formula,linear_reg
+simple_linear_reg_1,Germany,mda,59.45945945945946,test,formula,linear_reg
+simple_linear_reg_1,Germany,durbin_watson,0.34435242583167763,train,formula,linear_reg
+simple_linear_reg_1,Germany,shapiro_wilk_stat,0.9628955132702675,train,formula,linear_reg
+simple_linear_reg_1,Germany,shapiro_wilk_p,0.00037357093703823313,train,formula,linear_reg
+simple_linear_reg_1,Germany,ljung_box_stat,616.5364125431406,train,formula,linear_reg
+simple_linear_reg_1,Germany,ljung_box_p,5.034731223338196e-126,train,formula,linear_reg
+simple_linear_reg_1,Germany,breusch_pagan_stat,0.6205622301177922,train,formula,linear_reg
+simple_linear_reg_1,Germany,breusch_pagan_p,0.43083843447099957,train,formula,linear_reg
+simple_linear_reg_1,Germany,formula,refinery_kbd ~ brent,,formula,linear_reg
+simple_linear_reg_1,Germany,model_type,linear_reg,,formula,linear_reg
+simple_linear_reg_1,Germany,model_class,LinearRegression,,formula,linear_reg
+simple_linear_reg_1,Germany,n_obs_train,154,train,formula,linear_reg
+simple_linear_reg_1,Germany,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Germany,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Italy,rmse,230.40514861010794,train,formula,linear_reg
+simple_linear_reg_1,Italy,mae,199.7337710142811,train,formula,linear_reg
+simple_linear_reg_1,Italy,mape,13.410743172002872,train,formula,linear_reg
+simple_linear_reg_1,Italy,smape,13.157658281555033,train,formula,linear_reg
+simple_linear_reg_1,Italy,r_squared,0.0014242788215493851,train,formula,linear_reg
+simple_linear_reg_1,Italy,mda,54.248366013071895,train,formula,linear_reg
+simple_linear_reg_1,Italy,adj_r_squared,-0.0051452982914668155,train,formula,linear_reg
+simple_linear_reg_1,Italy,rmse,325.14889810634736,test,formula,linear_reg
+simple_linear_reg_1,Italy,mae,290.5336559515534,test,formula,linear_reg
+simple_linear_reg_1,Italy,mape,25.283532893196675,test,formula,linear_reg
+simple_linear_reg_1,Italy,smape,21.630394891604507,test,formula,linear_reg
+simple_linear_reg_1,Italy,r_squared,-4.180451609244296,test,formula,linear_reg
+simple_linear_reg_1,Italy,mda,48.64864864864865,test,formula,linear_reg
+simple_linear_reg_1,Italy,durbin_watson,0.13398615503921465,train,formula,linear_reg
+simple_linear_reg_1,Italy,shapiro_wilk_stat,0.9575883334185347,train,formula,linear_reg
+simple_linear_reg_1,Italy,shapiro_wilk_p,0.00011885092866160313,train,formula,linear_reg
+simple_linear_reg_1,Italy,ljung_box_stat,1065.5250369674602,train,formula,linear_reg
+simple_linear_reg_1,Italy,ljung_box_p,1.423535427949486e-222,train,formula,linear_reg
+simple_linear_reg_1,Italy,breusch_pagan_stat,1.1194052252031093,train,formula,linear_reg
+simple_linear_reg_1,Italy,breusch_pagan_p,0.29004656037964616,train,formula,linear_reg
+simple_linear_reg_1,Italy,formula,refinery_kbd ~ brent,,formula,linear_reg
+simple_linear_reg_1,Italy,model_type,linear_reg,,formula,linear_reg
+simple_linear_reg_1,Italy,model_class,LinearRegression,,formula,linear_reg
+simple_linear_reg_1,Italy,n_obs_train,154,train,formula,linear_reg
+simple_linear_reg_1,Italy,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Italy,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,rmse,76.30826604046995,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,mae,58.55624073106118,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,mape,5.964424515980465,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,smape,5.820569827703955,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,r_squared,0.06290016290318967,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,mda,56.86274509803921,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,adj_r_squared,0.05673503239597388,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,rmse,109.6413124709727,test,formula,linear_reg
+simple_linear_reg_1,Netherlands,mae,88.89612919941173,test,formula,linear_reg
+simple_linear_reg_1,Netherlands,mape,8.682436712302517,test,formula,linear_reg
+simple_linear_reg_1,Netherlands,smape,8.55900041341857,test,formula,linear_reg
+simple_linear_reg_1,Netherlands,r_squared,-0.11123192758594946,test,formula,linear_reg
+simple_linear_reg_1,Netherlands,mda,43.24324324324324,test,formula,linear_reg
+simple_linear_reg_1,Netherlands,durbin_watson,1.0892005454794076,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,shapiro_wilk_stat,0.9471897009122217,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,shapiro_wilk_p,1.5032838987143979e-05,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,ljung_box_stat,57.714540355936,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,ljung_box_p,9.783262956831823e-09,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,breusch_pagan_stat,0.4880010149657781,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,breusch_pagan_p,0.484820363466428,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,formula,refinery_kbd ~ brent,,formula,linear_reg
+simple_linear_reg_1,Netherlands,model_type,linear_reg,,formula,linear_reg
+simple_linear_reg_1,Netherlands,model_class,LinearRegression,,formula,linear_reg
+simple_linear_reg_1,Netherlands,n_obs_train,154,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Netherlands,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Norway,rmse,41.39314799367902,train,formula,linear_reg
+simple_linear_reg_1,Norway,mae,25.121327038707136,train,formula,linear_reg
+simple_linear_reg_1,Norway,mape,12.221932229210267,train,formula,linear_reg
+simple_linear_reg_1,Norway,smape,9.45159148398472,train,formula,linear_reg
+simple_linear_reg_1,Norway,r_squared,0.0011007229008445085,train,formula,linear_reg
+simple_linear_reg_1,Norway,mda,48.36601307189542,train,formula,linear_reg
+simple_linear_reg_1,Norway,adj_r_squared,-0.005470982869544727,train,formula,linear_reg
+simple_linear_reg_1,Norway,rmse,45.539376830890745,test,formula,linear_reg
+simple_linear_reg_1,Norway,mae,33.55407195371362,test,formula,linear_reg
+simple_linear_reg_1,Norway,mape,14.545618009588486,test,formula,linear_reg
+simple_linear_reg_1,Norway,smape,12.596754972823925,test,formula,linear_reg
+simple_linear_reg_1,Norway,r_squared,-0.07212658346892509,test,formula,linear_reg
+simple_linear_reg_1,Norway,mda,64.86486486486487,test,formula,linear_reg
+simple_linear_reg_1,Norway,durbin_watson,0.7903208827049999,train,formula,linear_reg
+simple_linear_reg_1,Norway,shapiro_wilk_stat,0.7399891896702244,train,formula,linear_reg
+simple_linear_reg_1,Norway,shapiro_wilk_p,3.3066396759269377e-15,train,formula,linear_reg
+simple_linear_reg_1,Norway,ljung_box_stat,78.39728020684979,train,formula,linear_reg
+simple_linear_reg_1,Norway,ljung_box_p,1.034059305681393e-12,train,formula,linear_reg
+simple_linear_reg_1,Norway,breusch_pagan_stat,4.200322280114045,train,formula,linear_reg
+simple_linear_reg_1,Norway,breusch_pagan_p,0.04041629763949822,train,formula,linear_reg
+simple_linear_reg_1,Norway,formula,refinery_kbd ~ brent,,formula,linear_reg
+simple_linear_reg_1,Norway,model_type,linear_reg,,formula,linear_reg
+simple_linear_reg_1,Norway,model_class,LinearRegression,,formula,linear_reg
+simple_linear_reg_1,Norway,n_obs_train,154,train,formula,linear_reg
+simple_linear_reg_1,Norway,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Norway,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Romania,rmse,38.124252845726694,train,formula,linear_reg
+simple_linear_reg_1,Romania,mae,29.057779663937023,train,formula,linear_reg
+simple_linear_reg_1,Romania,mape,14.051700383762103,train,formula,linear_reg
+simple_linear_reg_1,Romania,smape,13.104469543795073,train,formula,linear_reg
+simple_linear_reg_1,Romania,r_squared,0.06944905464505469,train,formula,linear_reg
+simple_linear_reg_1,Romania,mda,55.26315789473685,train,formula,linear_reg
+simple_linear_reg_1,Romania,adj_r_squared,0.06328646560296891,train,formula,linear_reg
+simple_linear_reg_1,Romania,rmse,37.576199330204254,test,formula,linear_reg
+simple_linear_reg_1,Romania,mae,27.41804528951735,test,formula,linear_reg
+simple_linear_reg_1,Romania,mape,14.772006440653591,test,formula,linear_reg
+simple_linear_reg_1,Romania,smape,12.815185079091915,test,formula,linear_reg
+simple_linear_reg_1,Romania,r_squared,-0.219667563632709,test,formula,linear_reg
+simple_linear_reg_1,Romania,mda,44.73684210526316,test,formula,linear_reg
+simple_linear_reg_1,Romania,durbin_watson,0.7434466437606255,train,formula,linear_reg
+simple_linear_reg_1,Romania,shapiro_wilk_stat,0.9906546149807494,train,formula,linear_reg
+simple_linear_reg_1,Romania,shapiro_wilk_p,0.4095670054371637,train,formula,linear_reg
+simple_linear_reg_1,Romania,ljung_box_stat,203.7537304332345,train,formula,linear_reg
+simple_linear_reg_1,Romania,ljung_box_p,2.659185361691222e-38,train,formula,linear_reg
+simple_linear_reg_1,Romania,breusch_pagan_stat,0.38357817474767864,train,formula,linear_reg
+simple_linear_reg_1,Romania,breusch_pagan_p,0.53569445156933,train,formula,linear_reg
+simple_linear_reg_1,Romania,formula,refinery_kbd ~ brent,,formula,linear_reg
+simple_linear_reg_1,Romania,model_type,linear_reg,,formula,linear_reg
+simple_linear_reg_1,Romania,model_class,LinearRegression,,formula,linear_reg
+simple_linear_reg_1,Romania,n_obs_train,153,train,formula,linear_reg
+simple_linear_reg_1,Romania,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Romania,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,rmse,532.7724974609305,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,mae,469.8186841613398,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,mape,9.118571773618463,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,smape,8.971099533377384,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,r_squared,0.0003728077699939325,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,mda,55.26315789473685,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,adj_r_squared,-0.00624723986066833,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,rmse,512.685790398709,test,formula,linear_reg
+simple_linear_reg_1,Russian Federation,mae,451.66411430835393,test,formula,linear_reg
+simple_linear_reg_1,Russian Federation,mape,7.721642155158336,test,formula,linear_reg
+simple_linear_reg_1,Russian Federation,smape,8.108813229667003,test,formula,linear_reg
+simple_linear_reg_1,Russian Federation,r_squared,-2.2685494575629765,test,formula,linear_reg
+simple_linear_reg_1,Russian Federation,mda,44.73684210526316,test,formula,linear_reg
+simple_linear_reg_1,Russian Federation,durbin_watson,0.15416276637151843,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,shapiro_wilk_stat,0.9411408065025376,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,shapiro_wilk_p,5.290148792743569e-06,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,ljung_box_stat,1026.3559609374304,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,ljung_box_p,3.925431333827183e-214,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,breusch_pagan_stat,10.541093455536064,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,breusch_pagan_p,0.001167493276745856,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,formula,refinery_kbd ~ brent,,formula,linear_reg
+simple_linear_reg_1,Russian Federation,model_type,linear_reg,,formula,linear_reg
+simple_linear_reg_1,Russian Federation,model_class,LinearRegression,,formula,linear_reg
+simple_linear_reg_1,Russian Federation,n_obs_train,153,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Russian Federation,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Turkey,rmse,71.50297407385453,train,formula,linear_reg
+simple_linear_reg_1,Turkey,mae,58.00022101435996,train,formula,linear_reg
+simple_linear_reg_1,Turkey,mape,13.31859937662485,train,formula,linear_reg
+simple_linear_reg_1,Turkey,smape,12.722849687177272,train,formula,linear_reg
+simple_linear_reg_1,Turkey,r_squared,0.17549989934786103,train,formula,linear_reg
+simple_linear_reg_1,Turkey,mda,47.368421052631575,train,formula,linear_reg
+simple_linear_reg_1,Turkey,adj_r_squared,0.17003963378062836,train,formula,linear_reg
+simple_linear_reg_1,Turkey,rmse,195.64508588891357,test,formula,linear_reg
+simple_linear_reg_1,Turkey,mae,176.07720972258022,test,formula,linear_reg
+simple_linear_reg_1,Turkey,mape,25.424594080259833,test,formula,linear_reg
+simple_linear_reg_1,Turkey,smape,29.850138078325617,test,formula,linear_reg
+simple_linear_reg_1,Turkey,r_squared,-4.022047490285834,test,formula,linear_reg
+simple_linear_reg_1,Turkey,mda,47.368421052631575,test,formula,linear_reg
+simple_linear_reg_1,Turkey,durbin_watson,0.358288859066065,train,formula,linear_reg
+simple_linear_reg_1,Turkey,shapiro_wilk_stat,0.9823740457988267,train,formula,linear_reg
+simple_linear_reg_1,Turkey,shapiro_wilk_p,0.047601170797417616,train,formula,linear_reg
+simple_linear_reg_1,Turkey,ljung_box_stat,250.42937498387718,train,formula,linear_reg
+simple_linear_reg_1,Turkey,ljung_box_p,4.409057869823682e-48,train,formula,linear_reg
+simple_linear_reg_1,Turkey,breusch_pagan_stat,4.352084726875248,train,formula,linear_reg
+simple_linear_reg_1,Turkey,breusch_pagan_p,0.03696367251096418,train,formula,linear_reg
+simple_linear_reg_1,Turkey,formula,refinery_kbd ~ brent,,formula,linear_reg
+simple_linear_reg_1,Turkey,model_type,linear_reg,,formula,linear_reg
+simple_linear_reg_1,Turkey,model_class,LinearRegression,,formula,linear_reg
+simple_linear_reg_1,Turkey,n_obs_train,153,train,formula,linear_reg
+simple_linear_reg_1,Turkey,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,Turkey,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,rmse,199.07915668066096,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,mae,173.87948783080984,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,mape,13.686927054114662,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,smape,13.312043555688144,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,r_squared,0.06567286794122051,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,mda,44.73684210526316,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,adj_r_squared,0.059485271040169097,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,rmse,322.1174064452959,test,formula,linear_reg
+simple_linear_reg_1,United Kingdom,mae,299.0579918921065,test,formula,linear_reg
+simple_linear_reg_1,United Kingdom,mape,32.66969035811899,test,formula,linear_reg
+simple_linear_reg_1,United Kingdom,smape,27.117057868628063,test,formula,linear_reg
+simple_linear_reg_1,United Kingdom,r_squared,-5.263556342501324,test,formula,linear_reg
+simple_linear_reg_1,United Kingdom,mda,44.73684210526316,test,formula,linear_reg
+simple_linear_reg_1,United Kingdom,durbin_watson,0.16752509632364868,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,shapiro_wilk_stat,0.96827377083886,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,shapiro_wilk_p,0.0013390326263367429,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,ljung_box_stat,938.9190756270432,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,ljung_box_p,2.668105055528592e-195,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,breusch_pagan_stat,2.143576573277773,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,breusch_pagan_p,0.14316776893968625,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,formula,refinery_kbd ~ brent,,formula,linear_reg
+simple_linear_reg_1,United Kingdom,model_type,linear_reg,,formula,linear_reg
+simple_linear_reg_1,United Kingdom,model_class,LinearRegression,,formula,linear_reg
+simple_linear_reg_1,United Kingdom,n_obs_train,153,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+simple_linear_reg_1,United Kingdom,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+simple_rand_forest_2,Algeria,rmse,55.74872295630322,train,formula,rand_forest
+simple_rand_forest_2,Algeria,mae,40.291366583272435,train,formula,rand_forest
+simple_rand_forest_2,Algeria,mape,7.965456503160672,train,formula,rand_forest
+simple_rand_forest_2,Algeria,smape,10.42014465798125,train,formula,rand_forest
+simple_rand_forest_2,Algeria,r_squared,0.6835949029497339,train,formula,rand_forest
+simple_rand_forest_2,Algeria,mda,67.97385620915033,train,formula,rand_forest
+simple_rand_forest_2,Algeria,adj_r_squared,0.6815132904691401,train,formula,rand_forest
+simple_rand_forest_2,Algeria,rmse,155.5081266261113,test,formula,rand_forest
+simple_rand_forest_2,Algeria,mae,91.63004630895423,test,formula,rand_forest
+simple_rand_forest_2,Algeria,mape,10.428259579824363,test,formula,rand_forest
+simple_rand_forest_2,Algeria,smape,25.84513179017207,test,formula,rand_forest
+simple_rand_forest_2,Algeria,r_squared,0.014650065393129186,test,formula,rand_forest
+simple_rand_forest_2,Algeria,mda,62.16216216216216,test,formula,rand_forest
+simple_rand_forest_2,Algeria,adj_r_squared,-0.0127207661237283,test,formula,rand_forest
+simple_rand_forest_2,Algeria,durbin_watson,1.7826492729832937,train,formula,rand_forest
+simple_rand_forest_2,Algeria,shapiro_wilk_stat,0.9516307852723724,train,formula,rand_forest
+simple_rand_forest_2,Algeria,shapiro_wilk_p,3.540461391091025e-05,train,formula,rand_forest
+simple_rand_forest_2,Algeria,ljung_box_stat,42.707887218510706,train,formula,rand_forest
+simple_rand_forest_2,Algeria,ljung_box_p,5.608048965741291e-06,train,formula,rand_forest
+simple_rand_forest_2,Algeria,breusch_pagan_stat,,train,formula,rand_forest
+simple_rand_forest_2,Algeria,breusch_pagan_p,,train,formula,rand_forest
+simple_rand_forest_2,Algeria,formula,refinery_kbd ~ brent,,formula,rand_forest
+simple_rand_forest_2,Algeria,model_type,rand_forest,,formula,rand_forest
+simple_rand_forest_2,Algeria,mode,regression,,formula,rand_forest
+simple_rand_forest_2,Algeria,n_trees,50,,formula,rand_forest
+simple_rand_forest_2,Algeria,n_features,1,,formula,rand_forest
+simple_rand_forest_2,Algeria,n_obs_train,154,train,formula,rand_forest
+simple_rand_forest_2,Algeria,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Algeria,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Denmark,rmse,10.560650051101446,train,formula,rand_forest
+simple_rand_forest_2,Denmark,mae,7.683339254700061,train,formula,rand_forest
+simple_rand_forest_2,Denmark,mape,5.594965846089016,train,formula,rand_forest
+simple_rand_forest_2,Denmark,smape,5.36986758645649,train,formula,rand_forest
+simple_rand_forest_2,Denmark,r_squared,0.6398412916946878,train,formula,rand_forest
+simple_rand_forest_2,Denmark,mda,71.89542483660131,train,formula,rand_forest
+simple_rand_forest_2,Denmark,adj_r_squared,0.6374718265084687,train,formula,rand_forest
+simple_rand_forest_2,Denmark,rmse,14.181080228533553,test,formula,rand_forest
+simple_rand_forest_2,Denmark,mae,9.64985287843661,test,formula,rand_forest
+simple_rand_forest_2,Denmark,mape,7.390932131732775,test,formula,rand_forest
+simple_rand_forest_2,Denmark,smape,6.745364972878432,test,formula,rand_forest
+simple_rand_forest_2,Denmark,r_squared,0.09804647992378479,test,formula,rand_forest
+simple_rand_forest_2,Denmark,mda,72.97297297297297,test,formula,rand_forest
+simple_rand_forest_2,Denmark,adj_r_squared,0.07299221547722334,test,formula,rand_forest
+simple_rand_forest_2,Denmark,durbin_watson,1.4499759547585382,train,formula,rand_forest
+simple_rand_forest_2,Denmark,shapiro_wilk_stat,0.9366279321223075,train,formula,rand_forest
+simple_rand_forest_2,Denmark,shapiro_wilk_p,2.2498171231478695e-06,train,formula,rand_forest
+simple_rand_forest_2,Denmark,ljung_box_stat,13.607711279412495,train,formula,rand_forest
+simple_rand_forest_2,Denmark,ljung_box_p,0.19164860088796443,train,formula,rand_forest
+simple_rand_forest_2,Denmark,breusch_pagan_stat,,train,formula,rand_forest
+simple_rand_forest_2,Denmark,breusch_pagan_p,,train,formula,rand_forest
+simple_rand_forest_2,Denmark,formula,refinery_kbd ~ brent,,formula,rand_forest
+simple_rand_forest_2,Denmark,model_type,rand_forest,,formula,rand_forest
+simple_rand_forest_2,Denmark,mode,regression,,formula,rand_forest
+simple_rand_forest_2,Denmark,n_trees,50,,formula,rand_forest
+simple_rand_forest_2,Denmark,n_features,1,,formula,rand_forest
+simple_rand_forest_2,Denmark,n_obs_train,154,train,formula,rand_forest
+simple_rand_forest_2,Denmark,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Denmark,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Germany,rmse,92.87730312586635,train,formula,rand_forest
+simple_rand_forest_2,Germany,mae,74.33084319116304,train,formula,rand_forest
+simple_rand_forest_2,Germany,mape,3.7168513707406476,train,formula,rand_forest
+simple_rand_forest_2,Germany,smape,3.7011309890671558,train,formula,rand_forest
+simple_rand_forest_2,Germany,r_squared,0.7106488230140477,train,formula,rand_forest
+simple_rand_forest_2,Germany,mda,71.89542483660131,train,formula,rand_forest
+simple_rand_forest_2,Germany,adj_r_squared,0.7087451968496665,train,formula,rand_forest
+simple_rand_forest_2,Germany,rmse,331.29628004980094,test,formula,rand_forest
+simple_rand_forest_2,Germany,mae,300.7065947424409,test,formula,rand_forest
+simple_rand_forest_2,Germany,mape,17.680736895213936,test,formula,rand_forest
+simple_rand_forest_2,Germany,smape,15.979954414639407,test,formula,rand_forest
+simple_rand_forest_2,Germany,r_squared,-9.925616298235754,test,formula,rand_forest
+simple_rand_forest_2,Germany,mda,54.054054054054056,test,formula,rand_forest
+simple_rand_forest_2,Germany,adj_r_squared,-10.229105639853413,test,formula,rand_forest
+simple_rand_forest_2,Germany,durbin_watson,0.9343000771451504,train,formula,rand_forest
+simple_rand_forest_2,Germany,shapiro_wilk_stat,0.9889686182449733,train,formula,rand_forest
+simple_rand_forest_2,Germany,shapiro_wilk_p,0.2682999562517824,train,formula,rand_forest
+simple_rand_forest_2,Germany,ljung_box_stat,217.85010465309256,train,formula,rand_forest
+simple_rand_forest_2,Germany,ljung_box_p,3.0119277509037103e-41,train,formula,rand_forest
+simple_rand_forest_2,Germany,breusch_pagan_stat,,train,formula,rand_forest
+simple_rand_forest_2,Germany,breusch_pagan_p,,train,formula,rand_forest
+simple_rand_forest_2,Germany,formula,refinery_kbd ~ brent,,formula,rand_forest
+simple_rand_forest_2,Germany,model_type,rand_forest,,formula,rand_forest
+simple_rand_forest_2,Germany,mode,regression,,formula,rand_forest
+simple_rand_forest_2,Germany,n_trees,50,,formula,rand_forest
+simple_rand_forest_2,Germany,n_features,1,,formula,rand_forest
+simple_rand_forest_2,Germany,n_obs_train,154,train,formula,rand_forest
+simple_rand_forest_2,Germany,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Germany,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Italy,rmse,125.39145908539412,train,formula,rand_forest
+simple_rand_forest_2,Italy,mae,104.12757531276635,train,formula,rand_forest
+simple_rand_forest_2,Italy,mape,7.027902476656561,train,formula,rand_forest
+simple_rand_forest_2,Italy,smape,6.923719220383976,train,formula,rand_forest
+simple_rand_forest_2,Italy,r_squared,0.7042446867628576,train,formula,rand_forest
+simple_rand_forest_2,Italy,mda,67.97385620915033,train,formula,rand_forest
+simple_rand_forest_2,Italy,adj_r_squared,0.7022989281231395,train,formula,rand_forest
+simple_rand_forest_2,Italy,rmse,358.89945837230977,test,formula,rand_forest
+simple_rand_forest_2,Italy,mae,318.4942167984125,test,formula,rand_forest
+simple_rand_forest_2,Italy,mape,27.1472174905567,test,formula,rand_forest
+simple_rand_forest_2,Italy,smape,23.03732997363763,test,formula,rand_forest
+simple_rand_forest_2,Italy,r_squared,-5.311733508920847,test,formula,rand_forest
+simple_rand_forest_2,Italy,mda,54.054054054054056,test,formula,rand_forest
+simple_rand_forest_2,Italy,adj_r_squared,-5.487059439724204,test,formula,rand_forest
+simple_rand_forest_2,Italy,durbin_watson,0.7771102734763655,train,formula,rand_forest
+simple_rand_forest_2,Italy,shapiro_wilk_stat,0.9911114901492307,train,formula,rand_forest
+simple_rand_forest_2,Italy,shapiro_wilk_p,0.4492169223835384,train,formula,rand_forest
+simple_rand_forest_2,Italy,ljung_box_stat,313.9160798271909,train,formula,rand_forest
+simple_rand_forest_2,Italy,ljung_box_p,1.770314346602022e-61,train,formula,rand_forest
+simple_rand_forest_2,Italy,breusch_pagan_stat,,train,formula,rand_forest
+simple_rand_forest_2,Italy,breusch_pagan_p,,train,formula,rand_forest
+simple_rand_forest_2,Italy,formula,refinery_kbd ~ brent,,formula,rand_forest
+simple_rand_forest_2,Italy,model_type,rand_forest,,formula,rand_forest
+simple_rand_forest_2,Italy,mode,regression,,formula,rand_forest
+simple_rand_forest_2,Italy,n_trees,50,,formula,rand_forest
+simple_rand_forest_2,Italy,n_features,1,,formula,rand_forest
+simple_rand_forest_2,Italy,n_obs_train,154,train,formula,rand_forest
+simple_rand_forest_2,Italy,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Italy,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,rmse,46.00381636293631,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,mae,33.793794371321276,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,mape,3.422378539802595,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,smape,3.38366008392854,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,r_squared,0.6594111592215466,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,mda,70.58823529411765,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,adj_r_squared,0.6571704431637937,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,rmse,117.87595141540902,test,formula,rand_forest
+simple_rand_forest_2,Netherlands,mae,98.44890739882844,test,formula,rand_forest
+simple_rand_forest_2,Netherlands,mape,9.526902300839087,test,formula,rand_forest
+simple_rand_forest_2,Netherlands,smape,9.51502456178601,test,formula,rand_forest
+simple_rand_forest_2,Netherlands,r_squared,-0.2844188831048011,test,formula,rand_forest
+simple_rand_forest_2,Netherlands,mda,48.64864864864865,test,formula,rand_forest
+simple_rand_forest_2,Netherlands,adj_r_squared,-0.3200971854132679,test,formula,rand_forest
+simple_rand_forest_2,Netherlands,durbin_watson,1.437892560099301,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,shapiro_wilk_stat,0.9614416622414379,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,shapiro_wilk_p,0.00027117108999772147,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,ljung_box_stat,23.025671618669943,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,ljung_box_p,0.010652215768880086,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,breusch_pagan_stat,,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,breusch_pagan_p,,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,formula,refinery_kbd ~ brent,,formula,rand_forest
+simple_rand_forest_2,Netherlands,model_type,rand_forest,,formula,rand_forest
+simple_rand_forest_2,Netherlands,mode,regression,,formula,rand_forest
+simple_rand_forest_2,Netherlands,n_trees,50,,formula,rand_forest
+simple_rand_forest_2,Netherlands,n_features,1,,formula,rand_forest
+simple_rand_forest_2,Netherlands,n_obs_train,154,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Netherlands,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Norway,rmse,21.884632007220766,train,formula,rand_forest
+simple_rand_forest_2,Norway,mae,14.410230930747641,train,formula,rand_forest
+simple_rand_forest_2,Norway,mape,6.671548279605847,train,formula,rand_forest
+simple_rand_forest_2,Norway,smape,5.778338479449155,train,formula,rand_forest
+simple_rand_forest_2,Norway,r_squared,0.7207820829359676,train,formula,rand_forest
+simple_rand_forest_2,Norway,mda,77.12418300653596,train,formula,rand_forest
+simple_rand_forest_2,Norway,adj_r_squared,0.7189451229552832,train,formula,rand_forest
+simple_rand_forest_2,Norway,rmse,49.14968553945257,test,formula,rand_forest
+simple_rand_forest_2,Norway,mae,34.455901938231946,test,formula,rand_forest
+simple_rand_forest_2,Norway,mape,14.94352748496323,test,formula,rand_forest
+simple_rand_forest_2,Norway,smape,12.942643281578858,test,formula,rand_forest
+simple_rand_forest_2,Norway,r_squared,-0.24885893369863377,test,formula,rand_forest
+simple_rand_forest_2,Norway,mda,59.45945945945946,test,formula,rand_forest
+simple_rand_forest_2,Norway,adj_r_squared,-0.283549459634707,test,formula,rand_forest
+simple_rand_forest_2,Norway,durbin_watson,1.3496428236721603,train,formula,rand_forest
+simple_rand_forest_2,Norway,shapiro_wilk_stat,0.8324931111127578,train,formula,rand_forest
+simple_rand_forest_2,Norway,shapiro_wilk_p,5.4733666907027684e-12,train,formula,rand_forest
+simple_rand_forest_2,Norway,ljung_box_stat,24.79161483671191,train,formula,rand_forest
+simple_rand_forest_2,Norway,ljung_box_p,0.005754803795314428,train,formula,rand_forest
+simple_rand_forest_2,Norway,breusch_pagan_stat,,train,formula,rand_forest
+simple_rand_forest_2,Norway,breusch_pagan_p,,train,formula,rand_forest
+simple_rand_forest_2,Norway,formula,refinery_kbd ~ brent,,formula,rand_forest
+simple_rand_forest_2,Norway,model_type,rand_forest,,formula,rand_forest
+simple_rand_forest_2,Norway,mode,regression,,formula,rand_forest
+simple_rand_forest_2,Norway,n_trees,50,,formula,rand_forest
+simple_rand_forest_2,Norway,n_features,1,,formula,rand_forest
+simple_rand_forest_2,Norway,n_obs_train,154,train,formula,rand_forest
+simple_rand_forest_2,Norway,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Norway,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Romania,rmse,22.45617443213534,train,formula,rand_forest
+simple_rand_forest_2,Romania,mae,17.749271177977718,train,formula,rand_forest
+simple_rand_forest_2,Romania,mape,8.467167335213013,train,formula,rand_forest
+simple_rand_forest_2,Romania,smape,8.175222085794783,train,formula,rand_forest
+simple_rand_forest_2,Romania,r_squared,0.6771438835320138,train,formula,rand_forest
+simple_rand_forest_2,Romania,mda,69.07894736842105,train,formula,rand_forest
+simple_rand_forest_2,Romania,adj_r_squared,0.6750057635554046,train,formula,rand_forest
+simple_rand_forest_2,Romania,rmse,39.5859170033703,test,formula,rand_forest
+simple_rand_forest_2,Romania,mae,28.25525077141563,test,formula,rand_forest
+simple_rand_forest_2,Romania,mape,15.126779055507528,test,formula,rand_forest
+simple_rand_forest_2,Romania,smape,13.03172654479857,test,formula,rand_forest
+simple_rand_forest_2,Romania,r_squared,-0.3536213377980648,test,formula,rand_forest
+simple_rand_forest_2,Romania,mda,44.73684210526316,test,formula,rand_forest
+simple_rand_forest_2,Romania,adj_r_squared,-0.39020569827909357,test,formula,rand_forest
+simple_rand_forest_2,Romania,durbin_watson,1.129622574574696,train,formula,rand_forest
+simple_rand_forest_2,Romania,shapiro_wilk_stat,0.9939860607108894,train,formula,rand_forest
+simple_rand_forest_2,Romania,shapiro_wilk_p,0.7798537764912321,train,formula,rand_forest
+simple_rand_forest_2,Romania,ljung_box_stat,63.73278356439376,train,formula,rand_forest
+simple_rand_forest_2,Romania,ljung_box_p,7.077909885290652e-10,train,formula,rand_forest
+simple_rand_forest_2,Romania,breusch_pagan_stat,,train,formula,rand_forest
+simple_rand_forest_2,Romania,breusch_pagan_p,,train,formula,rand_forest
+simple_rand_forest_2,Romania,formula,refinery_kbd ~ brent,,formula,rand_forest
+simple_rand_forest_2,Romania,model_type,rand_forest,,formula,rand_forest
+simple_rand_forest_2,Romania,mode,regression,,formula,rand_forest
+simple_rand_forest_2,Romania,n_trees,50,,formula,rand_forest
+simple_rand_forest_2,Romania,n_features,1,,formula,rand_forest
+simple_rand_forest_2,Romania,n_obs_train,153,train,formula,rand_forest
+simple_rand_forest_2,Romania,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Romania,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,rmse,312.3128553213248,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,mae,247.15025704536072,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,mape,4.745224944863384,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,smape,4.723332870345174,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,r_squared,0.6564941104220179,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,mda,62.5,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,adj_r_squared,0.6542192369811042,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,rmse,669.4527674692902,test,formula,rand_forest
+simple_rand_forest_2,Russian Federation,mae,566.6434691793135,test,formula,rand_forest
+simple_rand_forest_2,Russian Federation,mape,9.80791031387962,test,formula,rand_forest
+simple_rand_forest_2,Russian Federation,smape,10.492237760494914,test,formula,rand_forest
+simple_rand_forest_2,Russian Federation,r_squared,-4.573042845199257,test,formula,rand_forest
+simple_rand_forest_2,Russian Federation,mda,68.42105263157895,test,formula,rand_forest
+simple_rand_forest_2,Russian Federation,adj_r_squared,-4.723665624799238,test,formula,rand_forest
+simple_rand_forest_2,Russian Federation,durbin_watson,0.7526026250573769,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,shapiro_wilk_stat,0.9919420095494902,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,shapiro_wilk_p,0.542886448678082,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,ljung_box_stat,399.8032453950751,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,ljung_box_p,1.036611117768488e-79,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,breusch_pagan_stat,,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,breusch_pagan_p,,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,formula,refinery_kbd ~ brent,,formula,rand_forest
+simple_rand_forest_2,Russian Federation,model_type,rand_forest,,formula,rand_forest
+simple_rand_forest_2,Russian Federation,mode,regression,,formula,rand_forest
+simple_rand_forest_2,Russian Federation,n_trees,50,,formula,rand_forest
+simple_rand_forest_2,Russian Federation,n_features,1,,formula,rand_forest
+simple_rand_forest_2,Russian Federation,n_obs_train,153,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Russian Federation,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Turkey,rmse,46.12515600950045,train,formula,rand_forest
+simple_rand_forest_2,Turkey,mae,37.713054451144956,train,formula,rand_forest
+simple_rand_forest_2,Turkey,mape,8.599057312778971,train,formula,rand_forest
+simple_rand_forest_2,Turkey,smape,8.370341106860346,train,formula,rand_forest
+simple_rand_forest_2,Turkey,r_squared,0.6569019916847416,train,formula,rand_forest
+simple_rand_forest_2,Turkey,mda,69.73684210526315,train,formula,rand_forest
+simple_rand_forest_2,Turkey,adj_r_squared,0.6546298194442433,train,formula,rand_forest
+simple_rand_forest_2,Turkey,rmse,216.84147852240267,test,formula,rand_forest
+simple_rand_forest_2,Turkey,mae,193.91807324663853,test,formula,rand_forest
+simple_rand_forest_2,Turkey,mape,27.969571335713017,test,formula,rand_forest
+simple_rand_forest_2,Turkey,smape,33.6938659556144,test,formula,rand_forest
+simple_rand_forest_2,Turkey,r_squared,-5.169182911408579,test,formula,rand_forest
+simple_rand_forest_2,Turkey,mda,60.526315789473685,test,formula,rand_forest
+simple_rand_forest_2,Turkey,adj_r_squared,-5.335917584689892,test,formula,rand_forest
+simple_rand_forest_2,Turkey,durbin_watson,0.6992051887376529,train,formula,rand_forest
+simple_rand_forest_2,Turkey,shapiro_wilk_stat,0.9862436681842294,train,formula,rand_forest
+simple_rand_forest_2,Turkey,shapiro_wilk_p,0.13435301204343997,train,formula,rand_forest
+simple_rand_forest_2,Turkey,ljung_box_stat,144.08521393018387,train,formula,rand_forest
+simple_rand_forest_2,Turkey,ljung_box_p,6.121873182000608e-26,train,formula,rand_forest
+simple_rand_forest_2,Turkey,breusch_pagan_stat,,train,formula,rand_forest
+simple_rand_forest_2,Turkey,breusch_pagan_p,,train,formula,rand_forest
+simple_rand_forest_2,Turkey,formula,refinery_kbd ~ brent,,formula,rand_forest
+simple_rand_forest_2,Turkey,model_type,rand_forest,,formula,rand_forest
+simple_rand_forest_2,Turkey,mode,regression,,formula,rand_forest
+simple_rand_forest_2,Turkey,n_trees,50,,formula,rand_forest
+simple_rand_forest_2,Turkey,n_features,1,,formula,rand_forest
+simple_rand_forest_2,Turkey,n_obs_train,153,train,formula,rand_forest
+simple_rand_forest_2,Turkey,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,Turkey,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,rmse,113.88663245727297,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,mae,87.99036779256147,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,mape,7.026985633545585,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,smape,6.855236679347947,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,r_squared,0.6942314043500252,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,mda,64.47368421052632,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,adj_r_squared,0.6922064467629392,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,rmse,370.6132861037527,test,formula,rand_forest
+simple_rand_forest_2,United Kingdom,mae,326.1032127252952,test,formula,rand_forest
+simple_rand_forest_2,United Kingdom,mape,35.42199020332719,test,formula,rand_forest
+simple_rand_forest_2,United Kingdom,smape,28.6784545725865,test,formula,rand_forest
+simple_rand_forest_2,United Kingdom,r_squared,-7.291527960042679,test,formula,rand_forest
+simple_rand_forest_2,United Kingdom,mda,57.89473684210527,test,formula,rand_forest
+simple_rand_forest_2,United Kingdom,adj_r_squared,-7.515623310314101,test,formula,rand_forest
+simple_rand_forest_2,United Kingdom,durbin_watson,0.6055647511889808,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,shapiro_wilk_stat,0.9880078309799875,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,shapiro_wilk_p,0.21342821078045082,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,ljung_box_stat,369.40206010353495,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,ljung_box_p,3.0233188896725395e-73,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,breusch_pagan_stat,,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,breusch_pagan_p,,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,formula,refinery_kbd ~ brent,,formula,rand_forest
+simple_rand_forest_2,United Kingdom,model_type,rand_forest,,formula,rand_forest
+simple_rand_forest_2,United Kingdom,mode,regression,,formula,rand_forest
+simple_rand_forest_2,United Kingdom,n_trees,50,,formula,rand_forest
+simple_rand_forest_2,United Kingdom,n_features,1,,formula,rand_forest
+simple_rand_forest_2,United Kingdom,n_obs_train,153,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+simple_rand_forest_2,United Kingdom,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+simple_boost_tree_3,Algeria,rmse,64.5270450504267,train,formula,boost_tree
+simple_boost_tree_3,Algeria,mae,49.54230846058238,train,formula,boost_tree
+simple_boost_tree_3,Algeria,mape,10.098064372155166,train,formula,boost_tree
+simple_boost_tree_3,Algeria,smape,12.226785879102646,train,formula,boost_tree
+simple_boost_tree_3,Algeria,r_squared,0.5761060879900277,train,formula,boost_tree
+simple_boost_tree_3,Algeria,mda,60.130718954248366,train,formula,boost_tree
+simple_boost_tree_3,Algeria,rmse,151.53358131544857,test,formula,boost_tree
+simple_boost_tree_3,Algeria,mae,92.09988483629729,test,formula,boost_tree
+simple_boost_tree_3,Algeria,mape,10.632775387924358,test,formula,boost_tree
+simple_boost_tree_3,Algeria,smape,25.872340131590338,test,formula,boost_tree
+simple_boost_tree_3,Algeria,r_squared,0.06437441812836098,test,formula,boost_tree
+simple_boost_tree_3,Algeria,mda,56.75675675675676,test,formula,boost_tree
+simple_boost_tree_3,Algeria,formula,refinery_kbd ~ brent,,formula,boost_tree
+simple_boost_tree_3,Algeria,model_type,boost_tree,,formula,boost_tree
+simple_boost_tree_3,Algeria,model_class,XGBRegressor,,formula,boost_tree
+simple_boost_tree_3,Algeria,n_obs_train,154,train,formula,boost_tree
+simple_boost_tree_3,Algeria,n_trees,50,,formula,boost_tree
+simple_boost_tree_3,Algeria,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Algeria,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Denmark,rmse,12.011740253148375,train,formula,boost_tree
+simple_boost_tree_3,Denmark,mae,8.966140216460786,train,formula,boost_tree
+simple_boost_tree_3,Denmark,mape,6.390134292446116,train,formula,boost_tree
+simple_boost_tree_3,Denmark,smape,6.170749100773286,train,formula,boost_tree
+simple_boost_tree_3,Denmark,r_squared,0.5340659157190504,train,formula,boost_tree
+simple_boost_tree_3,Denmark,mda,64.70588235294117,train,formula,boost_tree
+simple_boost_tree_3,Denmark,rmse,19.55442772896751,test,formula,boost_tree
+simple_boost_tree_3,Denmark,mae,12.042051930638362,test,formula,boost_tree
+simple_boost_tree_3,Denmark,mape,9.24864146736997,test,formula,boost_tree
+simple_boost_tree_3,Denmark,smape,8.617838495129714,test,formula,boost_tree
+simple_boost_tree_3,Denmark,r_squared,-0.7149669344376277,test,formula,boost_tree
+simple_boost_tree_3,Denmark,mda,35.13513513513514,test,formula,boost_tree
+simple_boost_tree_3,Denmark,formula,refinery_kbd ~ brent,,formula,boost_tree
+simple_boost_tree_3,Denmark,model_type,boost_tree,,formula,boost_tree
+simple_boost_tree_3,Denmark,model_class,XGBRegressor,,formula,boost_tree
+simple_boost_tree_3,Denmark,n_obs_train,154,train,formula,boost_tree
+simple_boost_tree_3,Denmark,n_trees,50,,formula,boost_tree
+simple_boost_tree_3,Denmark,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Denmark,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Germany,rmse,120.27407205570806,train,formula,boost_tree
+simple_boost_tree_3,Germany,mae,93.54043058162542,train,formula,boost_tree
+simple_boost_tree_3,Germany,mape,4.6653905535979465,train,formula,boost_tree
+simple_boost_tree_3,Germany,smape,4.647068132069553,train,formula,boost_tree
+simple_boost_tree_3,Germany,r_squared,0.5147672665010259,train,formula,boost_tree
+simple_boost_tree_3,Germany,mda,70.58823529411765,train,formula,boost_tree
+simple_boost_tree_3,Germany,rmse,319.24311064451376,test,formula,boost_tree
+simple_boost_tree_3,Germany,mae,296.7539295487254,test,formula,boost_tree
+simple_boost_tree_3,Germany,mape,17.438322938594975,test,formula,boost_tree
+simple_boost_tree_3,Germany,smape,15.829865316016313,test,formula,boost_tree
+simple_boost_tree_3,Germany,r_squared,-9.145089740879838,test,formula,boost_tree
+simple_boost_tree_3,Germany,mda,56.75675675675676,test,formula,boost_tree
+simple_boost_tree_3,Germany,formula,refinery_kbd ~ brent,,formula,boost_tree
+simple_boost_tree_3,Germany,model_type,boost_tree,,formula,boost_tree
+simple_boost_tree_3,Germany,model_class,XGBRegressor,,formula,boost_tree
+simple_boost_tree_3,Germany,n_obs_train,154,train,formula,boost_tree
+simple_boost_tree_3,Germany,n_trees,50,,formula,boost_tree
+simple_boost_tree_3,Germany,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Germany,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Italy,rmse,159.20901538308806,train,formula,boost_tree
+simple_boost_tree_3,Italy,mae,133.20104884968546,train,formula,boost_tree
+simple_boost_tree_3,Italy,mape,8.962663879303555,train,formula,boost_tree
+simple_boost_tree_3,Italy,smape,8.799129705897823,train,formula,boost_tree
+simple_boost_tree_3,Italy,r_squared,0.5232047100858834,train,formula,boost_tree
+simple_boost_tree_3,Italy,mda,59.47712418300654,train,formula,boost_tree
+simple_boost_tree_3,Italy,rmse,338.22713333045556,test,formula,boost_tree
+simple_boost_tree_3,Italy,mae,312.7079063887747,test,formula,boost_tree
+simple_boost_tree_3,Italy,mape,26.294043925600135,test,formula,boost_tree
+simple_boost_tree_3,Italy,smape,22.68318317690645,test,formula,boost_tree
+simple_boost_tree_3,Italy,r_squared,-4.605572031402116,test,formula,boost_tree
+simple_boost_tree_3,Italy,mda,51.35135135135135,test,formula,boost_tree
+simple_boost_tree_3,Italy,formula,refinery_kbd ~ brent,,formula,boost_tree
+simple_boost_tree_3,Italy,model_type,boost_tree,,formula,boost_tree
+simple_boost_tree_3,Italy,model_class,XGBRegressor,,formula,boost_tree
+simple_boost_tree_3,Italy,n_obs_train,154,train,formula,boost_tree
+simple_boost_tree_3,Italy,n_trees,50,,formula,boost_tree
+simple_boost_tree_3,Italy,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Italy,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Netherlands,rmse,58.0925488497966,train,formula,boost_tree
+simple_boost_tree_3,Netherlands,mae,44.369483959009735,train,formula,boost_tree
+simple_boost_tree_3,Netherlands,mape,4.487389459844487,train,formula,boost_tree
+simple_boost_tree_3,Netherlands,smape,4.423556123035427,train,formula,boost_tree
+simple_boost_tree_3,Netherlands,r_squared,0.4568953067298298,train,formula,boost_tree
+simple_boost_tree_3,Netherlands,mda,60.78431372549019,train,formula,boost_tree
+simple_boost_tree_3,Netherlands,rmse,114.49384601472316,test,formula,boost_tree
+simple_boost_tree_3,Netherlands,mae,94.17660281918177,test,formula,boost_tree
+simple_boost_tree_3,Netherlands,mape,9.124669444398767,test,formula,boost_tree
+simple_boost_tree_3,Netherlands,smape,9.076271191319005,test,formula,boost_tree
+simple_boost_tree_3,Netherlands,r_squared,-0.21177098108695303,test,formula,boost_tree
+simple_boost_tree_3,Netherlands,mda,45.94594594594595,test,formula,boost_tree
+simple_boost_tree_3,Netherlands,formula,refinery_kbd ~ brent,,formula,boost_tree
+simple_boost_tree_3,Netherlands,model_type,boost_tree,,formula,boost_tree
+simple_boost_tree_3,Netherlands,model_class,XGBRegressor,,formula,boost_tree
+simple_boost_tree_3,Netherlands,n_obs_train,154,train,formula,boost_tree
+simple_boost_tree_3,Netherlands,n_trees,50,,formula,boost_tree
+simple_boost_tree_3,Netherlands,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Netherlands,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Norway,rmse,25.0214755221776,train,formula,boost_tree
+simple_boost_tree_3,Norway,mae,17.244695517165937,train,formula,boost_tree
+simple_boost_tree_3,Norway,mape,7.408658409147543,train,formula,boost_tree
+simple_boost_tree_3,Norway,smape,6.6439483837454105,train,formula,boost_tree
+simple_boost_tree_3,Norway,r_squared,0.6350018867510128,train,formula,boost_tree
+simple_boost_tree_3,Norway,mda,67.97385620915033,train,formula,boost_tree
+simple_boost_tree_3,Norway,rmse,49.102706172189365,test,formula,boost_tree
+simple_boost_tree_3,Norway,mae,34.28952219623766,test,formula,boost_tree
+simple_boost_tree_3,Norway,mape,15.036447652924869,test,formula,boost_tree
+simple_boost_tree_3,Norway,smape,12.943213570929814,test,formula,boost_tree
+simple_boost_tree_3,Norway,r_squared,-0.24647264935400437,test,formula,boost_tree
+simple_boost_tree_3,Norway,mda,51.35135135135135,test,formula,boost_tree
+simple_boost_tree_3,Norway,formula,refinery_kbd ~ brent,,formula,boost_tree
+simple_boost_tree_3,Norway,model_type,boost_tree,,formula,boost_tree
+simple_boost_tree_3,Norway,model_class,XGBRegressor,,formula,boost_tree
+simple_boost_tree_3,Norway,n_obs_train,154,train,formula,boost_tree
+simple_boost_tree_3,Norway,n_trees,50,,formula,boost_tree
+simple_boost_tree_3,Norway,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Norway,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Romania,rmse,28.224256549141952,train,formula,boost_tree
+simple_boost_tree_3,Romania,mae,21.380306970773336,train,formula,boost_tree
+simple_boost_tree_3,Romania,mape,10.257851127362773,train,formula,boost_tree
+simple_boost_tree_3,Romania,smape,9.75452503995911,train,formula,boost_tree
+simple_boost_tree_3,Romania,r_squared,0.4899855341767836,train,formula,boost_tree
+simple_boost_tree_3,Romania,mda,65.13157894736842,train,formula,boost_tree
+simple_boost_tree_3,Romania,rmse,35.954328754811186,test,formula,boost_tree
+simple_boost_tree_3,Romania,mae,23.642050526467347,test,formula,boost_tree
+simple_boost_tree_3,Romania,mape,13.11322100121981,test,formula,boost_tree
+simple_boost_tree_3,Romania,smape,11.206149739736967,test,formula,boost_tree
+simple_boost_tree_3,Romania,r_squared,-0.11665275693194666,test,formula,boost_tree
+simple_boost_tree_3,Romania,mda,39.473684210526315,test,formula,boost_tree
+simple_boost_tree_3,Romania,formula,refinery_kbd ~ brent,,formula,boost_tree
+simple_boost_tree_3,Romania,model_type,boost_tree,,formula,boost_tree
+simple_boost_tree_3,Romania,model_class,XGBRegressor,,formula,boost_tree
+simple_boost_tree_3,Romania,n_obs_train,153,train,formula,boost_tree
+simple_boost_tree_3,Romania,n_trees,50,,formula,boost_tree
+simple_boost_tree_3,Romania,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Romania,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Russian Federation,rmse,381.59186068903404,train,formula,boost_tree
+simple_boost_tree_3,Russian Federation,mae,310.47916022263075,train,formula,boost_tree
+simple_boost_tree_3,Russian Federation,mape,5.978131063707674,train,formula,boost_tree
+simple_boost_tree_3,Russian Federation,smape,5.936650716334298,train,formula,boost_tree
+simple_boost_tree_3,Russian Federation,r_squared,0.48719450383249907,train,formula,boost_tree
+simple_boost_tree_3,Russian Federation,mda,61.8421052631579,train,formula,boost_tree
+simple_boost_tree_3,Russian Federation,rmse,649.5467686774961,test,formula,boost_tree
+simple_boost_tree_3,Russian Federation,mae,580.4173982972756,test,formula,boost_tree
+simple_boost_tree_3,Russian Federation,mape,10.039516045846703,test,formula,boost_tree
+simple_boost_tree_3,Russian Federation,smape,10.639737318911548,test,formula,boost_tree
+simple_boost_tree_3,Russian Federation,r_squared,-4.246544401413678,test,formula,boost_tree
+simple_boost_tree_3,Russian Federation,mda,57.89473684210527,test,formula,boost_tree
+simple_boost_tree_3,Russian Federation,formula,refinery_kbd ~ brent,,formula,boost_tree
+simple_boost_tree_3,Russian Federation,model_type,boost_tree,,formula,boost_tree
+simple_boost_tree_3,Russian Federation,model_class,XGBRegressor,,formula,boost_tree
+simple_boost_tree_3,Russian Federation,n_obs_train,153,train,formula,boost_tree
+simple_boost_tree_3,Russian Federation,n_trees,50,,formula,boost_tree
+simple_boost_tree_3,Russian Federation,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Russian Federation,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Turkey,rmse,55.6595404303611,train,formula,boost_tree
+simple_boost_tree_3,Turkey,mae,45.3587282188266,train,formula,boost_tree
+simple_boost_tree_3,Turkey,mape,10.375588509255735,train,formula,boost_tree
+simple_boost_tree_3,Turkey,smape,10.043920128720657,train,formula,boost_tree
+simple_boost_tree_3,Turkey,r_squared,0.5004008013859429,train,formula,boost_tree
+simple_boost_tree_3,Turkey,mda,63.1578947368421,train,formula,boost_tree
+simple_boost_tree_3,Turkey,rmse,206.05280700450723,test,formula,boost_tree
+simple_boost_tree_3,Turkey,mae,183.6916240146735,test,formula,boost_tree
+simple_boost_tree_3,Turkey,mape,26.453475808017956,test,formula,boost_tree
+simple_boost_tree_3,Turkey,smape,31.510814103692212,test,formula,boost_tree
+simple_boost_tree_3,Turkey,r_squared,-4.570574638938277,test,formula,boost_tree
+simple_boost_tree_3,Turkey,mda,55.26315789473685,test,formula,boost_tree
+simple_boost_tree_3,Turkey,formula,refinery_kbd ~ brent,,formula,boost_tree
+simple_boost_tree_3,Turkey,model_type,boost_tree,,formula,boost_tree
+simple_boost_tree_3,Turkey,model_class,XGBRegressor,,formula,boost_tree
+simple_boost_tree_3,Turkey,n_obs_train,153,train,formula,boost_tree
+simple_boost_tree_3,Turkey,n_trees,50,,formula,boost_tree
+simple_boost_tree_3,Turkey,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,Turkey,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,United Kingdom,rmse,146.4031671286516,train,formula,boost_tree
+simple_boost_tree_3,United Kingdom,mae,117.864536499183,train,formula,boost_tree
+simple_boost_tree_3,United Kingdom,mape,9.328532947586687,train,formula,boost_tree
+simple_boost_tree_3,United Kingdom,smape,9.074639201184555,train,formula,boost_tree
+simple_boost_tree_3,United Kingdom,r_squared,0.4947011386219714,train,formula,boost_tree
+simple_boost_tree_3,United Kingdom,mda,62.5,train,formula,boost_tree
+simple_boost_tree_3,United Kingdom,rmse,347.2085824222178,test,formula,boost_tree
+simple_boost_tree_3,United Kingdom,mae,313.30141024138624,test,formula,boost_tree
+simple_boost_tree_3,United Kingdom,mape,33.80328615612059,test,formula,boost_tree
+simple_boost_tree_3,United Kingdom,smape,27.754435792401836,test,formula,boost_tree
+simple_boost_tree_3,United Kingdom,r_squared,-6.277354052045429,test,formula,boost_tree
+simple_boost_tree_3,United Kingdom,mda,47.368421052631575,test,formula,boost_tree
+simple_boost_tree_3,United Kingdom,formula,refinery_kbd ~ brent,,formula,boost_tree
+simple_boost_tree_3,United Kingdom,model_type,boost_tree,,formula,boost_tree
+simple_boost_tree_3,United Kingdom,model_class,XGBRegressor,,formula,boost_tree
+simple_boost_tree_3,United Kingdom,n_obs_train,153,train,formula,boost_tree
+simple_boost_tree_3,United Kingdom,n_trees,50,,formula,boost_tree
+simple_boost_tree_3,United Kingdom,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+simple_boost_tree_3,United Kingdom,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree
+multi_linear_reg_1,Algeria,rmse,96.01544306355673,train,formula,linear_reg
+multi_linear_reg_1,Algeria,mae,69.72912243077472,train,formula,linear_reg
+multi_linear_reg_1,Algeria,mape,13.655856002942127,train,formula,linear_reg
+multi_linear_reg_1,Algeria,smape,15.553582621784074,train,formula,linear_reg
+multi_linear_reg_1,Algeria,r_squared,0.06145347752026553,train,formula,linear_reg
+multi_linear_reg_1,Algeria,mda,54.90196078431373,train,formula,linear_reg
+multi_linear_reg_1,Algeria,adj_r_squared,0.04268254707067076,train,formula,linear_reg
+multi_linear_reg_1,Algeria,rmse,156.21988905013288,test,formula,linear_reg
+multi_linear_reg_1,Algeria,mae,89.91512570718766,test,formula,linear_reg
+multi_linear_reg_1,Algeria,mape,9.717409645368937,test,formula,linear_reg
+multi_linear_reg_1,Algeria,smape,25.041645598901905,test,formula,linear_reg
+multi_linear_reg_1,Algeria,r_squared,0.005609508061573898,test,formula,linear_reg
+multi_linear_reg_1,Algeria,mda,48.64864864864865,test,formula,linear_reg
+multi_linear_reg_1,Algeria,durbin_watson,1.117876147858162,train,formula,linear_reg
+multi_linear_reg_1,Algeria,shapiro_wilk_stat,0.8724911837556176,train,formula,linear_reg
+multi_linear_reg_1,Algeria,shapiro_wilk_p,3.3275104968987007e-10,train,formula,linear_reg
+multi_linear_reg_1,Algeria,ljung_box_stat,99.95873950065169,train,formula,linear_reg
+multi_linear_reg_1,Algeria,ljung_box_p,5.554312910071747e-17,train,formula,linear_reg
+multi_linear_reg_1,Algeria,breusch_pagan_stat,4.594431605319326,train,formula,linear_reg
+multi_linear_reg_1,Algeria,breusch_pagan_p,0.20402028750906834,train,formula,linear_reg
+multi_linear_reg_1,Algeria,formula,refinery_kbd ~ brent + dubai + wti,,formula,linear_reg
+multi_linear_reg_1,Algeria,model_type,linear_reg,,formula,linear_reg
+multi_linear_reg_1,Algeria,model_class,LinearRegression,,formula,linear_reg
+multi_linear_reg_1,Algeria,n_obs_train,154,train,formula,linear_reg
+multi_linear_reg_1,Algeria,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Algeria,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Denmark,rmse,17.227260356474115,train,formula,linear_reg
+multi_linear_reg_1,Denmark,mae,12.281356647755977,train,formula,linear_reg
+multi_linear_reg_1,Denmark,mape,9.037877094779569,train,formula,linear_reg
+multi_linear_reg_1,Denmark,smape,8.419878787690754,train,formula,linear_reg
+multi_linear_reg_1,Denmark,r_squared,0.04160386991740528,train,formula,linear_reg
+multi_linear_reg_1,Denmark,mda,49.01960784313725,train,formula,linear_reg
+multi_linear_reg_1,Denmark,adj_r_squared,0.02243594731575338,train,formula,linear_reg
+multi_linear_reg_1,Denmark,rmse,15.400492019300053,test,formula,linear_reg
+multi_linear_reg_1,Denmark,mae,9.085986902859716,test,formula,linear_reg
+multi_linear_reg_1,Denmark,mape,7.1864644491792244,test,formula,linear_reg
+multi_linear_reg_1,Denmark,smape,6.350445749166547,test,formula,linear_reg
+multi_linear_reg_1,Denmark,r_squared,-0.06373811751890557,test,formula,linear_reg
+multi_linear_reg_1,Denmark,mda,48.64864864864865,test,formula,linear_reg
+multi_linear_reg_1,Denmark,durbin_watson,1.1596672879302496,train,formula,linear_reg
+multi_linear_reg_1,Denmark,shapiro_wilk_stat,0.892538682190632,train,formula,linear_reg
+multi_linear_reg_1,Denmark,shapiro_wilk_p,3.6093550935495212e-09,train,formula,linear_reg
+multi_linear_reg_1,Denmark,ljung_box_stat,32.602184567470836,train,formula,linear_reg
+multi_linear_reg_1,Denmark,ljung_box_p,0.0003176344720443232,train,formula,linear_reg
+multi_linear_reg_1,Denmark,breusch_pagan_stat,6.054617857967203,train,formula,linear_reg
+multi_linear_reg_1,Denmark,breusch_pagan_p,0.10898297390824302,train,formula,linear_reg
+multi_linear_reg_1,Denmark,formula,refinery_kbd ~ brent + dubai + wti,,formula,linear_reg
+multi_linear_reg_1,Denmark,model_type,linear_reg,,formula,linear_reg
+multi_linear_reg_1,Denmark,model_class,LinearRegression,,formula,linear_reg
+multi_linear_reg_1,Denmark,n_obs_train,154,train,formula,linear_reg
+multi_linear_reg_1,Denmark,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Denmark,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Germany,rmse,145.90148913549788,train,formula,linear_reg
+multi_linear_reg_1,Germany,mae,116.53881383976264,train,formula,linear_reg
+multi_linear_reg_1,Germany,mape,5.887244748414029,train,formula,linear_reg
+multi_linear_reg_1,Germany,smape,5.836169262528002,train,formula,linear_reg
+multi_linear_reg_1,Germany,r_squared,0.2859551196185035,train,formula,linear_reg
+multi_linear_reg_1,Germany,mda,52.28758169934641,train,formula,linear_reg
+multi_linear_reg_1,Germany,adj_r_squared,0.27167422201087366,train,formula,linear_reg
+multi_linear_reg_1,Germany,rmse,227.3365947041077,test,formula,linear_reg
+multi_linear_reg_1,Germany,mae,198.07435550018116,test,formula,linear_reg
+multi_linear_reg_1,Germany,mape,11.766303977803997,test,formula,linear_reg
+multi_linear_reg_1,Germany,smape,10.8981294075438,test,formula,linear_reg
+multi_linear_reg_1,Germany,r_squared,-4.144598965968127,test,formula,linear_reg
+multi_linear_reg_1,Germany,mda,51.35135135135135,test,formula,linear_reg
+multi_linear_reg_1,Germany,durbin_watson,0.5687106406299731,train,formula,linear_reg
+multi_linear_reg_1,Germany,shapiro_wilk_stat,0.9926480455750509,train,formula,linear_reg
+multi_linear_reg_1,Germany,shapiro_wilk_p,0.6191402302312123,train,formula,linear_reg
+multi_linear_reg_1,Germany,ljung_box_stat,241.31211690216202,train,formula,linear_reg
+multi_linear_reg_1,Germany,ljung_box_p,3.6327984631513455e-46,train,formula,linear_reg
+multi_linear_reg_1,Germany,breusch_pagan_stat,1.7719348563560369,train,formula,linear_reg
+multi_linear_reg_1,Germany,breusch_pagan_p,0.6210611849795442,train,formula,linear_reg
+multi_linear_reg_1,Germany,formula,refinery_kbd ~ brent + dubai + wti,,formula,linear_reg
+multi_linear_reg_1,Germany,model_type,linear_reg,,formula,linear_reg
+multi_linear_reg_1,Germany,model_class,LinearRegression,,formula,linear_reg
+multi_linear_reg_1,Germany,n_obs_train,154,train,formula,linear_reg
+multi_linear_reg_1,Germany,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Germany,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Italy,rmse,202.2105607606162,train,formula,linear_reg
+multi_linear_reg_1,Italy,mae,171.81515664916282,train,formula,linear_reg
+multi_linear_reg_1,Italy,mape,11.735401729934905,train,formula,linear_reg
+multi_linear_reg_1,Italy,smape,11.436307751437177,train,formula,linear_reg
+multi_linear_reg_1,Italy,r_squared,0.2308619255964799,train,formula,linear_reg
+multi_linear_reg_1,Italy,mda,50.326797385620914,train,formula,linear_reg
+multi_linear_reg_1,Italy,adj_r_squared,0.2154791641084095,train,formula,linear_reg
+multi_linear_reg_1,Italy,rmse,251.34528611229416,test,formula,linear_reg
+multi_linear_reg_1,Italy,mae,211.3481778166392,test,formula,linear_reg
+multi_linear_reg_1,Italy,mape,18.55494817864439,test,formula,linear_reg
+multi_linear_reg_1,Italy,smape,16.292914274339694,test,formula,linear_reg
+multi_linear_reg_1,Italy,r_squared,-2.0955978572752034,test,formula,linear_reg
+multi_linear_reg_1,Italy,mda,62.16216216216216,test,formula,linear_reg
+multi_linear_reg_1,Italy,durbin_watson,0.2461928134961482,train,formula,linear_reg
+multi_linear_reg_1,Italy,shapiro_wilk_stat,0.9824858377494048,train,formula,linear_reg
+multi_linear_reg_1,Italy,shapiro_wilk_p,0.0477188299268699,train,formula,linear_reg
+multi_linear_reg_1,Italy,ljung_box_stat,660.2340919801933,train,formula,linear_reg
+multi_linear_reg_1,Italy,ljung_box_p,2.1464823440636134e-135,train,formula,linear_reg
+multi_linear_reg_1,Italy,breusch_pagan_stat,2.2718558303713614,train,formula,linear_reg
+multi_linear_reg_1,Italy,breusch_pagan_p,0.5179340137516335,train,formula,linear_reg
+multi_linear_reg_1,Italy,formula,refinery_kbd ~ brent + dubai + wti,,formula,linear_reg
+multi_linear_reg_1,Italy,model_type,linear_reg,,formula,linear_reg
+multi_linear_reg_1,Italy,model_class,LinearRegression,,formula,linear_reg
+multi_linear_reg_1,Italy,n_obs_train,154,train,formula,linear_reg
+multi_linear_reg_1,Italy,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Italy,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,rmse,76.17844261112052,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,mae,58.65537294027417,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,mape,5.975209368642685,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,smape,5.8308260623264925,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,r_squared,0.06608603077037356,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,mda,56.209150326797385,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,adj_r_squared,0.047407751385781016,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,rmse,108.92631119695736,test,formula,linear_reg
+multi_linear_reg_1,Netherlands,mae,88.14383135617902,test,formula,linear_reg
+multi_linear_reg_1,Netherlands,mape,8.645084384390595,test,formula,linear_reg
+multi_linear_reg_1,Netherlands,smape,8.484916809263126,test,formula,linear_reg
+multi_linear_reg_1,Netherlands,r_squared,-0.09678588450194048,test,formula,linear_reg
+multi_linear_reg_1,Netherlands,mda,56.75675675675676,test,formula,linear_reg
+multi_linear_reg_1,Netherlands,durbin_watson,1.0832388332688752,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,shapiro_wilk_stat,0.9472477829588327,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,shapiro_wilk_p,1.5198594255776548e-05,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,ljung_box_stat,57.04983554249625,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,ljung_box_p,1.3045096544615326e-08,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,breusch_pagan_stat,0.9929957485965981,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,breusch_pagan_p,0.8029467737347141,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,formula,refinery_kbd ~ brent + dubai + wti,,formula,linear_reg
+multi_linear_reg_1,Netherlands,model_type,linear_reg,,formula,linear_reg
+multi_linear_reg_1,Netherlands,model_class,LinearRegression,,formula,linear_reg
+multi_linear_reg_1,Netherlands,n_obs_train,154,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Netherlands,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Norway,rmse,40.963186762363144,train,formula,linear_reg
+multi_linear_reg_1,Norway,mae,24.878496306283303,train,formula,linear_reg
+multi_linear_reg_1,Norway,mape,12.147983123208807,train,formula,linear_reg
+multi_linear_reg_1,Norway,smape,9.368378329854108,train,formula,linear_reg
+multi_linear_reg_1,Norway,r_squared,0.02174459190364586,train,formula,linear_reg
+multi_linear_reg_1,Norway,mda,50.326797385620914,train,formula,linear_reg
+multi_linear_reg_1,Norway,adj_r_squared,0.002179483741718724,train,formula,linear_reg
+multi_linear_reg_1,Norway,rmse,44.847461389747515,test,formula,linear_reg
+multi_linear_reg_1,Norway,mae,33.89217986298258,test,formula,linear_reg
+multi_linear_reg_1,Norway,mape,14.534909863883732,test,formula,linear_reg
+multi_linear_reg_1,Norway,smape,12.718991847417817,test,formula,linear_reg
+multi_linear_reg_1,Norway,r_squared,-0.03979476622599587,test,formula,linear_reg
+multi_linear_reg_1,Norway,mda,32.432432432432435,test,formula,linear_reg
+multi_linear_reg_1,Norway,durbin_watson,0.8223866971040138,train,formula,linear_reg
+multi_linear_reg_1,Norway,shapiro_wilk_stat,0.7256796687439105,train,formula,linear_reg
+multi_linear_reg_1,Norway,shapiro_wilk_p,1.2534334785665207e-15,train,formula,linear_reg
+multi_linear_reg_1,Norway,ljung_box_stat,72.83257500320101,train,formula,linear_reg
+multi_linear_reg_1,Norway,ljung_box_p,1.2547700929300253e-11,train,formula,linear_reg
+multi_linear_reg_1,Norway,breusch_pagan_stat,4.32845707759171,train,formula,linear_reg
+multi_linear_reg_1,Norway,breusch_pagan_p,0.22811146096105425,train,formula,linear_reg
+multi_linear_reg_1,Norway,formula,refinery_kbd ~ brent + dubai + wti,,formula,linear_reg
+multi_linear_reg_1,Norway,model_type,linear_reg,,formula,linear_reg
+multi_linear_reg_1,Norway,model_class,LinearRegression,,formula,linear_reg
+multi_linear_reg_1,Norway,n_obs_train,154,train,formula,linear_reg
+multi_linear_reg_1,Norway,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Norway,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Romania,rmse,31.913214860004494,train,formula,linear_reg
+multi_linear_reg_1,Romania,mae,25.0741643776187,train,formula,linear_reg
+multi_linear_reg_1,Romania,mape,12.359444032249497,train,formula,linear_reg
+multi_linear_reg_1,Romania,smape,11.553698935861071,train,formula,linear_reg
+multi_linear_reg_1,Romania,r_squared,0.347953475162449,train,formula,linear_reg
+multi_linear_reg_1,Romania,mda,45.39473684210527,train,formula,linear_reg
+multi_linear_reg_1,Romania,adj_r_squared,0.3348250216422298,train,formula,linear_reg
+multi_linear_reg_1,Romania,rmse,38.463575501902724,test,formula,linear_reg
+multi_linear_reg_1,Romania,mae,30.21063320624953,test,formula,linear_reg
+multi_linear_reg_1,Romania,mape,14.990235135216267,test,formula,linear_reg
+multi_linear_reg_1,Romania,smape,14.240405107617985,test,formula,linear_reg
+multi_linear_reg_1,Romania,r_squared,-0.2779535777282245,test,formula,linear_reg
+multi_linear_reg_1,Romania,mda,63.1578947368421,test,formula,linear_reg
+multi_linear_reg_1,Romania,durbin_watson,1.1443887627958955,train,formula,linear_reg
+multi_linear_reg_1,Romania,shapiro_wilk_stat,0.9724214378482601,train,formula,linear_reg
+multi_linear_reg_1,Romania,shapiro_wilk_p,0.003631852681678369,train,formula,linear_reg
+multi_linear_reg_1,Romania,ljung_box_stat,38.309784157600596,train,formula,linear_reg
+multi_linear_reg_1,Romania,ljung_box_p,3.351627898383132e-05,train,formula,linear_reg
+multi_linear_reg_1,Romania,breusch_pagan_stat,0.868034229958086,train,formula,linear_reg
+multi_linear_reg_1,Romania,breusch_pagan_p,0.8331342160859858,train,formula,linear_reg
+multi_linear_reg_1,Romania,formula,refinery_kbd ~ brent + dubai + wti,,formula,linear_reg
+multi_linear_reg_1,Romania,model_type,linear_reg,,formula,linear_reg
+multi_linear_reg_1,Romania,model_class,LinearRegression,,formula,linear_reg
+multi_linear_reg_1,Romania,n_obs_train,153,train,formula,linear_reg
+multi_linear_reg_1,Romania,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Romania,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,rmse,463.25652814765135,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,mae,386.21270790571117,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,mape,7.420367532447357,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,smape,7.3423204254708,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,r_squared,0.2442162291084049,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,mda,46.05263157894737,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,adj_r_squared,0.22899910620454733,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,rmse,388.5415150354853,test,formula,linear_reg
+multi_linear_reg_1,Russian Federation,mae,344.0560653553388,test,formula,linear_reg
+multi_linear_reg_1,Russian Federation,mape,5.974994553332747,test,formula,linear_reg
+multi_linear_reg_1,Russian Federation,smape,6.124909791526389,test,formula,linear_reg
+multi_linear_reg_1,Russian Federation,r_squared,-0.877272671703978,test,formula,linear_reg
+multi_linear_reg_1,Russian Federation,mda,52.63157894736842,test,formula,linear_reg
+multi_linear_reg_1,Russian Federation,durbin_watson,0.2799033753674709,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,shapiro_wilk_stat,0.977043887078643,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,shapiro_wilk_p,0.011659296718670005,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,ljung_box_stat,645.8485262054876,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,ljung_box_p,2.6143400370183166e-132,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,breusch_pagan_stat,7.666709553504333,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,breusch_pagan_p,0.05342619756237329,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,formula,refinery_kbd ~ brent + dubai + wti,,formula,linear_reg
+multi_linear_reg_1,Russian Federation,model_type,linear_reg,,formula,linear_reg
+multi_linear_reg_1,Russian Federation,model_class,LinearRegression,,formula,linear_reg
+multi_linear_reg_1,Russian Federation,n_obs_train,153,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Russian Federation,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Turkey,rmse,67.3859080397173,train,formula,linear_reg
+multi_linear_reg_1,Turkey,mae,55.31538028317333,train,formula,linear_reg
+multi_linear_reg_1,Turkey,mape,12.671809160484456,train,formula,linear_reg
+multi_linear_reg_1,Turkey,smape,12.175306029147272,train,formula,linear_reg
+multi_linear_reg_1,Turkey,r_squared,0.2677141021170346,train,formula,linear_reg
+multi_linear_reg_1,Turkey,mda,44.73684210526316,train,formula,linear_reg
+multi_linear_reg_1,Turkey,adj_r_squared,0.25297009075026344,train,formula,linear_reg
+multi_linear_reg_1,Turkey,rmse,212.4744181566644,test,formula,linear_reg
+multi_linear_reg_1,Turkey,mae,195.57867539942717,test,formula,linear_reg
+multi_linear_reg_1,Turkey,mape,28.389369839644214,test,formula,linear_reg
+multi_linear_reg_1,Turkey,smape,33.82011418290292,test,formula,linear_reg
+multi_linear_reg_1,Turkey,r_squared,-4.9231976467079965,test,formula,linear_reg
+multi_linear_reg_1,Turkey,mda,52.63157894736842,test,formula,linear_reg
+multi_linear_reg_1,Turkey,durbin_watson,0.4340766102057779,train,formula,linear_reg
+multi_linear_reg_1,Turkey,shapiro_wilk_stat,0.988499296601014,train,formula,linear_reg
+multi_linear_reg_1,Turkey,shapiro_wilk_p,0.2420829960235178,train,formula,linear_reg
+multi_linear_reg_1,Turkey,ljung_box_stat,165.44968599556304,train,formula,linear_reg
+multi_linear_reg_1,Turkey,ljung_box_p,2.4246042378458957e-30,train,formula,linear_reg
+multi_linear_reg_1,Turkey,breusch_pagan_stat,22.67355533002307,train,formula,linear_reg
+multi_linear_reg_1,Turkey,breusch_pagan_p,4.7230528705796815e-05,train,formula,linear_reg
+multi_linear_reg_1,Turkey,formula,refinery_kbd ~ brent + dubai + wti,,formula,linear_reg
+multi_linear_reg_1,Turkey,model_type,linear_reg,,formula,linear_reg
+multi_linear_reg_1,Turkey,model_class,LinearRegression,,formula,linear_reg
+multi_linear_reg_1,Turkey,n_obs_train,153,train,formula,linear_reg
+multi_linear_reg_1,Turkey,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,Turkey,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,rmse,179.30165790329642,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,mae,150.4027899725849,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,mape,11.929787130928682,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,smape,11.606435829380494,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,r_squared,0.24209288105006188,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,mda,47.368421052631575,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,adj_r_squared,0.22683300617187518,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,rmse,273.65758945134786,test,formula,linear_reg
+multi_linear_reg_1,United Kingdom,mae,230.0852638836509,test,formula,linear_reg
+multi_linear_reg_1,United Kingdom,mape,25.721040575698872,test,formula,linear_reg
+multi_linear_reg_1,United Kingdom,smape,21.533647690971602,test,formula,linear_reg
+multi_linear_reg_1,United Kingdom,r_squared,-3.5207198571536145,test,formula,linear_reg
+multi_linear_reg_1,United Kingdom,mda,47.368421052631575,test,formula,linear_reg
+multi_linear_reg_1,United Kingdom,durbin_watson,0.2733362657013595,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,shapiro_wilk_stat,0.989294116719546,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,shapiro_wilk_p,0.2956009446749129,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,ljung_box_stat,646.4119902380714,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,ljung_box_p,1.979327316329889e-132,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,breusch_pagan_stat,2.531267051854952,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,breusch_pagan_p,0.4696669188412568,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,formula,refinery_kbd ~ brent + dubai + wti,,formula,linear_reg
+multi_linear_reg_1,United Kingdom,model_type,linear_reg,,formula,linear_reg
+multi_linear_reg_1,United Kingdom,model_class,LinearRegression,,formula,linear_reg
+multi_linear_reg_1,United Kingdom,n_obs_train,153,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+multi_linear_reg_1,United Kingdom,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+multi_rand_forest_2,Algeria,rmse,48.43363902667071,train,formula,rand_forest
+multi_rand_forest_2,Algeria,mae,34.28358731095743,train,formula,rand_forest
+multi_rand_forest_2,Algeria,mape,6.794165906817631,train,formula,rand_forest
+multi_rand_forest_2,Algeria,smape,9.15765874590212,train,formula,rand_forest
+multi_rand_forest_2,Algeria,r_squared,0.7611815773334303,train,formula,rand_forest
+multi_rand_forest_2,Algeria,mda,74.50980392156863,train,formula,rand_forest
+multi_rand_forest_2,Algeria,adj_r_squared,0.7564052088800989,train,formula,rand_forest
+multi_rand_forest_2,Algeria,rmse,164.65559780944383,test,formula,rand_forest
+multi_rand_forest_2,Algeria,mae,89.76347455760614,test,formula,rand_forest
+multi_rand_forest_2,Algeria,mape,9.412411796033952,test,formula,rand_forest
+multi_rand_forest_2,Algeria,smape,24.49730674916342,test,formula,rand_forest
+multi_rand_forest_2,Algeria,r_squared,-0.10468209040933263,test,formula,rand_forest
+multi_rand_forest_2,Algeria,mda,51.35135135135135,test,formula,rand_forest
+multi_rand_forest_2,Algeria,adj_r_squared,-0.2021540395630972,test,formula,rand_forest
+multi_rand_forest_2,Algeria,durbin_watson,1.668342930508523,train,formula,rand_forest
+multi_rand_forest_2,Algeria,shapiro_wilk_stat,0.8846396490507858,train,formula,rand_forest
+multi_rand_forest_2,Algeria,shapiro_wilk_p,1.3673555143773411e-09,train,formula,rand_forest
+multi_rand_forest_2,Algeria,ljung_box_stat,11.598747029015433,train,formula,rand_forest
+multi_rand_forest_2,Algeria,ljung_box_p,0.31280779277737536,train,formula,rand_forest
+multi_rand_forest_2,Algeria,breusch_pagan_stat,,train,formula,rand_forest
+multi_rand_forest_2,Algeria,breusch_pagan_p,,train,formula,rand_forest
+multi_rand_forest_2,Algeria,formula,refinery_kbd ~ brent + dubai + wti,,formula,rand_forest
+multi_rand_forest_2,Algeria,model_type,rand_forest,,formula,rand_forest
+multi_rand_forest_2,Algeria,mode,regression,,formula,rand_forest
+multi_rand_forest_2,Algeria,n_trees,50,,formula,rand_forest
+multi_rand_forest_2,Algeria,n_features,3,,formula,rand_forest
+multi_rand_forest_2,Algeria,n_obs_train,154,train,formula,rand_forest
+multi_rand_forest_2,Algeria,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Algeria,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Denmark,rmse,9.624023404376677,train,formula,rand_forest
+multi_rand_forest_2,Denmark,mae,6.504565071271155,train,formula,rand_forest
+multi_rand_forest_2,Denmark,mape,4.829116648723083,train,formula,rand_forest
+multi_rand_forest_2,Denmark,smape,4.616362968468905,train,formula,rand_forest
+multi_rand_forest_2,Denmark,r_squared,0.700893426411271,train,formula,rand_forest
+multi_rand_forest_2,Denmark,mda,75.81699346405229,train,formula,rand_forest
+multi_rand_forest_2,Denmark,adj_r_squared,0.6949112949394964,train,formula,rand_forest
+multi_rand_forest_2,Denmark,rmse,16.789998939713143,test,formula,rand_forest
+multi_rand_forest_2,Denmark,mae,10.711321306662485,test,formula,rand_forest
+multi_rand_forest_2,Denmark,mape,8.180867641696716,test,formula,rand_forest
+multi_rand_forest_2,Denmark,smape,7.473622176392839,test,formula,rand_forest
+multi_rand_forest_2,Denmark,r_squared,-0.26434870251692133,test,formula,rand_forest
+multi_rand_forest_2,Denmark,mda,59.45945945945946,test,formula,rand_forest
+multi_rand_forest_2,Denmark,adj_r_squared,-0.37590888215076723,test,formula,rand_forest
+multi_rand_forest_2,Denmark,durbin_watson,1.3876153354225162,train,formula,rand_forest
+multi_rand_forest_2,Denmark,shapiro_wilk_stat,0.8763908569503912,train,formula,rand_forest
+multi_rand_forest_2,Denmark,shapiro_wilk_p,5.186408761372947e-10,train,formula,rand_forest
+multi_rand_forest_2,Denmark,ljung_box_stat,23.75541971381327,train,formula,rand_forest
+multi_rand_forest_2,Denmark,ljung_box_p,0.008276729246369643,train,formula,rand_forest
+multi_rand_forest_2,Denmark,breusch_pagan_stat,,train,formula,rand_forest
+multi_rand_forest_2,Denmark,breusch_pagan_p,,train,formula,rand_forest
+multi_rand_forest_2,Denmark,formula,refinery_kbd ~ brent + dubai + wti,,formula,rand_forest
+multi_rand_forest_2,Denmark,model_type,rand_forest,,formula,rand_forest
+multi_rand_forest_2,Denmark,mode,regression,,formula,rand_forest
+multi_rand_forest_2,Denmark,n_trees,50,,formula,rand_forest
+multi_rand_forest_2,Denmark,n_features,3,,formula,rand_forest
+multi_rand_forest_2,Denmark,n_obs_train,154,train,formula,rand_forest
+multi_rand_forest_2,Denmark,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Denmark,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Germany,rmse,70.68797178832848,train,formula,rand_forest
+multi_rand_forest_2,Germany,mae,54.59708097085512,train,formula,rand_forest
+multi_rand_forest_2,Germany,mape,2.7518965190501032,train,formula,rand_forest
+multi_rand_forest_2,Germany,smape,2.7390678635498213,train,formula,rand_forest
+multi_rand_forest_2,Germany,r_squared,0.8323910897759742,train,formula,rand_forest
+multi_rand_forest_2,Germany,mda,71.89542483660131,train,formula,rand_forest
+multi_rand_forest_2,Germany,adj_r_squared,0.8290389115714937,train,formula,rand_forest
+multi_rand_forest_2,Germany,rmse,271.6912231756188,test,formula,rand_forest
+multi_rand_forest_2,Germany,mae,240.67674502298914,test,formula,rand_forest
+multi_rand_forest_2,Germany,mape,14.250140833461588,test,formula,rand_forest
+multi_rand_forest_2,Germany,smape,13.042110581005902,test,formula,rand_forest
+multi_rand_forest_2,Germany,r_squared,-6.347913639956836,test,formula,rand_forest
+multi_rand_forest_2,Germany,mda,45.94594594594595,test,formula,rand_forest
+multi_rand_forest_2,Germany,adj_r_squared,-6.996258961129498,test,formula,rand_forest
+multi_rand_forest_2,Germany,durbin_watson,1.3643962490547026,train,formula,rand_forest
+multi_rand_forest_2,Germany,shapiro_wilk_stat,0.990746854486026,train,formula,rand_forest
+multi_rand_forest_2,Germany,shapiro_wilk_p,0.41335992445805914,train,formula,rand_forest
+multi_rand_forest_2,Germany,ljung_box_stat,49.652809816660685,train,formula,rand_forest
+multi_rand_forest_2,Germany,ljung_box_p,3.091517317888835e-07,train,formula,rand_forest
+multi_rand_forest_2,Germany,breusch_pagan_stat,,train,formula,rand_forest
+multi_rand_forest_2,Germany,breusch_pagan_p,,train,formula,rand_forest
+multi_rand_forest_2,Germany,formula,refinery_kbd ~ brent + dubai + wti,,formula,rand_forest
+multi_rand_forest_2,Germany,model_type,rand_forest,,formula,rand_forest
+multi_rand_forest_2,Germany,mode,regression,,formula,rand_forest
+multi_rand_forest_2,Germany,n_trees,50,,formula,rand_forest
+multi_rand_forest_2,Germany,n_features,3,,formula,rand_forest
+multi_rand_forest_2,Germany,n_obs_train,154,train,formula,rand_forest
+multi_rand_forest_2,Germany,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Germany,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Italy,rmse,81.8274472453123,train,formula,rand_forest
+multi_rand_forest_2,Italy,mae,63.29720498644839,train,formula,rand_forest
+multi_rand_forest_2,Italy,mape,4.279290852535871,train,formula,rand_forest
+multi_rand_forest_2,Italy,smape,4.235134561574966,train,formula,rand_forest
+multi_rand_forest_2,Italy,r_squared,0.8740510216241744,train,formula,rand_forest
+multi_rand_forest_2,Italy,mda,69.28104575163398,train,formula,rand_forest
+multi_rand_forest_2,Italy,adj_r_squared,0.8715320420566579,train,formula,rand_forest
+multi_rand_forest_2,Italy,rmse,290.3768079814285,test,formula,rand_forest
+multi_rand_forest_2,Italy,mae,253.0694521841118,test,formula,rand_forest
+multi_rand_forest_2,Italy,mape,21.769336583591855,test,formula,rand_forest
+multi_rand_forest_2,Italy,smape,18.972353731609257,test,formula,rand_forest
+multi_rand_forest_2,Italy,r_squared,-3.1316821311852685,test,formula,rand_forest
+multi_rand_forest_2,Italy,mda,45.94594594594595,test,formula,rand_forest
+multi_rand_forest_2,Italy,adj_r_squared,-3.496242319231027,test,formula,rand_forest
+multi_rand_forest_2,Italy,durbin_watson,1.0249840147454055,train,formula,rand_forest
+multi_rand_forest_2,Italy,shapiro_wilk_stat,0.9915006332208459,train,formula,rand_forest
+multi_rand_forest_2,Italy,shapiro_wilk_p,0.4896248880613072,train,formula,rand_forest
+multi_rand_forest_2,Italy,ljung_box_stat,140.9853942811238,train,formula,rand_forest
+multi_rand_forest_2,Italy,ljung_box_p,2.6470690109909885e-25,train,formula,rand_forest
+multi_rand_forest_2,Italy,breusch_pagan_stat,,train,formula,rand_forest
+multi_rand_forest_2,Italy,breusch_pagan_p,,train,formula,rand_forest
+multi_rand_forest_2,Italy,formula,refinery_kbd ~ brent + dubai + wti,,formula,rand_forest
+multi_rand_forest_2,Italy,model_type,rand_forest,,formula,rand_forest
+multi_rand_forest_2,Italy,mode,regression,,formula,rand_forest
+multi_rand_forest_2,Italy,n_trees,50,,formula,rand_forest
+multi_rand_forest_2,Italy,n_features,3,,formula,rand_forest
+multi_rand_forest_2,Italy,n_obs_train,154,train,formula,rand_forest
+multi_rand_forest_2,Italy,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Italy,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,rmse,38.24456046146117,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,mae,26.933290837355933,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,mape,2.740900210843323,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,smape,2.7095246540064712,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,r_squared,0.764613235103905,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,mda,81.69934640522875,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,adj_r_squared,0.7599054998059831,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,rmse,107.13139115260881,test,formula,rand_forest
+multi_rand_forest_2,Netherlands,mae,89.46400443180295,test,formula,rand_forest
+multi_rand_forest_2,Netherlands,mape,8.801853228713403,test,formula,rand_forest
+multi_rand_forest_2,Netherlands,smape,8.628984285651365,test,formula,rand_forest
+multi_rand_forest_2,Netherlands,r_squared,-0.060937373599436295,test,formula,rand_forest
+multi_rand_forest_2,Netherlands,mda,43.24324324324324,test,formula,rand_forest
+multi_rand_forest_2,Netherlands,adj_r_squared,-0.15454949479938662,test,formula,rand_forest
+multi_rand_forest_2,Netherlands,durbin_watson,1.6504301701977064,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,shapiro_wilk_stat,0.9469576676386586,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,shapiro_wilk_p,1.4389374256688844e-05,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,ljung_box_stat,15.313166361640773,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,ljung_box_p,0.12105465529935874,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,breusch_pagan_stat,,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,breusch_pagan_p,,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,formula,refinery_kbd ~ brent + dubai + wti,,formula,rand_forest
+multi_rand_forest_2,Netherlands,model_type,rand_forest,,formula,rand_forest
+multi_rand_forest_2,Netherlands,mode,regression,,formula,rand_forest
+multi_rand_forest_2,Netherlands,n_trees,50,,formula,rand_forest
+multi_rand_forest_2,Netherlands,n_features,3,,formula,rand_forest
+multi_rand_forest_2,Netherlands,n_obs_train,154,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Netherlands,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Norway,rmse,21.156472669324586,train,formula,rand_forest
+multi_rand_forest_2,Norway,mae,13.123818640837408,train,formula,rand_forest
+multi_rand_forest_2,Norway,mape,6.2566912297167,train,formula,rand_forest
+multi_rand_forest_2,Norway,smape,5.3722183206781295,train,formula,rand_forest
+multi_rand_forest_2,Norway,r_squared,0.7390536004647279,train,formula,rand_forest
+multi_rand_forest_2,Norway,mda,83.66013071895425,train,formula,rand_forest
+multi_rand_forest_2,Norway,adj_r_squared,0.7338346724740225,train,formula,rand_forest
+multi_rand_forest_2,Norway,rmse,45.39586514852565,test,formula,rand_forest
+multi_rand_forest_2,Norway,mae,30.88900526106934,test,formula,rand_forest
+multi_rand_forest_2,Norway,mape,13.788632427219122,test,formula,rand_forest
+multi_rand_forest_2,Norway,smape,11.674374811924238,test,formula,rand_forest
+multi_rand_forest_2,Norway,r_squared,-0.06537988376299553,test,formula,rand_forest
+multi_rand_forest_2,Norway,mda,51.35135135135135,test,formula,rand_forest
+multi_rand_forest_2,Norway,adj_r_squared,-0.15938399115384794,test,formula,rand_forest
+multi_rand_forest_2,Norway,durbin_watson,1.3085177881162562,train,formula,rand_forest
+multi_rand_forest_2,Norway,shapiro_wilk_stat,0.7900549848040842,train,formula,rand_forest
+multi_rand_forest_2,Norway,shapiro_wilk_p,1.3747908045755894e-13,train,formula,rand_forest
+multi_rand_forest_2,Norway,ljung_box_stat,30.377347011613203,train,formula,rand_forest
+multi_rand_forest_2,Norway,ljung_box_p,0.0007429556586620097,train,formula,rand_forest
+multi_rand_forest_2,Norway,breusch_pagan_stat,,train,formula,rand_forest
+multi_rand_forest_2,Norway,breusch_pagan_p,,train,formula,rand_forest
+multi_rand_forest_2,Norway,formula,refinery_kbd ~ brent + dubai + wti,,formula,rand_forest
+multi_rand_forest_2,Norway,model_type,rand_forest,,formula,rand_forest
+multi_rand_forest_2,Norway,mode,regression,,formula,rand_forest
+multi_rand_forest_2,Norway,n_trees,50,,formula,rand_forest
+multi_rand_forest_2,Norway,n_features,3,,formula,rand_forest
+multi_rand_forest_2,Norway,n_obs_train,154,train,formula,rand_forest
+multi_rand_forest_2,Norway,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Norway,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Romania,rmse,17.783718349231545,train,formula,rand_forest
+multi_rand_forest_2,Romania,mae,13.266141747887836,train,formula,rand_forest
+multi_rand_forest_2,Romania,mape,6.485902149720749,train,formula,rand_forest
+multi_rand_forest_2,Romania,smape,6.220145416873254,train,formula,rand_forest
+multi_rand_forest_2,Romania,r_squared,0.7975197746766283,train,formula,rand_forest
+multi_rand_forest_2,Romania,mda,73.02631578947368,train,formula,rand_forest
+multi_rand_forest_2,Romania,adj_r_squared,0.7934429916164262,train,formula,rand_forest
+multi_rand_forest_2,Romania,rmse,41.14764732882428,test,formula,rand_forest
+multi_rand_forest_2,Romania,mae,29.59322009824803,test,formula,rand_forest
+multi_rand_forest_2,Romania,mape,15.580877792225523,test,formula,rand_forest
+multi_rand_forest_2,Romania,smape,13.795681816621864,test,formula,rand_forest
+multi_rand_forest_2,Romania,r_squared,-0.4625333902349287,test,formula,rand_forest
+multi_rand_forest_2,Romania,mda,34.21052631578947,test,formula,rand_forest
+multi_rand_forest_2,Romania,adj_r_squared,-0.5878933951122083,test,formula,rand_forest
+multi_rand_forest_2,Romania,durbin_watson,1.4898812720875003,train,formula,rand_forest
+multi_rand_forest_2,Romania,shapiro_wilk_stat,0.9611329454728054,train,formula,rand_forest
+multi_rand_forest_2,Romania,shapiro_wilk_p,0.00026693878293422433,train,formula,rand_forest
+multi_rand_forest_2,Romania,ljung_box_stat,11.276760404529927,train,formula,rand_forest
+multi_rand_forest_2,Romania,ljung_box_p,0.3363663075019906,train,formula,rand_forest
+multi_rand_forest_2,Romania,breusch_pagan_stat,,train,formula,rand_forest
+multi_rand_forest_2,Romania,breusch_pagan_p,,train,formula,rand_forest
+multi_rand_forest_2,Romania,formula,refinery_kbd ~ brent + dubai + wti,,formula,rand_forest
+multi_rand_forest_2,Romania,model_type,rand_forest,,formula,rand_forest
+multi_rand_forest_2,Romania,mode,regression,,formula,rand_forest
+multi_rand_forest_2,Romania,n_trees,50,,formula,rand_forest
+multi_rand_forest_2,Romania,n_features,3,,formula,rand_forest
+multi_rand_forest_2,Romania,n_obs_train,153,train,formula,rand_forest
+multi_rand_forest_2,Romania,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Romania,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,rmse,200.52955837626314,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,mae,154.3975664055849,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,mape,2.964515101179349,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,smape,2.9464601866707594,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,r_squared,0.85838434655449,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,mda,71.05263157894737,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,adj_r_squared,0.8555330246730368,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,rmse,396.5329923179019,test,formula,rand_forest
+multi_rand_forest_2,Russian Federation,mae,321.824746729037,test,formula,rand_forest
+multi_rand_forest_2,Russian Federation,mape,5.609120306457489,test,formula,rand_forest
+multi_rand_forest_2,Russian Federation,smape,5.809773758010773,test,formula,rand_forest
+multi_rand_forest_2,Russian Federation,r_squared,-0.9552898868536919,test,formula,rand_forest
+multi_rand_forest_2,Russian Federation,mda,50.0,test,formula,rand_forest
+multi_rand_forest_2,Russian Federation,adj_r_squared,-1.1228861628697224,test,formula,rand_forest
+multi_rand_forest_2,Russian Federation,durbin_watson,0.9615407647638375,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,shapiro_wilk_stat,0.983247289201588,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,shapiro_wilk_p,0.06018079312388495,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,ljung_box_stat,142.63010303642363,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,ljung_box_p,1.2175239870725867e-25,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,breusch_pagan_stat,,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,breusch_pagan_p,,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,formula,refinery_kbd ~ brent + dubai + wti,,formula,rand_forest
+multi_rand_forest_2,Russian Federation,model_type,rand_forest,,formula,rand_forest
+multi_rand_forest_2,Russian Federation,mode,regression,,formula,rand_forest
+multi_rand_forest_2,Russian Federation,n_trees,50,,formula,rand_forest
+multi_rand_forest_2,Russian Federation,n_features,3,,formula,rand_forest
+multi_rand_forest_2,Russian Federation,n_obs_train,153,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Russian Federation,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Turkey,rmse,34.83153527772089,train,formula,rand_forest
+multi_rand_forest_2,Turkey,mae,26.762281021512102,train,formula,rand_forest
+multi_rand_forest_2,Turkey,mape,6.1444803944290225,train,formula,rand_forest
+multi_rand_forest_2,Turkey,smape,5.991321567034305,train,formula,rand_forest
+multi_rand_forest_2,Turkey,r_squared,0.8043464485213248,train,formula,rand_forest
+multi_rand_forest_2,Turkey,mda,73.02631578947368,train,formula,rand_forest
+multi_rand_forest_2,Turkey,adj_r_squared,0.8004071152700762,train,formula,rand_forest
+multi_rand_forest_2,Turkey,rmse,213.2986421283024,test,formula,rand_forest
+multi_rand_forest_2,Turkey,mae,193.05959155856547,test,formula,rand_forest
+multi_rand_forest_2,Turkey,mape,27.947553677898306,test,formula,rand_forest
+multi_rand_forest_2,Turkey,smape,33.43690180155499,test,formula,rand_forest
+multi_rand_forest_2,Turkey,r_squared,-4.9692409366367665,test,formula,rand_forest
+multi_rand_forest_2,Turkey,mda,57.89473684210527,test,formula,rand_forest
+multi_rand_forest_2,Turkey,adj_r_squared,-5.4808901597770605,test,formula,rand_forest
+multi_rand_forest_2,Turkey,durbin_watson,0.7759467355032125,train,formula,rand_forest
+multi_rand_forest_2,Turkey,shapiro_wilk_stat,0.9779949090504263,train,formula,rand_forest
+multi_rand_forest_2,Turkey,shapiro_wilk_p,0.01492199431181876,train,formula,rand_forest
+multi_rand_forest_2,Turkey,ljung_box_stat,110.32462121688242,train,formula,rand_forest
+multi_rand_forest_2,Turkey,ljung_box_p,4.589092667582836e-19,train,formula,rand_forest
+multi_rand_forest_2,Turkey,breusch_pagan_stat,,train,formula,rand_forest
+multi_rand_forest_2,Turkey,breusch_pagan_p,,train,formula,rand_forest
+multi_rand_forest_2,Turkey,formula,refinery_kbd ~ brent + dubai + wti,,formula,rand_forest
+multi_rand_forest_2,Turkey,model_type,rand_forest,,formula,rand_forest
+multi_rand_forest_2,Turkey,mode,regression,,formula,rand_forest
+multi_rand_forest_2,Turkey,n_trees,50,,formula,rand_forest
+multi_rand_forest_2,Turkey,n_features,3,,formula,rand_forest
+multi_rand_forest_2,Turkey,n_obs_train,153,train,formula,rand_forest
+multi_rand_forest_2,Turkey,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,Turkey,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,rmse,79.98804182645114,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,mae,59.39180049394926,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,mape,4.728400006494145,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,smape,4.648030219770209,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,r_squared,0.849166605163274,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,mda,68.42105263157895,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,adj_r_squared,0.8461296911732729,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,rmse,307.2799320880636,test,formula,rand_forest
+multi_rand_forest_2,United Kingdom,mae,245.37304263984524,test,formula,rand_forest
+multi_rand_forest_2,United Kingdom,mape,27.376104147224357,test,formula,rand_forest
+multi_rand_forest_2,United Kingdom,smape,22.49407005695768,test,formula,rand_forest
+multi_rand_forest_2,United Kingdom,r_squared,-4.699818116421534,test,formula,rand_forest
+multi_rand_forest_2,United Kingdom,mda,60.526315789473685,test,formula,rand_forest
+multi_rand_forest_2,United Kingdom,adj_r_squared,-5.188373954971952,test,formula,rand_forest
+multi_rand_forest_2,United Kingdom,durbin_watson,0.8370765620878072,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,shapiro_wilk_stat,0.9751938972332892,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,shapiro_wilk_p,0.007261401451974571,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,ljung_box_stat,165.1300816822649,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,ljung_box_p,2.8230896057030818e-30,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,breusch_pagan_stat,,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,breusch_pagan_p,,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,formula,refinery_kbd ~ brent + dubai + wti,,formula,rand_forest
+multi_rand_forest_2,United Kingdom,model_type,rand_forest,,formula,rand_forest
+multi_rand_forest_2,United Kingdom,mode,regression,,formula,rand_forest
+multi_rand_forest_2,United Kingdom,n_trees,50,,formula,rand_forest
+multi_rand_forest_2,United Kingdom,n_features,3,,formula,rand_forest
+multi_rand_forest_2,United Kingdom,n_obs_train,153,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+multi_rand_forest_2,United Kingdom,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+multi_boost_tree_3,Algeria,rmse,54.97601723356767,train,formula,boost_tree
+multi_boost_tree_3,Algeria,mae,41.77687796060141,train,formula,boost_tree
+multi_boost_tree_3,Algeria,mape,8.675844639825758,train,formula,boost_tree
+multi_boost_tree_3,Algeria,smape,10.836463780073643,train,formula,boost_tree
+multi_boost_tree_3,Algeria,r_squared,0.692305189103458,train,formula,boost_tree
+multi_boost_tree_3,Algeria,mda,63.39869281045751,train,formula,boost_tree
+multi_boost_tree_3,Algeria,rmse,158.1904024975613,test,formula,boost_tree
+multi_boost_tree_3,Algeria,mae,93.82703359503495,test,formula,boost_tree
+multi_boost_tree_3,Algeria,mape,10.679216385941231,test,formula,boost_tree
+multi_boost_tree_3,Algeria,smape,25.789323300676752,test,formula,boost_tree
+multi_boost_tree_3,Algeria,r_squared,-0.01963462550080597,test,formula,boost_tree
+multi_boost_tree_3,Algeria,mda,51.35135135135135,test,formula,boost_tree
+multi_boost_tree_3,Algeria,formula,refinery_kbd ~ brent + dubai + wti,,formula,boost_tree
+multi_boost_tree_3,Algeria,model_type,boost_tree,,formula,boost_tree
+multi_boost_tree_3,Algeria,model_class,XGBRegressor,,formula,boost_tree
+multi_boost_tree_3,Algeria,n_obs_train,154,train,formula,boost_tree
+multi_boost_tree_3,Algeria,n_trees,50,,formula,boost_tree
+multi_boost_tree_3,Algeria,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Algeria,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Denmark,rmse,11.046271428337874,train,formula,boost_tree
+multi_boost_tree_3,Denmark,mae,8.047241433517653,train,formula,boost_tree
+multi_boost_tree_3,Denmark,mape,5.819835752170527,train,formula,boost_tree
+multi_boost_tree_3,Denmark,smape,5.591537895545253,train,formula,boost_tree
+multi_boost_tree_3,Denmark,r_squared,0.6059566180753203,train,formula,boost_tree
+multi_boost_tree_3,Denmark,mda,69.93464052287581,train,formula,boost_tree
+multi_boost_tree_3,Denmark,rmse,16.843304193989116,test,formula,boost_tree
+multi_boost_tree_3,Denmark,mae,10.444601318359375,test,formula,boost_tree
+multi_boost_tree_3,Denmark,mape,8.203740464295118,test,formula,boost_tree
+multi_boost_tree_3,Denmark,smape,7.236390645005717,test,formula,boost_tree
+multi_boost_tree_3,Denmark,r_squared,-0.2723896101011236,test,formula,boost_tree
+multi_boost_tree_3,Denmark,mda,48.64864864864865,test,formula,boost_tree
+multi_boost_tree_3,Denmark,formula,refinery_kbd ~ brent + dubai + wti,,formula,boost_tree
+multi_boost_tree_3,Denmark,model_type,boost_tree,,formula,boost_tree
+multi_boost_tree_3,Denmark,model_class,XGBRegressor,,formula,boost_tree
+multi_boost_tree_3,Denmark,n_obs_train,154,train,formula,boost_tree
+multi_boost_tree_3,Denmark,n_trees,50,,formula,boost_tree
+multi_boost_tree_3,Denmark,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Denmark,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Germany,rmse,85.14240790101695,train,formula,boost_tree
+multi_boost_tree_3,Germany,mae,66.13361489067574,train,formula,boost_tree
+multi_boost_tree_3,Germany,mape,3.3143496754481823,train,formula,boost_tree
+multi_boost_tree_3,Germany,smape,3.2994634839048933,train,formula,boost_tree
+multi_boost_tree_3,Germany,r_squared,0.7568367624389649,train,formula,boost_tree
+multi_boost_tree_3,Germany,mda,73.20261437908496,train,formula,boost_tree
+multi_boost_tree_3,Germany,rmse,286.25351412332327,test,formula,boost_tree
+multi_boost_tree_3,Germany,mae,255.68259518914476,test,formula,boost_tree
+multi_boost_tree_3,Germany,mape,15.120302254860581,test,formula,boost_tree
+multi_boost_tree_3,Germany,smape,13.786045018841051,test,formula,boost_tree
+multi_boost_tree_3,Germany,r_squared,-7.156699806913323,test,formula,boost_tree
+multi_boost_tree_3,Germany,mda,51.35135135135135,test,formula,boost_tree
+multi_boost_tree_3,Germany,formula,refinery_kbd ~ brent + dubai + wti,,formula,boost_tree
+multi_boost_tree_3,Germany,model_type,boost_tree,,formula,boost_tree
+multi_boost_tree_3,Germany,model_class,XGBRegressor,,formula,boost_tree
+multi_boost_tree_3,Germany,n_obs_train,154,train,formula,boost_tree
+multi_boost_tree_3,Germany,n_trees,50,,formula,boost_tree
+multi_boost_tree_3,Germany,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Germany,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Italy,rmse,110.66009946019287,train,formula,boost_tree
+multi_boost_tree_3,Italy,mae,88.27787514965505,train,formula,boost_tree
+multi_boost_tree_3,Italy,mape,5.9760220912233395,train,formula,boost_tree
+multi_boost_tree_3,Italy,smape,5.880622043466572,train,formula,boost_tree
+multi_boost_tree_3,Italy,r_squared,0.7696550178643964,train,formula,boost_tree
+multi_boost_tree_3,Italy,mda,62.091503267973856,train,formula,boost_tree
+multi_boost_tree_3,Italy,rmse,301.9247461714824,test,formula,boost_tree
+multi_boost_tree_3,Italy,mae,259.29469148334704,test,formula,boost_tree
+multi_boost_tree_3,Italy,mape,22.224958412828382,test,formula,boost_tree
+multi_boost_tree_3,Italy,smape,19.251251923541457,test,formula,boost_tree
+multi_boost_tree_3,Italy,r_squared,-3.4668407337902147,test,formula,boost_tree
+multi_boost_tree_3,Italy,mda,56.75675675675676,test,formula,boost_tree
+multi_boost_tree_3,Italy,formula,refinery_kbd ~ brent + dubai + wti,,formula,boost_tree
+multi_boost_tree_3,Italy,model_type,boost_tree,,formula,boost_tree
+multi_boost_tree_3,Italy,model_class,XGBRegressor,,formula,boost_tree
+multi_boost_tree_3,Italy,n_obs_train,154,train,formula,boost_tree
+multi_boost_tree_3,Italy,n_trees,50,,formula,boost_tree
+multi_boost_tree_3,Italy,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Italy,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Netherlands,rmse,47.50204219288723,train,formula,boost_tree
+multi_boost_tree_3,Netherlands,mae,35.650272506594966,train,formula,boost_tree
+multi_boost_tree_3,Netherlands,mape,3.606867226214986,train,formula,boost_tree
+multi_boost_tree_3,Netherlands,smape,3.5599472699867265,train,formula,boost_tree
+multi_boost_tree_3,Netherlands,r_squared,0.6368657151212578,train,formula,boost_tree
+multi_boost_tree_3,Netherlands,mda,71.24183006535948,train,formula,boost_tree
+multi_boost_tree_3,Netherlands,rmse,106.30660611969743,test,formula,boost_tree
+multi_boost_tree_3,Netherlands,mae,86.08927764699837,test,formula,boost_tree
+multi_boost_tree_3,Netherlands,mape,8.473353896465229,test,formula,boost_tree
+multi_boost_tree_3,Netherlands,smape,8.300631771865417,test,formula,boost_tree
+multi_boost_tree_3,Netherlands,r_squared,-0.044664330744283554,test,formula,boost_tree
+multi_boost_tree_3,Netherlands,mda,45.94594594594595,test,formula,boost_tree
+multi_boost_tree_3,Netherlands,formula,refinery_kbd ~ brent + dubai + wti,,formula,boost_tree
+multi_boost_tree_3,Netherlands,model_type,boost_tree,,formula,boost_tree
+multi_boost_tree_3,Netherlands,model_class,XGBRegressor,,formula,boost_tree
+multi_boost_tree_3,Netherlands,n_obs_train,154,train,formula,boost_tree
+multi_boost_tree_3,Netherlands,n_trees,50,,formula,boost_tree
+multi_boost_tree_3,Netherlands,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Netherlands,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Norway,rmse,21.870721636139052,train,formula,boost_tree
+multi_boost_tree_3,Norway,mae,15.48717334919719,train,formula,boost_tree
+multi_boost_tree_3,Norway,mape,6.635429828261126,train,formula,boost_tree
+multi_boost_tree_3,Norway,smape,6.0237026676413645,train,formula,boost_tree
+multi_boost_tree_3,Norway,r_squared,0.7211369246760865,train,formula,boost_tree
+multi_boost_tree_3,Norway,mda,72.54901960784314,train,formula,boost_tree
+multi_boost_tree_3,Norway,rmse,48.154641709596575,test,formula,boost_tree
+multi_boost_tree_3,Norway,mae,34.40179316213507,test,formula,boost_tree
+multi_boost_tree_3,Norway,mape,15.086241230096254,test,formula,boost_tree
+multi_boost_tree_3,Norway,smape,12.876078978620455,test,formula,boost_tree
+multi_boost_tree_3,Norway,r_squared,-0.1988040722971316,test,formula,boost_tree
+multi_boost_tree_3,Norway,mda,59.45945945945946,test,formula,boost_tree
+multi_boost_tree_3,Norway,formula,refinery_kbd ~ brent + dubai + wti,,formula,boost_tree
+multi_boost_tree_3,Norway,model_type,boost_tree,,formula,boost_tree
+multi_boost_tree_3,Norway,model_class,XGBRegressor,,formula,boost_tree
+multi_boost_tree_3,Norway,n_obs_train,154,train,formula,boost_tree
+multi_boost_tree_3,Norway,n_trees,50,,formula,boost_tree
+multi_boost_tree_3,Norway,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Norway,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Romania,rmse,21.970527340874703,train,formula,boost_tree
+multi_boost_tree_3,Romania,mae,16.554935276565054,train,formula,boost_tree
+multi_boost_tree_3,Romania,mape,8.179936232156146,train,formula,boost_tree
+multi_boost_tree_3,Romania,smape,7.696699097644116,train,formula,boost_tree
+multi_boost_tree_3,Romania,r_squared,0.6909573391519697,train,formula,boost_tree
+multi_boost_tree_3,Romania,mda,75.0,train,formula,boost_tree
+multi_boost_tree_3,Romania,rmse,40.11771040924915,test,formula,boost_tree
+multi_boost_tree_3,Romania,mae,29.40472053473056,test,formula,boost_tree
+multi_boost_tree_3,Romania,mape,15.49511723405439,test,formula,boost_tree
+multi_boost_tree_3,Romania,smape,13.689589595862211,test,formula,boost_tree
+multi_boost_tree_3,Romania,r_squared,-0.3902344635465269,test,formula,boost_tree
+multi_boost_tree_3,Romania,mda,44.73684210526316,test,formula,boost_tree
+multi_boost_tree_3,Romania,formula,refinery_kbd ~ brent + dubai + wti,,formula,boost_tree
+multi_boost_tree_3,Romania,model_type,boost_tree,,formula,boost_tree
+multi_boost_tree_3,Romania,model_class,XGBRegressor,,formula,boost_tree
+multi_boost_tree_3,Romania,n_obs_train,153,train,formula,boost_tree
+multi_boost_tree_3,Romania,n_trees,50,,formula,boost_tree
+multi_boost_tree_3,Romania,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Romania,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Russian Federation,rmse,266.6573979188604,train,formula,boost_tree
+multi_boost_tree_3,Russian Federation,mae,208.65068120404416,train,formula,boost_tree
+multi_boost_tree_3,Russian Federation,mape,4.004143242803231,train,formula,boost_tree
+multi_boost_tree_3,Russian Federation,smape,3.9788179971416446,train,formula,boost_tree
+multi_boost_tree_3,Russian Federation,r_squared,0.7495841928431912,train,formula,boost_tree
+multi_boost_tree_3,Russian Federation,mda,60.526315789473685,train,formula,boost_tree
+multi_boost_tree_3,Russian Federation,rmse,467.4550631927547,test,formula,boost_tree
+multi_boost_tree_3,Russian Federation,mae,382.7068158052885,test,formula,boost_tree
+multi_boost_tree_3,Russian Federation,mape,6.6845237017203365,test,formula,boost_tree
+multi_boost_tree_3,Russian Federation,smape,6.97395774561592,test,formula,boost_tree
+multi_boost_tree_3,Russian Federation,r_squared,-1.7172665071401663,test,formula,boost_tree
+multi_boost_tree_3,Russian Federation,mda,47.368421052631575,test,formula,boost_tree
+multi_boost_tree_3,Russian Federation,formula,refinery_kbd ~ brent + dubai + wti,,formula,boost_tree
+multi_boost_tree_3,Russian Federation,model_type,boost_tree,,formula,boost_tree
+multi_boost_tree_3,Russian Federation,model_class,XGBRegressor,,formula,boost_tree
+multi_boost_tree_3,Russian Federation,n_obs_train,153,train,formula,boost_tree
+multi_boost_tree_3,Russian Federation,n_trees,50,,formula,boost_tree
+multi_boost_tree_3,Russian Federation,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Russian Federation,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Turkey,rmse,41.37158462422815,train,formula,boost_tree
+multi_boost_tree_3,Turkey,mae,32.95988775531046,train,formula,boost_tree
+multi_boost_tree_3,Turkey,mape,7.57406977498285,train,formula,boost_tree
+multi_boost_tree_3,Turkey,smape,7.35539083963176,train,formula,boost_tree
+multi_boost_tree_3,Turkey,r_squared,0.7239760209893633,train,formula,boost_tree
+multi_boost_tree_3,Turkey,mda,65.13157894736842,train,formula,boost_tree
+multi_boost_tree_3,Turkey,rmse,215.1213666666681,test,formula,boost_tree
+multi_boost_tree_3,Turkey,mae,190.3460614057492,test,formula,boost_tree
+multi_boost_tree_3,Turkey,mape,27.40567410814827,test,formula,boost_tree
+multi_boost_tree_3,Turkey,smape,33.03384894164003,test,formula,boost_tree
+multi_boost_tree_3,Turkey,r_squared,-5.071696067728295,test,formula,boost_tree
+multi_boost_tree_3,Turkey,mda,57.89473684210527,test,formula,boost_tree
+multi_boost_tree_3,Turkey,formula,refinery_kbd ~ brent + dubai + wti,,formula,boost_tree
+multi_boost_tree_3,Turkey,model_type,boost_tree,,formula,boost_tree
+multi_boost_tree_3,Turkey,model_class,XGBRegressor,,formula,boost_tree
+multi_boost_tree_3,Turkey,n_obs_train,153,train,formula,boost_tree
+multi_boost_tree_3,Turkey,n_trees,50,,formula,boost_tree
+multi_boost_tree_3,Turkey,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,Turkey,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,United Kingdom,rmse,103.88599012874184,train,formula,boost_tree
+multi_boost_tree_3,United Kingdom,mae,79.10509396318423,train,formula,boost_tree
+multi_boost_tree_3,United Kingdom,mape,6.276670708863016,train,formula,boost_tree
+multi_boost_tree_3,United Kingdom,smape,6.148057751911481,train,formula,boost_tree
+multi_boost_tree_3,United Kingdom,r_squared,0.7455740864584555,train,formula,boost_tree
+multi_boost_tree_3,United Kingdom,mda,65.78947368421053,train,formula,boost_tree
+multi_boost_tree_3,United Kingdom,rmse,338.4077220009393,test,formula,boost_tree
+multi_boost_tree_3,United Kingdom,mae,269.1687891877003,test,formula,boost_tree
+multi_boost_tree_3,United Kingdom,mape,29.951463740448418,test,formula,boost_tree
+multi_boost_tree_3,United Kingdom,smape,24.123316304393423,test,formula,boost_tree
+multi_boost_tree_3,United Kingdom,r_squared,-5.913104630153065,test,formula,boost_tree
+multi_boost_tree_3,United Kingdom,mda,52.63157894736842,test,formula,boost_tree
+multi_boost_tree_3,United Kingdom,formula,refinery_kbd ~ brent + dubai + wti,,formula,boost_tree
+multi_boost_tree_3,United Kingdom,model_type,boost_tree,,formula,boost_tree
+multi_boost_tree_3,United Kingdom,model_class,XGBRegressor,,formula,boost_tree
+multi_boost_tree_3,United Kingdom,n_obs_train,153,train,formula,boost_tree
+multi_boost_tree_3,United Kingdom,n_trees,50,,formula,boost_tree
+multi_boost_tree_3,United Kingdom,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+multi_boost_tree_3,United Kingdom,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree
+full_linear_reg_1,Algeria,rmse,77.46366191895729,train,formula,linear_reg
+full_linear_reg_1,Algeria,mae,54.97767972606324,train,formula,linear_reg
+full_linear_reg_1,Algeria,mape,11.1272158771382,train,formula,linear_reg
+full_linear_reg_1,Algeria,smape,13.290414016291136,train,formula,linear_reg
+full_linear_reg_1,Algeria,r_squared,0.3891006386553584,train,formula,linear_reg
+full_linear_reg_1,Algeria,mda,50.326797385620914,train,formula,linear_reg
+full_linear_reg_1,Algeria,adj_r_squared,0.31273821848727823,train,formula,linear_reg
+full_linear_reg_1,Algeria,rmse,162.64319088088507,test,formula,linear_reg
+full_linear_reg_1,Algeria,mae,108.9452897244795,test,formula,linear_reg
+full_linear_reg_1,Algeria,mape,14.148888024260538,test,formula,linear_reg
+full_linear_reg_1,Algeria,smape,28.698990977010514,test,formula,linear_reg
+full_linear_reg_1,Algeria,r_squared,-0.07784443854747236,test,formula,linear_reg
+full_linear_reg_1,Algeria,mda,56.75675675675676,test,formula,linear_reg
+full_linear_reg_1,Algeria,durbin_watson,1.7600622552844791,train,formula,linear_reg
+full_linear_reg_1,Algeria,shapiro_wilk_stat,0.9082917429741156,train,formula,linear_reg
+full_linear_reg_1,Algeria,shapiro_wilk_p,2.883306279217573e-08,train,formula,linear_reg
+full_linear_reg_1,Algeria,ljung_box_stat,11.981583150871217,train,formula,linear_reg
+full_linear_reg_1,Algeria,ljung_box_p,0.2862909637175002,train,formula,linear_reg
+full_linear_reg_1,Algeria,breusch_pagan_stat,42.79592032193154,train,formula,linear_reg
+full_linear_reg_1,Algeria,breusch_pagan_p,0.0005141676188072605,train,formula,linear_reg
+full_linear_reg_1,Algeria,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,linear_reg
+full_linear_reg_1,Algeria,model_type,linear_reg,,formula,linear_reg
+full_linear_reg_1,Algeria,model_class,LinearRegression,,formula,linear_reg
+full_linear_reg_1,Algeria,n_obs_train,154,train,formula,linear_reg
+full_linear_reg_1,Algeria,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Algeria,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Denmark,rmse,16.171430297921347,train,formula,linear_reg
+full_linear_reg_1,Denmark,mae,11.386827757205594,train,formula,linear_reg
+full_linear_reg_1,Denmark,mape,8.457574229623752,train,formula,linear_reg
+full_linear_reg_1,Denmark,smape,7.868435620944493,train,formula,linear_reg
+full_linear_reg_1,Denmark,r_squared,0.15548088629732404,train,formula,linear_reg
+full_linear_reg_1,Denmark,mda,57.51633986928104,train,formula,linear_reg
+full_linear_reg_1,Denmark,adj_r_squared,0.04991599708448957,train,formula,linear_reg
+full_linear_reg_1,Denmark,rmse,18.173263973568183,test,formula,linear_reg
+full_linear_reg_1,Denmark,mae,13.833339013990251,test,formula,linear_reg
+full_linear_reg_1,Denmark,mape,10.141967831108355,test,formula,linear_reg
+full_linear_reg_1,Denmark,smape,9.620140834335745,test,formula,linear_reg
+full_linear_reg_1,Denmark,r_squared,-0.481260355917843,test,formula,linear_reg
+full_linear_reg_1,Denmark,mda,48.64864864864865,test,formula,linear_reg
+full_linear_reg_1,Denmark,durbin_watson,1.3536678238931177,train,formula,linear_reg
+full_linear_reg_1,Denmark,shapiro_wilk_stat,0.858746838952573,train,formula,linear_reg
+full_linear_reg_1,Denmark,shapiro_wilk_p,7.446234350019492e-11,train,formula,linear_reg
+full_linear_reg_1,Denmark,ljung_box_stat,27.3653016756186,train,formula,linear_reg
+full_linear_reg_1,Denmark,ljung_box_p,0.002279172467062898,train,formula,linear_reg
+full_linear_reg_1,Denmark,breusch_pagan_stat,15.7668062860743,train,formula,linear_reg
+full_linear_reg_1,Denmark,breusch_pagan_p,0.5404223454556367,train,formula,linear_reg
+full_linear_reg_1,Denmark,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,linear_reg
+full_linear_reg_1,Denmark,model_type,linear_reg,,formula,linear_reg
+full_linear_reg_1,Denmark,model_class,LinearRegression,,formula,linear_reg
+full_linear_reg_1,Denmark,n_obs_train,154,train,formula,linear_reg
+full_linear_reg_1,Denmark,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Denmark,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Germany,rmse,103.15710686448416,train,formula,linear_reg
+full_linear_reg_1,Germany,mae,82.95740962705602,train,formula,linear_reg
+full_linear_reg_1,Germany,mape,4.207584670679618,train,formula,linear_reg
+full_linear_reg_1,Germany,smape,4.180051640626519,train,formula,linear_reg
+full_linear_reg_1,Germany,r_squared,0.6430524811425761,train,formula,linear_reg
+full_linear_reg_1,Germany,mda,50.98039215686274,train,formula,linear_reg
+full_linear_reg_1,Germany,adj_r_squared,0.5984340412853981,train,formula,linear_reg
+full_linear_reg_1,Germany,rmse,184.81389363716835,test,formula,linear_reg
+full_linear_reg_1,Germany,mae,148.50924066968932,test,formula,linear_reg
+full_linear_reg_1,Germany,mape,8.747648250802397,test,formula,linear_reg
+full_linear_reg_1,Germany,smape,8.196841840082229,test,formula,linear_reg
+full_linear_reg_1,Germany,r_squared,-2.400024597420856,test,formula,linear_reg
+full_linear_reg_1,Germany,mda,43.24324324324324,test,formula,linear_reg
+full_linear_reg_1,Germany,durbin_watson,1.1934343731009307,train,formula,linear_reg
+full_linear_reg_1,Germany,shapiro_wilk_stat,0.991242660541803,train,formula,linear_reg
+full_linear_reg_1,Germany,shapiro_wilk_p,0.46259876317614507,train,formula,linear_reg
+full_linear_reg_1,Germany,ljung_box_stat,26.450755084711428,train,formula,linear_reg
+full_linear_reg_1,Germany,ljung_box_p,0.0031789822952558197,train,formula,linear_reg
+full_linear_reg_1,Germany,breusch_pagan_stat,33.3573087418421,train,formula,linear_reg
+full_linear_reg_1,Germany,breusch_pagan_p,0.01015207273645624,train,formula,linear_reg
+full_linear_reg_1,Germany,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,linear_reg
+full_linear_reg_1,Germany,model_type,linear_reg,,formula,linear_reg
+full_linear_reg_1,Germany,model_class,LinearRegression,,formula,linear_reg
+full_linear_reg_1,Germany,n_obs_train,154,train,formula,linear_reg
+full_linear_reg_1,Germany,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Germany,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Italy,rmse,121.29160473842182,train,formula,linear_reg
+full_linear_reg_1,Italy,mae,95.22721998920515,train,formula,linear_reg
+full_linear_reg_1,Italy,mape,6.345994658847047,train,formula,linear_reg
+full_linear_reg_1,Italy,smape,6.302783187405946,train,formula,linear_reg
+full_linear_reg_1,Italy,r_squared,0.7232687992569619,train,formula,linear_reg
+full_linear_reg_1,Italy,mda,48.36601307189542,train,formula,linear_reg
+full_linear_reg_1,Italy,adj_r_squared,0.688677399164082,train,formula,linear_reg
+full_linear_reg_1,Italy,rmse,308.50098439618836,test,formula,linear_reg
+full_linear_reg_1,Italy,mae,251.03092295147474,test,formula,linear_reg
+full_linear_reg_1,Italy,mape,20.384465421377442,test,formula,linear_reg
+full_linear_reg_1,Italy,smape,23.363554839105625,test,formula,linear_reg
+full_linear_reg_1,Italy,r_squared,-3.66354483593833,test,formula,linear_reg
+full_linear_reg_1,Italy,mda,54.054054054054056,test,formula,linear_reg
+full_linear_reg_1,Italy,durbin_watson,0.9457305797591857,train,formula,linear_reg
+full_linear_reg_1,Italy,shapiro_wilk_stat,0.9939041456268263,train,formula,linear_reg
+full_linear_reg_1,Italy,shapiro_wilk_p,0.7668636440008288,train,formula,linear_reg
+full_linear_reg_1,Italy,ljung_box_stat,69.86191144603534,train,formula,linear_reg
+full_linear_reg_1,Italy,ljung_box_p,4.7144721731662975e-11,train,formula,linear_reg
+full_linear_reg_1,Italy,breusch_pagan_stat,20.775442046966333,train,formula,linear_reg
+full_linear_reg_1,Italy,breusch_pagan_p,0.23649624912449835,train,formula,linear_reg
+full_linear_reg_1,Italy,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,linear_reg
+full_linear_reg_1,Italy,model_type,linear_reg,,formula,linear_reg
+full_linear_reg_1,Italy,model_class,LinearRegression,,formula,linear_reg
+full_linear_reg_1,Italy,n_obs_train,154,train,formula,linear_reg
+full_linear_reg_1,Italy,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Italy,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Netherlands,rmse,60.368707922362304,train,formula,linear_reg
+full_linear_reg_1,Netherlands,mae,46.585166344945314,train,formula,linear_reg
+full_linear_reg_1,Netherlands,mape,4.7375490687533945,train,formula,linear_reg
+full_linear_reg_1,Netherlands,smape,4.659843869549638,train,formula,linear_reg
+full_linear_reg_1,Netherlands,r_squared,0.4135021107349598,train,formula,linear_reg
+full_linear_reg_1,Netherlands,mda,55.55555555555556,train,formula,linear_reg
+full_linear_reg_1,Netherlands,adj_r_squared,0.3401898745768298,train,formula,linear_reg
+full_linear_reg_1,Netherlands,rmse,117.71307342177435,test,formula,linear_reg
+full_linear_reg_1,Netherlands,mae,97.35048436484402,test,formula,linear_reg
+full_linear_reg_1,Netherlands,mape,9.246014304120626,test,formula,linear_reg
+full_linear_reg_1,Netherlands,smape,9.477824751121373,test,formula,linear_reg
+full_linear_reg_1,Netherlands,r_squared,-0.28087178071338115,test,formula,linear_reg
+full_linear_reg_1,Netherlands,mda,54.054054054054056,test,formula,linear_reg
+full_linear_reg_1,Netherlands,durbin_watson,1.702277822309602,train,formula,linear_reg
+full_linear_reg_1,Netherlands,shapiro_wilk_stat,0.9595279281622533,train,formula,linear_reg
+full_linear_reg_1,Netherlands,shapiro_wilk_p,0.00017924940116630133,train,formula,linear_reg
+full_linear_reg_1,Netherlands,ljung_box_stat,15.258907907149798,train,formula,linear_reg
+full_linear_reg_1,Netherlands,ljung_box_p,0.1229037841097064,train,formula,linear_reg
+full_linear_reg_1,Netherlands,breusch_pagan_stat,16.814968167194564,train,formula,linear_reg
+full_linear_reg_1,Netherlands,breusch_pagan_p,0.46696876777809937,train,formula,linear_reg
+full_linear_reg_1,Netherlands,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,linear_reg
+full_linear_reg_1,Netherlands,model_type,linear_reg,,formula,linear_reg
+full_linear_reg_1,Netherlands,model_class,LinearRegression,,formula,linear_reg
+full_linear_reg_1,Netherlands,n_obs_train,154,train,formula,linear_reg
+full_linear_reg_1,Netherlands,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Netherlands,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Norway,rmse,37.11885115641125,train,formula,linear_reg
+full_linear_reg_1,Norway,mae,24.66915739438929,train,formula,linear_reg
+full_linear_reg_1,Norway,mape,11.50108493255993,train,formula,linear_reg
+full_linear_reg_1,Norway,smape,9.366145909458329,train,formula,linear_reg
+full_linear_reg_1,Norway,r_squared,0.19674425806403184,train,formula,linear_reg
+full_linear_reg_1,Norway,mda,52.28758169934641,train,formula,linear_reg
+full_linear_reg_1,Norway,adj_r_squared,0.09633729032203586,train,formula,linear_reg
+full_linear_reg_1,Norway,rmse,70.75945653314544,test,formula,linear_reg
+full_linear_reg_1,Norway,mae,56.15703684646813,test,formula,linear_reg
+full_linear_reg_1,Norway,mape,19.61104566659983,test,formula,linear_reg
+full_linear_reg_1,Norway,smape,21.952683510698595,test,formula,linear_reg
+full_linear_reg_1,Norway,r_squared,-1.5884565251916256,test,formula,linear_reg
+full_linear_reg_1,Norway,mda,56.75675675675676,test,formula,linear_reg
+full_linear_reg_1,Norway,durbin_watson,1.0191783059638087,train,formula,linear_reg
+full_linear_reg_1,Norway,shapiro_wilk_stat,0.8171233901159122,train,formula,linear_reg
+full_linear_reg_1,Norway,shapiro_wilk_p,1.3476228222768607e-12,train,formula,linear_reg
+full_linear_reg_1,Norway,ljung_box_stat,50.4757963846578,train,formula,linear_reg
+full_linear_reg_1,Norway,ljung_box_p,2.1816874176172046e-07,train,formula,linear_reg
+full_linear_reg_1,Norway,breusch_pagan_stat,24.045490128975658,train,formula,linear_reg
+full_linear_reg_1,Norway,breusch_pagan_p,0.11820423060766513,train,formula,linear_reg
+full_linear_reg_1,Norway,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,linear_reg
+full_linear_reg_1,Norway,model_type,linear_reg,,formula,linear_reg
+full_linear_reg_1,Norway,model_class,LinearRegression,,formula,linear_reg
+full_linear_reg_1,Norway,n_obs_train,154,train,formula,linear_reg
+full_linear_reg_1,Norway,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Norway,train_end_date,2018-10-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Romania,rmse,29.690352926484625,train,formula,linear_reg
+full_linear_reg_1,Romania,mae,23.86535630831005,train,formula,linear_reg
+full_linear_reg_1,Romania,mape,11.851595876289323,train,formula,linear_reg
+full_linear_reg_1,Romania,smape,11.061284616581576,train,formula,linear_reg
+full_linear_reg_1,Romania,r_squared,0.43562444807297784,train,formula,linear_reg
+full_linear_reg_1,Romania,mda,44.07894736842105,train,formula,linear_reg
+full_linear_reg_1,Romania,adj_r_squared,0.3645549341266121,train,formula,linear_reg
+full_linear_reg_1,Romania,rmse,47.31206984844148,test,formula,linear_reg
+full_linear_reg_1,Romania,mae,40.224784003365826,test,formula,linear_reg
+full_linear_reg_1,Romania,mape,18.535080609818674,test,formula,linear_reg
+full_linear_reg_1,Romania,smape,19.32819804798665,test,formula,linear_reg
+full_linear_reg_1,Romania,r_squared,-0.9335689744928533,test,formula,linear_reg
+full_linear_reg_1,Romania,mda,44.73684210526316,test,formula,linear_reg
+full_linear_reg_1,Romania,durbin_watson,1.3233132864365147,train,formula,linear_reg
+full_linear_reg_1,Romania,shapiro_wilk_stat,0.9403903728129345,train,formula,linear_reg
+full_linear_reg_1,Romania,shapiro_wilk_p,4.631216218230127e-06,train,formula,linear_reg
+full_linear_reg_1,Romania,ljung_box_stat,19.21173302853743,train,formula,linear_reg
+full_linear_reg_1,Romania,ljung_box_p,0.03765432084728335,train,formula,linear_reg
+full_linear_reg_1,Romania,breusch_pagan_stat,15.8713580724334,train,formula,linear_reg
+full_linear_reg_1,Romania,breusch_pagan_p,0.5329721753415625,train,formula,linear_reg
+full_linear_reg_1,Romania,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,linear_reg
+full_linear_reg_1,Romania,model_type,linear_reg,,formula,linear_reg
+full_linear_reg_1,Romania,model_class,LinearRegression,,formula,linear_reg
+full_linear_reg_1,Romania,n_obs_train,153,train,formula,linear_reg
+full_linear_reg_1,Romania,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Romania,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,rmse,227.01610480461937,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,mae,179.06180743342958,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,mape,3.450325189227284,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,smape,3.437907756483968,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,r_squared,0.8185036894128196,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,mda,60.526315789473685,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,adj_r_squared,0.7956485984499895,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,rmse,700.8863145327177,test,formula,linear_reg
+full_linear_reg_1,Russian Federation,mae,600.3374563331439,test,formula,linear_reg
+full_linear_reg_1,Russian Federation,mape,10.66646171720052,test,formula,linear_reg
+full_linear_reg_1,Russian Federation,smape,10.236717237819096,test,formula,linear_reg
+full_linear_reg_1,Russian Federation,r_squared,-5.108683995904553,test,formula,linear_reg
+full_linear_reg_1,Russian Federation,mda,52.63157894736842,test,formula,linear_reg
+full_linear_reg_1,Russian Federation,durbin_watson,1.4230052261156023,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,shapiro_wilk_stat,0.990771819180544,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,shapiro_wilk_p,0.42073345331701617,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,ljung_box_stat,15.579340414249657,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,ljung_box_p,0.11232416177914394,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,breusch_pagan_stat,19.113030886560146,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,breusch_pagan_p,0.3220830158815827,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,linear_reg
+full_linear_reg_1,Russian Federation,model_type,linear_reg,,formula,linear_reg
+full_linear_reg_1,Russian Federation,model_class,LinearRegression,,formula,linear_reg
+full_linear_reg_1,Russian Federation,n_obs_train,153,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Russian Federation,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Turkey,rmse,44.44559865170615,train,formula,linear_reg
+full_linear_reg_1,Turkey,mae,35.82640089902191,train,formula,linear_reg
+full_linear_reg_1,Turkey,mape,8.031405816484675,train,formula,linear_reg
+full_linear_reg_1,Turkey,smape,7.939778577112505,train,formula,linear_reg
+full_linear_reg_1,Turkey,r_squared,0.6814335607512263,train,formula,linear_reg
+full_linear_reg_1,Turkey,mda,55.92105263157895,train,formula,linear_reg
+full_linear_reg_1,Turkey,adj_r_squared,0.6413177869198993,train,formula,linear_reg
+full_linear_reg_1,Turkey,rmse,278.34031585146704,test,formula,linear_reg
+full_linear_reg_1,Turkey,mae,262.0545522849847,test,formula,linear_reg
+full_linear_reg_1,Turkey,mape,38.49627816989091,test,formula,linear_reg
+full_linear_reg_1,Turkey,smape,48.775040223593734,test,formula,linear_reg
+full_linear_reg_1,Turkey,r_squared,-9.164713885604423,test,formula,linear_reg
+full_linear_reg_1,Turkey,mda,50.0,test,formula,linear_reg
+full_linear_reg_1,Turkey,durbin_watson,1.0815078477800193,train,formula,linear_reg
+full_linear_reg_1,Turkey,shapiro_wilk_stat,0.9946546951992856,train,formula,linear_reg
+full_linear_reg_1,Turkey,shapiro_wilk_p,0.8506381848156375,train,formula,linear_reg
+full_linear_reg_1,Turkey,ljung_box_stat,48.45928086515825,train,formula,linear_reg
+full_linear_reg_1,Turkey,ljung_box_p,5.116019460461133e-07,train,formula,linear_reg
+full_linear_reg_1,Turkey,breusch_pagan_stat,19.82840091830828,train,formula,linear_reg
+full_linear_reg_1,Turkey,breusch_pagan_p,0.28310025175817033,train,formula,linear_reg
+full_linear_reg_1,Turkey,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,linear_reg
+full_linear_reg_1,Turkey,model_type,linear_reg,,formula,linear_reg
+full_linear_reg_1,Turkey,model_class,LinearRegression,,formula,linear_reg
+full_linear_reg_1,Turkey,n_obs_train,153,train,formula,linear_reg
+full_linear_reg_1,Turkey,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,Turkey,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,rmse,106.53714791638764,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,mae,81.97119802909963,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,mape,6.532219197209425,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,smape,6.393374951687237,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,r_squared,0.7324225514609028,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,mda,47.368421052631575,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,adj_r_squared,0.6987276134967202,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,rmse,194.81281837788686,test,formula,linear_reg
+full_linear_reg_1,United Kingdom,mae,159.40504141247044,test,formula,linear_reg
+full_linear_reg_1,United Kingdom,mape,15.93124854624576,test,formula,linear_reg
+full_linear_reg_1,United Kingdom,smape,14.800798557989266,test,formula,linear_reg
+full_linear_reg_1,United Kingdom,r_squared,-1.2910135605022397,test,formula,linear_reg
+full_linear_reg_1,United Kingdom,mda,57.89473684210527,test,formula,linear_reg
+full_linear_reg_1,United Kingdom,durbin_watson,1.2187331923256968,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,shapiro_wilk_stat,0.9739933143246003,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,shapiro_wilk_p,0.005365693827585389,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,ljung_box_stat,31.273884450852453,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,ljung_box_p,0.0005286235388519316,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,breusch_pagan_stat,21.322173739456108,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,breusch_pagan_p,0.21220996889244786,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,linear_reg
+full_linear_reg_1,United Kingdom,model_type,linear_reg,,formula,linear_reg
+full_linear_reg_1,United Kingdom,model_class,LinearRegression,,formula,linear_reg
+full_linear_reg_1,United Kingdom,n_obs_train,153,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,train_start_date,2006-01-01T00:00:00.000000000,train,formula,linear_reg
+full_linear_reg_1,United Kingdom,train_end_date,2018-09-01T00:00:00.000000000,train,formula,linear_reg
+full_rand_forest_2,Algeria,rmse,38.32452694701576,train,formula,rand_forest
+full_rand_forest_2,Algeria,mae,26.9265259833961,train,formula,rand_forest
+full_rand_forest_2,Algeria,mape,5.529962340268103,train,formula,rand_forest
+full_rand_forest_2,Algeria,smape,7.9476341335730885,train,formula,rand_forest
+full_rand_forest_2,Algeria,r_squared,0.8504703798468849,train,formula,rand_forest
+full_rand_forest_2,Algeria,mda,79.73856209150327,train,formula,rand_forest
+full_rand_forest_2,Algeria,adj_r_squared,0.8317791773277455,train,formula,rand_forest
+full_rand_forest_2,Algeria,rmse,158.7831549708516,test,formula,rand_forest
+full_rand_forest_2,Algeria,mae,92.06170682387784,test,formula,rand_forest
+full_rand_forest_2,Algeria,mape,9.97816433432446,test,formula,rand_forest
+full_rand_forest_2,Algeria,smape,25.40372076506601,test,formula,rand_forest
+full_rand_forest_2,Algeria,r_squared,-0.02729025173219246,test,formula,rand_forest
+full_rand_forest_2,Algeria,mda,64.86486486486487,test,formula,rand_forest
+full_rand_forest_2,Algeria,adj_r_squared,-0.900486965704556,test,formula,rand_forest
+full_rand_forest_2,Algeria,durbin_watson,1.6675081386703023,train,formula,rand_forest
+full_rand_forest_2,Algeria,shapiro_wilk_stat,0.9103783746692272,train,formula,rand_forest
+full_rand_forest_2,Algeria,shapiro_wilk_p,3.858115158631038e-08,train,formula,rand_forest
+full_rand_forest_2,Algeria,ljung_box_stat,7.8664426673373,train,formula,rand_forest
+full_rand_forest_2,Algeria,ljung_box_p,0.6418808263790733,train,formula,rand_forest
+full_rand_forest_2,Algeria,breusch_pagan_stat,,train,formula,rand_forest
+full_rand_forest_2,Algeria,breusch_pagan_p,,train,formula,rand_forest
+full_rand_forest_2,Algeria,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,rand_forest
+full_rand_forest_2,Algeria,model_type,rand_forest,,formula,rand_forest
+full_rand_forest_2,Algeria,mode,regression,,formula,rand_forest
+full_rand_forest_2,Algeria,n_trees,50,,formula,rand_forest
+full_rand_forest_2,Algeria,n_features,17,,formula,rand_forest
+full_rand_forest_2,Algeria,n_obs_train,154,train,formula,rand_forest
+full_rand_forest_2,Algeria,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Algeria,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Denmark,rmse,8.512128410013368,train,formula,rand_forest
+full_rand_forest_2,Denmark,mae,5.992217310148042,train,formula,rand_forest
+full_rand_forest_2,Denmark,mape,4.405435867973814,train,formula,rand_forest
+full_rand_forest_2,Denmark,smape,4.24678724202611,train,formula,rand_forest
+full_rand_forest_2,Denmark,r_squared,0.7660144974097423,train,formula,rand_forest
+full_rand_forest_2,Denmark,mda,81.04575163398692,train,formula,rand_forest
+full_rand_forest_2,Denmark,adj_r_squared,0.73676630958596,train,formula,rand_forest
+full_rand_forest_2,Denmark,rmse,15.374090497326074,test,formula,rand_forest
+full_rand_forest_2,Denmark,mae,10.464083736006973,test,formula,rand_forest
+full_rand_forest_2,Denmark,mape,7.9331318493225025,test,formula,rand_forest
+full_rand_forest_2,Denmark,smape,7.300619680130428,test,formula,rand_forest
+full_rand_forest_2,Denmark,r_squared,-0.060094047917917726,test,formula,rand_forest
+full_rand_forest_2,Denmark,mda,51.35135135135135,test,formula,rand_forest
+full_rand_forest_2,Denmark,adj_r_squared,-0.9611739886481476,test,formula,rand_forest
+full_rand_forest_2,Denmark,durbin_watson,1.5408008002228932,train,formula,rand_forest
+full_rand_forest_2,Denmark,shapiro_wilk_stat,0.9002492592562487,train,formula,rand_forest
+full_rand_forest_2,Denmark,shapiro_wilk_p,9.730453805010757e-09,train,formula,rand_forest
+full_rand_forest_2,Denmark,ljung_box_stat,24.789951756621868,train,formula,rand_forest
+full_rand_forest_2,Denmark,ljung_box_p,0.005758188047765436,train,formula,rand_forest
+full_rand_forest_2,Denmark,breusch_pagan_stat,,train,formula,rand_forest
+full_rand_forest_2,Denmark,breusch_pagan_p,,train,formula,rand_forest
+full_rand_forest_2,Denmark,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,rand_forest
+full_rand_forest_2,Denmark,model_type,rand_forest,,formula,rand_forest
+full_rand_forest_2,Denmark,mode,regression,,formula,rand_forest
+full_rand_forest_2,Denmark,n_trees,50,,formula,rand_forest
+full_rand_forest_2,Denmark,n_features,17,,formula,rand_forest
+full_rand_forest_2,Denmark,n_obs_train,154,train,formula,rand_forest
+full_rand_forest_2,Denmark,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Denmark,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Germany,rmse,53.87756493951899,train,formula,rand_forest
+full_rand_forest_2,Germany,mae,39.90076950124296,train,formula,rand_forest
+full_rand_forest_2,Germany,mape,2.022325992009855,train,formula,rand_forest
+full_rand_forest_2,Germany,smape,2.010738184569596,train,formula,rand_forest
+full_rand_forest_2,Germany,r_squared,0.9026307154961812,train,formula,rand_forest
+full_rand_forest_2,Germany,mda,79.73856209150327,train,formula,rand_forest
+full_rand_forest_2,Germany,adj_r_squared,0.890459554933204,train,formula,rand_forest
+full_rand_forest_2,Germany,rmse,252.55787151310537,test,formula,rand_forest
+full_rand_forest_2,Germany,mae,231.0309355689924,test,formula,rand_forest
+full_rand_forest_2,Germany,mape,13.638611108215454,test,formula,rand_forest
+full_rand_forest_2,Germany,smape,12.586897608695576,test,formula,rand_forest
+full_rand_forest_2,Germany,r_squared,-5.349428586396245,test,formula,rand_forest
+full_rand_forest_2,Germany,mda,45.94594594594595,test,formula,rand_forest
+full_rand_forest_2,Germany,adj_r_squared,-10.746442884833053,test,formula,rand_forest
+full_rand_forest_2,Germany,durbin_watson,1.1792910296066974,train,formula,rand_forest
+full_rand_forest_2,Germany,shapiro_wilk_stat,0.9756845310651198,train,formula,rand_forest
+full_rand_forest_2,Germany,shapiro_wilk_p,0.007927495178646217,train,formula,rand_forest
+full_rand_forest_2,Germany,ljung_box_stat,43.419304494171385,train,formula,rand_forest
+full_rand_forest_2,Germany,ljung_box_p,4.1838837122663394e-06,train,formula,rand_forest
+full_rand_forest_2,Germany,breusch_pagan_stat,,train,formula,rand_forest
+full_rand_forest_2,Germany,breusch_pagan_p,,train,formula,rand_forest
+full_rand_forest_2,Germany,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,rand_forest
+full_rand_forest_2,Germany,model_type,rand_forest,,formula,rand_forest
+full_rand_forest_2,Germany,mode,regression,,formula,rand_forest
+full_rand_forest_2,Germany,n_trees,50,,formula,rand_forest
+full_rand_forest_2,Germany,n_features,17,,formula,rand_forest
+full_rand_forest_2,Germany,n_obs_train,154,train,formula,rand_forest
+full_rand_forest_2,Germany,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Germany,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Italy,rmse,59.257373899954544,train,formula,rand_forest
+full_rand_forest_2,Italy,mae,46.8881421973422,train,formula,rand_forest
+full_rand_forest_2,Italy,mape,3.201429357977392,train,formula,rand_forest
+full_rand_forest_2,Italy,smape,3.1738674393431676,train,formula,rand_forest
+full_rand_forest_2,Italy,r_squared,0.9339486884611131,train,formula,rand_forest
+full_rand_forest_2,Italy,mda,73.8562091503268,train,formula,rand_forest
+full_rand_forest_2,Italy,adj_r_squared,0.9256922745187522,train,formula,rand_forest
+full_rand_forest_2,Italy,rmse,272.218260214875,test,formula,rand_forest
+full_rand_forest_2,Italy,mae,233.3872615740487,test,formula,rand_forest
+full_rand_forest_2,Italy,mape,20.353823123310484,test,formula,rand_forest
+full_rand_forest_2,Italy,smape,17.768052606338962,test,formula,rand_forest
+full_rand_forest_2,Italy,r_squared,-2.631094537930717,test,formula,rand_forest
+full_rand_forest_2,Italy,mda,54.054054054054056,test,formula,rand_forest
+full_rand_forest_2,Italy,adj_r_squared,-5.717524895171826,test,formula,rand_forest
+full_rand_forest_2,Italy,durbin_watson,1.0954743387489774,train,formula,rand_forest
+full_rand_forest_2,Italy,shapiro_wilk_stat,0.9889259929130303,train,formula,rand_forest
+full_rand_forest_2,Italy,shapiro_wilk_p,0.2654221227384538,train,formula,rand_forest
+full_rand_forest_2,Italy,ljung_box_stat,145.2534465245558,train,formula,rand_forest
+full_rand_forest_2,Italy,ljung_box_p,3.52399066691511e-26,train,formula,rand_forest
+full_rand_forest_2,Italy,breusch_pagan_stat,,train,formula,rand_forest
+full_rand_forest_2,Italy,breusch_pagan_p,,train,formula,rand_forest
+full_rand_forest_2,Italy,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,rand_forest
+full_rand_forest_2,Italy,model_type,rand_forest,,formula,rand_forest
+full_rand_forest_2,Italy,mode,regression,,formula,rand_forest
+full_rand_forest_2,Italy,n_trees,50,,formula,rand_forest
+full_rand_forest_2,Italy,n_features,17,,formula,rand_forest
+full_rand_forest_2,Italy,n_obs_train,154,train,formula,rand_forest
+full_rand_forest_2,Italy,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Italy,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Netherlands,rmse,34.05135181135029,train,formula,rand_forest
+full_rand_forest_2,Netherlands,mae,24.965598101551215,train,formula,rand_forest
+full_rand_forest_2,Netherlands,mape,2.542306464835878,train,formula,rand_forest
+full_rand_forest_2,Netherlands,smape,2.5151035199590477,train,formula,rand_forest
+full_rand_forest_2,Netherlands,r_squared,0.8134000996256292,train,formula,rand_forest
+full_rand_forest_2,Netherlands,mda,88.23529411764706,train,formula,rand_forest
+full_rand_forest_2,Netherlands,adj_r_squared,0.7900751120788329,train,formula,rand_forest
+full_rand_forest_2,Netherlands,rmse,109.01729610329585,test,formula,rand_forest
+full_rand_forest_2,Netherlands,mae,91.3171689344763,test,formula,rand_forest
+full_rand_forest_2,Netherlands,mape,8.636354712227229,test,formula,rand_forest
+full_rand_forest_2,Netherlands,smape,8.828045047369109,test,formula,rand_forest
+full_rand_forest_2,Netherlands,r_squared,-0.09861891523627775,test,formula,rand_forest
+full_rand_forest_2,Netherlands,mda,43.24324324324324,test,formula,rand_forest
+full_rand_forest_2,Netherlands,adj_r_squared,-1.0324449931871138,test,formula,rand_forest
+full_rand_forest_2,Netherlands,durbin_watson,1.7099401401648358,train,formula,rand_forest
+full_rand_forest_2,Netherlands,shapiro_wilk_stat,0.9319075991238677,train,formula,rand_forest
+full_rand_forest_2,Netherlands,shapiro_wilk_p,1.0173136672034708e-06,train,formula,rand_forest
+full_rand_forest_2,Netherlands,ljung_box_stat,24.99561647690859,train,formula,rand_forest
+full_rand_forest_2,Netherlands,ljung_box_p,0.005353820535057449,train,formula,rand_forest
+full_rand_forest_2,Netherlands,breusch_pagan_stat,,train,formula,rand_forest
+full_rand_forest_2,Netherlands,breusch_pagan_p,,train,formula,rand_forest
+full_rand_forest_2,Netherlands,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,rand_forest
+full_rand_forest_2,Netherlands,model_type,rand_forest,,formula,rand_forest
+full_rand_forest_2,Netherlands,mode,regression,,formula,rand_forest
+full_rand_forest_2,Netherlands,n_trees,50,,formula,rand_forest
+full_rand_forest_2,Netherlands,n_features,17,,formula,rand_forest
+full_rand_forest_2,Netherlands,n_obs_train,154,train,formula,rand_forest
+full_rand_forest_2,Netherlands,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Netherlands,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Norway,rmse,20.656961007149548,train,formula,rand_forest
+full_rand_forest_2,Norway,mae,12.646190419138122,train,formula,rand_forest
+full_rand_forest_2,Norway,mape,6.1584701991399635,train,formula,rand_forest
+full_rand_forest_2,Norway,smape,5.190806011414262,train,formula,rand_forest
+full_rand_forest_2,Norway,r_squared,0.7512302064002272,train,formula,rand_forest
+full_rand_forest_2,Norway,mda,82.35294117647058,train,formula,rand_forest
+full_rand_forest_2,Norway,adj_r_squared,0.7201339822002556,train,formula,rand_forest
+full_rand_forest_2,Norway,rmse,50.791052640642704,test,formula,rand_forest
+full_rand_forest_2,Norway,mae,43.64775138672819,test,formula,rand_forest
+full_rand_forest_2,Norway,mape,17.213825275710565,test,formula,rand_forest
+full_rand_forest_2,Norway,smape,16.47537410304535,test,formula,rand_forest
+full_rand_forest_2,Norway,r_squared,-0.33366368308574623,test,formula,rand_forest
+full_rand_forest_2,Norway,mda,59.45945945945946,test,formula,rand_forest
+full_rand_forest_2,Norway,adj_r_squared,-1.4672778137086304,test,formula,rand_forest
+full_rand_forest_2,Norway,durbin_watson,1.0460267936406367,train,formula,rand_forest
+full_rand_forest_2,Norway,shapiro_wilk_stat,0.7225444209626787,train,formula,rand_forest
+full_rand_forest_2,Norway,shapiro_wilk_p,1.0184076583690892e-15,train,formula,rand_forest
+full_rand_forest_2,Norway,ljung_box_stat,45.33977238201451,train,formula,rand_forest
+full_rand_forest_2,Norway,ljung_box_p,1.8882724118016188e-06,train,formula,rand_forest
+full_rand_forest_2,Norway,breusch_pagan_stat,,train,formula,rand_forest
+full_rand_forest_2,Norway,breusch_pagan_p,,train,formula,rand_forest
+full_rand_forest_2,Norway,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,rand_forest
+full_rand_forest_2,Norway,model_type,rand_forest,,formula,rand_forest
+full_rand_forest_2,Norway,mode,regression,,formula,rand_forest
+full_rand_forest_2,Norway,n_trees,50,,formula,rand_forest
+full_rand_forest_2,Norway,n_features,17,,formula,rand_forest
+full_rand_forest_2,Norway,n_obs_train,154,train,formula,rand_forest
+full_rand_forest_2,Norway,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Norway,train_end_date,2018-10-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Romania,rmse,15.305402807317973,train,formula,rand_forest
+full_rand_forest_2,Romania,mae,10.992445951654773,train,formula,rand_forest
+full_rand_forest_2,Romania,mape,5.472733104664425,train,formula,rand_forest
+full_rand_forest_2,Romania,smape,5.210569156404877,train,formula,rand_forest
+full_rand_forest_2,Romania,r_squared,0.8500221926638256,train,formula,rand_forest
+full_rand_forest_2,Romania,mda,78.94736842105263,train,formula,rand_forest
+full_rand_forest_2,Romania,adj_r_squared,0.8311360984066778,train,formula,rand_forest
+full_rand_forest_2,Romania,rmse,36.745138721118536,test,formula,rand_forest
+full_rand_forest_2,Romania,mae,25.993487892910082,test,formula,rand_forest
+full_rand_forest_2,Romania,mape,13.966307808806,test,formula,rand_forest
+full_rand_forest_2,Romania,smape,12.243884577348291,test,formula,rand_forest
+full_rand_forest_2,Romania,r_squared,-0.16631417720031916,test,formula,rand_forest
+full_rand_forest_2,Romania,mda,42.10526315789473,test,formula,rand_forest
+full_rand_forest_2,Romania,adj_r_squared,-1.1104732730291489,test,formula,rand_forest
+full_rand_forest_2,Romania,durbin_watson,1.313361449144863,train,formula,rand_forest
+full_rand_forest_2,Romania,shapiro_wilk_stat,0.945885288047291,train,formula,rand_forest
+full_rand_forest_2,Romania,shapiro_wilk_p,1.2531261591086584e-05,train,formula,rand_forest
+full_rand_forest_2,Romania,ljung_box_stat,17.376539537048448,train,formula,rand_forest
+full_rand_forest_2,Romania,ljung_box_p,0.06643639001724809,train,formula,rand_forest
+full_rand_forest_2,Romania,breusch_pagan_stat,,train,formula,rand_forest
+full_rand_forest_2,Romania,breusch_pagan_p,,train,formula,rand_forest
+full_rand_forest_2,Romania,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,rand_forest
+full_rand_forest_2,Romania,model_type,rand_forest,,formula,rand_forest
+full_rand_forest_2,Romania,mode,regression,,formula,rand_forest
+full_rand_forest_2,Romania,n_trees,50,,formula,rand_forest
+full_rand_forest_2,Romania,n_features,17,,formula,rand_forest
+full_rand_forest_2,Romania,n_obs_train,153,train,formula,rand_forest
+full_rand_forest_2,Romania,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Romania,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,rmse,137.46978457931678,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,mae,105.05989559584334,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,mape,2.0380500939871786,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,smape,2.0254122344672814,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,r_squared,0.933446795692022,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,mda,73.68421052631578,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,adj_r_squared,0.9250660218162026,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,rmse,459.45105637722276,test,formula,rand_forest
+full_rand_forest_2,Russian Federation,mae,382.8783589486862,test,formula,rand_forest
+full_rand_forest_2,Russian Federation,mape,6.590230693423523,test,formula,rand_forest
+full_rand_forest_2,Russian Federation,smape,6.877738273437109,test,formula,rand_forest
+full_rand_forest_2,Russian Federation,r_squared,-1.6250102781598108,test,formula,rand_forest
+full_rand_forest_2,Russian Federation,mda,55.26315789473685,test,formula,rand_forest
+full_rand_forest_2,Russian Federation,adj_r_squared,-3.7500185985748953,test,formula,rand_forest
+full_rand_forest_2,Russian Federation,durbin_watson,1.163990197443134,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,shapiro_wilk_stat,0.9845442093518707,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,shapiro_wilk_p,0.08528141837918357,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,ljung_box_stat,97.66905600095852,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,ljung_box_p,1.5937519504620629e-16,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,breusch_pagan_stat,,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,breusch_pagan_p,,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,rand_forest
+full_rand_forest_2,Russian Federation,model_type,rand_forest,,formula,rand_forest
+full_rand_forest_2,Russian Federation,mode,regression,,formula,rand_forest
+full_rand_forest_2,Russian Federation,n_trees,50,,formula,rand_forest
+full_rand_forest_2,Russian Federation,n_features,17,,formula,rand_forest
+full_rand_forest_2,Russian Federation,n_obs_train,153,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Russian Federation,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Turkey,rmse,27.16565093885969,train,formula,rand_forest
+full_rand_forest_2,Turkey,mae,21.320397598373955,train,formula,rand_forest
+full_rand_forest_2,Turkey,mape,4.878295386735015,train,formula,rand_forest
+full_rand_forest_2,Turkey,smape,4.774127388173035,train,formula,rand_forest
+full_rand_forest_2,Turkey,r_squared,0.8809901979625887,train,formula,rand_forest
+full_rand_forest_2,Turkey,mda,78.28947368421053,train,formula,rand_forest
+full_rand_forest_2,Turkey,adj_r_squared,0.8660037784467666,train,formula,rand_forest
+full_rand_forest_2,Turkey,rmse,230.50345221521906,test,formula,rand_forest
+full_rand_forest_2,Turkey,mae,217.5343194273522,test,formula,rand_forest
+full_rand_forest_2,Turkey,mape,32.0134940767159,test,formula,rand_forest
+full_rand_forest_2,Turkey,smape,38.49476572770948,test,formula,rand_forest
+full_rand_forest_2,Turkey,r_squared,-5.971043544076915,test,formula,rand_forest
+full_rand_forest_2,Turkey,mda,60.526315789473685,test,formula,rand_forest
+full_rand_forest_2,Turkey,adj_r_squared,-11.614269270234418,test,formula,rand_forest
+full_rand_forest_2,Turkey,durbin_watson,0.8270681700640949,train,formula,rand_forest
+full_rand_forest_2,Turkey,shapiro_wilk_stat,0.9847935514579496,train,formula,rand_forest
+full_rand_forest_2,Turkey,shapiro_wilk_p,0.09118591138388708,train,formula,rand_forest
+full_rand_forest_2,Turkey,ljung_box_stat,75.74913542519225,train,formula,rand_forest
+full_rand_forest_2,Turkey,ljung_box_p,3.4002961660605123e-12,train,formula,rand_forest
+full_rand_forest_2,Turkey,breusch_pagan_stat,,train,formula,rand_forest
+full_rand_forest_2,Turkey,breusch_pagan_p,,train,formula,rand_forest
+full_rand_forest_2,Turkey,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,rand_forest
+full_rand_forest_2,Turkey,model_type,rand_forest,,formula,rand_forest
+full_rand_forest_2,Turkey,mode,regression,,formula,rand_forest
+full_rand_forest_2,Turkey,n_trees,50,,formula,rand_forest
+full_rand_forest_2,Turkey,n_features,17,,formula,rand_forest
+full_rand_forest_2,Turkey,n_obs_train,153,train,formula,rand_forest
+full_rand_forest_2,Turkey,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,Turkey,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,rmse,57.55470685526822,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,mae,42.454127097835965,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,mape,3.332699840095995,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,smape,3.295439533177926,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,r_squared,0.9219075463733082,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,mda,71.71052631578947,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,adj_r_squared,0.9120736818425396,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,rmse,287.55188134344183,test,formula,rand_forest
+full_rand_forest_2,United Kingdom,mae,260.1077729445167,test,formula,rand_forest
+full_rand_forest_2,United Kingdom,mape,28.388206744421396,test,formula,rand_forest
+full_rand_forest_2,United Kingdom,smape,23.94559700575171,test,formula,rand_forest
+full_rand_forest_2,United Kingdom,r_squared,-3.9914304922966997,test,formula,rand_forest
+full_rand_forest_2,United Kingdom,mda,52.63157894736842,test,formula,rand_forest
+full_rand_forest_2,United Kingdom,adj_r_squared,-8.032112319394027,test,formula,rand_forest
+full_rand_forest_2,United Kingdom,durbin_watson,1.1393262886499558,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,shapiro_wilk_stat,0.9678954868576742,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,shapiro_wilk_p,0.0012253638004176266,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,ljung_box_stat,93.59082350591035,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,ljung_box_p,1.0363731465942736e-15,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,breusch_pagan_stat,,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,breusch_pagan_p,,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,rand_forest
+full_rand_forest_2,United Kingdom,model_type,rand_forest,,formula,rand_forest
+full_rand_forest_2,United Kingdom,mode,regression,,formula,rand_forest
+full_rand_forest_2,United Kingdom,n_trees,50,,formula,rand_forest
+full_rand_forest_2,United Kingdom,n_features,17,,formula,rand_forest
+full_rand_forest_2,United Kingdom,n_obs_train,153,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,train_start_date,2006-01-01T00:00:00.000000000,train,formula,rand_forest
+full_rand_forest_2,United Kingdom,train_end_date,2018-09-01T00:00:00.000000000,train,formula,rand_forest
+full_boost_tree_3,Algeria,rmse,29.446540624764154,train,formula,boost_tree
+full_boost_tree_3,Algeria,mae,22.231583929681157,train,formula,boost_tree
+full_boost_tree_3,Algeria,mape,4.69677087755586,train,formula,boost_tree
+full_boost_tree_3,Algeria,smape,7.123993863429155,train,formula,boost_tree
+full_boost_tree_3,Algeria,r_squared,0.9117240933381789,train,formula,boost_tree
+full_boost_tree_3,Algeria,mda,73.20261437908496,train,formula,boost_tree
+full_boost_tree_3,Algeria,rmse,162.04852738161273,test,formula,boost_tree
+full_boost_tree_3,Algeria,mae,88.40535053453948,test,formula,boost_tree
+full_boost_tree_3,Algeria,mape,9.426071614345933,test,formula,boost_tree
+full_boost_tree_3,Algeria,smape,24.360847895164344,test,formula,boost_tree
+full_boost_tree_3,Algeria,r_squared,-0.06997711870513879,test,formula,boost_tree
+full_boost_tree_3,Algeria,mda,43.24324324324324,test,formula,boost_tree
+full_boost_tree_3,Algeria,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,boost_tree
+full_boost_tree_3,Algeria,model_type,boost_tree,,formula,boost_tree
+full_boost_tree_3,Algeria,model_class,XGBRegressor,,formula,boost_tree
+full_boost_tree_3,Algeria,n_obs_train,154,train,formula,boost_tree
+full_boost_tree_3,Algeria,n_trees,50,,formula,boost_tree
+full_boost_tree_3,Algeria,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Algeria,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Denmark,rmse,7.473908046088637,train,formula,boost_tree
+full_boost_tree_3,Denmark,mae,5.4715185853636115,train,formula,boost_tree
+full_boost_tree_3,Denmark,mape,3.947459437304688,train,formula,boost_tree
+full_boost_tree_3,Denmark,smape,3.8455791450210044,train,formula,boost_tree
+full_boost_tree_3,Denmark,r_squared,0.8196118031496132,train,formula,boost_tree
+full_boost_tree_3,Denmark,mda,81.69934640522875,train,formula,boost_tree
+full_boost_tree_3,Denmark,rmse,18.126034089400026,test,formula,boost_tree
+full_boost_tree_3,Denmark,mae,12.48656944451583,test,formula,boost_tree
+full_boost_tree_3,Denmark,mape,9.47447647198462,test,formula,boost_tree
+full_boost_tree_3,Denmark,smape,8.603072712215317,test,formula,boost_tree
+full_boost_tree_3,Denmark,r_squared,-0.47357116512548125,test,formula,boost_tree
+full_boost_tree_3,Denmark,mda,40.54054054054054,test,formula,boost_tree
+full_boost_tree_3,Denmark,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,boost_tree
+full_boost_tree_3,Denmark,model_type,boost_tree,,formula,boost_tree
+full_boost_tree_3,Denmark,model_class,XGBRegressor,,formula,boost_tree
+full_boost_tree_3,Denmark,n_obs_train,154,train,formula,boost_tree
+full_boost_tree_3,Denmark,n_trees,50,,formula,boost_tree
+full_boost_tree_3,Denmark,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Denmark,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Germany,rmse,48.07343088287842,train,formula,boost_tree
+full_boost_tree_3,Germany,mae,36.13833476942979,train,formula,boost_tree
+full_boost_tree_3,Germany,mape,1.8493880519808703,train,formula,boost_tree
+full_boost_tree_3,Germany,smape,1.8409306705036401,train,formula,boost_tree
+full_boost_tree_3,Germany,r_squared,0.9224795480254172,train,formula,boost_tree
+full_boost_tree_3,Germany,mda,79.08496732026144,train,formula,boost_tree
+full_boost_tree_3,Germany,rmse,230.3798611844819,test,formula,boost_tree
+full_boost_tree_3,Germany,mae,210.2694225174753,test,formula,boost_tree
+full_boost_tree_3,Germany,mape,12.382103746111277,test,formula,boost_tree
+full_boost_tree_3,Germany,smape,11.507902329331387,test,formula,boost_tree
+full_boost_tree_3,Germany,r_squared,-4.283258371662661,test,formula,boost_tree
+full_boost_tree_3,Germany,mda,48.64864864864865,test,formula,boost_tree
+full_boost_tree_3,Germany,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,boost_tree
+full_boost_tree_3,Germany,model_type,boost_tree,,formula,boost_tree
+full_boost_tree_3,Germany,model_class,XGBRegressor,,formula,boost_tree
+full_boost_tree_3,Germany,n_obs_train,154,train,formula,boost_tree
+full_boost_tree_3,Germany,n_trees,50,,formula,boost_tree
+full_boost_tree_3,Germany,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Germany,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Italy,rmse,53.80904170082528,train,formula,boost_tree
+full_boost_tree_3,Italy,mae,41.567081715452524,train,formula,boost_tree
+full_boost_tree_3,Italy,mape,2.8388605338202906,train,formula,boost_tree
+full_boost_tree_3,Italy,smape,2.8197188893540814,train,formula,boost_tree
+full_boost_tree_3,Italy,r_squared,0.9455362978725192,train,formula,boost_tree
+full_boost_tree_3,Italy,mda,74.50980392156863,train,formula,boost_tree
+full_boost_tree_3,Italy,rmse,231.93563614097505,test,formula,boost_tree
+full_boost_tree_3,Italy,mae,192.26569606805097,test,formula,boost_tree
+full_boost_tree_3,Italy,mape,16.733898290508744,test,formula,boost_tree
+full_boost_tree_3,Italy,smape,14.86382935231333,test,formula,boost_tree
+full_boost_tree_3,Italy,r_squared,-1.6359551190994241,test,formula,boost_tree
+full_boost_tree_3,Italy,mda,48.64864864864865,test,formula,boost_tree
+full_boost_tree_3,Italy,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,boost_tree
+full_boost_tree_3,Italy,model_type,boost_tree,,formula,boost_tree
+full_boost_tree_3,Italy,model_class,XGBRegressor,,formula,boost_tree
+full_boost_tree_3,Italy,n_obs_train,154,train,formula,boost_tree
+full_boost_tree_3,Italy,n_trees,50,,formula,boost_tree
+full_boost_tree_3,Italy,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Italy,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Netherlands,rmse,29.186338657794032,train,formula,boost_tree
+full_boost_tree_3,Netherlands,mae,22.23628749048802,train,formula,boost_tree
+full_boost_tree_3,Netherlands,mape,2.233587267160425,train,formula,boost_tree
+full_boost_tree_3,Netherlands,smape,2.220596409726606,train,formula,boost_tree
+full_boost_tree_3,Netherlands,r_squared,0.862911215143159,train,formula,boost_tree
+full_boost_tree_3,Netherlands,mda,87.58169934640523,train,formula,boost_tree
+full_boost_tree_3,Netherlands,rmse,114.85147456766923,test,formula,boost_tree
+full_boost_tree_3,Netherlands,mae,93.41655136718751,test,formula,boost_tree
+full_boost_tree_3,Netherlands,mape,8.840903478509919,test,formula,boost_tree
+full_boost_tree_3,Netherlands,smape,9.048740190005866,test,formula,boost_tree
+full_boost_tree_3,Netherlands,r_squared,-0.21935288591320612,test,formula,boost_tree
+full_boost_tree_3,Netherlands,mda,40.54054054054054,test,formula,boost_tree
+full_boost_tree_3,Netherlands,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,boost_tree
+full_boost_tree_3,Netherlands,model_type,boost_tree,,formula,boost_tree
+full_boost_tree_3,Netherlands,model_class,XGBRegressor,,formula,boost_tree
+full_boost_tree_3,Netherlands,n_obs_train,154,train,formula,boost_tree
+full_boost_tree_3,Netherlands,n_trees,50,,formula,boost_tree
+full_boost_tree_3,Netherlands,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Netherlands,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Norway,rmse,15.270580106659033,train,formula,boost_tree
+full_boost_tree_3,Norway,mae,10.56815730107295,train,formula,boost_tree
+full_boost_tree_3,Norway,mape,4.541211967088374,train,formula,boost_tree
+full_boost_tree_3,Norway,smape,4.225639101024305,train,formula,boost_tree
+full_boost_tree_3,Norway,r_squared,0.8640510500427916,train,formula,boost_tree
+full_boost_tree_3,Norway,mda,75.81699346405229,train,formula,boost_tree
+full_boost_tree_3,Norway,rmse,65.54186128154865,test,formula,boost_tree
+full_boost_tree_3,Norway,mae,50.5576335494192,test,formula,boost_tree
+full_boost_tree_3,Norway,mape,19.38337032284458,test,formula,boost_tree
+full_boost_tree_3,Norway,smape,19.807838146320996,test,formula,boost_tree
+full_boost_tree_3,Norway,r_squared,-1.2207999487430423,test,formula,boost_tree
+full_boost_tree_3,Norway,mda,62.16216216216216,test,formula,boost_tree
+full_boost_tree_3,Norway,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,boost_tree
+full_boost_tree_3,Norway,model_type,boost_tree,,formula,boost_tree
+full_boost_tree_3,Norway,model_class,XGBRegressor,,formula,boost_tree
+full_boost_tree_3,Norway,n_obs_train,154,train,formula,boost_tree
+full_boost_tree_3,Norway,n_trees,50,,formula,boost_tree
+full_boost_tree_3,Norway,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Norway,train_end_date,2018-10-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Romania,rmse,14.13745755463141,train,formula,boost_tree
+full_boost_tree_3,Romania,mae,10.565826454312194,train,formula,boost_tree
+full_boost_tree_3,Romania,mape,5.260449028605241,train,formula,boost_tree
+full_boost_tree_3,Romania,smape,5.040735544949584,train,formula,boost_tree
+full_boost_tree_3,Romania,r_squared,0.8720382707687593,train,formula,boost_tree
+full_boost_tree_3,Romania,mda,80.92105263157895,train,formula,boost_tree
+full_boost_tree_3,Romania,rmse,36.671989386718124,test,formula,boost_tree
+full_boost_tree_3,Romania,mae,24.697112049904845,test,formula,boost_tree
+full_boost_tree_3,Romania,mape,13.477848504302418,test,formula,boost_tree
+full_boost_tree_3,Romania,smape,11.638282361467226,test,formula,boost_tree
+full_boost_tree_3,Romania,r_squared,-0.16167518606154752,test,formula,boost_tree
+full_boost_tree_3,Romania,mda,47.368421052631575,test,formula,boost_tree
+full_boost_tree_3,Romania,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,boost_tree
+full_boost_tree_3,Romania,model_type,boost_tree,,formula,boost_tree
+full_boost_tree_3,Romania,model_class,XGBRegressor,,formula,boost_tree
+full_boost_tree_3,Romania,n_obs_train,153,train,formula,boost_tree
+full_boost_tree_3,Romania,n_trees,50,,formula,boost_tree
+full_boost_tree_3,Romania,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Romania,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Russian Federation,rmse,113.98430969156281,train,formula,boost_tree
+full_boost_tree_3,Russian Federation,mae,87.60953262357029,train,formula,boost_tree
+full_boost_tree_3,Russian Federation,mape,1.6722088775899702,train,formula,boost_tree
+full_boost_tree_3,Russian Federation,smape,1.6683995149778865,train,formula,boost_tree
+full_boost_tree_3,Russian Federation,r_squared,0.954244362281528,train,formula,boost_tree
+full_boost_tree_3,Russian Federation,mda,76.31578947368422,train,formula,boost_tree
+full_boost_tree_3,Russian Federation,rmse,427.6769877957678,test,formula,boost_tree
+full_boost_tree_3,Russian Federation,mae,329.16546139823726,test,formula,boost_tree
+full_boost_tree_3,Russian Federation,mape,5.743454143783682,test,formula,boost_tree
+full_boost_tree_3,Russian Federation,smape,5.926858107002911,test,formula,boost_tree
+full_boost_tree_3,Russian Federation,r_squared,-1.2744912196406113,test,formula,boost_tree
+full_boost_tree_3,Russian Federation,mda,47.368421052631575,test,formula,boost_tree
+full_boost_tree_3,Russian Federation,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,boost_tree
+full_boost_tree_3,Russian Federation,model_type,boost_tree,,formula,boost_tree
+full_boost_tree_3,Russian Federation,model_class,XGBRegressor,,formula,boost_tree
+full_boost_tree_3,Russian Federation,n_obs_train,153,train,formula,boost_tree
+full_boost_tree_3,Russian Federation,n_trees,50,,formula,boost_tree
+full_boost_tree_3,Russian Federation,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Russian Federation,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Turkey,rmse,23.113435132189785,train,formula,boost_tree
+full_boost_tree_3,Turkey,mae,17.564130211524713,train,formula,boost_tree
+full_boost_tree_3,Turkey,mape,4.0036721689578485,train,formula,boost_tree
+full_boost_tree_3,Turkey,smape,3.9438856339394204,train,formula,boost_tree
+full_boost_tree_3,Turkey,r_squared,0.913846784444394,train,formula,boost_tree
+full_boost_tree_3,Turkey,mda,84.21052631578947,train,formula,boost_tree
+full_boost_tree_3,Turkey,rmse,222.4277298140903,test,formula,boost_tree
+full_boost_tree_3,Turkey,mae,208.18167807992788,test,formula,boost_tree
+full_boost_tree_3,Turkey,mape,30.52884114983336,test,formula,boost_tree
+full_boost_tree_3,Turkey,smape,36.615607156713025,test,formula,boost_tree
+full_boost_tree_3,Turkey,r_squared,-5.491137157184942,test,formula,boost_tree
+full_boost_tree_3,Turkey,mda,57.89473684210527,test,formula,boost_tree
+full_boost_tree_3,Turkey,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,boost_tree
+full_boost_tree_3,Turkey,model_type,boost_tree,,formula,boost_tree
+full_boost_tree_3,Turkey,model_class,XGBRegressor,,formula,boost_tree
+full_boost_tree_3,Turkey,n_obs_train,153,train,formula,boost_tree
+full_boost_tree_3,Turkey,n_trees,50,,formula,boost_tree
+full_boost_tree_3,Turkey,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,Turkey,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,United Kingdom,rmse,45.63499012715797,train,formula,boost_tree
+full_boost_tree_3,United Kingdom,mae,33.87039931704452,train,formula,boost_tree
+full_boost_tree_3,United Kingdom,mape,2.698052902715886,train,formula,boost_tree
+full_boost_tree_3,United Kingdom,smape,2.672505214422921,train,formula,boost_tree
+full_boost_tree_3,United Kingdom,r_squared,0.9509043179579589,train,formula,boost_tree
+full_boost_tree_3,United Kingdom,mda,72.36842105263158,train,formula,boost_tree
+full_boost_tree_3,United Kingdom,rmse,238.75603490620682,test,formula,boost_tree
+full_boost_tree_3,United Kingdom,mae,193.9797816756811,test,formula,boost_tree
+full_boost_tree_3,United Kingdom,mape,21.370646216920804,test,formula,boost_tree
+full_boost_tree_3,United Kingdom,smape,18.30170792490865,test,formula,boost_tree
+full_boost_tree_3,United Kingdom,r_squared,-2.441131876552873,test,formula,boost_tree
+full_boost_tree_3,United Kingdom,mda,47.368421052631575,test,formula,boost_tree
+full_boost_tree_3,United Kingdom,formula,refinery_kbd ~ brent + dubai + wti + brent_cracking_nw_europe + brent_hydroskimming_nw_europe + urals_cracking_nw_europe + urals_hydroskimming_nw_europe + es_sider_cracking_med + es_sider_hydroskimming_med + urals_cracking_med + urals_hydroskimming_med + dubai_cracking_singapore + dubai_hydroskimming_singapore + tapis_hydroskimming_singapore + x50_50_hls_lls_cracking_usgc + x30_70_wcs_bakken_cracking_usmc + bakken_coking_usmc,,formula,boost_tree
+full_boost_tree_3,United Kingdom,model_type,boost_tree,,formula,boost_tree
+full_boost_tree_3,United Kingdom,model_class,XGBRegressor,,formula,boost_tree
+full_boost_tree_3,United Kingdom,n_obs_train,153,train,formula,boost_tree
+full_boost_tree_3,United Kingdom,n_trees,50,,formula,boost_tree
+full_boost_tree_3,United Kingdom,train_start_date,2006-01-01T00:00:00.000000000,train,formula,boost_tree
+full_boost_tree_3,United Kingdom,train_end_date,2018-09-01T00:00:00.000000000,train,formula,boost_tree

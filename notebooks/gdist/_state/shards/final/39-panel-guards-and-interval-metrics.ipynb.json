@@ -1,0 +1,27 @@
+{
+  "notebook": "39-panel-guards-and-interval-metrics.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "group-wise lag is missing on the first row of each group"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "interval_width",
+      "split": "test",
+      "value": 44.39089090648708
+    }
+  ],
+  "interval": {
+    "method": "split conformal",
+    "alpha": 0.1,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "40-special-ts-and-sparse-models.ipynb",
+    "artifacts": []
+  }
+}

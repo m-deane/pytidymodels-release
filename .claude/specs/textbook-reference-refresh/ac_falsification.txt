@@ -1,0 +1,37 @@
+AC falsification, run on the current docs (origin/main textbook pages; this branch has not edited them).
+Interpreter: Python 3.12 (the project venv). Each check exits 1. That is the expected Phase 1 result: the acceptance condition is still false.
+
+Command: python .claude/specs/textbook-reference-refresh/ac_checks/ac_quickstart.py
+Exit code: 1
+Result: FAIL
+Why: the Quickstart nav says 90 tools and the live @mcp.tool count is 110; MCP_SERVER_GUIDE.md does not document tidy_model, glance_model, augment_model, multi_predict_model or forecast_table_model; 22 quickstart site copies are missing or different.
+
+Command: python .claude/specs/textbook-reference-refresh/ac_checks/ac_api_reference.py
+Exit code: 1
+Result: FAIL
+Why: API Reference has no page for py_core, py_optimize or py_skills_ai; tidysignals.md does not name py_signals or signals_from_workflow; api/mcp.md does not document the five reader tools; 21 API site copies are missing or different.
+
+Command: python .claude/specs/textbook-reference-refresh/ac_checks/ac_user_guide.py
+Exit code: 1
+Result: FAIL
+Why: user_guide/backtesting.md still uses vintage_dates, forecast_horizon and min_train_size, and does not document on_all_failed or VintageCV step=; sensitivity.md does not document the future_predictors guard; recipes.md does not document bind_scores, fill_safe_values, rank_best_score or imp_rf_conditional; 22 user-guide site copies are missing or different.
+
+Command: python .claude/specs/textbook-reference-refresh/ac_checks/ac_model_reference.py
+Exit code: 1
+Result: FAIL
+Why: Model Reference does not document heteroscedasticity_tests, goldfeld_quandt, influence_outliers or ma_order; 7 model-reference site copies are missing or different.
+
+Command: python .claude/specs/textbook-reference-refresh/ac_checks/ac_examples.py
+Exit code: 1
+Result: FAIL
+Why: Examples do not show opt_spec, py_optimize or signals_from_workflow; 8 example site copies are missing or different.
+
+Command: python .claude/specs/textbook-reference-refresh/ac_checks/ac_chapter37.py
+Exit code: 1
+Result: FAIL
+Why: chapter 37 says 112 tools and the live count is 110; the py_optimize section does not name tree_milp, slsqp, optuna or cma; the py_signals section does not document target_period_format or inference=; the py_backtest section does not document VintageCV step=. The site copy of chapter 37 already matches, so this failure is the content, not parity.
+
+Command: python .claude/specs/textbook-reference-refresh/ac_checks/ac_site_parity.py
+Exit code: 1
+Result: FAIL
+Why: site copies are missing or different for Quickstart (22), API Reference (21), User Guide (22), Model Reference (7) and Examples (8). Chapter 37 is the section whose site copy already matches.

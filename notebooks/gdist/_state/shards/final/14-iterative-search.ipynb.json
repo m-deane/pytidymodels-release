@@ -1,0 +1,23 @@
+{
+  "notebook": "14-iterative-search.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "best workflow after two rounds is core_linear"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "15-screening-many-models.ipynb",
+    "artifacts": [
+      "/tmp/claude-0/-home-user/0cfa2522-b6be-5a2f-ab66-3d476b49e230/scratchpad/p1-final/notebooks/gdist/_state/iteration_state.json"
+    ]
+  }
+}

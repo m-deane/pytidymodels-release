@@ -1,0 +1,56 @@
+[
+  {
+    "round": 1,
+    "front": [
+      "r1-a",
+      "r1-b",
+      "r1-c"
+    ],
+    "winner": "r1-b",
+    "leads": [
+      "r1-b"
+    ],
+    "stop_early": false,
+    "scores": {
+      "incumbent": 0.7819,
+      "r1-a": 0.8333,
+      "r1-b": 0.9486,
+      "r1-c": 0.85
+    }
+  },
+  {
+    "round": 2,
+    "front": [
+      "r2-a"
+    ],
+    "winner": "r2-a",
+    "leads": [
+      "r2-a"
+    ],
+    "stop_early": false,
+    "scores": {
+      "incumbent": 0.7819,
+      "r2-a": 1.0,
+      "r2-b": 0.9486,
+      "r2-c": 0.8869
+    }
+  },
+  {
+    "round": 3,
+    "front": [
+      "r3-a",
+      "r3-b"
+    ],
+    "winner": "r3-a",
+    "leads": [
+      "r3-a"
+    ],
+    "stop_early": false,
+    "scores": {
+      "incumbent": 0.7819,
+      "r3-a": 1.0,
+      "r3-b": 1.0,
+      "r3-c": 0.9383
+    }
+  }
+]

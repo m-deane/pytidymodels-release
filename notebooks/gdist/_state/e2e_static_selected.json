@@ -1,0 +1,170 @@
+{
+  "GOE_NW": {
+    "consensus": [
+      "diesel_crack",
+      "seasonal_factor",
+      "winter_indicator",
+      "temperature"
+    ],
+    "per_method": {
+      "vif_ts": [
+        "diesel_crack",
+        "crude_inventory_days",
+        "refinery_utilization",
+        "winter_indicator",
+        "product_inventory_days",
+        "demand_index",
+        "supply_index",
+        "dubai",
+        "gasoline_crack",
+        "jet_crack",
+        "temperature",
+        "economic_growth",
+        "industrial_production",
+        "shipping_cost",
+        "port_congestion",
+        "volatility_index",
+        "speculation_ratio"
+      ],
+      "pvalue": [
+        "diesel_crack",
+        "winter_indicator"
+      ],
+      "select_for_model": [
+        "diesel_crack",
+        "seasonal_factor",
+        "winter_indicator",
+        "supply_index",
+        "gasoline_crack",
+        "temperature",
+        "economic_growth",
+        "industrial_production",
+        "shipping_cost"
+      ],
+      "boruta": [
+        "seasonal_factor",
+        "temperature"
+      ],
+      "rfe": [
+        "diesel_crack",
+        "crude_inventory_days",
+        "refinery_utilization",
+        "seasonal_factor",
+        "winter_indicator",
+        "gasoline_crack",
+        "economic_growth",
+        "port_congestion",
+        "speculation_ratio"
+      ],
+      "ts_stability": [
+        "seasonal_factor",
+        "winter_indicator",
+        "temperature"
+      ],
+      "fold_aware": [
+        "diesel_crack",
+        "refinery_utilization",
+        "seasonal_factor",
+        "winter_indicator",
+        "product_inventory_days",
+        "demand_index",
+        "temperature",
+        "industrial_production",
+        "shipping_cost"
+      ],
+      "block_permutation": [
+        "temperature"
+      ],
+      "knockoff": [
+        "winter_indicator"
+      ]
+    }
+  },
+  "GOE_MED": {
+    "consensus": [
+      "diesel_crack",
+      "seasonal_factor",
+      "winter_indicator",
+      "temperature"
+    ],
+    "per_method": {
+      "vif_ts": [
+        "diesel_crack",
+        "crude_inventory_days",
+        "refinery_utilization",
+        "seasonal_factor",
+        "winter_indicator",
+        "product_inventory_days",
+        "demand_index",
+        "supply_index",
+        "dubai",
+        "gasoline_crack",
+        "jet_crack",
+        "economic_growth",
+        "industrial_production",
+        "shipping_cost",
+        "port_congestion",
+        "volatility_index",
+        "speculation_ratio"
+      ],
+      "pvalue": [
+        "diesel_crack",
+        "seasonal_factor",
+        "winter_indicator"
+      ],
+      "select_for_model": [
+        "diesel_crack",
+        "refinery_utilization",
+        "seasonal_factor",
+        "winter_indicator",
+        "demand_index",
+        "supply_index",
+        "jet_crack",
+        "temperature",
+        "volatility_index"
+      ],
+      "boruta": [
+        "seasonal_factor",
+        "winter_indicator",
+        "demand_index",
+        "temperature",
+        "volatility_index"
+      ],
+      "rfe": [
+        "diesel_crack",
+        "brent",
+        "refinery_utilization",
+        "seasonal_factor",
+        "winter_indicator",
+        "dubai",
+        "gasoline_crack",
+        "port_congestion",
+        "speculation_ratio"
+      ],
+      "ts_stability": [
+        "diesel_crack",
+        "seasonal_factor",
+        "winter_indicator",
+        "gasoline_crack",
+        "temperature"
+      ],
+      "fold_aware": [
+        "brent",
+        "refinery_utilization",
+        "seasonal_factor",
+        "winter_indicator",
+        "demand_index",
+        "dubai",
+        "temperature",
+        "industrial_production",
+        "speculation_ratio"
+      ],
+      "block_permutation": [
+        "temperature"
+      ],
+      "knockoff": [
+        "winter_indicator"
+      ]
+    }
+  }
+}

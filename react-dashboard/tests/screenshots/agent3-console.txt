@@ -1,0 +1,15 @@
+Total messages: 8 (Errors: 0, Warnings: 0)
+Returning 3 messages for level "error"
+
+TypeError: Cannot read properties of undefined (reading '_plots')
+    at axes.drawOne (http://localhost:5173/node_modules/.vite/deps/react-plotly__js.js?v=3437f85b:29032:45)
+    at updateSubplot (http://localhost:5173/node_modules/.vite/deps/react-plotly__js.js?v=3437f85b:52200:22)
+    at doFrame (http://localhost:5173/node_modules/.vite/deps/react-plotly__js.js?v=3437f85b:52263:19)
+TypeError: Cannot read properties of undefined (reading '_plots')
+    at axes.drawOne (http://localhost:5173/node_modules/.vite/deps/react-plotly__js.js?v=3437f85b:29032:45)
+    at updateSubplot (http://localhost:5173/node_modules/.vite/deps/react-plotly__js.js?v=3437f85b:52200:22)
+    at doFrame (http://localhost:5173/node_modules/.vite/deps/react-plotly__js.js?v=3437f85b:52263:19)
+TypeError: Cannot read properties of undefined (reading '_plots')
+    at axes.drawOne (http://localhost:5173/node_modules/.vite/deps/react-plotly__js.js?v=3437f85b:29032:45)
+    at updateSubplot (http://localhost:5173/node_modules/.vite/deps/react-plotly__js.js?v=3437f85b:52200:22)
+    at doFrame (http://localhost:5173/node_modules/.vite/deps/react-plotly__js.js?v=3437f85b:52263:19)

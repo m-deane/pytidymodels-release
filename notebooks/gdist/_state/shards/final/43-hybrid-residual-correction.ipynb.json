@@ -1,0 +1,37 @@
+{
+  "notebook": "43-hybrid-residual-correction.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "lm_boost fit on FORMULA_CORE"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "test",
+      "value": 8.986629512342446
+    },
+    {
+      "metric": "mae",
+      "split": "test",
+      "value": 6.9082874665312515
+    },
+    {
+      "metric": "r_squared",
+      "split": "test",
+      "value": 0.48870591857709034
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "44-mcp-for-modelers.ipynb",
+    "artifacts": []
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "27_linear_reg_diff_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "33-recipe-steps-timeseries.ipynb",
+  "description": "linear_reg with step_diff differencing of predictors (stationarity) on GOE gasoil spread, recipe path. Uses an EXPLICIT formula naming only the five intended predictors; a bare 'target ~ .' would pull all 91 numeric columns over only 75 train rows (p>=n), forcing OLS to interpolate the train set exactly (train R^2=1.0, catastrophic test R^2) — a structurally-guaranteed overfit, not a real evaluation.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "diff",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet + nwe_naphtha",
+      "steps": [
+        {
+          "type": "step_diff",
+          "params": {
+            "lag": 1,
+            "differences": 1
+          },
+          "columns": {
+            "all_of": [
+              "med_gasoil",
+              "med_mogas",
+              "nwe_diesel",
+              "nwe_jet",
+              "nwe_naphtha"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "lm",
+      "model_type": "linear_reg",
+      "engine": "sklearn",
+      "params": {}
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false,
+    "strict_recipe_steps": true
+  },
+  "_expect": {
+    "status": "completed"
+  }
+}

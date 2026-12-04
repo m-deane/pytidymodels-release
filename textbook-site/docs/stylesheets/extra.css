@@ -1,0 +1,27 @@
+/* Mermaid: shared ayu night-owl theme (decision 2026-12-03, whole book ayu dark).
+   Material for MkDocs reads these variables for every mermaid fence. Per-node
+   `style` lines in the chapters use the same palette. */
+:root,
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --md-mermaid-font-family: Inter, "DejaVu Sans", sans-serif;
+  --md-mermaid-edge-color: #8793B0;
+  --md-mermaid-node-bg-color: #1F2C47;
+  --md-mermaid-node-fg-color: #E6EDF7;
+  --md-mermaid-label-bg-color: #0F1626;
+  --md-mermaid-label-fg-color: #E6EDF7;
+  --md-mermaid-sequence-actor-bg-color: #1F2C47;
+  --md-mermaid-sequence-actor-fg-color: #E6EDF7;
+  --md-mermaid-sequence-actor-border-color: #34456B;
+  --md-mermaid-sequence-actor-line-color: #8793B0;
+  --md-mermaid-sequence-note-bg-color: #3D3018;
+  --md-mermaid-sequence-note-fg-color: #E6EDF7;
+  --md-mermaid-sequence-number-bg-color: #FFB454;
+  --md-mermaid-sequence-number-fg-color: #0F1626;
+}
+.md-typeset .mermaid {
+  background: #0F1626;
+  border: 1px solid #34456B;
+  border-radius: 10px;
+  padding: 1rem;
+}

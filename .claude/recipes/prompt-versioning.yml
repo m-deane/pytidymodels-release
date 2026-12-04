@@ -1,0 +1,145 @@
+name: prompt-versioning
+description: >
+  Ship a skill/prompt change safely through the versioning lifecycle. Snapshots
+  the current skill as a new immutable version, evaluates it (rubric + stability),
+  compares it against the active version, and promotes it only if it wins on every
+  criterion and is stable. Chains /run-version-prompt subcommands with gates between
+  steps. Use when changing a skill that is synced downstream or used in production.
+trigger-phrases:
+  - "version this skill"
+  - "ship this skill change"
+  - "promote this prompt"
+  - "run the versioning pipeline"
+  - "prompt versioning"
+
+context:
+  notes: >
+    Pass the target skill name as the recipe argument, e.g.
+    `/compose prompt-versioning hallucination-check`. This recipe is the
+    only one-shot create → eval → compare → promote chain. `/run-version-prompt`
+    alone runs one subcommand and stops. Not a dead alias — compose is what
+    gates the lifecycle. The pipeline stops before promotion if the
+    candidate does not beat the active version on every rubric criterion or
+    is not stable (>= 0.80).
+
+    Where the candidate comes from is outside this recipe, but how it was
+    evidenced is not. If the edit under test was produced by
+    `/run-prompt-critique-rewrite --traces {path}`, the critique cited verbatim
+    excerpts from persisted eval evidence (a legacy PromptLab run dir, an
+    /run-eval-runner checkpoint `run-eval-runner-scores.json` `feedback` object, or a
+    `.optimize-log.md`) rather than an a-priori checklist — pass that same
+    path into the create step's motivation line so the lineage records what
+    the rewrite was responding to. `--traces` is the READER flag;
+    /run-eval-runner's `--optimize-log` is the WRITER flag for the same
+    TRACE-LOG contract. If the candidate instead came out of
+    `/run-prompt-critique-rewrite --optimize`, the held-out precondition in the
+    candidate-wins gate applies and is not optional.
+
+steps:
+  - skill: run-version-prompt
+    args: "create {skill-name}"
+    gate: snapshot-created
+    description: >
+      Snapshot the current live skill as a new immutable candidate version.
+      Auto-increments the version number and prompts for a one-line motivation.
+    produces: "new candidate version vN with an immutable SKILL.md snapshot and a registry entry"
+    failure-action: "Stop. Cannot version a skill with no SKILL.md, or if the versions directory is not writable."
+
+  - skill: run-version-prompt
+    args: "eval {skill-name} {vN}"
+    gate: eval-not-fail
+    description: >
+      Score the candidate version with /rubric-eval (per-criterion + overall)
+      and /run-stability-test (mean Jaccard). Writes eval_scores + stability_score
+      to registry.yml and the detailed record to scores.json. Verdict:
+      PASS (overall >= 0.70 AND stable) / WARN (>= 0.70 AND marginal) /
+      FAIL (overall < 0.70 OR unstable/broken).
+    consumes: "the candidate version vN created in the prior step"
+    produces: "eval verdict, per-criterion scores, and stability_score for vN"
+    failure-action: >
+      If verdict is FAIL, stop — do not compare or promote a failing candidate.
+      Report the overall score and the criteria below their floor (0.40).
+
+  - skill: run-version-prompt
+    args: "compare {skill-name} --from {active} --to {vN}"
+    gate: candidate-wins
+    description: >
+      Structural diff and per-criterion score comparison of the candidate
+      against the current active version. Applies the promotion policy:
+      the candidate wins only if it scores >= the active version on EVERY
+      criterion AND its stability_score >= 0.80.
+    consumes: "vN eval_scores and the active version's eval_scores"
+    produces: "winner recommendation with the specific criterion or stability gap if the candidate loses"
+    failure-action: >
+      If the candidate does not win, stop. Report which criterion regressed or
+      whether stability < 0.80. Do not promote a regression.
+
+  - skill: run-version-prompt
+    args: "promote {skill-name} {vN}"
+    gate: user-approval
+    description: >
+      Copy the winning candidate to the live skill file and mark the previous
+      active version superseded. Tier B — requires explicit user confirmation
+      because it overwrites the live skill (a reversible-but-outward change).
+    consumes: "the winning candidate vN from the compare step"
+    produces: "vN promoted to active; previous active marked superseded; registry updated"
+    failure-action: "If the user declines promotion, leave vN as a candidate. No files are overwritten."
+
+gates:
+  snapshot-created:
+    description: >
+      Confirm the new version directory and SKILL.md snapshot were created and a
+      registry entry was written.
+    parse: "run-version-prompt create confirmation line naming vN and its snapshot path"
+    threshold: "vN/SKILL.md exists AND registry entry present"
+
+  eval-not-fail:
+    description: >
+      Parse the eval verdict. PASS or WARN run-proceed; FAIL stops the pipeline.
+      WARN proceeds but is reported (marginal stability — recommend extra runs).
+    parse: "eval verdict line (PASS / WARN / FAIL) and per-criterion table"
+    threshold: "verdict != FAIL"
+
+  candidate-wins:
+    description: >
+      Parse the compare winner recommendation. PASS if the candidate's weighted
+      overall >= active, stability_score >= 0.80, and no criterion regresses by
+      more than the 0.02 noise floor (a <= 0.02 single-criterion dip is treated as
+      a tie, consistent with /run-prompt-ab-test). A regression > 0.02 on any criterion
+      or a drop in weighted overall FAILS.
+
+      Held-out precondition (applies only when the candidate was produced by a
+      `/run-prompt-critique-rewrite --optimize` loop): that loop scores and selects on
+      an optimisation split of at most `n - max(2, ceil(0.25n))` examples, so its
+      winning candidate has never been scored on the holdout ids. The comparison
+      evidence here must therefore cover ALL n dataset examples, freshly scored by
+      /run-eval-runner, with the holdout ids named in the compare output and flagged
+      optimiser-unseen. Holding on the holdout is an ADDITIONAL necessary
+      condition, never a sufficient one — a candidate that wins on the 2-example
+      holdout but loses on the full sweep FAILS this gate. Accepting on the
+      holdout alone would be exactly the small-sample acceptance the full-sweep
+      rule exists to forbid. Candidates not produced by an --optimize loop have no
+      holdout and this paragraph does not apply to them.
+    parse: >
+      compare winner recommendation, weighted overall, and per-criterion delta
+      table; plus, for --optimize-derived candidates, the example count scored and
+      the named holdout ids
+    threshold: >
+      overall >= active AND stability >= 0.80 AND no criterion regression > 0.02
+      AND (if --optimize-derived) all n examples freshly scored with holdout ids
+      named and the win holding on the full n
+
+  user-approval:
+    description: >
+      Present the candidate and its scores; promotion overwrites the live skill.
+      Requires explicit user confirmation (the only human-input gate).
+    parse: "user confirmation (yes/no)"
+    threshold: "user confirms"
+
+output:
+  scorecard: >
+    After promotion (or a declined/blocked promotion), compile a summary at
+    .claude/checkpoints/{sprint_id}/versioning-scorecard.md: the candidate
+    version, its eval verdict and per-criterion scores, the compare result vs
+    active, and the final action taken (promoted / left as candidate / blocked).
+    If a downstream sync applies, recommend running /skill-regression-test next.

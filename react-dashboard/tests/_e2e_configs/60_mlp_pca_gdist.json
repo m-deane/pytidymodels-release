@@ -1,0 +1,90 @@
+{
+  "id": "60_mlp_pca_gdist",
+  "dataset": "gdist_fvm_synthetic.csv",
+  "notebook_ref": "01-forecasting-models.ipynb",
+  "description": "mlp (sklearn MLPRegressor) on GOE gasoil spread, single series, with a step_normalize + step_pca recipe to scale and decorrelate the crack/margin predictors before the neural net. Covers the MLP family (absent from configs 1-44) and the PCA recipe on a neural learner.",
+  "column_roles": {
+    "target": "target_gasoil_spread_m2m3",
+    "date": "date",
+    "predictors": [
+      "med_gasoil",
+      "med_mogas",
+      "nwe_diesel",
+      "nwe_jet",
+      "nwe_naphtha",
+      "med_sweet_hck_margin",
+      "nwe_sweet_hck_margin",
+      "med_sweet_fcc_margin",
+      "nwe_sweet_fcc_margin"
+    ]
+  },
+  "split_config": {
+    "prop": 0.8
+  },
+  "recipes": [
+    {
+      "name": "pca",
+      "formula": "target_gasoil_spread_m2m3 ~ med_gasoil + med_mogas + nwe_diesel + nwe_jet + nwe_naphtha + med_sweet_hck_margin + nwe_sweet_hck_margin + med_sweet_fcc_margin + nwe_sweet_fcc_margin",
+      "steps": [
+        {
+          "type": "step_normalize",
+          "params": {},
+          "columns": {
+            "selector": "all_numeric_predictors"
+          }
+        },
+        {
+          "type": "step_pca",
+          "params": {
+            "num_comp": 4
+          },
+          "columns": {
+            "selector": "all_numeric_predictors"
+          }
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "name": "mlp",
+      "model_type": "mlp",
+      "engine": "sklearn",
+      "params": {
+        "hidden_units": 16,
+        "epochs": 500,
+        "penalty": 0.001,
+        "activation": "relu"
+      }
+    }
+  ],
+  "workflow_set": {
+    "mode": "cross",
+    "fit_mode": "standard"
+  },
+  "tuning": {
+    "method": "none"
+  },
+  "cv": {
+    "type": "vfold_cv",
+    "v": 3,
+    "enabled": false
+  },
+  "metrics": {
+    "primary": "rmse",
+    "all": [
+      "rmse",
+      "mae",
+      "r_squared"
+    ]
+  },
+  "execution": {
+    "n_jobs": 1,
+    "generate_shap": false,
+    "conformal_intervals": false,
+    "strict_recipe_steps": true
+  },
+  "_expect": {
+    "status": "completed"
+  }
+}

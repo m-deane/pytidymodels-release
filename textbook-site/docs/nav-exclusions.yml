@@ -1,0 +1,7 @@
+exclusions:
+  - path: reviews/
+    reason: Working audit notes, not teaching pages. textbook-site/CLAUDE.md says reviews are not in the nav.
+  - path: sphinx/user_guide/
+    reason: Byte-for-byte mirrors of the textbook user guide, checked by the user-guide acceptance script. This site's nav is the chapter book, and these pages link to sphinx/api and sphinx/examples that are not published here.
+  - path: assets/course-illustration-guide.md
+    reason: Author diagram note for the course illustration scripts, not a teaching page.

@@ -1,0 +1,27 @@
+{
+  "notebook": "13-grid-search.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "tune_grid produced 12 metric rows"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "rmse",
+      "split": "resample",
+      "value": 13.184017293398119
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "14-iterative-search.ipynb",
+    "artifacts": []
+  }
+}

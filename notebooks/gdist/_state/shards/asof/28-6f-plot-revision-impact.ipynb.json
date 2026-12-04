@@ -1,0 +1,24 @@
+{
+  "notebook": "28-6f-plot-revision-impact.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "plot_revision_impact saved a figure for GOE_MED"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "28-6g-plot-residual-diagnostics.ipynb",
+    "artifacts": [
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_revision_impact.html",
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_revision_impact.png"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "python3 -m pip install --target .vercel-mkdocs-pkgs mkdocs-material mkdocs-minify-plugin && PYTHONPATH=.vercel-mkdocs-pkgs python3 -m mkdocs build --config-file textbook/mkdocs.yml",
+  "outputDirectory": "textbook/_site",
+  "cleanUrls": true,
+  "trailingSlash": true,
+  "redirects": []
+}

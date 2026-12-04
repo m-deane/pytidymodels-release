@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
+  "functions": {
+    "api/proxy.js": { "maxDuration": 300, "supportsCancellation": true }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/proxy?__mirror_path=" },
+    { "source": "/:path*", "destination": "/api/proxy?__mirror_path=:path*" }
+  ]
+}

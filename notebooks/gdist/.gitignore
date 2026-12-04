@@ -1,0 +1,5 @@
+_state/*.pkl
+_state/*.lock
+_state/mlruns/
+__pycache__/
+*.pyc

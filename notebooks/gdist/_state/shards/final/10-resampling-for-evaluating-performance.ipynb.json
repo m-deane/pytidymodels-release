@@ -1,0 +1,32 @@
+{
+  "notebook": "10-resampling-for-evaluating-performance.ipynb",
+  "information_set": "final",
+  "claims_supported": [
+    "3 time-series folds"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [
+    {
+      "metric": "mae",
+      "split": "resample",
+      "value": 7.667091876737007
+    },
+    {
+      "metric": "rmse",
+      "split": "resample",
+      "value": 9.551725660986323
+    }
+  ],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "11-comparing-models-with-resampling.ipynb",
+    "artifacts": []
+  }
+}

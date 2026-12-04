@@ -1,0 +1,24 @@
+{
+  "notebook": "28-6h-plot-forecast-vs-actual.ipynb",
+  "information_set": "asof",
+  "claims_supported": [
+    "plot_forecast_vs_actual saved a figure for GOE_MED workflow formula_1_linear"
+  ],
+  "claims_falsified": [],
+  "selected_features": [],
+  "true_positive_parents": [],
+  "false_positive_non_parents": [],
+  "metrics": [],
+  "interval": {
+    "method": null,
+    "alpha": 0.05,
+    "coverage": null
+  },
+  "handoff": {
+    "next_notebook": "28-6i-plot-model-comparison-matrix.ipynb",
+    "artifacts": [
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_forecast_vs_actual.html",
+      "/home/user/py-tidymodels2/notebooks/gdist/_state/figures/plot_forecast_vs_actual.png"
+    ]
+  }
+}
