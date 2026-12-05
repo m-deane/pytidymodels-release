@@ -285,6 +285,10 @@ class WorkflowConfig(BaseModel):
     """Complete workflow configuration."""
 
     data_file_id: str
+    # The data file's name as the dashboard shows it. Stored with the run so
+    # the run history can name a file that has no sidecar (an unsaved upload,
+    # an example card's copy). Display only; never used to find the file.
+    data_file_name: Optional[str] = Field(default=None, max_length=255)
     column_roles: Dict[str, Any]
     split_config: Dict[str, Any]
     recipes: List[RecipeConfig]
@@ -306,6 +310,14 @@ class WorkflowConfig(BaseModel):
     # settings into builder" restores exactly what the user had. Bounded,
     # because it is client-chosen data kept on disk.
     builder_state: Optional[Dict[str, Any]] = None
+
+    @field_validator("data_file_name")
+    @classmethod
+    def _plain_file_name(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        text = " ".join(value.split())
+        return text or None
 
     @field_validator("builder_state")
     @classmethod
@@ -701,6 +713,21 @@ async def validate_workflow(workflow: WorkflowConfig) -> ValidationResult:
                 if needs_date_column(model.model_type, model.engine):
                     errors.append(date_required_message(model.name or model.model_type))
 
+        # Repeated observation dates with no as-of snapshot: every revision
+        # (or every series, without a group column) is fitted as its own row.
+        from services.as_of import normalize_as_of, repeated_dates_without_as_of
+
+        try:
+            as_of_spec = normalize_as_of(workflow.as_of)
+        except ValueError:
+            as_of_spec = {}  # a bad spec fails the run on its own terms
+        if as_of_spec is None:
+            repeated = repeated_dates_without_as_of(
+                df, date_col, group_col, list(column_roles.get("exclude") or [])
+            )
+            if repeated:
+                warnings.append(repeated)
+
         # Validate group column (if specified)
         if group_col:
             if group_col not in actual_columns:
@@ -713,6 +740,15 @@ async def validate_workflow(workflow: WorkflowConfig) -> ValidationResult:
                 f"Fit mode '{workflow.workflow_set.fit_mode}' selected but no group column specified. "
                 "Group column is required for nested/global modeling."
             )
+
+        # A global or standard fit runs the recipe on the stacked panel. The
+        # executor computes lags, differences and rolling windows within each
+        # series there (apply_panel_group_by); say so before the run.
+        from services.executor.recipe_build import panel_group_by_notes, stacked_panel_group
+
+        panel_group = stacked_panel_group(group_col, workflow.workflow_set.fit_mode, actual_columns)
+        if panel_group:
+            warnings.extend(panel_group_by_notes(workflow.recipes, panel_group))
 
         # Check for duplicate column assignments
         all_assigned_cols = []

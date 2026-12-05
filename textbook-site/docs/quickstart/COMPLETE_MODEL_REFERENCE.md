@@ -2,9 +2,9 @@
 
 **py-tidymodels Model Library - Comprehensive Documentation**
 
-This reference covers all 65 model spec files (64 active + deprecated `sarimax_reg`) with 75 registered engines, including complete parameter specifications, engine mappings, tuning capabilities, and usage examples.
+This reference covers all 78 model spec files (77 active + deprecated `sarimax_reg`) with 99 registered engines on the default import, including complete parameter specifications, engine mappings, tuning capabilities, and usage examples.
 
-**Library Status:** 1169 test files | 64 active models (+ 1 deprecated) | 99 engines | 184 recipe step methods | Active development
+**Library Status:** 1028 test files under `tests/` | 77 active models (+ 1 deprecated) | 99 engines | 184 recipe step methods | Active development
 
 ---
 
@@ -25,6 +25,7 @@ This reference covers all 65 model spec files (64 active + deprecated `sarimax_r
 13. [Causal Inference](#13-causal-inference) (causal_forest, survival_reg, tlearner_reg, slearner_reg, xlearner_reg, rlearner_reg)
 14. [Summary Tables](#summary-tables)
 15. [Tuning Patterns](#common-tuning-patterns)
+16. [Registry Addendum](#16-registry-addendum-2026-12-04)
 
 ---
 
@@ -32,7 +33,7 @@ This reference covers all 65 model spec files (64 active + deprecated `sarimax_r
 
 ![Style A: a frozen ModelSpec, then engine / set_engine, then ModelFit — fit() returns a new object. Never mutate a spec in place.](../images/style-a/sa_ch06_modelspec.png)
 
-![65 specs split into tabular mold/forge models and raw-path time series (fit_raw). 64 active + deprecated sarimax_reg → arima_reg. 99 engines.](../images/quickstart/qs_model_catalog.png)
+![78 specs split into tabular mold/forge models and raw-path time series (fit_raw). 77 active + deprecated sarimax_reg → arima_reg. 99 engines.](../images/quickstart/qs_model_catalog.png)
 
 All py-tidymodels models support the following capabilities:
 
@@ -710,9 +711,13 @@ outputs, coefficients, stats = fit.extract_outputs()
 ```python title="Illustrative: syntax. invalid syntax"
 huber_reg(
     epsilon: float = 1.35,
+    penalty: Optional[float] = None,
     engine: str = "sklearn"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `penalty`: L2 regularization penalty - For
+
 
 **Parameters:**
 - `epsilon` (float): Threshold that controls the balance between squared and absolute loss (default: 1.35)
@@ -769,9 +774,13 @@ outputs, coefficients, stats = fit.extract_outputs()
 ```python title="Illustrative: syntax. invalid syntax"
 quantile_reg(
     quantile: float = 0.5,
+    penalty: Optional[float] = None,
     engine: str = "sklearn"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `penalty`: Regularization penalty (L1 penalty strength) - For
+
 
 **Parameters:**
 - `quantile` (float): Target quantile in (0, 1) (default: 0.5 = median regression)
@@ -882,9 +891,13 @@ outputs, coefficients, stats = fit.extract_outputs()
 ```python title="Illustrative: syntax. invalid syntax"
 glm(
     family: str = "gaussian",
+    link: Optional[str] = None,
     engine: str = "statsmodels"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `link`: Link function (uses canonical link if not specified) - "identity": g(mu) = mu - "log": g(mu) = log(mu) - "logit": g(mu) = log(mu/(1-mu)) - "inverse": g(mu) = 1/mu - "sqrt": g(mu) = sqrt(mu) - "probit"
+
 
 **Parameters:**
 - `family` (str): Response distribution family (default: `"gaussian"`)
@@ -1276,14 +1289,26 @@ boost_tree(
     trees: Optional[int] = None,
     tree_depth: Optional[int] = None,
     learn_rate: Optional[float] = None,
-    mtry: Optional[int] = None,
+    mtry: Union[int, float, NoneType] = None,
     min_n: Optional[int] = None,
     loss_reduction: Optional[float] = None,
     sample_size: Optional[float] = None,
     stop_iter: Optional[int] = None,
+    reg_alpha: Optional[float] = None,
+    reg_lambda: Optional[float] = None,
+    quantile: Optional[float] = None,
+    quantiles: Optional[List[float]] = None,
+    seed: Optional[int] = None,
     engine: str = "xgboost"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `quantile`: Single quantile for quantile regression (0 to 1) - XGBoost: uses objective="reg:quantileerror" with quantile_alpha - LightGBM: uses objective="quantile" with alpha
+- `quantiles`: Multiple quantiles for prediction intervals (e.g., [0.05, 0.50, 0.95]) - Fits separate models per quantile - Returns .pred (median), .pred_lower, .pred_upper - Per-quantile boosters are independent, s
+- `reg_alpha`: L1 regularization weight (default 0 in all engines) - XGBoost: maps to 'reg_alpha' - LightGBM: maps to 'reg_alpha' (lambda_l1) - CatBoost: maps to 'l2_leaf_reg' (CatBoost uses L2 only) Higher values p
+- `reg_lambda`: L2 regularization weight (default 1 in XGBoost, 0 in LightGBM) - XGBoost: maps to 'reg_lambda' - LightGBM: maps to 'reg_lambda' (lambda_l2) - CatBoost: maps to 'l2_leaf_reg' Higher values penalize mod
+- `seed`: Random state seed for reproducibility (default 42)
+
 
 **Parameters:**
 - `trees` (int or None): Number of boosting iterations/trees
@@ -1744,14 +1769,22 @@ spec = mars(num_terms=20, prod_degree=2, prune_method="backward")
 **Function Signature:**
 ```python title="Illustrative: syntax. invalid syntax"
 mlp(
-    hidden_units: Optional[Union[int, Tuple[int, ...]]] = None,
+    hidden_units: Union[int, Tuple[int, ...], NoneType] = None,
     penalty: Optional[float] = None,
     epochs: Optional[int] = None,
     learn_rate: Optional[float] = None,
     activation: Optional[str] = None,
+    early_stopping: Optional[bool] = None,
+    validation_fraction: Optional[float] = None,
+    n_iter_no_change: Optional[int] = None,
     engine: str = "sklearn"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `early_stopping`: Whether to use early stopping (terminate training when the validation score stops improving). - For
+- `n_iter_no_change`: Patience — number of iterations with no validation improvement to wait before early stopping triggers. Only active with ``early_stopping=True``. - For
+- `validation_fraction`: Proportion of training data held out as the validation set for early stopping. Only used when ``early_stopping=True``. - For
+
 
 **Parameters:**
 - `hidden_units` (int, tuple, or None): Hidden layer architecture
@@ -1836,29 +1869,29 @@ spec = mlp(activation="tanh").set_mode('classification')
 **Function Signature:**
 ```python title="Illustrative: syntax. invalid syntax"
 naive_bayes(
-    var_smoothing: float = 1e-9,
+    smoothness: Optional[float] = None,
     engine: str = "sklearn"
 ) -> ModelSpec
 ```
-
 **Parameters:**
-- `var_smoothing` (float): Portion of the largest feature variance added to all variances for numerical stability (default: 1e-9)
+- `smoothness` (float or None): Smoothing parameter; for the sklearn Gaussian engine it is `var_smoothing`, the portion of the largest feature variance added to all variances for numerical stability. `None` resolves at fit time to the engine's own default (sklearn's `GaussianNB` uses `var_smoothing=1e-9`)
   - Increase if predictions are unstable or features have very small variance
   - Typical range: `1e-12` to `1e-6`
+  - The older name `var_smoothing` is not an argument of `naive_bayes()` (checked with `inspect.signature`)
 - `engine` (str): Computational engine (default: "sklearn")
 
 **Mode:** Classification only
 
 **Available Engines:** sklearn (GaussianNB)
 
-**Tunable Parameters:** `var_smoothing`
+**Tunable Parameters:** `smoothness`
 
 **Recommended Tuning Grid:**
 ```python title="Illustrative: NameError. NameError: name 'naive_bayes' is not defined"
 spec = naive_bayes(smoothness=tune()).set_mode("classification")
 
 grid = grid_regular({
-    "var_smoothing": {"range": (1e-12, 1e-6), "trans": "log"},
+    "smoothness": {"range": (1e-12, 1e-6), "trans": "log"},
 }, levels=7)
 ```
 
@@ -1997,9 +2030,23 @@ rule_fit(
     tree_depth: Optional[int] = None,
     penalty: Optional[float] = None,
     tree_generator: Optional[str] = None,
-    engine: str = "imodels"
+    engine: str = "imodels",
+    trees: Optional[int] = None,
+    learn_rate: Optional[float] = None,
+    min_n: Optional[int] = None,
+    loss_reduction: Optional[float] = None,
+    sample_size: Optional[float] = None,
+    mtry: Optional[int] = None
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `learn_rate`: (``xrf`` only) XGBoost learning rate. Default 0.3.
+- `loss_reduction`: (``xrf`` only) minimum loss reduction to split (``gamma``). Default 0.
+- `min_n`: (``xrf`` only) minimum sum of instance hessian per child (``min_child_weight``). Default 1.
+- `mtry`: (``xrf`` only) number of predictors sampled at each split (converted to ``colsample_bynode = mtry / n_predictors``). Default: all.
+- `sample_size`: (``xrf`` only) row subsample fraction per tree, in (0, 1]. Default 1.
+- `trees`: (``xrf`` only) number of XGBoost boosting rounds. Default 15.
+
 
 **Parameters:**
 - `max_rules` (int or None): Maximum number of rules to use (default: 10)
@@ -2065,15 +2112,19 @@ spec = rule_fit(
 ```python title="Illustrative: syntax. invalid syntax"
 arima_reg(
     seasonal_period: Optional[int] = None,
-    non_seasonal_ar: int = 0,
+    non_seasonal_ar: Optional[int] = None,
     non_seasonal_differences: int = 0,
-    non_seasonal_ma: int = 0,
+    non_seasonal_ma: Optional[int] = None,
     seasonal_ar: int = 0,
     seasonal_differences: int = 0,
     seasonal_ma: int = 0,
+    with_intercept: bool = True,
     engine: str = "statsmodels"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `with_intercept`: Whether to include an intercept/constant term (default True). Maps to statsmodels trend="c" (True) or trend="n" (False).
+
 
 **Parameters:**
 - `seasonal_period` (int or None): Seasonal cycle length
@@ -2161,18 +2212,24 @@ spec = arima_reg(
 **Function Signature:**
 ```python title="Illustrative: syntax. invalid syntax"
 prophet_reg(
-    growth: Literal["linear", "logistic"] = "linear",
-    changepoint_prior_scale: float = 0.05,
-    seasonality_prior_scale: float = 10.0,
-    seasonality_mode: Literal["additive", "multiplicative"] = "additive",
-    n_changepoints: int = 25,
-    changepoint_range: float = 0.8,
-    seasonality_yearly: Union[Literal["auto"], bool] = "auto",
-    seasonality_weekly: Union[Literal["auto"], bool] = "auto",
-    seasonality_daily: Union[Literal["auto"], bool] = "auto",
+    growth: Literal['linear', 'logistic'] = "linear",
+    changepoint_prior_scale: Optional[float] = None,
+    seasonality_prior_scale: Optional[float] = None,
+    seasonality_mode: Literal['additive', 'multiplicative'] = "additive",
+    n_changepoints: Optional[int] = None,
+    changepoint_range: Optional[float] = None,
+    seasonality_yearly: Union[Literal['auto'], bool] = "auto",
+    seasonality_weekly: Union[Literal['auto'], bool] = "auto",
+    seasonality_daily: Union[Literal['auto'], bool] = "auto",
+    cap: Optional[float] = None,
+    floor: Optional[float] = None,
     engine: str = "prophet"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `cap`: Carrying capacity for logistic growth (upper bound). Required when growth='logistic'. Applied as a constant to all rows.
+- `floor`: Floor value for logistic growth (lower bound). Optional even when growth='logistic'. Applied as a constant to all rows.
+
 
 **Parameters:**
 - `growth` (str): Trend model
@@ -2735,17 +2792,13 @@ spec = tbats_reg(seasonal_period=[24, 168])
 **Function Signature:**
 ```python title="Illustrative: syntax. invalid syntax"
 theta_reg(
-    theta: Optional[float] = None,
+    seasonal_period: Optional[int] = None,
     decomposition_type: str = "multiplicative",
-    seasonal_period: int = 1,
     engine: str = "statsforecast"
 ) -> ModelSpec
 ```
 
 **Parameters:**
-- `theta` (float or None): Theta coefficient controlling curvature modification
-  - None = auto-selected by engine (default)
-  - Higher values amplify curvature
 - `decomposition_type` (str): Seasonal decomposition type
   - `"multiplicative"` (default): For data with proportional seasonality
   - `"additive"`: For data with constant seasonal amplitude
@@ -2758,7 +2811,7 @@ theta_reg(
 
 **Available Engines:** statsforecast
 
-**Tunable Parameters:** `theta`, `seasonal_period`
+**Tunable Parameters:** `seasonal_period`, `decomposition_type`
 
 **Use Cases:**
 - Simple, robust baseline forecasting
@@ -2779,8 +2832,8 @@ spec = theta_reg(seasonal_period=12)
 # Additive decomposition
 spec = theta_reg(decomposition_type="additive", seasonal_period=12)
 
-# Custom theta coefficient
-spec = theta_reg( seasonal_period=7)
+# Daily data with weekly seasonality
+spec = theta_reg(seasonal_period=7)
 ```
 
 **Notes:**
@@ -2798,9 +2851,13 @@ spec = theta_reg( seasonal_period=7)
 ```python title="Illustrative: syntax. invalid syntax"
 croston_reg(
     method: str = "classic",
+    alpha: Optional[float] = None,
     engine: str = "statsforecast"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `alpha`: float, optional SES smoothing parameter in (0, 1], applied to both the demand-size and inter-demand-interval components. Only meaningful for method="classic"/"sba" (statsforecast hardcodes their SES s
+
 
 **Parameters:**
 - `method` (str): Croston variant to use
@@ -2951,10 +3008,14 @@ wf_set = WorkflowSet.from_cross(["sales ~ date"], models)
 **Function Signature:**
 ```python title="Illustrative: syntax. invalid syntax"
 auto_ces(
+    season_length: Optional[int] = None,
     model: str = "Z",
     engine: str = "statsforecast"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `season_length`: Length of the seasonal period - None: no seasonality (default) - Integer: seasonal period (e.g., 12 for monthly)
+
 
 **Parameters:**
 - `model` (str): CES variant to fit (default: `"Z"` = automatic selection)
@@ -3010,10 +3071,14 @@ outputs, coefficients, stats = fit.extract_outputs()
 **Function Signature:**
 ```python title="Illustrative: syntax. invalid syntax"
 auto_theta(
+    season_length: Optional[int] = None,
     decomposition_type: str = "multiplicative",
     engine: str = "statsforecast"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `season_length`: Length of the seasonal period - None: no seasonality (default) - Integer: seasonal period (e.g., 12 for monthly, 7 for daily)
+
 
 **Parameters:**
 - `decomposition_type` (str): Seasonal decomposition type (default: `"multiplicative"`)
@@ -3210,9 +3275,17 @@ garch_reg(
     ar_lags: int = 1,
     distribution: str = "normal",
     return_type: str = "none",
-    engine: str = "arch",
+    vol: str = "garch",
+    power: float = 2.0,
+    ma_order: int = 0,
+    engine: str = "arch"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `ma_order`: int, default 0 Moving-average order of the mean. The ``arch`` library has no MA (ARMA) mean model, so ``ma_order > 0`` is fitted in two
+- `power`: float, default 2.0 Power of the GARCH / GJR / FIGARCH recursion (``power=1`` with ``o=1`` is TARCH). Must be > 0. EGARCH, APARCH (which estimates its own ``delta``) and HARCH do not take a fixed power
+- `vol`: {"garch", "gjr", "egarch", "aparch", "figarch", "harch"}, default "garch" Conditional-variance model. ``"gjr"`` is GARCH with ``o >= 1`` (``o`` is raised to 1 if left at 0). ``"egarch"`` models log-va
+
 
 **Parameters:**
 - `p`, `q`: ARCH (lagged squared shock) and GARCH (lagged variance) orders. `o=1` adds an asymmetry term (GJR-GARCH).
@@ -3613,22 +3686,17 @@ spec = stl_boost(
 **Function Signature:**
 ```python title="Illustrative: syntax. invalid syntax"
 ets_boost(
-    # ETS parameters
-    trend: Optional[Literal["additive", "multiplicative"]] = None,
-    season: Optional[Literal["additive", "multiplicative"]] = None,
-    damping: bool = False,
-    smooth_level: Optional[float] = None,
-    smooth_trend: Optional[float] = None,
-    smooth_seasonal: Optional[float] = None,
-    season_period: Optional[int] = None,
-    # XGBoost parameters
-    trees: int = 100,
-    tree_depth: int = 6,
-    learn_rate: float = 0.1,
-    min_n: int = 1,
-    loss_reduction: float = 0.0,
-    sample_size: float = 1.0,
-    mtry: float = 1.0,
+    error: str = "add",
+    trend: Optional[str] = None,
+    seasonal: Optional[str] = None,
+    seasonal_period: Optional[int] = None,
+    trees: Optional[int] = None,
+    tree_depth: Optional[int] = None,
+    learn_rate: Optional[float] = None,
+    min_n: Optional[int] = None,
+    loss_reduction: Optional[float] = None,
+    sample_size: Optional[float] = None,
+    mtry: Optional[float] = None,
     stop_iter: Optional[int] = None,
     engine: str = "hybrid_ets_xgboost"
 ) -> ModelSpec
@@ -3640,11 +3708,11 @@ ets_boost(
 3. Final prediction = ETS prediction + XGBoost prediction
 
 **Parameters:**
-- `trend`: "additive", "multiplicative", or None (no trend)
-- `season`: "additive", "multiplicative", or None (no seasonal)
-- `damping`: Whether to use a damped trend (requires trend to be set)
-- `smooth_level`/`smooth_trend`/`smooth_seasonal`: Smoothing parameters (0-1, None = auto)
-- `season_period`: Periods per seasonal cycle (required when season is not None)
+- `error` (str, default `"add"`): Error type, `"add"` or `"mul"`
+- `trend`: `"additive"`/`"add"`, `"multiplicative"`/`"mul"`, or None. None is resolved at fit time (no trend on very short series, additive once enough observations support one)
+- `seasonal`: `"additive"`/`"add"`, `"multiplicative"`/`"mul"`, or None. None is resolved at fit time (no seasonal component on short series)
+- `seasonal_period` (int, optional): Periods per seasonal cycle
+- The earlier names `season`, `season_period`, `damping` and `smooth_level`/`smooth_trend`/`smooth_seasonal` are not arguments of `ets_boost()` (checked with `inspect.signature`)
 - See boost_tree() for XGBoost parameter details
 
 **Mode:** Regression only
@@ -3692,17 +3760,15 @@ spec = ets_boost(
 **Function Signature:**
 ```python title="Illustrative: syntax. invalid syntax"
 gam_boost(
-    # GAM parameters
-    select_splines: Optional[bool] = None,
-    adjust_deg_free: Optional[float] = None,
-    # XGBoost parameters
-    trees: int = 100,
-    tree_depth: int = 6,
-    learn_rate: float = 0.1,
-    min_n: int = 1,
-    loss_reduction: float = 0.0,
-    sample_size: float = 1.0,
-    mtry: float = 1.0,
+    select_features: Optional[bool] = None,
+    n_splines: Optional[int] = None,
+    trees: Optional[int] = None,
+    tree_depth: Optional[int] = None,
+    learn_rate: Optional[float] = None,
+    min_n: Optional[int] = None,
+    loss_reduction: Optional[float] = None,
+    sample_size: Optional[float] = None,
+    mtry: Optional[float] = None,
     stop_iter: Optional[int] = None,
     engine: str = "hybrid_gam_xgboost"
 ) -> ModelSpec
@@ -3714,8 +3780,9 @@ gam_boost(
 3. Final prediction = GAM prediction + XGBoost prediction
 
 **Parameters:**
-- `select_splines`: Enable spline regularization via gridsearch (default False)
-- `adjust_deg_free`: Number of splines per term (default 10). Lower = smoother, higher = more flexible
+- `select_features` (bool or None): Use feature selection (gridsearch of lambda) in the GAM stage. `None` is resolved at fit time (on for short or low-frequency series)
+- `n_splines` (int or None): Number of splines per feature in the GAM stage. `None` is resolved at fit time (scaled to the series length, kept at 4 or more). Lower = smoother, higher = more flexible
+- `select_splines` and `adjust_deg_free` are not arguments of `gam_boost()` (checked with `inspect.signature`)
 - See boost_tree() for XGBoost parameter details
 
 **Mode:** Regression only
@@ -3842,11 +3909,17 @@ spec = lm_gam(penalty=0.1, mixture=0.5, n_splines=20)
 ```python title="Illustrative: syntax. invalid syntax"
 recursive_reg(
     base_model: ModelSpec,
-    lags: Union[int, List[int]] = 1,
+    lags: Union[int, List[int], NoneType] = None,
     differentiation: Optional[int] = None,
+    steps: Optional[int] = None,
+    series_col: Optional[str] = None,
     engine: str = "skforecast"
 ) -> ModelSpec
 ```
+**Parameters on the installed signature that this section did not list** (checked with `inspect.signature`; wording from the docstring):
+- `series_col`: Panel id column for ``engine="skforecast_multiseries"``. With that engine, predictors named in the formula are used as exogenous variables and ``new_data`` must carry their future values, with ``serie
+- `steps`: Horizon the direct engine (``skforecast_direct``) trains. Ignored by the recursive engine.
+
 
 **Parameters:**
 - `base_model` (ModelSpec): Base regression model (must be sklearn-compatible)
@@ -4342,7 +4415,7 @@ _, _, stats = fit.extract_outputs()
 
 On the §13.3 simulation a default `rlearner_reg()` recovers `ate = 1.9558` with a wider CATE spread (`cate_std = 2.02`) than the T/S/X learners — the residualisation buys robustness to nuisance misspecification at the cost of variance on small samples.
 
-Chapter 26 works all four meta-learners end to end, with balance / overlap / refutation diagnostics.
+Chapter 67 works all four meta-learners end to end, with balance / overlap / refutation diagnostics.
 
 ---
 
@@ -4758,8 +4831,70 @@ Explore these models in action:
 
 ---
 
-**Total Models Documented:** 65 model specs (64 active + deprecated `sarimax_reg`) with 75 registered engines
+**Total Models Documented:** 78 model specs (77 active + deprecated `sarimax_reg`) with 99 registered engines on the default import (76 model types)
 **Library Test Files:** 582
+## 16. Registry Addendum (2026-12-04)
+
+This section was added after comparing this reference with the live engine registry (`py_parsnip.engine_registry.ENGINE_REGISTRY`: 76 model types and 99 `(model, engine)` pairs on the default import; 78 and 103 after `import py_bayes`). The sections above did not list the model types and engines below. Executed examples with pasted output are in [Chapter 183](../chapters/207-model-catalogue-reconciliation.md); narrative treatment of the older entries is in [Chapter 182](../chapters/36-the-model-catalog-in-depth.md).
+
+### Model types missing from the sections above
+
+Signatures below were printed with `inspect.signature` on the live factories.
+
+```text
+C5_rules(trees: int = 1, min_n: int = 2, engine: str = 'c5') -> ModelSpec
+cubist_rules(committees: int = 1, neighbors: int = 0, max_rules: Optional[int] = None, engine: str = 'cubist') -> ModelSpec
+arfima_reg(non_seasonal_ar: int = 0, fractional_d: Union[float, str, NoneType] = 'estimate', non_seasonal_ma: int = 0, non_seasonal_differences: int = 0, with_intercept: bool = True, method: str = 'whittle', engine: str = 'mle') -> ModelSpec
+garch_multivariate_reg(type: str = 'dcc', p: int = 1, q: int = 1, a_order: int = 1, b_order: int = 1, distribution: str = 'normal', engine: str = 'mgarch') -> ModelSpec
+stoch_vol_reg(mean: str = 'constant', distribution: str = 'normal', return_type: str = 'none', engine: str = 'pymc') -> ModelSpec
+chronos_reg(prediction_length: Optional[int] = None, quantile_levels: Optional[Sequence[float]] = None, model_id: str = 'amazon/chronos-2', revision: Optional[str] = None, device: Optional[str] = None, cache_dir: Optional[str] = None, id_column: Optional[str] = None, allow_download: bool = False, engine: str = 'brulee_chronos') -> ModelSpec
+logistic_reg(penalty: Optional[float] = None, mixture: Optional[float] = None, engine: str = 'sklearn') -> ModelSpec
+hurdle_reg(dist: Literal['poisson', 'negbin'] = 'poisson', zerodist: Literal['poisson', 'negbin'] = 'poisson', engine: str = 'statsmodels') -> ModelSpec
+zero_inflated_reg(dist: Literal['poisson', 'negbin'] = 'poisson', inflation: Literal['logit', 'probit'] = 'logit', engine: str = 'statsmodels') -> ModelSpec
+dynamic_factor_reg(k_factors: int = 1, factor_order: int = 1, error_order: int = 0, engine: str = 'statsmodels') -> ModelSpec
+nnetar_reg(non_seasonal_ar: int = 2, seasonal_period: int = 0, seasonal_ar: int = 1, hidden_units: int = 2, decay: float = 0.1, repeats: int = 1, max_iter: int = 200, engine: str = 'sklearn') -> ModelSpec
+temporal_hierarchy(seasonal_period: int = 12, agg_period: int = 3, method: Literal['bottom_up', 'average'] = 'bottom_up', engine: str = 'parsnip') -> ModelSpec
+vecm_reg(k_ar_diff: int = 1, coint_rank: int = 1, deterministic: Literal['n', 'co', 'ci', 'lo', 'li'] = 'n', engine: str = 'statsmodels') -> ModelSpec
+```
+
+| Model | Mode | Engine(s) | Needs | Executed example |
+|---|---|---|---|---|
+| `C5_rules` | classification | `c5` (pure Python, not the C5.0 binary) | nothing extra | Chapter 183 |
+| `cubist_rules` | regression | `cubist` | `pip install cubist` | Chapter 183 |
+| `arfima_reg` | regression (raw-path time series) | `mle` | statsmodels | Chapter 183 |
+| `garch_multivariate_reg` | regression (raw-path, multivariate formula `r1 + r2 ~ date`) | `mgarch`; `predict` types `numeric`, `conf_int`, `correlation`, `covariance` | dependency list not verified | Chapter 183 (`type="ccc"`) |
+| `stoch_vol_reg` | regression (raw-path, Bayesian) | `pymc` | `pip install -e ".[bayes]"` | Chapter 183 |
+| `chronos_reg` | regression (raw-path, pretrained) | `brulee_chronos` | `chronos` extra and weights; library-only, not on the dashboard | not executed |
+| `logistic_reg` | classification | `sklearn` | nothing extra | Chapter 182 |
+| `hurdle_reg`, `zero_inflated_reg` | regression (counts) | `statsmodels` | nothing extra | Chapter 182 |
+| `dynamic_factor_reg`, `vecm_reg` | regression (raw-path, multivariate) | `statsmodels` | nothing extra | Chapter 182 |
+| `nnetar_reg` | regression (raw-path) | `sklearn` | nothing extra | Chapter 182 |
+| `temporal_hierarchy` | regression (raw-path) | `parsnip` | nothing extra | Chapter 182 |
+
+### Engines missing from the sections above
+
+| Model | Engine | Note |
+|---|---|---|
+| `boost_tree` | `hist_gradient` | sklearn HistGradientBoosting; `type="numeric"` only; `extract_outputs()` stats carry no error metrics (see Chapter 183) |
+| `rule_fit` | `xrf` | XGBoost rule generator; `trees`, `learn_rate`, `min_n`, `loss_reduction`, `sample_size`, `mtry` are `xrf`-only |
+| `arima_boost` | `hybrid_arima_lightgbm`, `hybrid_arima_catboost`, `hybrid_auto_arima_xgboost`, `hybrid_auto_arima_lightgbm`, `hybrid_auto_arima_catboost` | default engine is `hybrid_arima_xgboost` |
+| `prophet_boost` | `hybrid_prophet_lightgbm`, `hybrid_prophet_catboost` | needs `prophet` |
+| `recursive_reg` | `skforecast_direct`, `skforecast_multiseries` | `steps=` is the direct engine's trained horizon; `series_col=` names the panel id of the multiseries engine |
+
+Call forms (the executed versions with output are in Chapter 183):
+
+```python
+from py_parsnip import C5_rules, cubist_rules, arfima_reg, garch_multivariate_reg, stoch_vol_reg
+
+C5_rules(trees=1, min_n=5).set_mode("classification")
+cubist_rules(committees=1, neighbors=0).set_mode("regression")
+arfima_reg(non_seasonal_ar=1, fractional_d="estimate").set_mode("regression")
+garch_multivariate_reg(type="ccc").set_mode("regression")
+stoch_vol_reg().set_engine("pymc", draws=200, tune=200, chains=2)
+```
+
+---
+
 **Last Updated:** 2026-09-19
 **Project:** py-tidymodels (Python port of R tidymodels)
 

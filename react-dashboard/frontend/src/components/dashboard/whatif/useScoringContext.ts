@@ -12,6 +12,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
+import { getEnsembleRunMode } from '../../../api/diagnostics';
 import { useDashboardFilterStore } from '../../../store/dashboardFilterStore';
 import {
   selectionKey,
@@ -49,7 +50,7 @@ export interface ScoringContext {
   bestNonTsModelId: string | null;
   /** Real groups of a nested/grouped fit (no whole-dataset sentinels). */
   availableGroups: string[];
-  /** '' means every group pooled. */
+  /** '' means every group pooled (never on a forecast or a per-group run). */
   selectedGroup: string;
   /** Select a group and mirror it into the dashboard's group filter. */
   setSelectedGroup: (group: string) => void;
@@ -58,6 +59,12 @@ export interface ScoringContext {
    * and a grouped run is always forecast for one group (no pooled choice).
    */
   forecasting: boolean;
+  /**
+   * True when the run fitted one model per group (a nested run): it has no
+   * pooled model, so a group is always chosen (no pooled choice), as on a
+   * forecast. Read from the run's recorded fit mode.
+   */
+  perGroupFits: boolean;
 }
 
 export interface ScoringContextOptions {
@@ -87,17 +94,21 @@ export function pickBestModelId(
   return available.length > 0 ? available[0] : undefined;
 }
 
-/** The group a tab starts on when nothing was picked there: none, or the first for a forecast. */
+/**
+ * The group a tab starts on when nothing was picked there: none (every group
+ * pooled), or the first when the tab works on one group at a time (a forecast,
+ * or a run fitted per group, which has no pooled model).
+ */
 export function initialGroup(
   kept: string | undefined,
   filterGroup: string | undefined,
   available: readonly string[],
-  forecasting: boolean,
+  oneGroupAtATime: boolean,
 ): string {
   if (kept !== undefined && available.includes(kept)) return kept;
-  if (kept === '' && !forecasting) return '';
+  if (kept === '' && !oneGroupAtATime) return '';
   if (filterGroup && available.includes(filterGroup)) return filterGroup;
-  return forecasting ? (available[0] ?? '') : '';
+  return oneGroupAtATime ? (available[0] ?? '') : '';
 }
 
 /**
@@ -213,6 +224,25 @@ export function useScoringContext(
     return Array.from(seen).sort();
   }, [activeResult]);
 
+  // A nested run fitted one model per group: it has no pooled model to score.
+  // The run's recorded fit mode decides (a global run has groups too).
+  const [perGroupFits, setPerGroupFits] = useState(false);
+  const hasGroups = availableGroups.length > 0;
+  useEffect(() => {
+    setPerGroupFits(false);
+    if (!workflowId || !hasGroups || forecasting) return undefined;
+    let cancelled = false;
+    getEnsembleRunMode(workflowId)
+      .then((mode) => {
+        if (!cancelled) setPerGroupFits(mode.fit_mode === 'nested');
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [workflowId, hasGroups, forecasting]);
+  const oneGroupAtATime = forecasting || perGroupFits;
+
   // Seed selectedGroup from global filter store on first render / workflowId change
   const storeGroupFilter = useDashboardFilterStore((s) => s.groupFilter);
   const setGroupFilter = useDashboardFilterStore((s) => s.setGroupFilter);
@@ -226,7 +256,7 @@ export function useScoringContext(
   // Seed from store once on mount or when available groups change
   useEffect(() => {
     const storeGroup = storeGroupFilter[0];
-    if (forecasting) {
+    if (oneGroupAtATime) {
       setSelectedGroupState(initialGroup(keptSelection?.group, storeGroup, availableGroups, true));
       return;
     }
@@ -241,7 +271,7 @@ export function useScoringContext(
       setSelectedGroupState('');
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [availableGroups, workflowId]);
+  }, [availableGroups, workflowId, oneGroupAtATime]);
 
   const setSelectedGroup = (group: string) => {
     setSelectedGroupState(group);
@@ -264,5 +294,6 @@ export function useScoringContext(
     selectedGroup,
     setSelectedGroup,
     forecasting,
+    perGroupFits,
   };
 }

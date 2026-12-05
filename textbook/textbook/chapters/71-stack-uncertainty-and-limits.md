@@ -1,6 +1,6 @@
-# Chapter 71: Blending, uncertainty and when a stack loses
+# Chapter 151: Blending, uncertainty and when a stack loses
 
-Chapter 70 built a stack of 3 gasoline models and printed its scorecard. The scorecard says the stack beats every member. The 52 held-out weeks say the boosted model alone was better.
+Chapter 150 built a stack of 3 gasoline models and printed its scorecard. The scorecard says the stack beats every member. The 52 held-out weeks say the boosted model alone was better.
 
 So which one do you ship? And whatever you ship, how wide should the band around next week's pump price be?
 
@@ -70,7 +70,7 @@ min    248.0   60.2   206.9
 max    414.0   85.4   255.7
 ```
 
-The stack is rebuilt exactly as in Chapter 70: out-of-fold predictions from `fit_resamples` (they carry the outcome), one candidate per model and the default blend. This block refits 15 models, so it's the slowest in the chapter.
+The stack is rebuilt exactly as in Chapter 150: out-of-fold predictions from `fit_resamples` (they carry the outcome), one candidate per model and the default blend. This block refits 15 models, so it's the slowest in the chapter.
 
 ```python
 import warnings
@@ -158,7 +158,7 @@ boost, out of fold: 7.387
 
 The in-sample 6.754 becomes 7.123 once the meta-learner has to predict rows it didn't fit. That's still better than boost's 7.387 on the training years. On the evidence available at fit time, stacking looked like the right call.
 
-> **Note:** This check only refits the meta-learner. The members' predictions were already out of fold, so the members don't need refitting. A fully nested version would also tune the penalty inside each fold, which Chapter 70's defaults don't do.
+> **Note:** This check only refits the meta-learner. The members' predictions were already out of fold, so the members don't need refitting. A fully nested version would also tune the penalty inside each fold, which Chapter 150's defaults don't do.
 
 ## The held-out year
 
@@ -440,7 +440,7 @@ print(pd.DataFrame(rows).round(3).to_string(index=False))
 
 In-sample bands miss their target at every level, by 9 to 12 points. Calibrated bands get close: 96.2% at a 95% target, 84.6% at 90%, 75.0% at 80%, 55.8% at 50%.
 
-On 52 weeks a single miss moves coverage by 1.9 points, so 84.6% against 90% is about 3 weeks short. The calibration window (2023) never saw stocks below 209 million bbl, and the band can't anticipate a squeeze its residuals never contained. Chapter 45 (Quantile intervals vs conformal prediction) covers bands that widen with the inputs, which is what a squeeze calls for.
+On 52 weeks a single miss moves coverage by 1.9 points, so 84.6% against 90% is about 3 weeks short. The calibration window (2023) never saw stocks below 209 million bbl, and the band can't anticipate a squeeze its residuals never contained. Chapter 30 (Quantile intervals vs conformal prediction) covers bands that widen with the inputs, which is what a squeeze calls for.
 
 ![Left, the held-out weeks with the in-sample and the calibrated 90% bands around the ensemble mean; the actual price falls outside the calibrated band in 8 weeks, including both squeeze spikes. Right, coverage on the held-out year against the target level for in-sample and calibrated residuals, with the calibrated line close to the diagonal and the in-sample line below it at every level.](../images/ch71_coverage_bands.png)
 
@@ -549,7 +549,7 @@ For the person signing off: on this year, ship the boosted model with a calibrat
 | Which comes with a band from the library? | both: `SimpleEnsemble` (calibrated) and `BlendedStack` (cross-fitted meta residuals) | either |
 | Which needs least maintenance? | 1 model against 3 plus a meta-learner | boost |
 
-A stack earns its place when members make different mistakes and the future looks like the folds. Here all 3 members undershoot the one week below 209 million bbl, and the 2 that miss it worst (linear and forest) carry almost half the stack's weight, so blending averages in a worse answer on exactly the week that matters. Chapter 49 (Evaluating a forecast by the decision it drives) makes the cost of those weeks explicit, and Chapter 19 (When should you trust predictions) covers spotting inputs outside the training range before you forecast.
+A stack earns its place when members make different mistakes and the future looks like the folds. Here all 3 members undershoot the one week below 209 million bbl, and the 2 that miss it worst (linear and forest) carry almost half the stack's weight, so blending averages in a worse answer on exactly the week that matters. Chapter 34 (Evaluating a forecast by the decision it drives) makes the cost of those weeks explicit, and Chapter 29 (When should you trust predictions) covers spotting inputs outside the training range before you forecast.
 
 ## Summary
 
@@ -568,4 +568,4 @@ A stack earns its place when members make different mistakes and the future look
 3. Write a function `textbook_q(r, alpha)` that returns the \(k\)-th smallest \(|r|\) and `np.inf` when \(k > n\). Compare it with `_conformal_abs_quantile` for \(\alpha\) in 0.01, 0.05, 0.1 and 0.2 on the 52 residuals. Where do they differ, and what does the library do there instead of returning infinity?
 4. Build a weighted `SimpleEnsemble` with `weights={"linear": 0.319, "forest": 0.166, "boost": 0.579}` and `scale_loadings=False`. How far are its predictions from `blended.predict(test)`, and why? (Look at the intercept.)
 5. Split the 52 held-out weeks into the 9 with stocks below 222 million bbl and the rest. Compute coverage of the calibrated band on each group. Which group breaks the exchangeability assumption?
-6. Replace the `vfold_cv` folds with `time_series_cv(train, date_column="week", initial=104, assess=26)` as in Chapter 70 and repeat worked examples 2 and 3. Do time-ordered folds predict the held-out ranking better than random folds did?
+6. Replace the `vfold_cv` folds with `time_series_cv(train, date_column="week", initial=104, assess=26)` as in Chapter 150 and repeat worked examples 2 and 3. Do time-ordered folds predict the held-out ranking better than random folds did?

@@ -10,6 +10,8 @@ import type { LeaderboardResponse } from '../types/modelResults';
 // Types for API requests/responses
 export interface WorkflowConfig {
   data_file_id: string;
+  /** Display name of the data file, stored with the run. */
+  data_file_name?: string;
   column_roles: {
     target: string;
     predictors: string[];

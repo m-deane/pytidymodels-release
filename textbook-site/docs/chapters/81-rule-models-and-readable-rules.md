@@ -1,4 +1,4 @@
-# Chapter 81: Rule models and readable rules
+# Chapter 63: Rule models and readable rules
 
 A desk head asks why the model said the refinery margin would drop. "Because the forest said so" ends the meeting. "Because utilisation is above 87.9% and the crack is the only thing that matters in that regime" keeps it going.
 
@@ -166,7 +166,7 @@ outage    1.023
 
 The permutation table shows why the distinction matters. Shuffling `util` raises the held-out RMSE by 5.0 and shuffling `crack` raises it by 2.6. Shuffling `stocks` or `crude` changes it by less than 0.01 in either direction. Both are "active" and neither does anything.
 
-So `active_predictors()` answers "which columns does the fitted formula mention?", and the permutation rise answers "which columns does the prediction need?". Use the second for a slide on drivers, and see [Chapter 72](72-story-importance-relationships.md) for importance methods wrapped in `ModelStory`.
+So `active_predictors()` answers "which columns does the fitted formula mention?", and the permutation rise answers "which columns does the prediction need?". Use the second for a slide on drivers, and see [Chapter 153](72-story-importance-relationships.md) for importance methods wrapped in `ModelStory`.
 
 ![Horizontal bars of the held-out RMSE rise when each of crude, crack, utilisation, stocks and outage is shuffled: about 5.0 for utilisation, 2.6 for crack, 1.0 for outage and zero for crude and stocks](../images/ch81_permutation_vs_active.png)
 
@@ -315,7 +315,7 @@ The last line reports test rows that satisfy no rule. Those get the default clas
 
 *Predicted probability of "yes" with volatility held at its training median, winter off and 10 days to roll. The rectangles are the rule conditions made visible; the narrow vertical strip near a spread of 0.2 is where several overlapping rules stack. Held-out accuracy is 0.78.*
 
-> **Warning:** A rule's confidence is the smoothed accuracy on the rows that built it. It isn't a calibrated probability and doesn't come with an interval. Chapter 70 shows what happens to an in-sample weight when nobody checks it out of sample, and the same instinct applies here.
+> **Warning:** A rule's confidence is the smoothed accuracy on the rows that built it. It isn't a calibrated probability and doesn't come with an interval. Chapter 150 shows what happens to an in-sample weight when nobody checks it out of sample, and the same instinct applies here.
 
 ## More rule sets: trees
 
@@ -351,7 +351,7 @@ held-out accuracy with 10 rule sets: 0.8
 
 The table shows 10 rule sets of 9 to 11 rules each, 96 rows in all. The `tree_weight` column runs from 1.59 for the first rule set down to 0.72 for the ninth, as boosting reweights the hard rows. `num_trees()` still says 1, and `extract_rules(fit, tree=3)` still returns all 96 rows, so filter on the `tree` column yourself.
 
-Ten rule sets scored 0.80 against 0.78 on the 100 held-out rows, a gap of 2 periods that sits inside the noise. A boosted vote is also harder to explain than one list: no desk can recite 96 rules. If the goal is a readable model, a single rule set is the one to show. If the goal is accuracy, compare against a boosted-tree model through resampling (`fit_resamples`, as in Chapter 70) rather than reading the rules.
+Ten rule sets scored 0.80 against 0.78 on the 100 held-out rows, a gap of 2 periods that sits inside the noise. A boosted vote is also harder to explain than one list: no desk can recite 96 rules. If the goal is a readable model, a single rule set is the one to show. If the goal is accuracy, compare against a boosted-tree model through resampling (`fit_resamples`, as in Chapter 150) rather than reading the rules.
 
 ## Formatting rules and counting them
 
@@ -523,13 +523,13 @@ Resample-based checks are cheap with these models. The 30 C5 fits above took abo
 
 ## Explaining to a stakeholder
 
-[Chapter 18](18-explaining-models-and-predictions.md) explained models with SHAP, which gives each prediction a set of additive contributions. Rules offer something different: a global description a person can read without a plot. The two answer different questions.
+[Chapter 58](18-explaining-models-and-predictions.md) explained models with SHAP, which gives each prediction a set of additive contributions. Rules offer something different: a global description a person can read without a plot. The two answer different questions.
 
 | Need | Use |
 | --- | --- |
 | "What does the model do, in words?" | `extract_rules()` on a single rule set |
-| "Why this prediction, with magnitudes?" | `explain()` from Chapter 18 |
-| "Which inputs matter, ranked?" | Permutation importance, as in Chapter 72 |
+| "Why this prediction, with magnitudes?" | `explain()` from Chapter 58 |
+| "Which inputs matter, ranked?" | Permutation importance, as in Chapter 153 |
 | "Is the description stable?" | Bootstrap refits, as above |
 
 A reasonable deck for the refinery model: one slide with the 2 rules in plain English, one with the permutation table, and one with the cut-point range from the bootstrap. That last slide is the one most decks skip, and it's the one that stops the question "how sure are you about 87.9?".
@@ -541,7 +541,7 @@ A reasonable deck for the refinery model: one slide with the 2 rules in plain En
 Two helpers read a fitted xrf model:
 
 - `rule_fit_penalty_path(fit)` returns the lasso path: `penalty` (decreasing, starting at lambda_max where every coefficient is zero) and `n_nonzero` (linear and rule terms left at that penalty).
-- `rule_fit_multi_predict(fit, new_data, penalty=None)` predicts at several penalties from one fit. The rules are generated once and only the lasso coefficients change. It returns `penalty`, `.row` and `.pred` (Chapter 83 covers `multi_predict` for other models).
+- `rule_fit_multi_predict(fit, new_data, penalty=None)` predicts at several penalties from one fit. The rules are generated once and only the lasso coefficients change. It returns `penalty`, `.row` and `.pred` (Chapter 27 covers `multi_predict` for other models).
 
 Here the outcome is the monthly NW Europe Brent cracking margin from `_md/__data/refinery_margins.csv` (one country's rows; the market columns repeat across countries), explained by the three crude prices and two other regions' margins. 2006-2018 trains and 2019-2021 is held out.
 

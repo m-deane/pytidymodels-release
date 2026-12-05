@@ -13,6 +13,7 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { calculateRobustRange } from './metricSlicerMath';
+import { minMax } from '../../utils/cellValues';
 import { SafePlot as Plot } from './SafePlot';
 import { getPlotlyThemeTokens } from './plotlyTheme';
 import { useOrbitalTheme } from '../../preview-orbital/theme/useOrbitalTheme';
@@ -68,10 +69,8 @@ function calculateHistogram(
     ? cleanValues.map(v => Math.max(displayRange[0], Math.min(displayRange[1], v)))
     : cleanValues;
 
-  const histRange: [number, number] = displayRange || [
-    Math.min(...plotValues),
-    Math.max(...plotValues)
-  ];
+  const plotRange = minMax(plotValues) ?? { min: 0, max: 0 };
+  const histRange: [number, number] = displayRange || [plotRange.min, plotRange.max];
 
   // Check for skewness - use quantile-based binning for highly skewed data
   let binEdges: number[];
@@ -79,7 +78,7 @@ function calculateHistogram(
     const mean = plotValues.reduce((a, b) => a + b, 0) / plotValues.length;
     const variance = plotValues.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / plotValues.length;
     const std = Math.sqrt(variance);
-    const range = Math.max(...plotValues) - Math.min(...plotValues);
+    const range = plotRange.max - plotRange.min;
 
     // Calculate IQR
     const sorted = [...plotValues].sort((a, b) => a - b);

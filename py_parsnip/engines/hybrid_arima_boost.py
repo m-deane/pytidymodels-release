@@ -22,6 +22,12 @@ from py_parsnip.engines.base_ts_engine import TimeSeriesEngine
 from py_parsnip.model_spec import ModelSpec, ModelFit
 from py_hardhat import MoldedData
 from py_parsnip.utils import _parse_ts_formula, _expand_dot_notation, ensure_dates_for_fit
+from py_parsnip.engines.statsmodels_arima import (
+    diffuse_burn_in,
+    finite_pairs,
+    finite_values,
+    mask_burn_in,
+)
 
 
 def _forecast_kwargs(exog):
@@ -190,9 +196,13 @@ class HybridARIMABoostEngine(TimeSeriesEngine):
             warnings.simplefilter("ignore")
             fitted_arima = arima_model.fit(disp=False)
 
-        # Get ARIMA fitted values and residuals
-        arima_fitted = fitted_arima.fittedvalues.values
-        arima_residuals = fitted_arima.resid.values
+        # Get ARIMA fitted values and residuals. The leading rows come from the
+        # diffuse initial state (fitted ~0, residual ~ series level): mask them
+        # as unfitted so they neither enter the metrics nor become the
+        # XGBoost stage-2 target.
+        burn_in = diffuse_burn_in(order, seasonal_order, len(y), fitted_arima)
+        arima_fitted = mask_burn_in(fitted_arima.fittedvalues.values, burn_in)
+        arima_residuals = mask_burn_in(fitted_arima.resid.values, burn_in)
 
         # =======================
         # STAGE 2: Fit XGBoost on residuals
@@ -242,7 +252,8 @@ class HybridARIMABoostEngine(TimeSeriesEngine):
 
         # Fit XGBoost
         xgb_model = XGBRegressor(**xgb_params)
-        xgb_model.fit(X_boost, y_boost)
+        boost_rows = np.isfinite(np.asarray(y_boost, dtype=float))
+        xgb_model.fit(X_boost[boost_rows], y_boost[boost_rows])
 
         # Get XGBoost predictions on training data
         xgb_fitted = xgb_model.predict(X_boost)
@@ -289,6 +300,7 @@ class HybridARIMABoostEngine(TimeSeriesEngine):
             "xgb_fitted": xgb_fitted,
             "fitted": final_fitted,
             "residuals": final_residuals,
+            "burn_in": burn_in,
             "dates": dates,
             "xgb_params": xgb_params,
         }
@@ -412,7 +424,7 @@ class HybridARIMABoostEngine(TimeSeriesEngine):
             # std (the combined ARIMA+XGBoost fitted series has no analytic CI).
             z = norm.ppf(1 - ci_alpha / 2)  # type: ignore[operator]
             se_in = (
-                float(np.std(train_resid))
+                float(np.nanstd(np.asarray(train_resid, dtype=float)))
                 if train_resid is not None and len(train_resid) > 0
                 else np.nan
             )
@@ -752,7 +764,7 @@ class HybridARIMABoostEngine(TimeSeriesEngine):
 
         # Training metrics
         if y_train is not None and fitted is not None:
-            train_metrics = self._calculate_metrics(y_train, fitted)
+            train_metrics = self._calculate_metrics(*finite_pairs(y_train, fitted))
 
             for metric_name, value in train_metrics.items():
                 stats_rows.append(
@@ -765,7 +777,7 @@ class HybridARIMABoostEngine(TimeSeriesEngine):
 
             # HYBRID-M5: Add residual diagnostics
             if residuals is not None and len(residuals) > 0:
-                resid_diag = self._calculate_residual_diagnostics(residuals)
+                resid_diag = self._calculate_residual_diagnostics(finite_values(residuals))
                 for metric_name, value in resid_diag.items():
                     stats_rows.append({"metric": metric_name, "value": value, "split": "train"})
 

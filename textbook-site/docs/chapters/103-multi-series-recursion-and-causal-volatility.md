@@ -1,10 +1,10 @@
-# Chapter 103: One recursive forecaster for many series, and causal one-step volatility
+# Chapter 42: One recursive forecaster for many series, and causal one-step volatility
 
 Two features here appear in no earlier chapter. They are unrelated in subject and share one theme: each changes what a fitted object means, and reading the result the old way gives wrong conclusions.
 
-The first is the `skforecast_multiseries` engine of `recursive_reg`. Chapter 36 fits `recursive_reg` to one series with the `skforecast` engine, and Chapter 24 fits one model per group with `fit_nested`. The multi-series engine fits a single lag model to every series of a stacked panel at once. Its output looks like a per-group forecast, and it is not one.
+The first is the `skforecast_multiseries` engine of `recursive_reg`. Chapter 182 fits `recursive_reg` to one series with the `skforecast` engine, and Chapter 44 fits one model per group with `fit_nested`. The multi-series engine fits a single lag model to every series of a stacked panel at once. Its output looks like a per-group forecast, and it is not one.
 
-The second is the in-sample variance of `stoch_vol_reg`. Chapter 80 introduces the stochastic volatility model but does not fit it. Here it is fitted, and the chapter shows why its in-sample `conditional_variance` is a one-step-ahead forecast from a particle filter and not the smoothed latent state, and how much the smoothed state would flatter the model.
+The second is the in-sample variance of `stoch_vol_reg`. Chapter 47 introduces the stochastic volatility model but does not fit it. Here it is fitted, and the chapter shows why its in-sample `conditional_variance` is a one-step-ahead forecast from a particle filter and not the smoothed latent state, and how much the smoothed state would flatter the model.
 
 ## Learning Objectives
 
@@ -76,7 +76,7 @@ print(train.groupby("store", sort=False)["sales"].mean().round(1).to_dict())
 | `skforecast_direct` | `ForecasterDirect` | One series, one separate model per step of the horizon. No prediction is fed back | `steps=`, the horizon trained |
 | `skforecast_multiseries` | `ForecasterRecursiveMultiSeries` | One recursive model on every series of a panel | `series_col=`, the panel id column |
 
-Chapter 36 lists `skforecast` as the only registered engine, which was true when it was written; the block below prints the current list from the registry. The two single-series engines take one series at a time. Here they forecast the `north` store:
+Chapter 182 lists `skforecast` as the only registered engine, which was true when it was written; the block below prints the current list from the registry. The two single-series engines take one series at a time. Here they forecast the `north` store:
 
 ```python
 print(inspect.signature(recursive_reg))
@@ -188,7 +188,7 @@ The second half of the output above comes from `extract_outputs()`. `outputs` ha
 
 A linear model with shared lag coefficients and one integer for the store has to explain series at levels 20, 35, 50 and 80 with the same equation. skforecast warns about this when it fits. The warning is silenced at the top of this chapter, so the block below records it first.
 
-Per-series fitting of `recursive_reg` goes through `fit_nested` (Chapter 24). Its formula is different: `fit_nested` moves the date column into the index before it fits each group, so the right-hand side is `1`, not `date`.
+Per-series fitting of `recursive_reg` goes through `fit_nested` (Chapter 44). Its formula is different: `fit_nested` moves the date column into the index before it fits each group, so the right-hand side is `1`, not `date`.
 
 ```python
 with warnings.catch_warnings(record=True) as caught:
@@ -235,9 +235,9 @@ The engine therefore does not replace `fit_nested`, and its source file says the
 | Exogenous regressors | Used, one coefficient shared by all series (`sales ~ promo + date`) | Used, one coefficient per group (`sales ~ promo`) |
 | Formula for `recursive_reg` | `sales ~ date` | `sales ~ 1` |
 
-The case for the multi-series engine is a panel of many short series with similar dynamics, where one series alone cannot support a lag model. The case for `fit_nested` is the one above: enough history per series, different dynamics, or a need for per-group outputs such as residuals and coefficients (Chapter 24).
+The case for the multi-series engine is a panel of many short series with similar dynamics, where one series alone cannot support a lag model. The case for `fit_nested` is the one above: enough history per series, different dynamics, or a need for per-group outputs such as residuals and coefficients (Chapter 44).
 
-`fit_global` (Chapter 24) is the pooled option for ordinary regression models. It does not work with `recursive_reg`: the single-series engine needs unique dates, and a stacked panel repeats each date once per store. The multi-series engine is the pooled route for this model type.
+`fit_global` (Chapter 44) is the pooled option for ordinary regression models. It does not work with `recursive_reg`: the single-series engine needs unique dates, and a stacked panel repeats each date once per store. The multi-series engine is the pooled route for this model type.
 
 ## Errors and silent defaults
 
@@ -278,13 +278,13 @@ default lags: skforecast = 7 | skforecast_multiseries = 1
 
 The missing `series_col` is caught at fit time; the spec builds without it. Shuffled rows fail inside skforecast because the engine does not sort within a series, so sort by series and date first. The `fit_nested` failure lists each group with the reason `"None of [Index(['date'], dtype='str')] are in the [columns]"`: the date is already the index.
 
-The last two lines raise nothing. Non-date columns on the right of the formula are exogenous regressors, for the multi-series engine as for the `skforecast` engine (Chapter 36). The fit records them in `fit_data["exog_vars"]`, and `predict` then needs those columns and the `store` column in `new_data`; leaving one out raises `ValueError: Missing columns in new_data`. And the `recursive_reg` docstring says `lags=None` resolves to about one seasonal cycle of the data frequency, which holds for `skforecast` only.
+The last two lines raise nothing. Non-date columns on the right of the formula are exogenous regressors, for the multi-series engine as for the `skforecast` engine (Chapter 182). The fit records them in `fit_data["exog_vars"]`, and `predict` then needs those columns and the `store` column in `new_data`; leaving one out raises `ValueError: Missing columns in new_data`. And the `recursive_reg` docstring says `lags=None` resolves to about one seasonal cycle of the data frequency, which holds for `skforecast` only.
 
 Always pass `lags=` to the multi-series engine. Its exogenous coefficient is shared by every series, so use `fit_nested` when the effect of a regressor differs between series.
 
 ## Stochastic volatility: which variance is in-sample?
 
-Chapter 31 fits `garch_reg` and scores its variance with QLIKE. Chapter 80 writes down the stochastic volatility (SV) model: the return is `r_t = mu + exp(h_t / 2) * z_t`, and the log-variance follows `h_t = mu_h + phi * (h_{t-1} - mu_h) + sigma_h * eta_t`.
+Chapter 46 fits `garch_reg` and scores its variance with QLIKE. Chapter 47 writes down the stochastic volatility (SV) model: the return is `r_t = mu + exp(h_t / 2) * z_t`, and the log-variance follows `h_t = mu_h + phi * (h_{t-1} - mu_h) + sigma_h * eta_t`.
 
 In a GARCH model the variance at `t` is a function of returns up to `t-1`. Once the parameters are fixed, the in-sample conditional variance is a one-step-ahead forecast by construction. An SV model is different. The log-variance `h_t` is a latent state with its own shock, and MCMC samples the whole path `h_1..h_n` given all the returns `r_1..r_n`. The posterior mean of `h_t` is therefore a **smoothed** estimate: it knows `r_t` itself and every later return. That is the right answer to "what was volatility on day `t`, looking back?". It is the wrong quantity to score as a forecast. If day `t` has a large return, the smoothed variance for day `t` is already high, because the sampler saw that return. A QLIKE or an interval computed from it looks better than anything you could have had on day `t-1`.
 
@@ -323,16 +323,16 @@ print(sv_coefs[["term", "estimate", "lower_ci", "upper_ci"]].round(2).to_string(
 ```text
 (mean: str = 'constant', distribution: str = 'normal', return_type: str = 'none', engine: str = 'pymc') -> py_parsnip.model_spec.ModelSpec
    term  estimate  lower_ci  upper_ci
-   mu_h     -0.39     -1.62      0.78
-    phi      0.93      0.81      0.99
-sigma_h      0.41      0.22      0.66
+   mu_h     -0.41     -1.51      0.41
+    phi      0.93      0.82      0.99
+sigma_h      0.39      0.22      0.62
 ```
 
-200 draws on 2 chains keeps this chapter fast. It is too few for real work: check the `max_rhat`, `min_ess_bulk` and `n_divergences` rows of `sv_stats` before you trust a posterior (Chapter 22). The first fit in a session also compiles the model, which takes most of the time. The simulation used `mu_h = -0.5`, `phi = 0.95` and `sigma_h = 0.35`; all three sit inside the intervals. `mean="zero"` drops the constant from the return equation, so the coefficient table has the three volatility parameters only. PyMC engines name the columns `term` / `estimate`, not `variable` / `coefficient`.
+200 draws on 2 chains keeps this chapter fast. It is too few for real work: check the `max_rhat`, `min_ess_bulk` and `n_divergences` rows of `sv_stats` before you trust a posterior (Chapter 48). The first fit in a session also compiles the model, which takes most of the time. The simulation used `mu_h = -0.5`, `phi = 0.95` and `sigma_h = 0.35`; all three sit inside the intervals. The fit is seeded, but the second decimal of the posterior numbers still moves with the machine and library versions (an earlier run of this block printed `mu_h` -0.39 and a train QLIKE of 0.851); the conclusions below do not depend on it. `mean="zero"` drops the constant from the return equation, so the coefficient table has the three volatility parameters only. PyMC engines name the columns `term` / `estimate`, not `variable` / `coefficient`.
 
 ### Smoothed against one-step on the same series
 
-Both quantities are in the outputs frame. `log_variance` is on the log scale, so exponentiate it to compare. The block prints the days around the largest return, then scores each variance series with QLIKE (`mean(log v + r^2 / v)`, lower is better), the loss used in Chapter 31.
+Both quantities are in the outputs frame. `log_variance` is on the log scale, so exponentiate it to compare. The block prints the days around the largest return, then scores each variance series with QLIKE (`mean(log v + r^2 / v)`, lower is better), the loss used in Chapter 46.
 
 ```python
 one_step = sv_out["conditional_variance"].to_numpy()
@@ -351,20 +351,24 @@ print("in-sample interval half-width / one-step sd:", ((ins[".pred_upper"] - ins
 
 ```text
       ret  true_var  one_step  smoothed
-121 -1.79      2.23      1.10      1.98
-122  1.87      2.76      1.61      2.35
-123  3.10      4.00      2.04      2.69
-124 -1.00      3.01      3.33      2.41
-125  0.69      3.79      2.85      2.27
-qlike: one-step 0.851 | true variance 0.641 | smoothed 0.492
-train qlike row: 0.851
+121 -1.79      2.23      1.03      1.92
+122  1.87      2.76      1.50      2.26
+123  3.10      4.00      1.88      2.58
+124 -1.00      3.01      3.06      2.28
+125  0.69      3.79      2.66      2.16
+qlike: one-step 0.848 | true variance 0.641 | smoothed 0.505
+train qlike row: 0.848
 fitted_sd is the one-step sd: True
 in-sample interval half-width / one-step sd: [1.96, 1.96, 1.96]
 ```
 
 Day 123 has the largest return in this stretch, 3.10. The one-step variance for that day is 2.04, about half the true variance: nothing before day 123 said that a move of this size was coming. It reacts on day 124, after the return has been seen. The smoothed column is already near 2 on day 121, when the one-step value is 1.10. It rose early because the sampler conditioned on the returns of days 122 and 123. No forecaster standing at day 120 had them.
 
-The smoothed state scores 0.492, which is better than the true variance that generated the data (0.641). No forecast can beat the true conditional variance in expectation, so a score below it is the mark of look-ahead. The one-step value, 0.851, is what the model could have delivered in real time with these parameters, and it is the number in the train `qlike` row. When you compare an SV fit with a GARCH fit in-sample, this is the like-for-like number. In-sample `predict` uses the same one-step values, so its 95% intervals are 1.96 one-step standard deviations wide on each side.
+The smoothed state scores 0.505, which is better than the true variance that generated the data (0.641). No forecast can beat the true conditional variance in expectation, so a score below it is the mark of look-ahead. The one-step value, 0.848, is what the model could have delivered in real time with these parameters, and it is the number in the train `qlike` row. When you compare an SV fit with a GARCH fit in-sample, this is the like-for-like number. In-sample `predict` uses the same one-step values, so its 95% intervals are 1.96 one-step standard deviations wide on each side.
+
+![The true variance of the simulated returns with the smoothed SV state and the causal one-step variance; the smoothed line follows the true path more closely and the one-step line trails it.](../images/ch103_sv_smoothed_vs_one_step.png)
+
+*150 simulated returns from the SV process above (seed 103), 200 draws on 2 chains. The one-step line reacts after each burst of volatility; the smoothed line has already seen it.*
 
 ### The filter is causal: a direct check
 
@@ -416,13 +420,13 @@ show("20 observations", lambda: sv_spec.fit(returns.iloc[:20], "ret ~ date"))
 ```text
 smoothed path unchanged: True
 one-step variance, median relative change: 0.03
-train qlike with the small filter: 0.86
+train qlike with the small filter: 0.84
 filter_draws=0: ValueError: stoch_vol_reg: filter_draws must be >= 1, got 0
 n_particles=0: ValueError: stoch_vol_reg: filter_particles and filter_draws must be >= 1, got 0 and 20
 20 observations: ValueError: stoch_vol_reg needs at least 30 usable observations
 ```
 
-A quarter of the draws and a quarter of the particles move the typical one-step value by about 3% and the train QLIKE from 0.85 to 0.86. The filter is cheap next to the sampler, so there is rarely a reason to go below the defaults.
+A quarter of the draws and a quarter of the particles move the typical one-step value by about 3% and the train QLIKE from 0.85 to 0.84. The filter is cheap next to the sampler, so there is rarely a reason to go below the defaults.
 
 ## Common mistakes
 
@@ -448,9 +452,13 @@ A quarter of the draws and a quarter of the particles move the typical one-step 
 - `stoch_vol_reg` reports the causal one-step variance in `conditional_variance`, `fitted_sd`, in-sample `predict` and the train `qlike`. The smoothed state stays in `log_variance`. It looks ahead, and in this chapter's simulation it scored better than the true variance.
 - `filter_draws` and `filter_particles` (200 each) size the particle filter. They do not change the posterior or the smoothed path.
 
+## Dashboard
+
+`recursive_reg` is in the dashboard's Recursive group with three engines (`skforecast`, `skforecast_direct`, `skforecast_multiseries`) and the parameters `lags`, `differentiation`, `steps` and `series_col`; `window_reg` sits beside it. The dashboard's nested (per-group) run is `fit_nested`, so it is the per-series route of this chapter, not the single pooled multi-series fit. `stoch_vol_reg` is a library model here. The blocks in this chapter were not re-executed in this revision; Chapter 40 has executed `recursive_reg` comparisons.
+
 ## Exercises
 
-1. Cut the training panel to the last 35 days of each store and repeat the pooled-against-nested comparison. Then cut it to 25 days and read what `fit_nested` reports (Chapter 24 explains `min_group_size`).
+1. Cut the training panel to the last 35 days of each store and repeat the pooled-against-nested comparison. Then cut it to 25 days and read what `fit_nested` reports (Chapter 44 explains `min_group_size`).
 2. Rebuild the panel so that all four stores have the same level and amplitude and differ only in their noise. Does the pooled linear model now match or beat `fit_nested`?
 3. Write a function `safe_predict(fit, new_data)` for the multi-series engine that returns only the rows whose date appears in `new_data`, and raises when `new_data` asks for a date the forecast does not reach.
-4. Fit `garch_reg()` (Chapter 31) to the same 150 returns and compare its train `qlike` with the SV one-step value and with the smoothed value. Which of the two SV numbers is the fair comparison, and why?
+4. Fit `garch_reg()` (Chapter 46) to the same 150 returns and compare its train `qlike` with the SV one-step value and with the smoothed value. Which of the two SV numbers is the fair comparison, and why?

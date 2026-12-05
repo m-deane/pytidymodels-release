@@ -1614,10 +1614,10 @@ def _execute_method(
         new_cols = [c for c in baked_cols if c not in frame.columns]
         if new_cols:
             result["warnings"].append(_derived_columns_note(new_cols, bool(result["kept"])))
-        if _kept_all_fallback(prepped, selectable, result["kept"], messages):
+        scores, label, direction = _extract_scores(prepped, selectable, step)
+        if _kept_all_fallback(prepped, selectable, result["kept"], messages, scores, direction):
             result["kept_all_fallback"] = True
             result["warnings"].insert(0, _KEPT_ALL_NOTE)
-        scores, label, direction = _extract_scores(prepped, selectable, step)
         result["scores"] = scores
         result["score_label"] = label
         result["score_direction"] = direction
@@ -1646,18 +1646,32 @@ def _fixed_inputs(step: str, params: Dict[str, Any], candidates: List[str]) -> L
 
 
 def _kept_all_fallback(
-    prepped: Any, selectable: List[str], kept: List[str], messages: List[str]
+    prepped: Any,
+    selectable: List[str],
+    kept: List[str],
+    messages: List[str],
+    scores: Optional[Dict[str, Optional[float]]] = None,
+    direction: Optional[str] = None,
 ) -> bool:
     """True when the step kept every candidate only because it selected none.
 
-    Read from the step itself: a warning that says it kept everything, or a
-    prepared step whose list of selected columns is empty while bake kept all.
-    A step that kept every column on its merits (no such warning, a full
-    selected list) is not flagged.
+    Read from the step itself: a warning that says it kept everything, a
+    prepared step whose list of selected columns is empty while bake kept all,
+    or an importance/coefficient (``higher``/``magnitude``) of exactly zero for
+    every column, which ranks none above another. A step that kept every
+    column on its merits (no such warning, a full selected list, some non-zero
+    score) is not flagged.
     """
     if not selectable or len(kept) != len(selectable):
         return False
     if any(_KEEP_ALL_WARNING.search(text) for text in messages):
+        return True
+    if (
+        direction in ("higher", "magnitude")
+        and scores
+        and set(scores) >= set(selectable)
+        and all(scores[c] == 0 for c in selectable)
+    ):
         return True
     for prepared in getattr(prepped, "prepared_steps", None) or []:
         for attr in _SELECTED_ATTRS:
@@ -1665,6 +1679,15 @@ def _kept_all_fallback(
             if isinstance(value, (list, tuple)) and len(value) == 0:
                 return True
     return False
+
+
+def _constant_columns(frame: pd.DataFrame, candidates: List[str]) -> List[str]:
+    """Candidates with at most one distinct value in ``frame`` (missing values ignored).
+
+    A column with no variance in the rows a method sees says nothing about the
+    outcome, so it is not offered to the methods and counts as not kept.
+    """
+    return [c for c in candidates if frame[c].nunique(dropna=True) <= 1]
 
 
 def _method_worker(result_queue: Any, payload: Dict[str, Any]) -> None:
@@ -2198,6 +2221,19 @@ def _run_with_limit(
     return cancel, timed_out.is_set(), limit_note
 
 
+def _constant_columns_warning(constant: List[str]) -> str:
+    shown = ", ".join(constant[:10]) + (", ..." if len(constant) > 10 else "")
+    return (
+        "{0} {1} a single value in these rows ({2}): not offered to any method, so "
+        "{3} as not kept.".format(
+            len(constant),
+            "column has" if len(constant) == 1 else "columns have",
+            shown,
+            "it counts" if len(constant) == 1 else "they count",
+        )
+    )
+
+
 def _pooled_groups_warning(group_column: str, n_groups: int) -> str:
     """Run warning for a pooled run on a panel: the groups were stacked in one table."""
     return (
@@ -2348,6 +2384,18 @@ def run_feature_selection(
             group_min_votes=group_min_votes,
             progress=progress,
         )
+    constant = _constant_columns(frame, candidates)
+    if len(constant) == len(candidates):
+        raise FeatureSelectionError(
+            422,
+            "every numeric predictor has a single value in the rows with an outcome; "
+            "there is nothing to select",
+        )
+    if constant:
+        run_warnings.append(_constant_columns_warning(constant))
+    # Methods see only the columns with variance; consensus and stability still
+    # list every candidate, so a constant column reads as not kept.
+    offered = [c for c in candidates if c not in constant]
     if stability_folds is not None and stability_folds > len(frame):
         raise FeatureSelectionError(
             422,
@@ -2359,7 +2407,7 @@ def run_feature_selection(
     results: List[Optional[Dict[str, Any]]] = [None] * len(methods)
     default_notes: Dict[int, List[str]] = {}
     tasks: List[Tuple[int, Optional[int], Dict[str, Any]]] = []
-    for index, entry in enumerate(_prepare_methods(methods, group_column, len(candidates), False)):
+    for index, entry in enumerate(_prepare_methods(methods, group_column, len(offered), False)):
         step = entry["step"]
         if entry["skip"] is not None:
             results[index] = _skipped(step, entry["skip"])
@@ -2373,7 +2421,7 @@ def run_feature_selection(
         base = {
             "step": step,
             "params": entry["params"],
-            "candidates": candidates,
+            "candidates": offered,
             "outcome": outcome,
             "group_column": group_column,
         }
@@ -2535,7 +2583,9 @@ def _run_per_group(
     method tasks alone, so no group's rows reach another group's selection; the
     group column itself is not passed to any step. Tasks of every group share
     one thread pool, so ``n_jobs``, cancel and ``max_seconds`` act on the whole
-    run. Candidates are the pooled candidate columns, the same in every group.
+    run. Candidates are the pooled candidate columns less any column with a
+    single value in that group's rows (not offered there, counted as not kept);
+    a group where every candidate has a single value is skipped.
 
     A group with fewer than ``min_group_rows`` usable rows is skipped (never
     pooled). With ``stability_folds=k`` the folds are cut from each group's own
@@ -2567,6 +2617,12 @@ def _run_per_group(
 
     groups_run: List[str] = []
     groups_skipped: List[Dict[str, Any]] = []
+    # Per group: the candidates with variance in that group's rows. A column
+    # constant in a group is not offered to that group's methods.
+    offered_by_group: Dict[str, List[str]] = {}
+    constant_by_group: List[Tuple[str, List[str]]] = []
+    # One grouped pass (no per-group frame is cut before the task limit check).
+    distinct = frame[candidates].groupby(labels).nunique(dropna=True)
     for label in requested:
         n_rows = counts[label]
         if n_rows < min_group_rows:
@@ -2579,8 +2635,31 @@ def _run_per_group(
                     ),
                 }
             )
-        else:
-            groups_run.append(label)
+            continue
+        constant = [c for c in candidates if distinct.at[label, c] <= 1]
+        if len(constant) == len(candidates):
+            groups_skipped.append(
+                {
+                    "group": label,
+                    "n_rows": n_rows,
+                    "reason": "every candidate column has a single value in this group",
+                }
+            )
+            continue
+        if constant:
+            constant_by_group.append((label, constant))
+        offered_by_group[label] = [c for c in candidates if c not in constant]
+        groups_run.append(label)
+    if constant_by_group:
+        shown = "; ".join(
+            "{0} ({1})".format(label, ", ".join(cols)) for label, cols in constant_by_group[:10]
+        )
+        run_warnings.append(
+            "Columns with a single value in a group's rows were not offered to that group's "
+            "methods and count as not kept there: {0}{1}.".format(
+                shown, "; ..." if len(constant_by_group) > 10 else ""
+            )
+        )
 
     prepared = _prepare_methods(methods, group_column, len(candidates), True)
     n_methods = len(prepared)
@@ -2625,7 +2704,7 @@ def _run_per_group(
             base = {
                 "step": entry["step"],
                 "params": entry["params"],
-                "candidates": candidates,
+                "candidates": offered_by_group[label],
                 "outcome": outcome,
                 # Never handed to a step: a per-group run sees one group only.
                 "group_column": None,

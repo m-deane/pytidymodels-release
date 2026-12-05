@@ -325,7 +325,7 @@ You only need `mold()` and `forge()` directly when working with raw `ModelSpec` 
 
 ## Fitting Models Directly
 
-Before introducing workflows (Chapter 7), let us see how to fit a model using py-parsnip's `ModelSpec` directly:
+Before introducing workflows (Chapter 8), let us see how to fit a model using py-parsnip's `ModelSpec` directly:
 
 ```python
 # standalone setup so this block runs alone
@@ -454,7 +454,7 @@ outputs, coefficients, stats = fit.extract_outputs()
 print(outputs.columns.tolist())
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['date', 'actuals', 'fitted', 'forecast', 'residuals', 'split', 'model', 'model_group_name', 'group']</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['date', 'actuals', 'fitted', 'forecast', 'residuals', 'split', 'model', 'model_group_name', 'group', 'leverage', 'cooks_d', 'student_resid']</div>
 
 **1. Outputs** --- observation-level data:
 
@@ -495,7 +495,9 @@ print(outputs[["date", "actuals", "fitted", "forecast", "residuals", "split"]].i
 4017 2024-01-01  68189.913498  42400.945508  68189.913498  25788.967990   test</div>
 
 - `actuals`: true values
-- `fitted` and `forecast`: model predictions (`fitted` for training rows, `forecast` for test rows)
+- `fitted`: the model's prediction for every row, train and test
+- `forecast`: the actual where one exists, the prediction where it does not (so it equals `actuals` on every row above, and only differs on future dates with no actual); plot this one as a single continuous line
+- `leverage`, `cooks_d`, `student_resid`: influence diagnostics, added to the end of the `linear_reg` output
 - `residuals`: actuals minus prediction
 - `split`: "train" or "test"
 
@@ -728,7 +730,7 @@ for name, spec in specs.items():
     print(name, p.shape, outputs.shape, stats.shape)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">linear_reg (804, 1) (3214, 9) (21, 6)
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">linear_reg (804, 1) (3214, 12) (25, 6)
 rand_forest (804, 1) (3214, 9) (22, 6)
 arima_reg (804, 1) (3214, 9) (24, 6)</div>
 
@@ -824,34 +826,38 @@ eval_fit = linear_reg().fit(train, "gas_demand ~ temperature + wind_speed").eval
 print(eval_fit.extract_outputs()[2][["split", "metric", "value"]].round(3))
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">    split               metric                                  value
-0          inference_available                                   True
-1   train                 rmse                           12171.585616
-2   train                  mae                            9946.283156
-3   train                 mape                              35.449914
-4   train                smape                              30.462903
-5   train            r_squared                               0.410579
-6   train                  mda                              53.314659
-7   train        adj_r_squared                               0.410212
-8    test                 rmse                           13990.545798
-9    test                  mae                           11008.929565
-10   test                 mape                               30.93533
-11   test                smape                              30.266631
-12   test            r_squared                               0.321609
-13   test                  mda                              54.296389
-14  train        durbin_watson                               0.821967
-15  train    shapiro_wilk_stat                               0.983478
-16  train       shapiro_wilk_p                                    0.0
-17  train       ljung_box_stat                           10418.679358
-18  train          ljung_box_p                                    0.0
-19  train   breusch_pagan_stat                               75.72605
-20  train      breusch_pagan_p                                    0.0
-21                     formula  gas_demand ~ temperature + wind_speed
-22                  model_type                             linear_reg
-23                 model_class                       LinearRegression
-24  train          n_obs_train                                   3214
-25  train     train_start_date          2013-01-01T00:00:00.000000000
-26  train       train_end_date          2021-10-19T00:00:00.000000000</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">    split                metric                                  value
+0           inference_available                                   True
+1   train                  rmse                           12171.585616
+2   train                   mae                            9946.283156
+3   train                  mape                              35.449914
+4   train                 smape                              30.462903
+5   train             r_squared                               0.410579
+6   train                   mda                              53.314659
+7   train         adj_r_squared                               0.410212
+8    test                  rmse                           13990.545798
+9    test                   mae                           11008.929565
+10   test                  mape                               30.93533
+11   test                 smape                              30.266631
+12   test             r_squared                               0.321609
+13   test                   mda                              54.296389
+14  train         durbin_watson                               0.821967
+15  train     shapiro_wilk_stat                               0.983478
+16  train        shapiro_wilk_p                                    0.0
+17  train        ljung_box_stat                           10418.679358
+18  train           ljung_box_p                                    0.0
+19  train    breusch_pagan_stat                               75.72605
+20  train       breusch_pagan_p                                    0.0
+21  train            white_stat                             152.917963
+22  train               white_p                                    0.0
+23  train  goldfeld_quandt_stat                               1.147586
+24  train     goldfeld_quandt_p                               0.002933
+25                      formula  gas_demand ~ temperature + wind_speed
+26                   model_type                             linear_reg
+27                  model_class                       LinearRegression
+28  train           n_obs_train                                   3214
+29  train      train_start_date          2013-01-01T00:00:00.000000000
+30  train        train_end_date          2021-10-19T00:00:00.000000000</div>
 
 ## A Note on Categorical Variables in Formulas
 
@@ -894,7 +900,7 @@ m = mold("gas_demand ~ . - country", data=train)
 print("date" in m.predictors.columns, m.predictors.columns.tolist())
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">False ['Intercept', 'temperature', 'wind_speed']</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">False ['Intercept', 'temperature', 'wind_speed', 'month']</div>
 
 ## Dual-Path Architecture
 

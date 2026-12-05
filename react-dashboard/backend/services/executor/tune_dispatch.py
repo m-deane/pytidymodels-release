@@ -7,7 +7,6 @@ fit/tune block, including the standard-path ``fitted_workflows`` local.
 from __future__ import annotations
 
 import traceback
-import warnings
 
 import numpy as np
 import pandas as pd
@@ -59,6 +58,48 @@ def align_truth_to_preds(truth: pd.Series, preds: pd.DataFrame) -> pd.Series:
     ):
         return truth.loc[pidx]
     return truth.iloc[-n:] if n else truth.iloc[:0]
+
+
+def nested_evaluate_error_entry(result_dict: dict):
+    """The ``workflow_errors`` entry for a nested result whose test evaluation failed.
+
+    ``WorkflowSetNestedResults.evaluate`` keeps such a workflow with its train
+    rows only and records the failure as ``evaluate_error``. Without this entry
+    the run shows a model with no test split and no reason. ``None`` when the
+    evaluation succeeded.
+    """
+    error = result_dict.get("evaluate_error")
+    if not error:
+        return None
+    return {
+        "wflow_id": result_dict.get("wflow_id", "unknown"),
+        "error": f"Test evaluation failed, so this model has no test rows or test "
+        f"metrics: {error}",
+    }
+
+
+def _record_nested_notices(workflow_errors, nested_results):
+    """Add each nested fit's group notices to ``workflow_errors`` once.
+
+    Skip, pooled-fallback, all-below-minimum and no-training-rows notices are
+    the same for every workflow, so they are stored once under ``_nested``.
+    A group failure belongs to its workflow. A notice already in
+    ``workflow_errors`` (a second pass for tuned refits) is not added again.
+    """
+    seen = {(e.get("wflow_id"), e.get("error")) for e in workflow_errors}
+    for result_dict in nested_results:
+        nested_fit = result_dict.get("nested_fit")
+        for notice in getattr(nested_fit, "notices", None) or []:
+            wf_id = (
+                result_dict.get("wflow_id", "unknown")
+                if notice.get("kind") == "group_failure"
+                else "_nested"
+            )
+            key = (wf_id, notice.get("message"))
+            if key in seen:
+                continue
+            seen.add(key)
+            workflow_errors.append({"wflow_id": wf_id, "error": key[1], "kind": "warning"})
 
 
 def _opt(tuning_config, key, default):
@@ -236,13 +277,18 @@ def dispatch_fit_and_tune(
 
     target_col = self.config.get("column_roles", {}).get("target")
     has_date_col = bool(date_column and date_column in self.data.columns)
+    # A time split needs the rows in date order. A panel is usually stored
+    # series by series (and an as-of snapshot comes back that way), so split
+    # a stable date-sorted copy; initial_time_split then cuts at a date
+    # boundary, so one date never has rows on both sides.
+    time_ordered = self._sorted_by_date(date_column) if has_date_col else self.data
 
     if explicit_dates:
         # Explicit-date mode requires a date column to map boundaries to
         # row indices. Honour the four user-supplied boundaries verbatim.
         if has_date_col:
             split = initial_time_split(
-                self.data,
+                time_ordered,
                 date_column=date_column,
                 train_start=train_start,
                 train_end=train_end,
@@ -275,7 +321,7 @@ def dispatch_fit_and_tune(
     elif has_date_col:
         # Time-based proportion split for time series.
         split = initial_time_split(
-            self.data,
+            time_ordered,
             prop=train_prop,
             date_column=date_column,
             target=target_col,
@@ -286,6 +332,10 @@ def dispatch_fit_and_tune(
 
     train_data = split.training()
     test_data = split.testing()
+    if has_group and time_ordered is not self.data:
+        # Back to the file's series-by-series layout on each side.
+        train_data = self._in_file_order(train_data)
+        test_data = self._in_file_order(test_data)
 
     # Enforce the predictor allowlist on the REAL fit/predict frames.
     # A `target ~ .` recipe formula otherwise re-expands against the full
@@ -368,41 +418,20 @@ def dispatch_fit_and_tune(
         self.on_progress(progress, message)
 
         # Use fit_nested which returns WorkflowSetNestedResults with extract_outputs
-        with warnings.catch_warnings(record=True) as nested_warnings:
-            warnings.simplefilter("always")
-            results = nested_set.fit_nested(
-                data=train_data,
-                group_col=group_column,
-                per_group_prep=per_group_prep,
-                min_group_size=min_group_size,
-                allow_pooled_fallback=allow_pooled_fallback,
-                verbose=verbose,
-                show_progress=show_progress,
-                suppress_warnings=suppress_warnings,
-                n_jobs=n_jobs,
-                # evaluate() below extracts outputs from the evaluated fits;
-                # the train-only extract at fit time would be discarded.
-                defer_outputs=True,
-            )
-            for ww in nested_warnings:
-                msg = str(ww.message)
-                if any(
-                    token in msg.lower()
-                    for token in (
-                        "pooled",
-                        "undersized",
-                        "allow_pooled_fallback",
-                        "0 folds",
-                        "other groups",
-                    )
-                ):
-                    workflow_errors.append(
-                        {
-                            "wflow_id": "_nested",
-                            "error": msg,
-                            "kind": "warning",
-                        }
-                    )
+        results = nested_set.fit_nested(
+            data=train_data,
+            group_col=group_column,
+            per_group_prep=per_group_prep,
+            min_group_size=min_group_size,
+            allow_pooled_fallback=allow_pooled_fallback,
+            verbose=verbose,
+            show_progress=show_progress,
+            suppress_warnings=suppress_warnings,
+            n_jobs=n_jobs,
+            # evaluate() below extracts outputs from the evaluated fits;
+            # the train-only extract at fit time would be discarded.
+            defer_outputs=True,
+        )
 
         self.on_progress(progress + 1, "Evaluating on test data...")
 
@@ -415,6 +444,12 @@ def dispatch_fit_and_tune(
             show_progress=show_progress,
             suppress_warnings=suppress_warnings,
         )
+
+        # Group notices (skipped, pooled fallback, failed, no training rows)
+        # come back as data on each nested fit. Capturing warnings here was
+        # not thread-safe (concurrent runs swapped or lost them) and missed
+        # warnings raised in loky workers.
+        _record_nested_notices(workflow_errors, results.results)
 
         # Extract per-workflow errors and persist fitted workflows
         for result_dict in results.results:
@@ -431,12 +466,22 @@ def dispatch_fit_and_tune(
                 )
                 logger.warning(f"Nested workflow '{wf_id}' failed: {result_dict['error']}")
 
+            evaluate_entry = nested_evaluate_error_entry(result_dict)
+            if evaluate_entry is not None:
+                workflow_errors.append(evaluate_entry)
+                logger.warning(f"Nested workflow '{wf_id}': {evaluate_entry['error']}")
+
             if nested_fit is not None and hasattr(nested_fit, "group_fits"):
-                # Store first available group's WorkflowFit for SHAP
+                # Each group's own WorkflowFit, under "<wf_id>__<group>".
                 for group_name, wf_fit in nested_fit.group_fits.items():
                     key = f"{wf_id}__{group_name}"
                     self._fitted_workflows[key] = wf_fit
-                # Also store the first group fit under the plain wf_id for non-group SHAP
+                # The first group's fit also stays under the plain wf_id: routes
+                # that only need the workflow's spec (backtest refits it per
+                # fold, export) read it there. It is NOT a pooled model, so a
+                # reader that scores or explains rows must detect the
+                # "<wf_id>__" keys and use a group's own fit (shap_on_demand,
+                # whatif._select_workflow, stacks.build_ensemble).
                 first_group = next(iter(nested_fit.group_fits.values()), None)
                 if first_group is not None:
                     self._fitted_workflows[wf_id] = first_group

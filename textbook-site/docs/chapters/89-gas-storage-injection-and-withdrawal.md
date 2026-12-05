@@ -1,8 +1,8 @@
-# Chapter 89: Gas storage injection and withdrawal
+# Chapter 124: Gas storage injection and withdrawal
 
 You run a gas storage field and you decide, month by month, whether to inject or withdraw. Gas is cheap in summer and dear in winter, so the plan is to buy in summer, hold it, and sell in winter. The spread between the two seasons is the value on the table. This chapter prices a 12-month plan against a forward curve and compares it with the rule of thumb most desks start from, which is to inject April to October and withdraw November to March. It also shows which of your physical limits the library can hold exactly, and which one it cannot.
 
-If you build the model, the chapter is a worked test of the path constraints on a problem where the answer is easy to check. Storage is a running balance, and `py_optimize` has no running-balance constraint. The chapter shows what the `cumulative` constraint really bounds, why that is not enough, and a change of variable that gets every month's inventory inside its limits exactly. It records the cost of that change. Chapter 84 is the API reference for `optimize_path`; this chapter is a case study and does not repeat it.
+If you build the model, the chapter is a worked test of the path constraints on a problem where the answer is easy to check. Storage is a running balance, and `py_optimize` has no running-balance constraint. The chapter shows what the `cumulative` constraint really bounds, why that is not enough, and a change of variable that gets every month's inventory inside its limits exactly. It records the cost of that change. Chapter 121 is the API reference for `optimize_path`; this chapter is a case study and does not repeat it.
 
 ## Learning Objectives
 
@@ -104,7 +104,7 @@ injection:price   -0.9974
 ```
 
 
-The hold-out RMSE of 1.05 $M is close to the generator's noise of 1.0. The `injection:price` coefficient is -0.9974, against -1 in the generator, and the other two terms are small. The prediction is a straight line in `injection`, with a slope of about minus the price. A prediction that is affine in the lever is solved exactly by `linprog` and needs no search, which Chapter 58 explains. The whole chapter relies on that. A callable objective, or a margin with a fee on `|injection|`, would break it.
+The hold-out RMSE of 1.05 $M is close to the generator's noise of 1.0. The `injection:price` coefficient is -0.9974, against -1 in the generator, and the other two terms are small. The prediction is a straight line in `injection`, with a slope of about minus the price. A prediction that is affine in the lever is solved exactly by `linprog` and needs no search, which Chapter 113 explains. The whole chapter relies on that. A callable objective, or a margin with a fee on `|injection|`, would break it.
 
 ## The first plan: net injection as the lever
 
@@ -204,7 +204,7 @@ inventory:spread    1.0101
 ```
 
 
-The `inventory:spread` coefficient is 1.0101: a TBtu held across a month earns the price change. The next block builds the frame the optimiser sees. Each month has its spread and two per-month columns, `inv_lo` and `inv_hi`, that carry the stock limits. January's limits are narrowed to what the rate allows from the opening 25 TBtu, because the ramp has no row before January, and December's are both pinned to the end target. This is the technique from Chapter 87's turnaround, and it is needed here because a bound in `decision_vars` applies to every month alike.
+The `inventory:spread` coefficient is 1.0101: a TBtu held across a month earns the price change. The next block builds the frame the optimiser sees. Each month has its spread and two per-month columns, `inv_lo` and `inv_hi`, that carry the stock limits. January's limits are narrowed to what the rate allows from the opening 25 TBtu, because the ramp has no row before January, and December's are both pinned to the end target. This is the technique from Chapter 122's turnaround, and it is needed here because a bound in `decision_vars` applies to every month alike.
 
 ```python
 def stock_frame(cap=CAP, floor=MINI, start=S, end=S, rate=RATE):

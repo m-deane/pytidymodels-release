@@ -78,4 +78,8 @@ The outcome, and a lag created from the outcome, cannot be a decision variable. 
 
 The Optimise panel posts the selected bounds to `POST /api/optimize`. The MCP tools are `optimize_inputs` and `list_optimize_engines`. The tool caps `max_evals` at 400, `n_starts` at 32 and `horizon` at 10000. A `new_data` list, or `horizon` greater than 1, calls `optimize_path`.
 
-Chapters 50 and 56 to 62, 84, 87 and 99, then 106 to 111, are the worked version of this page. The optimisation quickstart path is `../quickstart/OPTIMISATION_QUICKSTART.md`.
+Chapters 110 and 111 to 119, 121, 122 and 125, then 106 to 111, are the worked version of this page. The optimisation quickstart path is `../quickstart/OPTIMISATION_QUICKSTART.md`.
+
+The Optimise tab (`/dashboard/optimise`) runs `optimize_inputs` only: one row, one scalar objective, per-predictor bounds, integer and categorical inputs, and one upper-bound constraint on a single input. It warns when the predicted outcome lies outside the range the run has observed and when most searched inputs end on a bound. Horizon plans, desirability, shared budgets and the `opt_spec` verbs are library-only. Textbook chapter 132 walks the tab control by control with a captured run.
+
+Hands-on pages on the bundled `refinery_margins` file: textbook chapters 129 (a first search), 200 (explore the surface first), 201 (audit an answer), 202 (the dashboard tab) and 203 (desirability and horizon plans).

@@ -5,7 +5,7 @@
 **Source:** `react-dashboard/` (not part of the installed Python package)
 **Live Space:** [helwyr55/py-tidymodels-dashboard](https://huggingface.co/spaces/helwyr55/py-tidymodels-dashboard)
 
-This guide is the textbook companion to Chapter 30 §30.12. It documents the
+This guide is the textbook companion to Chapter 82 §30.12. It documents the
 **React + FastAPI Tidymodels Studio** as it exists in v1.1.0 after the Studio /
 MCP work: SQL ingest, server-side EDA, and
 governance. Multi-round formula search is a library and MCP feature
@@ -127,7 +127,7 @@ alias of the same component.
 3. **Formula search** has no dashboard panel. The `/api/formula-search/*` and
    `/api/iteration/*` routes are not mounted (the iteration routes were
    removed 2026-07-28). Run `iterative_search` from Python or
-   `run_formula_search` from an MCP host (Chapters 14 and 48).
+   `run_formula_search` from an MCP host (Chapters 22 and 89).
 4. **Execute** — `POST /api/workflow/run`. Status polling uses exponential
    backoff (1 s → 5 s max). Nested fits default `per_group_prep=True` and
    skip groups smaller than `min_group_size=30` unless
@@ -201,6 +201,60 @@ What-If curve per selected model; the numbers are the arrays from
 `POST /api/whatif/profiler`. It shipped in
 [PR #264](https://github.com/m-deane/py-tidymodels2/pull/264) (merged 2026-10-18).
 
+## Dashboard screenshots
+
+These are real captures of the dashboard running locally (backend on :8000, Vite dev server on :5173) on 2026-12-04, dark theme, taken through the same `POST /api/workflow/run` route the Build page calls (seed 42, first 80/20 time split). The run set and the capture steps are listed in `.claude_plans/textbook-ledger/screenshot-catalog.md`. Data is the bundled `refinery_margins` example (global and nested runs, a tuned run), `airpassengers` (time-series run) and `preem` (`dynamic_reg`). The Backtest and Reconcile tabs have no capture: Backtest needs an as-of (vintage) column that no bundled example has, and the Reconcile result panel did not render in the capture session, so I have not drawn either.
+
+### Data and exploration
+
+![Data tab with nothing loaded: upload drop zone and the Dataset library of bundled examples.](../images/dash/dash_data_upload_examples.png)
+
+![Column Role Assignment after loading refinery_margins: target, date, group (10 countries) and the per-column role table.](../images/dash/dash_data_refinery_loaded.png)
+
+![Data Exploration: value-over-date line chart with one line per country.](../images/dash/dash_explore_column_stats.png)
+
+![Data Exploration: Pearson correlation matrix for one group (Rows = Algeria, 1 of 10 groups).](../images/dash/dash_explore_correlation.png)
+
+### Recipes and feature selection
+
+![Recipes page with no steps: the recipe builder, generated Recipe code and the recipe grid builder.](../images/dash/dash_recipes_empty.png)
+
+![Recipes page after quick-adding Lag then Rolling: two-step pipeline with the step Inspector open.](../images/dash/dash_recipes_lag_rolling.png)
+
+![Feature Selection results for five methods: status per method, kept and dropped counts, and the Apply 13 columns control.](../images/dash/dash_featsel_results.png)
+
+![Feature Selection consensus: methods keeping each column and the Column / Votes / Kept-by table.](../images/dash/dash_featsel_consensus.png)
+
+### Build and results
+
+![Build & Execute overview: dataset, recipe, model, split and cross-validation summary and the Start Workflow bar.](../images/dash/dash_build_overview.png)
+
+![Model Details, Forecast vs Actuals: performance metric tiles, residual diagnostics and the train/test split line.](../images/dash/dash_details_forecast_vs_actuals.png)
+
+![Model Details, Residuals: four-panel residual plot (vs fitted, over time, histogram, normal Q-Q).](../images/dash/dash_details_residuals.png)
+
+![Model Comparison, Model Leaderboard ranked on Test RMSE per group and overall.](../images/dash/dash_comparison_model_leaderboard.png)
+
+![Explain, SHAP Summary: mean absolute SHAP importance per feature (country dummies appear as separate bars).](../images/dash/dash_explain_shap_summary.png)
+
+![Tuning: selected configuration (trees 200, min_n 2) with the Best and 1-SE configuration cards.](../images/dash/dash_tuning_overview.png)
+
+![Forecast: 12-month arima_reg forecast after the airline series, with the values table and CSV / Copy controls.](../images/dash/dash_forecast_airpassengers_ets.png)
+
+### What-If, Optimise, Reports and Experiments
+
+![What-If at baseline: feature sliders with number boxes; the prediction equals the baseline.](../images/dash/dash_whatif_baseline.png)
+
+![What-If after typing a new value into one input: the prediction differs from the baseline and the page shows 1 changed.](../images/dash/dash_whatif_changed.png)
+
+![Optimise result: per-predictor baseline, best and change table with the extrapolation and bounds warnings.](../images/dash/dash_optimise_result.png)
+
+![Reports, Executive Summary template: template gallery and the first tiles.](../images/dash/dash_reports_executive_summary.png)
+
+![Experiments: run history with Reopen and Load settings.](../images/dash/dash_experiments_history.png)
+
+One limitation seen in the same session: the Forecast panel for the `dynamic_reg` run (preem) answered "No real forecast available" because the PyMC workflow could not be pickled on this install; Model Details for that run does work (`dash_details_dynamic_reg_coefficients.png`). I did not test it further.
+
 ## Library ↔ Studio parity (ultra-review, 2026-09-06)
 
 Verified against `Recipe.step_*`, `MODEL_FACTORIES`, `modelDefinitions.ts`,
@@ -211,7 +265,7 @@ and `main.py` routers.
 | Library | Studio |
 |---------|--------|
 | 77 catalog models / 102 model–engine rows | `generatedCatalog.ts`, joined to `modelDefinitions.ts` and `MODEL_FACTORIES` (optional extras: neural prophet, pymc, econml, meta-learners) |
-| 183 `Recipe.step_*` methods | Catalog (`CATALOG_STEPS`, 183) + executor / bake-preview. `step_temporal_resample` and `step_select_consensus_boruta(n_runs=)` are included |
+| 184 `Recipe.step_*` methods | Catalog (`CATALOG_STEPS`, 184) + executor / bake-preview. `step_temporal_resample` and `step_select_consensus_boruta(n_runs=)` are included |
 | `iterative_search` | No dashboard panel. Library and MCP (`run_formula_search`) only |
 | `py_causal` diagnostics | No mounted route; library and MCP only |
 | `build_monitoring_snapshot` | No mounted route; library only |
@@ -239,7 +293,7 @@ Use a notebook, script, or MCP — do not expect a button:
   `compose_direct_multi_horizon_forecast`
 - `final_revision_metrics`
 - Scheduled residual checks: none ship with the library; schedule your own
-  job (Chapter 48, Layer 4). There is no Monitoring station.
+  job (Chapter 89, Layer 4). There is no Monitoring station.
 - Raw-path `ModelFit.update()` — **not** implemented for TS engines;
   do not fake it in the Studio
 
@@ -269,11 +323,11 @@ Requires `hf auth login` or `HF_TOKEN`. See `react-dashboard/deploy/README.md`.
 ## See also
 
 - Root operator walkthrough [REACT_DASHBOARD_GUIDE.md](https://github.com/m-deane/py-tidymodels2/blob/main/quickstart/REACT_DASHBOARD_GUIDE.md) (Spatial Hub first session)
-- Textbook [Chapter 30](../chapters/30-interactive-visualizations-and-dashboards.md) §30.12 catalog and **§30.13 first-session walkthrough**
-- [Chapter 42 — Approval gates: what exists](../chapters/42-approve-gated-operator-sessions.md)
-- [Chapter 47 — Feature selection playbook](../chapters/47-feature-selection-playbook.md)
-- [Chapter 48 — Agentic workflows](../chapters/48-agentic-workflows.md)
-- [Chapter 14 — Iterative Search](../chapters/14-iterative-search.md)
-- [Chapter 26 — Causal Inference](../chapters/26-causal-inference.md)
+- Textbook [Chapter 82](../chapters/30-interactive-visualizations-and-dashboards.md) §30.12 catalog and **§30.13 first-session walkthrough**
+- [Chapter 88 — Approval gates: what exists](../chapters/42-approve-gated-operator-sessions.md)
+- [Chapter 68 — Feature selection playbook](../chapters/47-feature-selection-playbook.md)
+- [Chapter 89 — Agentic workflows](../chapters/48-agentic-workflows.md)
+- [Chapter 22 — Iterative Search](../chapters/14-iterative-search.md)
+- [Chapter 67 — Causal Inference](../chapters/26-causal-inference.md)
 - [ITERATIVE_WORKFLOW_SEARCH.md](./ITERATIVE_WORKFLOW_SEARCH.md)
 - Root `CLAUDE.md` — React Dashboard Architecture

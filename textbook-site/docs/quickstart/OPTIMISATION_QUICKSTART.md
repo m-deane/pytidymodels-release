@@ -1,6 +1,6 @@
 # Search inputs on a fitted model
 
-`optimize_inputs` calls `predict` on a fit you already have, and it leaves that fit unchanged. This page is the short path. The long path is [Chapter 50](../chapters/50-prescriptive-optimisation.md), the verb API is [Chapter 99](../chapters/99-the-opt-spec-verb-api.md), and a horizon search is [Chapter 84](../chapters/84-optimising-a-decision-path.md).
+`optimize_inputs` calls `predict` on a fit you already have, and it leaves that fit unchanged. This page is the short path. The long path is [Chapter 110](../chapters/50-prescriptive-optimisation.md), the verb API is [Chapter 125](../chapters/99-the-opt-spec-verb-api.md), and a horizon search is [Chapter 121](../chapters/84-optimising-a-decision-path.md).
 
 ## Goal
 
@@ -103,8 +103,17 @@ The baseline row violates the constraints (total violation 1), so improvement is
 
 ## Where to go next
 
-Same search, built one verb at a time (`opt_spec`, `add_decision`, `add_constraint`, `set_objective`, `fit`): [Chapter 99](../chapters/99-the-opt-spec-verb-api.md).
+Same search, built one verb at a time (`opt_spec`, `add_decision`, `add_constraint`, `set_objective`, `fit`): [Chapter 125](../chapters/99-the-opt-spec-verb-api.md).
 
-A path over a horizon, including a shared budget: [Chapter 84](../chapters/84-optimising-a-decision-path.md).
+A path over a horizon, including a shared budget: [Chapter 121](../chapters/84-optimising-a-decision-path.md).
 
-What the search is allowed to change, and what it will refuse: [Chapter 50](../chapters/50-prescriptive-optimisation.md).
+What the search is allowed to change, and what it will refuse: [Chapter 110](../chapters/50-prescriptive-optimisation.md).
+
+A first search on the bundled `refinery_margins` file, with the same fit the dashboard's Optimise tab uses: [Chapter 129](../chapters/199-first-optimisation-on-refinery-margins.md).
+
+What to look at before you search (correlation, joint support, sensitivity): [Chapter 130](../chapters/200-explore-the-surface-before-optimising.md).
+
+What to check on an answer before acting on it (goal met, outcome range, inputs on bounds, expected signs, a second model, decision stability): [Chapter 131](../chapters/201-checking-an-optimise-answer.md).
+
+The dashboard's Optimise tab, control by control, with a captured result: [Chapter 132](../chapters/202-the-optimise-tab-in-the-dashboard.md). Desirability and horizon plans on the same file: [Chapter 133](../chapters/203-desirability-and-paths-on-refinery-margins.md).
+

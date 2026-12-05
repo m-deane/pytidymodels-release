@@ -1,4 +1,4 @@
-# Chapter 114: Sensitivity on the fits a backtest kept
+# Chapter 144: Sensitivity on the fits a backtest kept
 
 `importance_over_vintages` refits the workflow on every vintage. `BacktestResults.sensitivity` does not. It scores the `WorkflowFit` that `fit_backtests(..., keep_fits=True)` already stored, on the point-in-time test frame that vintage was evaluated on.
 
@@ -53,6 +53,21 @@ BacktestResults holds no fitted models, so sensitivity() has nothing to score. R
 ```
 
 The metrics from that backtest are still there. The fits are not.
+
+```mermaid
+flowchart LR
+    A["fit_backtests(cv)"] --> B["fold: predictions and metrics"]
+    A2["fit_backtests(cv, keep_fits=True)"] --> C["fold: predictions, metrics, fit, test frame"]
+    B --> D["sensitivity() raises ValueError"]
+    C --> E["sensitivity(method='pfi')"]
+    E --> F["long frame: one row per fold, feature, metric"]
+```
+
+With `keep_fits=True` each of the 4 vintages below keeps its fit and the 3-month test frame it was scored on. The windows roll forward 9 months at a time, and the white tick marks each fold's vintage date:
+
+![Four horizontal bars, one per fold, each with a blue training window of 24 months and an orange 3-month test window to its right; the bars step to the right from fold 0 to fold 3, with a white tick at the end of each training window.](../images/ch114_vintage_fold_layout.png)
+
+*Synthetic monthly series, 60 months from January 2020 (seed 1), three revisions per month; windows read from `VintageCV(...).splits[i].get_vintage_info()`.*
 
 ## The long frame
 
@@ -116,7 +131,7 @@ Four vintages, each scored on 3 months. Mean importance is 2.67 for `x1` and 0.0
 
 ![PFI importance of x1 and x2 on the four stored vintages. x1 stays positive and jumps at the last two vintages; x2 stays near zero.](../images/ch114_vintage_importance.png)
 
-The dates on that chart are December 2021, September 2022, June 2023 and March 2024. Every fold carries `small_sample` ("Only 3 rows"). Two of the six caveat rows are `correlated_features`. The single-fit metadata in Chapter 113 has no `fold_idx`. Here each caveat names the fold it came from.
+The dates on that chart are December 2021, September 2022, June 2023 and March 2024. Every fold carries `small_sample` ("Only 3 rows"). Two of the six caveat rows are `correlated_features`. The single-fit metadata in Chapter 143 has no `fold_idx`. Here each caveat names the fold it came from.
 
 `importance_over_vintages` answers a different question: it refits on each analysis window and scores the next window, and it does that whether or not you kept the fits. Use it when you want the importance of a refit. Use `sensitivity()` when you want the importance of the model you already backtested.
 

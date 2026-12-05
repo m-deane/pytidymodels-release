@@ -149,6 +149,7 @@ def refutation_test(
                 covariates,
                 method=original_method,
                 base_model=base_model,
+                n_bootstrap=0,  # only the point estimate is used
             )
             results.append(
                 {
@@ -170,6 +171,7 @@ def refutation_test(
                 covariates,
                 method=original_method,
                 base_model=base_model,
+                n_bootstrap=0,  # only the point estimate is used
             )
             results.append(
                 {

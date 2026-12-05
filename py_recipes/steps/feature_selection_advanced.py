@@ -35,6 +35,27 @@ def _is_classification_target(y: pd.Series) -> bool:
     return True
 
 
+def _pls_vip(pls: Any) -> np.ndarray:
+    """Variable Importance in Projection scores for a fitted PLSRegression.
+
+    ``VIP_j = sqrt(p * sum_a SS_a * (w_ja / ||w_a||)^2 / sum_a SS_a)`` with
+    ``SS_a = sum_k q_ka^2 * t_a't_a`` (summed over outcome columns ``k``), using
+    sklearn's ``x_weights_`` (W, p x A), ``x_scores_`` (T, n x A) and
+    ``y_loadings_`` (Q, n_targets x A).
+    """
+    W = np.asarray(pls.x_weights_, dtype=float)
+    T = np.asarray(pls.x_scores_, dtype=float)
+    Q = np.atleast_2d(np.asarray(pls.y_loadings_, dtype=float))
+    p = W.shape[0]
+    ss = np.sum(Q**2, axis=0) * np.sum(T**2, axis=0)  # (A,)
+    w_norm = W / np.linalg.norm(W, axis=0, keepdims=True)
+    total = np.sum(ss)
+    if not np.isfinite(total) or total <= 0:
+        # The components explain none of the outcome: no predictor is important.
+        return np.zeros(p)
+    return np.sqrt(p * (w_norm**2 @ ss) / total)
+
+
 @dataclass
 class StepVip:
     """Variable Importance in Projection (VIP) feature selection.
@@ -107,20 +128,14 @@ class StepVip:
         pls = PLSRegression(n_components=num_comp)
         pls.fit(X, y)
 
-        # Calculate VIP scores
-        # VIP_j = sqrt(p * sum((w_j^a)^2 * SSY_a) / sum(SSY_a))
-        # where p is number of variables, w is weight, SSY is sum of squares explained
-
-        W = pls.x_weights_  # Weight matrix (p x num_comp)
-        T = pls.x_scores_  # Score matrix (n x num_comp)
-
-        # Calculate sum of squares for each component
-        ss = np.sum(T**2, axis=0)
-
-        # Calculate VIP scores
-        p = X.shape[1]
-        vip_scores = np.sqrt(p * np.sum((W**2) * ss, axis=1) / np.sum(ss))
-
+        # Calculate VIP scores (Wold; Chong & Jun 2005; Mehmood et al. 2012):
+        #   VIP_j = sqrt( p * sum_a SS_a * (w_ja / ||w_a||)^2 / sum_a SS_a )
+        # where SS_a = q_a^2 * t_a't_a is the outcome variance explained by
+        # component a (q_a = y-loading, t_a = x-scores). Weighting by
+        # t_a't_a alone (the X variance a component carries) ranks
+        # predictors by how much of X they span rather than how much of y
+        # they explain, so pure-noise columns can score above 1.
+        vip_scores = _pls_vip(pls)
         # Store VIP scores
         vip_dict = dict(zip(X.columns, vip_scores))
 
@@ -136,6 +151,15 @@ class StepVip:
             selected_features = [
                 col for col, score in zip(X.columns, vip_scores) if score > self.threshold
             ]
+            if X.shape[1] == 1 and not selected_features:
+                # With one predictor VIP is exactly 1 by construction, so the
+                # threshold carries no information; keep the lone predictor.
+                warnings.warn(
+                    f"StepVip: only one numeric predictor ({X.columns[0]!r}); its VIP "
+                    f"is 1 by construction, so it is kept regardless of "
+                    f"threshold={self.threshold}."
+                )
+                selected_features = [X.columns[0]]
 
         if len(selected_features) == 0:
             if self.top_n is not None:

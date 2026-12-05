@@ -1,6 +1,6 @@
-# Chapter 67: How much to trust an importance ranking
+# Chapter 140: How much to trust an importance ranking
 
-Chapter 34 (Sensitivity analysis: how a fitted model responds to its inputs) left a puzzle on the table. On the same 108 held-out weeks, the boosted fit ranks distillate stocks first and the linear fit ranks gasoil demand first.
+Chapter 134 (Sensitivity analysis: how a fitted model responds to its inputs) left a puzzle on the table. On the same 108 held-out weeks, the boosted fit ranks distillate stocks first and the linear fit ranks gasoil demand first.
 
 Is that a real difference between the models, or would the order flip if you ran it again? This chapter is about that question.
 
@@ -668,7 +668,7 @@ The `wti` permutation is the same after another target was drawn first, and chan
 - `pfi` asks how much the fitted model leans on a column, `lofo` asks what the column adds that the rest can't, and `shap` reports the linear contribution in $/bbl (linear workflows only).
 - Read `mean_rank` and `rank_sd` for the order, `cv` for steadiness, and the sign of `mean` before trusting a `cv`.
 
-Chapter 68 (Comparing sensitivity across models, workflow sets and groups) takes the 2 fits, 2 formulas and 3 hubs and compares them side by side. Chapter 10 (Resampling for Evaluating Performance) and Chapter 11 (Comparing Models with Resampling) cover the splits used here. Chapter 63 (Effect curves: partial dependence, ICE and ALE) shows what the temp and demand correlation does to effect curves.
+Chapter 141 (Comparing sensitivity across models, workflow sets and groups) takes the 2 fits, 2 formulas and 3 hubs and compares them side by side. Chapter 18 (Resampling for Evaluating Performance) and Chapter 19 (Comparing Models with Resampling) cover the splits used here. Chapter 136 (Effect curves: partial dependence, ICE and ALE) shows what the temp and demand correlation does to effect curves.
 
 ## Exercises
 

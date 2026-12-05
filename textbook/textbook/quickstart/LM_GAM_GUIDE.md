@@ -332,7 +332,7 @@ wf = workflow().add_formula("y ~ x1 + x2 + x3").add_model(spec_tunable)
 results = tune_random(
     wf,
     resamples=resamples,
-    n_iter=20,
+    size=20,
     metrics=["rmse"],
 )
 ```

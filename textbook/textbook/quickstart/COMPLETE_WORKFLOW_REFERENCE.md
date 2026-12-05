@@ -1224,7 +1224,7 @@ Sensitivity answers how the fitted predictions move when an input is perturbed. 
 4. **Sensitivity** on that same test split: `fit.sensitivity(test, method=...)`. Scoring the rows the model was trained on makes a memorized feature look important.
 5. **Story / report.** Build `ModelStory` on the training frame (that argument is the analysis sample) and call `generate_executive_summary(split="test")` so the headline is the held-out metric.
 
-`explain_plot()` and SHAP are a separate path. Raw-path time-series engines (`arima_reg`, `prophet_reg`, and the other engines that train through `fit_raw` / `predict_raw`) raise `NotImplementedError` there, because `forge()` does not apply to them. `partial_effects()` on that same fit raises too, and the message names `engine='sensitivity'`. On those fits call `fit.sensitivity(method="pfi", perturb="raw")` or `partial_effects(fit, engine="sensitivity")`. A GAM can also use `partial_effects()` from `py_interpret` with the default engine. Chapter 130 runs the two scales.
+`explain_plot()` and SHAP are a separate path. Raw-path time-series engines (`arima_reg`, `prophet_reg`, and the other engines that train through `fit_raw` / `predict_raw`) raise `NotImplementedError` there, because `forge()` does not apply to them. `partial_effects()` on that same fit raises too, and the message names `engine='sensitivity'`. On those fits call `fit.sensitivity(method="pfi", perturb="raw")` or `partial_effects(fit, engine="sensitivity")`. A GAM can also use `partial_effects()` from `py_interpret` with the default engine. Chapter 62 runs the two scales.
 
 ### Which method to call
 
@@ -1310,4 +1310,4 @@ The workflow system provides a unified, immutable interface for composing prepro
 - COMPLETE_MODEL_REFERENCE.md - 78 model spec files with 99 engines
 - COMPLETE_PANEL_GROUPED_GUIDE.md - Comprehensive grouped modeling guide
 - COMPLETE_WORKFLOWSET_REFERENCE.md - Multi-model comparison
-- COMPLETE_RECIPE_REFERENCE.md - All 169 preprocessing steps
+- COMPLETE_RECIPE_REFERENCE.md - All 184 recipe step methods

@@ -1,6 +1,6 @@
-# Chapter 79: Curves for judging a regression
+# Chapter 14: Curves for judging a regression
 
-Chapter 9 gave you single numbers: RMSE, MAE, R-squared. A single number hides the shape of the errors. Two models can share a mean error and still differ on the months you care about, such as a cold January when Henry Hub doubles.
+Chapter 13 gave you single numbers: RMSE, MAE, R-squared. A single number hides the shape of the errors. Two models can share a mean error and still differ on the months you care about, such as a cold January when Henry Hub doubles.
 
 This chapter adds curves. Each one answers a different question about a monthly Henry Hub price model: how often is it within 50 cents, does it lean low or high, are its residuals believable, does it rank the spike months first, and which training months are pulling the fit around.
 
@@ -516,7 +516,7 @@ On this data the picture is consistent. The forest has the smaller average miss 
 
 ## When the curves mislead
 
-**One holdout, 90 months.** Every curve above comes from one split. With 16 spike months, one month moving rank changes average precision in the second decimal. Treat gaps of 0.04 in AUPRC as small until you repeat the comparison on other folds. Chapter 9 covers the metric functions you'd run on each fold.
+**One holdout, 90 months.** Every curve above comes from one split. With 16 spike months, one month moving rank changes average precision in the second decimal. Treat gaps of 0.04 in AUPRC as small until you repeat the comparison on other folds. Chapter 13 covers the metric functions you'd run on each fold.
 
 **Ties in the ranking.** Gain and lift sort with a stable order. If a model gives many months the same score, as a shallow tree does, the curve depends on the input order within each tie.
 
@@ -524,7 +524,7 @@ On this data the picture is consistent. The forest has the smaller average miss 
 
 **Overlapping or serial data.** The half-normal envelope assumes independent normal errors. Monthly gas prices are autocorrelated, so a model that passes the envelope can still have dependent errors. `trend_score()` against time catches only a monotone drift.
 
-**REC and RROC ignore the cost of a miss.** Both treat the dollar as the loss. If a missed spike costs 10 times a missed shoulder month, none of these curves prices that. Chapter 49 covers evaluating by the decision.
+**REC and RROC ignore the cost of a miss.** Both treat the dollar as the loss. If a missed spike costs 10 times a missed shoulder month, none of these curves prices that. Chapter 34 covers evaluating by the decision.
 
 **Influence is a training-set tool.** It tells you which fitted months matter. It says nothing about next January's forecast. It also only exists for the linear and GLM engines.
 
@@ -539,6 +539,6 @@ On this data the picture is consistent. The forest has the smaller average miss 
 
 Related chapters:
 
-- [Chapter 9: Judging model effectiveness](09-judging-model-effectiveness.md) for the single-number metrics
-- [Chapter 49: Evaluating by the decision](49-evaluating-by-the-decision.md) for pricing the cost of a miss
-- [Chapter 63: Effect curves](63-sensitivity-effect-curves.md) for how the model responds to its inputs
+- [Chapter 13: Judging model effectiveness](09-judging-model-effectiveness.md) for the single-number metrics
+- [Chapter 34: Evaluating by the decision](49-evaluating-by-the-decision.md) for pricing the cost of a miss
+- [Chapter 136: Effect curves](63-sensitivity-effect-curves.md) for how the model responds to its inputs

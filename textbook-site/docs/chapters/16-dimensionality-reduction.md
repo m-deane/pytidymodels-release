@@ -1,4 +1,4 @@
-# Chapter 16: Dimensionality Reduction
+# Chapter 12: Dimensionality Reduction
 
 ## Learning Objectives
 
@@ -24,9 +24,22 @@ Dimensionality reduction addresses these by projecting the original features int
 
 Principal Component Analysis finds orthogonal linear combinations of features that capture the most variance. The first component explains the most variance, the second explains the most remaining variance (orthogonal to the first), and so on.
 
+The examples use one synthetic frame (seed 42): eight correlated predictors `x1`-`x8` built from three hidden drivers plus noise, and an outcome `y` that depends on two of the drivers. The first 300 rows are the training set and the last 100 the test set.
+
 ```python
+import numpy as np
+import pandas as pd
 from py_recipes.recipe import recipe
 from py_recipes.selectors import all_numeric_predictors
+
+rng = np.random.default_rng(42)
+n = 400
+latent = rng.normal(size=(n, 3))                 # three hidden drivers
+load = rng.normal(size=(3, 8))                   # each feature mixes the drivers
+X = latent @ load + rng.normal(scale=0.5, size=(n, 8))
+data = pd.DataFrame(X, columns=[f"x{i}" for i in range(1, 9)])
+data["y"] = 3 * latent[:, 0] - 2 * latent[:, 1] + rng.normal(scale=1.0, size=n)
+train_data, test_data = data.iloc[:300], data.iloc[300:]
 
 rec = (
     recipe(data, "y ~ x1 + x2 + x3 + x4 + x5")
@@ -39,7 +52,7 @@ baked = prepped.bake(data)
 print(baked.columns.tolist())
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['PC1', 'PC2', 'PC3', 'y']</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['y', 'PC1', 'PC2', 'PC3']</div>
 
 Key parameters:
 
@@ -70,7 +83,7 @@ rec_tune = (
 )
 ```
 
-A tuned `num_comp` is cast to an integer before it reaches sklearn, so grid values such as `1.0` are accepted (Chapter 13).
+A tuned `num_comp` is cast to an integer before it reaches sklearn, so grid values such as `1.0` are accepted (Chapter 21).
 
 **Outcome exclusion without a formula.** `all_numeric_predictors()` leaves the outcome out of the columns PCA projects. A recipe built from a formula knows its outcome. A recipe built without one and containing a PCA step receives the outcome from the workflow. `py_workflows/workflow.py` stamps it (`_recipe_replaces_numeric_columns` at line 343; the stamp at lines 608-634) and passes it to `Recipe.prep(data, outcome=...)` (`py_recipes/recipe.py`, `prep` at line 8991), which writes it onto the working frame before the first step. The workflow takes that outcome from `y`, `target` or `outcome`, and otherwise from the first numeric column (`_detect_outcome`, `py_workflows/workflow.py` line 399). Recipes without a PCA step get no stamp and keep the historical behaviour. Prefer the formula form when you can, because it removes the question.
 
@@ -218,23 +231,27 @@ wf_set = WorkflowSet.from_cross(
     models={"lr": linear_reg(), "rf": rand_forest()}
 )
 
-folds = vfold_cv(data, v=5)
-results = wf_set.fit_resamples(folds, metrics=metric_set(rmse), n_jobs=-1)
+folds = vfold_cv(data, v=5, seed=42)
+results = wf_set.fit_resamples(folds, metrics=metric_set(rmse))
 ranked = results.rank_results("rmse")
 print(ranked)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   rank     wflow_id metric       mean   std_err
-0     1       pls_rf   rmse  20123.450   478.23
-1     2       raw_rf   rmse  20345.670   491.56
-2     3       pca_rf   rmse  20567.890   502.34
-3     4       pls_lr   rmse  22345.670   534.12
-4     5       pca_lr   rmse  23456.780   567.89
-5     6       raw_lr   rmse  24567.890   612.34</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   rank wflow_id preprocessor        model  rmse_mean  rmse_n  rmse_std
+4     1   raw_lr       recipe   linear_reg   1.399958     5.0  0.124558
+2     2   pls_lr       recipe   linear_reg   1.406781     5.0  0.121922
+0     3   pca_lr       recipe   linear_reg   1.430877     5.0  0.105464
+3     4   pls_rf       recipe  rand_forest   1.747070     5.0  0.155094
+1     5   pca_rf       recipe  rand_forest   1.755335     5.0  0.169382
+5     6   raw_rf       recipe  rand_forest   1.884011     5.0  0.164137</div>
 
-![Comparison of dimensionality reduction methods: bar chart of RMSE for Raw, PCA, PLS, and ICA crossed with Linear Regression and Random Forest](../images/ch16_method_comparison.png)
+![Grouped bars of 5-fold RMSE for raw, PCA, PLS and ICA preprocessing, each crossed with linear_reg and rand_forest, with error bars for the fold standard deviation. The linear model is best everywhere and the forest improves after PCA, PLS or ICA.](../images/ch16_real_method_rmse.png)
 
-> **Note:** UMAP is available as `step_umap()` (it needs the optional `umap` extra), and sparse PCA as `step_pca_sparse()`. See Chapter 98.
+*Five-fold RMSE (mean, error bar = fold standard deviation) on the synthetic 8-predictor frame, seed 42. ICA is added to the three recipes in the table above.*
+
+On this frame the linear model on raw predictors is already about as good as it gets, because `y` is a linear function of the hidden drivers and a linear model can recover them from eight predictors. Dimensionality reduction does not help it (1.40 raw, 1.41 PLS, 1.43 PCA). The forest gains from reduction (1.88 raw, 1.75 for PLS and PCA), because the components hand it the two or three directions that carry the signal instead of eight noisy axes to split on. The fold-to-fold standard deviation (about 0.1 to 0.17) is as large as most of the gaps between reduction methods, so read PCA against PLS as a tie.
+
+> **Note:** UMAP is available as `step_umap()` (it needs the optional `umap` extra), and sparse PCA as `step_pca_sparse()`. See Chapter 11.
 
 ## Gram-Schmidt
 

@@ -1,6 +1,6 @@
-# Chapter 39: Panel Recipe Guards and Interval Metrics
+# Chapter 31: Panel Recipe Guards and Interval Metrics
 
-Chapter 8 introduces recipes. Chapter 9 introduces `metric_set`. Chapter 19 introduces conformal intervals. Chapter 35 catalogs every step. This chapter is the short teaching walkthrough for three 2026 *panel-safe* steps and the three interval metrics that notebooks were not calling.
+Chapter 9 introduces recipes. Chapter 13 introduces `metric_set`. Chapter 29 introduces conformal intervals. Chapter 181 catalogs every step. This chapter is the short teaching walkthrough for three 2026 *panel-safe* steps and the three interval metrics that notebooks were not calling.
 
 ![Style A: trailing MAD window → flag / impute / cap. center=False is causal.](../images/style-a/sa_ch39_hampel.png)
 
@@ -68,7 +68,7 @@ assert "ret_signrun" in baked.columns
 
 *Drawn from the baked frame of the recipe above. Seven days are flagged, the two missing prices are filled with 106.002, and the sign-run column counts the current streak of up or down days.*
 
-> **Composition.** Impute *before* Hampel. A NaN in the window poisons the rolling median/MAD; Chapter 35's Hampel pitfall is exactly this order.
+> **Composition.** Impute *before* Hampel. A NaN in the window poisons the rolling median/MAD; Chapter 181's Hampel pitfall is exactly this order.
 
 ## Rank inside one date
 
@@ -120,7 +120,7 @@ future_labels = prepped.bake(future)["regime_y"].tolist()
 print(train_labels[19], train_labels[20], future_labels[0], len(set(future_labels)))
 ```
 
-The level shift is at row 20: twenty `regime_1`, then twenty `regime_2`. The eight future rows sit at -50, and every one bakes as `regime_2`. Reading the stored list from the front would have stamped `regime_1` onto them. Chapter 35 shows the same-length case, where extending the series leaves the earlier labels alone.
+The level shift is at row 20: twenty `regime_1`, then twenty `regime_2`. The eight future rows sit at -50, and every one bakes as `regime_2`. Reading the stored list from the front would have stamped `regime_1` onto them. Chapter 181 shows the same-length case, where extending the series leaves the earlier labels alone.
 
 ![Training y is 0 for rows 0-19 (regime 1) and 100 for rows 20-39 (regime 2). Eight later rows at -50 are marked in the regime 2 colour.](../images/ch39_regime_bake_repeats_last.png)
 
@@ -155,6 +155,22 @@ prepped = rec.prep(df, fold_context=ctx)
 print(prepped.fold_context.fold_index, prepped.fold_context.as_of_date)
 ```
 
+```text
+                               0
+split_id                  Split1
+n_train                       60
+n_test                        20
+n_total                       80
+prop_train                  0.75
+train_start  2022-01-01 00:00:00
+train_end    2022-03-01 00:00:00
+test_start   2022-03-02 00:00:00
+test_end     2022-03-21 00:00:00
+0 2022-02-05 00:00:00
+```
+
+The first frame is `split.describe()` transposed for width: the split is one row, 60 training days and 20 test days, and the fold context carries the as-of date you gave it.
+
 `Workflow.fit(fold_context=...)` (and `fit_global`) accept this object; the vintage and tune loops construct it for you, and the older `_fold_context=` spelling stays as an alias. Steps read `X.attrs.get("_fold_context")` *during* `prep()` / `bake()`.
 
 > **Observed hole.** `PreparedRecipe.bake()` assigns `result.attrs["_fold_context"]` at the start of the loop. A later step that returns a fresh DataFrame can drop those attrs, so the *final* baked frame may show `None`. Do not treat post-bake `attrs` as the source of truth; inspect `prepped.fold_context` or read attrs inside the step.
@@ -184,11 +200,22 @@ print(interval_width(lo, hi))
 print(winkler_score(truth, lo, hi, alpha=0.2))
 ```
 
-Always report coverage next to width (Chapter 9). A narrow, under-covering interval loses on Winkler and is the wrong winner. The weighted interval score, which also scores the point forecast, is [Chapter 9](09-judging-model-effectiveness.md#weighted-interval-score).
+```text
+              metric  value
+0  interval_coverage    0.8
+           metric     value
+0  interval_width  0.337686
+          metric     value
+0  winkler_score  0.517069
+```
+
+Coverage is 0.80 on 20 test rows, which matches the nominal level for `alpha=0.2`; the Winkler score is the 0.338 width plus the penalty for the misses.
+
+Always report coverage next to width (Chapter 13). A narrow, under-covering interval loses on Winkler and is the wrong winner. The weighted interval score, which also scores the point forecast, is [Chapter 13](09-judging-model-effectiveness.md#weighted-interval-score).
 
 ## Not in this chapter
 
-`step_select_knockoff` and `step_select_hsic_lasso` need `[knockoff]` / `[hsic]`. They live in Chapter 25 / 35.
+`step_select_knockoff` and `step_select_hsic_lasso` need `[knockoff]` / `[hsic]`. They live in Chapter 77 / 181.
 
 ## Exercises
 

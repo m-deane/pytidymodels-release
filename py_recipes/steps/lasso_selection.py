@@ -75,6 +75,10 @@ class StepSelectLasso:
     top_n : int or None
         Keep the top N features by absolute coefficient (default None).
         When provided overrides the ``threshold`` parameter.
+
+        When the fit shrinks every coefficient to zero no column ranks above
+        another, so neither ``threshold`` nor ``top_n`` is applied: the step
+        warns and keeps every candidate.
     role : str
         Column role label (default ``"predictor"``).
     skip : bool
@@ -259,6 +263,23 @@ class StepSelectLasso:
 
         # ---- select features -----------------------------------------
         coefs = np.abs(lasso.coef_)
+
+        if not np.any(coefs > 0):
+            # Every coefficient was shrunk to zero: the fit ranks no column above
+            # another, so any threshold or top_n over these zeros would be an
+            # arbitrary pick ("mean" of all-zero |coef| is 0 and passes every
+            # column). Select nothing and keep every candidate, saying so.
+            warnings.warn(
+                "step_select_lasso: every Lasso coefficient is zero, so no feature "
+                "was selected; keeping all {0} candidate columns.".format(len(candidate_cols))
+            )
+            prepared = replace(self)
+            prepared._selected_features = list(candidate_cols)
+            prepared._fitted_model = lasso
+            prepared._candidate_columns = candidate_cols
+            prepared._non_candidate_columns = non_candidate_cols
+            prepared._is_prepared = True
+            return prepared
 
         if self.top_n is not None:
             # top_n takes precedence over threshold

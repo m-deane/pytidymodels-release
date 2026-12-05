@@ -35,8 +35,10 @@ fit = spec.fit(train, 'y ~ x1 + x2')
 # Extract outputs
 outputs, coefs, stats = fit.extract_outputs()
 
+# PyMC engines name their coefficient columns term / estimate / std_error /
+# lower_ci / upper_ci (sklearn engines use variable / coefficient)
 print("Posterior means:")
-print(coefs[['variable', 'coefficient']])
+print(coefs[['term', 'estimate']])
 ```
 
 ## Credible Intervals
@@ -83,7 +85,7 @@ fit = spec.fit(stores, 'y ~ x1 + x2')
 
 # Per-group coefficients
 outputs, coefs, stats = fit.extract_outputs()
-print(coefs.groupby('group')[['variable', 'coefficient']].head())
+print(coefs.groupby('group')[['term', 'estimate']].head())
 ```
 
 ## MCMC Diagnostics
@@ -97,7 +99,8 @@ diagnostics = check_convergence(fit)
 print(diagnostics)
 
 # Access ArviZ InferenceData
-idata = fit.model_fit['idata']
+# (posterior_samples is the ArviZ InferenceData; fit_data['summary'] is a DataFrame)
+idata = fit.fit_data['posterior_samples']
 
 # ArviZ summary
 summary = az.summary(idata)

@@ -1,10 +1,10 @@
-# Chapter 72: Importance and relationships for stakeholders
+# Chapter 153: Importance and relationships for stakeholders
 
 Every desk head asks for the same chart sooner or later: which inputs move the pump price, and which way do they push it?
 
 It's the easiest chart in the book to get wrong. The bar lengths depend on which method ran, on which weeks you scored and, for a linear model, on the units you happened to store each column in. The arrows depend on a curve that a feature story then squeezes into one slope.
 
-This chapter takes the boosted gasoline model from Chapter 27 and builds both halves of that chart with `ModelStory`. Then it checks every bar and every arrow against the generator that made the data.
+This chapter takes the boosted gasoline model from Chapter 152 and builds both halves of that chart with `ModelStory`. Then it checks every bar and every arrow against the generator that made the data.
 
 If you only act on the result, here's the short version. On the training weeks the boosted model leans on crack, Brent and stocks, in that order, and barely touches utilisation and demand. It finds the tight-stock premium below about 222 million bbl and recovers Brent's slope to within 5%.
 
@@ -81,6 +81,17 @@ A stakeholder reads an importance chart as "how much does the price depend on th
 
 `ModelStory` computes importance on the `data` you hand it, whatever splits the fit carries. Pass `train` and you get in-sample importance; pass `test` and you get held-out importance. Nothing here needs `evaluate()`, so the fits stay as the scenario left them.
 
+The fallback order for `method="auto"`:
+
+```mermaid
+flowchart LR
+    A["analyze_importance(auto)"] --> B{"shap installed and works?"}
+    B -- "yes" --> S["shap_importance"]
+    B -- "no, warn" --> C{"Permutation works?"}
+    C -- "yes" --> P["permutation_importance"]
+    C -- "no" --> K["coefficient table"]
+```
+
 ### Worked example 1: what ran, and on which weeks
 
 `analyze_importance()` defaults to `method="auto"`. Record the warnings once to see what "auto" did:
@@ -111,6 +122,8 @@ SHAP analysis failed: SHAP package not installed. Install with: pip install shap
 ```
 
 shap isn't installed here, so "auto" warned and ran permutation importance instead. The table says so too: there's a `permutation_importance` column and no `shap_importance` column. Check which column exists before you write "SHAP" on a slide.
+
+> **Note:** The output above comes from an environment without the `shap` package. With `shap` installed, `"auto"` runs SHAP instead: no warning is printed, the table has a `shap_importance` column in place of `permutation_importance`, and the importance values and shares differ from the ones shown here. Every later table in this chapter that shows `permutation_importance` assumes the permutation path, so call `analyze_importance(method="permutation")` explicitly if you want to reproduce them with `shap` present.
 
 The source falls back once more if permutation fails, to the coefficient table, which is the chain the docstring of `ImportanceAnalyzer.analyze` lists: SHAP, then permutation, then coefficients. The columns of the result are still the record to trust.
 
@@ -156,7 +169,7 @@ So which table goes on the slide? For "what does the model rely on", use the hel
 | `"permutation"` | drop in R² when a column is shuffled, 10 repeats, `random_state=42` | nothing extra |
 | `"coefficients"` | the engine's coefficient table, absolute values | a coefficient table |
 
-With shap missing, `method="shap"` raises an `ImportError` asking you to install it. It's described here and not run; Chapter 18 covers SHAP values themselves.
+With shap missing, `method="shap"` raises an `ImportError` asking you to install it. It's described here and not run; Chapter 58 covers SHAP values themselves.
 
 Permutation importance for feature $j$ is
 
@@ -183,7 +196,7 @@ feature  importance  importance_std
  demand       0.004           0.000
 ```
 
-Same numbers, same order. `permutation_std` in the story table is `importance_std` here. Chapter 34 reads the full `SensitivityResult` field by field.
+Same numbers, same order. `permutation_std` in the story table is `importance_std` here. Chapter 134 reads the full `SensitivityResult` field by field.
 
 ### Worked example 2: the coefficient table of a tree model
 
@@ -337,7 +350,7 @@ $$
 \mathrm{PD}_j(x) = \frac{1}{n}\sum_{i=1}^{n} \hat f\big(x, \mathbf{x}_{i,-j}\big), \qquad \text{effect}(x) = \mathrm{PD}_j(x) - \overline{\mathrm{PD}_j}.
 $$
 
-The `effect` column is centred on its own mean, so read it as "cents above or below the average prediction across the grid". Chapter 63 covers PDP, ICE and ALE in full; here they feed the stories.
+The `effect` column is centred on its own mean, so read it as "cents above or below the average prediction across the grid". Chapter 136 covers PDP, ICE and ALE in full; here they feed the stories.
 
 A curve shows how the model's prediction moves when one input is swept. It doesn't show what the pump price would do if stocks were pushed lower. Here the generator lets us check the curve; with market data nothing does, so a slide should say "the model predicts", never "stocks drive".
 
@@ -591,6 +604,10 @@ print(len(fig_ice.data))
 
 > **Warning:** The story keeps one cached importance table and one cached set of PDP or ALE curves. Every `analyze_importance()` call and every `analyze_relationships()` call except `method="ice"` overwrites them, and the feature stories and both charts read whatever is there. The executive summary keeps its own full copy of the importance table. In a long notebook, rerun the exact call you want just before you export.
 
+## Dashboard
+
+The Story view of the Explain page (`/dashboard/explain`) builds this kind of story for one model and group, with an Audience select (Executive, Analyst, Technical), SHAP and PDP switches, a Units box and Export to HTML, PDF or PPTX. Its Relationships view draws the PDP, ICE and ALE curves used above. No capture of the generated Story text is available (it rendered too faded to read), so none is shown; [chapter 65](148-dashboard-explain-tab.md) describes the tab and [chapter 64](147-story-relationships-in-plain-language.md) audits generated story text against a dataset with a known answer.
+
 ## Summary
 
 - `analyze_importance()` scores the `data` you pass; on this model crack, Brent and stocks lead on `train`, and stocks moves to 2nd on `test` because Brent varies less there.
@@ -606,7 +623,7 @@ print(len(fig_ice.data))
 
 1. Run `story_test.analyze_relationships(features=["stocks"], grid_resolution=8)` on the held-out weeks. Where does the grid start and end, and does the premium still show with only 9 tight weeks in the data?
 2. Rescale stocks to thousand bbl, refit the linear workflow, and repeat Worked example 4. Do the raw `coefficient_abs` values and the standardised `importance` values change?
-3. Fit `rand_forest` from `specs` into a `ModelStory` on `train` and compare its permutation importance with the boosted model's. Do the category labels change, and do the scores? Chapter 68 shows the same comparison through `py_sensitivity`.
+3. Fit `rand_forest` from `specs` into a `ModelStory` on `train` and compare its permutation importance with the boosted model's. Do the category labels change, and do the scores? Chapter 141 shows the same comparison through `py_sensitivity`.
 4. Build a stocks curve on a 50-point grid and find the stocks value where the slope between neighbouring points first drops below -1 cent per million bbl. How close is it to the generator's 222?
 5. Rewrite the stocks feature story by hand in 3 sentences, using only numbers you computed in this chapter, with units for both the input and the price.
 6. `py_story/analysis/importance.py` sets the share thresholds in `SHARE_CRITICAL` (0.30) and `SHARE_MODERATE` (0.10). Apply 0.40 and 0.15 to `imp_train["importance_share"]` with `share_category`-style logic of your own. Which labels change on the training table?

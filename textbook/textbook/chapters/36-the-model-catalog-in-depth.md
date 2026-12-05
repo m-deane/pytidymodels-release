@@ -1,4 +1,4 @@
-# Chapter 36: The Model Catalog In Depth
+# Chapter 182: The Model Catalog In Depth
 
 ## Learning Objectives
 
@@ -11,7 +11,7 @@
 
 ## How This Chapter Is Organized
 
-This chapter is a narrative, motivated companion to `textbook/textbook/quickstart/COMPLETE_MODEL_REFERENCE.md`; that document is a terse, alphabetized signature lookup; this chapter is "why would I reach for this model/engine, and what actually happens when I do." Organized by the category table in root `CLAUDE.md`: Baseline, Linear/GLM, Robust/Quantile, Tree, Boosting, SVM, Other, Discriminant, Time Series, Hybrid TS, Panel, Recursive, Special, Survival, Bayesian, Causal, Deprecated. Where a model already has a full worked treatment elsewhere in this book (`panel_reg` in Chapter 24, `poisson_bayes`/`logistic_bayes`/`linear_reg(engine="pymc")` in Chapter 22, `causal_forest`/T-/S-/X-Learner in Chapter 26), this chapter cross-links rather than re-teaches, and contributes a new execution-derived pitfall instead.
+This chapter is a narrative, motivated companion to `textbook/textbook/quickstart/COMPLETE_MODEL_REFERENCE.md`; that document is a terse, alphabetized signature lookup; this chapter is "why would I reach for this model/engine, and what actually happens when I do." Organized by the category table in root `CLAUDE.md`: Baseline, Linear/GLM, Robust/Quantile, Tree, Boosting, SVM, Other, Discriminant, Time Series, Hybrid TS, Panel, Recursive, Special, Survival, Bayesian, Causal, Deprecated. Where a model already has a full worked treatment elsewhere in this book (`panel_reg` in Chapter 44, `poisson_bayes`/`logistic_bayes`/`linear_reg(engine="pymc")` in Chapter 48, `causal_forest`/T-/S-/X-Learner in Chapter 67), this chapter cross-links rather than re-teaches, and contributes a new execution-derived pitfall instead.
 
 Every code example below was executed in `.venv_dashboard_test` (`OMP_NUM_THREADS=1` set for the environment on every boosting-adjacent example, per the documented xgboost/OpenMP landmine) and shows real, pasted output.
 
@@ -40,6 +40,11 @@ Every code example below was executed in `.venv_dashboard_test` (`OMP_NUM_THREAD
 > library has **78 model spec files (77 active plus the deprecated
 > `sarimax_reg`) and 99 registered (model, engine) pairs, or 103 once
 > `py_bayes.engines` is imported**.
+>
+> **Registry reconciliation (2026-12-04):** the registry was read directly and compared with this chapter. These registered items had no section here:
+> models `C5_rules`, `cubist_rules`, `arfima_reg`, `garch_multivariate_reg`, `stoch_vol_reg`;
+> engines `boost_tree` / `hist_gradient`, `rule_fit` / `xrf`, `arima_boost` / `hybrid_arima_lightgbm`, `hybrid_arima_catboost`, `hybrid_auto_arima_lightgbm`, `hybrid_auto_arima_catboost`, and `prophet_boost` / `hybrid_prophet_lightgbm`, `hybrid_prophet_catboost`.
+> They are documented with executed examples in [Chapter 183](207-model-catalogue-reconciliation.md). The 76 types and 99 pairs of the default import, and the 78 and 103 after importing `py_bayes`, are reproduced there from `ENGINE_REGISTRY`.
 
 ![Model specs and engines on one ModelSpec contract: Baseline, Linear/GLM, Outlier-resistant/quantile, Trees & boosting, SVM/other, Time series, Hybrid TS, Panel/recursive, Bayesian, Causal/special. sarimax_reg is deprecated, use arima_reg.](../images/ch36_model_categories.png)
 
@@ -302,7 +307,7 @@ warning PyMC itself printed: with only `chains=2`/`draws=500` (kept small in thi
 wall-clock reasons) convergence is not fully solid; production use should default to
 PyMC's own `draws=2000, chains=4` and check `fit.check_convergence()`'s `rhat_ok`/`ess_ok`/
 `divergences_ok` keys (per CLAUDE.md: not `converged`) before trusting the posterior. See
-**Chapter 22** for the full Bayesian-workflow treatment (priors, convergence diagnostics,
+**Chapter 48** for the full Bayesian-workflow treatment (priors, convergence diagnostics,
 posterior predictive checks); this section only establishes that `linear_reg()` is one of
 the models that engine serves.
 
@@ -2180,6 +2185,28 @@ series gets a more expressive one that permits pairwise interactions (`num_terms
 prod_degree=2`) -- so if `pyearth` is ever installed successfully in your own environment, a bare
 `mars()` call is *not* naively over-parameterized the way a bare `decision_tree()` call is.
 
+**Selecting the engine explicitly.** `pyearth` is the default and only engine, so `engine="pyearth"` and a bare `mars()` build the same spec. The spec itself is plain data; the missing import surfaces only when the engine runs at fit time.
+
+```python
+import numpy as np, pandas as pd
+from py_parsnip import mars
+from py_workflows import workflow
+
+spec = mars(num_terms=10, prod_degree=2, prune_method="backward", engine="pyearth")
+print(spec.engine, spec.args)
+
+d = pd.DataFrame({"x": np.arange(30.), "y": np.arange(30.) ** .5})
+try:
+    workflow().add_formula("y ~ x").add_model(spec).fit(d)
+except Exception as e:
+    print(type(e).__name__, str(e)[:200])
+```
+
+<div class="code-output" style="background:#1e1e2e;color:#a6adc8;padding:1rem;border-radius:0 0 12px 12px;margin-top:-1rem;font-family:'JetBrains Mono',monospace;font-size:0.85em;white-space:pre;overflow-x:auto;">pyearth {'num_terms': 10, 'prod_degree': 2, 'prune_method': 'backward'}
+ModuleNotFoundError No module named 'pyearth'</div>
+
+On an environment where `pyearth` imports, the same workflow fits; the fit itself could not be run here, so no fitted output is shown.
+
 ### mlp()
 
 **Tier 1.** `mlp(hidden_units=None, penalty=None, epochs=None, learn_rate=None, activation=None, early_stopping=None, validation_fraction=None, n_iter_no_change=None, engine="sklearn")`
@@ -2459,7 +2486,7 @@ Two classification-only Gaussian density classifiers ported from R `discrim`
 (#209). They sit next to `naive_bayes()`: all three model `P(features | class)`,
 but LDA/QDA estimate a full covariance (shared vs per-class) instead of
 independent per-feature Gaussians. Same `type="class"` / `type="prob"` contract
-as Chapter 46.
+as Chapter 7.
 
 ### discrim_linear()
 
@@ -2494,7 +2521,7 @@ spec = discrim_linear(regularization_method="shrink_cov")
 ```
 
 **Composes with.** Same `workflow()` / `type="class"` / `type="prob"` path as
-`naive_bayes()` (Chapter 46).
+`naive_bayes()` (Chapter 7).
 
 ### discrim_quad()
 
@@ -2520,7 +2547,7 @@ spec = discrim_quad(regularization=0.1)
 
 ## Time Series Models
 
-Chapter 21 introduced the dual-path architecture and walked through ARIMA, Prophet, exponential smoothing, and hybrid models at a survey level. This section goes deeper: every dedicated time series model spec in `py_parsnip` (the original 13 plus #209's `adam_reg` and `neural_forecast_reg`), every registered engine each one supports, and the pitfalls you actually hit running them. All of these are **raw-path** models (`fit_raw()`/`predict_raw()`: see Chapter 21) except where noted: they consume the DataFrame directly, including its date column, rather than going through `mold()`/`forge()`.
+Chapter 35 introduced the dual-path architecture and walked through ARIMA, Prophet, exponential smoothing, and hybrid models at a survey level. This section goes deeper: every dedicated time series model spec in `py_parsnip` (the original 13 plus #209's `adam_reg` and `neural_forecast_reg`), every registered engine each one supports, and the pitfalls you actually hit running them. All of these are **raw-path** models (`fit_raw()`/`predict_raw()`: see Chapter 35) except where noted: they consume the DataFrame directly, including its date column, rather than going through `mold()`/`forge()`.
 
 ```mermaid
 graph TD
@@ -2572,7 +2599,7 @@ arima_reg(
 
 | Engine | What it does | When to use |
 |---|---|---|
-| `statsmodels` (default) | Fits the exact `(p,d,q)(P,D,Q,m)` orders you specify via SARIMAX | You know or have identified the orders (via ACF/PACF, as in Chapter 21) |
+| `statsmodels` (default) | Fits the exact `(p,d,q)(P,D,Q,m)` orders you specify via SARIMAX | You know or have identified the orders (via ACF/PACF, as in Chapter 35) |
 | `auto_arima` | Auto-selects `(p,d,q)(P,D,Q,m)` via stepwise search (pmdarima) | You want good orders without manual identification |
 | `statsforecast` | Nixtla's `AutoARIMA`, vectorized, much faster at scale | Fitting many series (panel/nested workflows) |
 
@@ -3123,7 +3150,7 @@ The flat forecast is **correct, expected behavior** for Croston; it forecasts a 
 
 ### stl_reg()
 
-**Motivation** (Tier 2). STL (Seasonal-Trend decomposition using Loess) decomposes a series into trend + seasonal + remainder via local regression, then forecasts each component. More flexible than classical seasonal decomposition (handles evolving seasonal shape) while staying interpretable, the same decomposition that Chapter 21's `ch21_decomposition` figure illustrates.
+**Motivation** (Tier 2). STL (Seasonal-Trend decomposition using Loess) decomposes a series into trend + seasonal + remainder via local regression, then forecasts each component. More flexible than classical seasonal decomposition (handles evolving seasonal shape) while staying interpretable, the same decomposition that Chapter 35's `ch21_decomposition` figure illustrates.
 
 **One registered engine**: `statsmodels` (`OBSERVED`). Signature: `stl_reg(seasonal_period, trend_deg=1, seasonal_deg=1, low_pass_deg=1, robust=False, engine="statsmodels")`.
 
@@ -3294,7 +3321,7 @@ Signature:
 the component variances are reported in `coefficients`.
 
 Worked, executed examples live in the library tests (`tests/test_parsnip/test_garch_reg.py` and
-`tests/test_parsnip/test_markov_uc.py`); a real-data GARCH walk-through is in Chapter 31.
+`tests/test_parsnip/test_markov_uc.py`); a real-data GARCH walk-through is in Chapter 46.
 
 ### nnetar_reg()
 
@@ -3419,7 +3446,7 @@ graph LR
 
 **Environment note applying to every model below except `hybrid_model`/`lm_gam`**: these all fit an XGBoost stage internally. Per Chapter 6's documented landmine, set `OMP_NUM_THREADS=1` before importing anything from py-tidymodels in this environment, or the fit can segfault.
 
-**Teaching walkthrough** for the non-ARIMA/Prophet residual-correction family (`lm_boost`, `ets_boost`, `stl_boost`, `gam_boost`, `lm_gam`) is Chapter 43. This section stays the executed catalog.
+**Teaching walkthrough** for the non-ARIMA/Prophet residual-correction family (`lm_boost`, `ets_boost`, `stl_boost`, `gam_boost`, `lm_gam`) is Chapter 32. This section stays the executed catalog.
 
 ### arima_boost()
 
@@ -3592,7 +3619,7 @@ Note `error`/`trend`/`seasonal` here use `"add"`/`"mul"`-style short strings in 
 
 ### gam_boost()
 
-**Motivation** (Tier 2). Generalized Additive Model (smooth splines per predictor) as stage 1, XGBoost residual correction as stage 2, brings GAM's smooth, interpretable per-feature partial effects (see Chapter 18's `partial_effects()`) into the hybrid family, useful when you want visualizable nonlinear feature effects plus a boosted-tree residual mop-up.
+**Motivation** (Tier 2). Generalized Additive Model (smooth splines per predictor) as stage 1, XGBoost residual correction as stage 2, brings GAM's smooth, interpretable per-feature partial effects (see Chapter 58's `partial_effects()`) into the hybrid family, useful when you want visualizable nonlinear feature effects plus a boosted-tree residual mop-up.
 
 **One registered engine**: `hybrid_gam_xgboost` (`OBSERVED`). Signature: `gam_boost(select_features, n_splines, trees, tree_depth, learn_rate, ..., engine="hybrid_gam_xgboost")`.
 
@@ -3712,7 +3739,7 @@ specifically for this: `panel_reg()`.
 
 ### panel_reg()
 
-**Tier 2** (full worked treatment lives in Chapter 24: this entry is a catalog-style summary
+**Tier 2** (full worked treatment lives in Chapter 44: this entry is a catalog-style summary
 with its own freshly executed example; see the cross-link at the end). `panel_reg(random_effects="intercept", penalty=None, intercept=True, engine="statsmodels")`
 
 **Motivation.** `panel_reg()` fits a linear mixed-effects model (statsmodels' `MixedLM`), the
@@ -3826,7 +3853,7 @@ lighter-weight than `both`," that model is wrong for this codebase today, the tw
 synonyms. (Reported per the mission's defect-reporting mandate; not fixed here.)
 
 **Composes with.** `panel_reg()` only makes sense with `Workflow.fit_global(data, group_col=...)`; it is not compatible with `fit()` or `fit_nested()` (those don't have the shared/pooled
-structure `MixedLM` needs). See **Chapter 24** for random slopes (`random_effects="both"` +
+structure `MixedLM` needs). See **Chapter 44** for random slopes (`random_effects="both"` +
 `.set_args(slope_var=...)`), the `NestedWorkflowFit` vs. global-fit tradeoff, and a full
 multi-store sales forecasting walkthrough.
 
@@ -3865,7 +3892,7 @@ in as the next step's lag (hence "recursive"). This is the bridge between the ML
 (tree ensembles, SVMs, etc.: none of which natively understand "time") and time series
 forecasting.
 
-**Registered engines.** `skforecast` (ForecasterRecursive, the default), `skforecast_direct` (ForecasterDirect; `steps=` is the trained horizon) and `skforecast_multiseries` (ForecasterRecursiveMultiSeries; `series_col=` names the panel id). Chapter 103 teaches the multi-series engine.
+**Registered engines.** `skforecast` (ForecasterRecursive, the default), `skforecast_direct` (ForecasterDirect; `steps=` is the trained horizon) and `skforecast_multiseries` (ForecasterRecursiveMultiSeries; `series_col=` names the panel id). Chapter 42 teaches the multi-series engine.
 
 **Decision guidance.** Prefer `recursive_reg()` over a dedicated statistical model
 (`arima_reg`, `exp_smoothing`) when you want to bring nonlinear ML power (tree interactions,
@@ -3941,7 +3968,7 @@ fast, clear failure rather than a silent fallback.
 **Composes with.** `base_model` accepts nearly any regression `ModelSpec`, `rand_forest()`,
 `linear_reg()`, `svm_rbf()`, even `boost_tree()` (apply the `OMP_NUM_THREADS=1` landmine if you
 do). Works with `Workflow.fit()`/`.forecast(horizon=...)` exactly like the native time series
-models in Chapter 21, and with `time_series_cv()` for backtesting.
+models in Chapter 35, and with `time_series_cv()` for backtesting.
 
 ### window_reg()
 
@@ -3998,7 +4025,7 @@ pass `weights` explicitly (length must equal `window_size`), omitting them raise
 weights.
 
 **Composes with.** Same `Workflow`/`WorkflowSet` interface as every model, a natural, nearly-free
-baseline to include alongside `recursive_reg()` or a native TS model (Chapter 21) in a
+baseline to include alongside `recursive_reg()` or a native TS model (Chapter 35) in a
 `WorkflowSet.from_cross()` comparison to make sure a more complex model is actually earning its
 keep.
 
@@ -4155,7 +4182,7 @@ Classification mode works the same way (`.set_mode("classification")`, then `pre
 **Tier 2.** `pls(num_comp=None, predictor_prop=None, engine="sklearn")`
 
 **Motivation.** Partial Least Squares regression finds latent components that maximize
-covariance between predictors *and the outcome*, unlike PCA (`step_pca` in Chapter 16), which
+covariance between predictors *and the outcome*, unlike PCA (`step_pca` in Chapter 12), which
 finds components maximizing predictor variance alone, ignoring `y` entirely. PLS is the natural
 choice when predictors are highly collinear (as in spectroscopy, or any panel of correlated
 economic indicators) and you specifically want the reduced dimensions to stay useful for prediction.
@@ -4216,7 +4243,7 @@ contradiction, both calls used the same `num_comp=2`, but it demonstrates the ri
 PLS defaults: with only 2 components and 3 near-duplicate correlated predictors dominating the
 signal, `x4`'s independent contribution can get squeezed out almost entirely depending on
 exactly how the components split covariance, even though `x4` matters. Rerunning with
-`num_comp=3` or `4` is the fix, treat `num_comp` as something to tune (Chapter 12), not leave
+`num_comp=3` or `4` is the fix, treat `num_comp` as something to tune (Chapter 20), not leave
 at its default, whenever more than a couple of independent, weaker signals are mixed in among
 strongly correlated ones.
 
@@ -4341,15 +4368,15 @@ Exponentiating the estimates gives hazard ratios of 1.98 for `age` and 0.54 for 
 
 ## Bayesian
 
-py-tidymodels' `py_bayes` package (full treatment in **Chapter 22** and the submodule section
-in Chapter 37) provides two GLM-flavored Bayesian models registered directly in the
+py-tidymodels' `py_bayes` package (full treatment in **Chapter 48** and the submodule section
+in Chapter 157) provides two GLM-flavored Bayesian models registered directly in the
 `py_parsnip` model catalog: `poisson_bayes()` for counts and `logistic_bayes()` for binary
 classification. Both replace a frequentist point estimate with a full posterior via PyMC's NUTS
 sampler, at the cost of needing MCMC sampling time instead of a closed-form/iterative solve.
 
 ### poisson_bayes()
 
-**Tier 2** (Chapter 22 has the full worked example, convergence diagnostics, and prior-DSL
+**Tier 2** (Chapter 48 has the full worked example, convergence diagnostics, and prior-DSL
 walkthrough: this entry re-executes independently, at reduced draws for turnaround speed, and
 adds the `conf_int` prediction type). `poisson_bayes(prior_intercept="normal(0, 10)", prior_coefs="normal(0, 5)", draws=2000, tune=1000, chains=4, target_accept=0.95, random_seed=None, progressbar=True, engine="pymc")`
 
@@ -4404,13 +4431,13 @@ retain the old behavior, exclude the empty entries before the concat operation.`
 affect correctness today, but it's a real pandas-version deprecation warning worth knowing isn't
 something you did wrong in your own code.
 
-**Composes with.** See **Chapter 22** for `check_convergence()` diagnostics (`rhat_ok`,
+**Composes with.** See **Chapter 48** for `check_convergence()` diagnostics (`rhat_ok`,
 `ess_ok`, `divergences_ok`: not `converged`, per the CLAUDE.md gotcha), per-coefficient priors
 as a dict, and hierarchical variants.
 
 ### logistic_bayes()
 
-**Tier 2** (Chapter 22 has the full worked example). `logistic_bayes(prior_intercept="normal(0, 10)", prior_coefs="normal(0, 5)", draws=2000, tune=1000, chains=4, target_accept=0.95, random_seed=None, progressbar=True, engine="pymc")`
+**Tier 2** (Chapter 48 has the full worked example). `logistic_bayes(prior_intercept="normal(0, 10)", prior_coefs="normal(0, 5)", draws=2000, tune=1000, chains=4, target_accept=0.95, random_seed=None, progressbar=True, engine="pymc")`
 
 **Motivation.** The binary-classification counterpart to `poisson_bayes()`: a Bayesian logistic
 GLM (`logit(p) = α + βX`) via PyMC, giving a full posterior over class probabilities rather than
@@ -4462,7 +4489,7 @@ type by design, only `"prob"`/`"class"`/`"conf_int"`/`"posterior"`. A minor, har
 `RuntimeWarning: invalid value encountered in divide` also surfaces from `pytensor`'s internals
 during NUTS initialization on some seeds, did not affect the run's correctness here.
 
-**Composes with.** Same Chapter 22 cross-link as `poisson_bayes()` for convergence diagnostics
+**Composes with.** Same Chapter 48 cross-link as `poisson_bayes()` for convergence diagnostics
 and prior specification depth.
 
 ---
@@ -4475,7 +4502,7 @@ repurpose ordinary regressors for causal estimation. All five share `mode="regre
 custom `"causal"` mode) by design, see each spec's own docstring note, so they participate in
 the standard mode-dependent branching (metric selection, `WorkflowSet` filtering) everywhere
 else in the framework, while the causal semantics (a required binary `treatment` column, CATE
-estimation, ATE reporting) are handled entirely inside each engine. **Chapter 26** is the full
+estimation, ATE reporting) are handled entirely inside each engine. **Chapter 67** is the full
 narrative home for causal inference in py-tidymodels (balance/overlap diagnostics, refutation
 tests, visualization), the entries below are catalog-style summaries with their own executed
 example and, for `causal_forest`, an important environment caveat.
@@ -4498,7 +4525,7 @@ graph LR
 
 ### causal_forest()
 
-**Tier 2** (Chapter 26 has the full CATE walkthrough, histogram, and diagnostics:
+**Tier 2** (Chapter 67 has the full CATE walkthrough, histogram, and diagnostics:
 already-executed there per that chapter's own content). `causal_forest(n_estimators=200, max_depth=None, min_samples_leaf=5, engine="econml")`
 
 **Motivation.** Wraps econml's `CausalForestDML` (Double Machine Learning): a first stage
@@ -4548,7 +4575,7 @@ ImportError: The econml package is required for the causal_forest engine. Instal
 This confirms the model spec's own documented fallback works exactly as designed: a helpful,
 actionable message rather than an opaque stack trace. **UNCOVERED in this batch**: a full
 fitted CATE example (histogram of individual treatment effects, ATE/`cate_std` stats table);
-that content already exists, executed, in **Chapter 26**. Root cause, confirmed via PyPI
+that content already exists, executed, in **Chapter 67**. Root cause, confirmed via PyPI
 metadata (`econml` 0.17.0's `requires_dist`): `econml` requires `numpy>=2.0.2`, which
 directly conflicts with this project's `numpy<2.0.0` pin (`pyproject.toml`). Installing it does
 resolve (pip happily downgrades to `numpy==2.0.2`, still violating the pin) but was reverted
@@ -4560,11 +4587,11 @@ concurrency risk with other agents (a false alarm from an earlier `pip show` vs.
 show` discrepancy on this machine, since resolved), a genuine, structural dependency conflict.
 
 **Composes with.** Standard `Workflow`/`WorkflowSet` API once `econml` is installed; see
-Chapter 26 for balance/overlap diagnostics and the ATE convenience functions.
+Chapter 67 for balance/overlap diagnostics and the ATE convenience functions.
 
 ### tlearner_reg(), slearner_reg(), xlearner_reg()
 
-**Tier 2 each** (Chapter 26 has the full comparison table, When-to-use guidance, and bootstrap
+**Tier 2 each** (Chapter 67 has the full comparison table, When-to-use guidance, and bootstrap
 CI bar chart for these three: re-executed independently here with `RandomForestRegressor` base
 models). `tlearner_reg(base_model=None, engine="py_causal")` / `slearner_reg(base_model=None, engine="py_causal")` / `xlearner_reg(base_model=None, engine="py_causal")`
 
@@ -4610,16 +4637,16 @@ treatment-interaction signal.
 **CATE estimate**, not a fitted prediction of `spend` on its original scale, so `actuals`
 (spend, ~50-150 range) and `fitted` (CATE, ~10-45 range) are deliberately on different scales
 and should never be compared row-by-row the way you would for an ordinary regression's
-fitted-vs-actual plot. This matches the `.pred` = CATE convention Chapter 26 documents for
+fitted-vs-actual plot. This matches the `.pred` = CATE convention Chapter 67 documents for
 `causal_forest`, extended consistently to the meta-learners.
 
-**Composes with.** Chapter 26's Comparison table (data efficiency, unbalanced-groups
+**Composes with.** Chapter 67's Comparison table (data efficiency, unbalanced-groups
 suitability, small-effects suitability) and bootstrap-CI bar chart already cover the
 decision-guidance between these three in full depth, cross-link there rather than repeating it.
 
 ### rlearner_reg()
 
-**Tier 2** (new content: Chapter 26 names `rlearner_reg()` in its package overview
+**Tier 2** (new content: Chapter 67 names `rlearner_reg()` in its package overview
 but does not walk through a worked example the way it does for T/S/X). `rlearner_reg(base_model=None, n_folds=2, propensity_clip=0.01, engine="py_causal")`
 
 **Motivation.** The R-Learner (Nie & Wager) is a Neyman-orthogonal, cross-fitting estimator:
@@ -4688,7 +4715,7 @@ convention) if you don't supply your own.
 
 ## Chronos-2 is not in the catalog
 
-`chronos_reg` constructs a Chronos-2 spec (`engine="brulee_chronos"`, default `model_id="amazon/chronos-2"`, `allow_download=False`). The weights are an optional extra: `pip install "py-tidymodels[chronos]"`. That extra is not in `[all]`. `UNPUBLISHED_OPTIONAL_MODELS` keeps the spec out of `catalog.json`, the dashboard catalog, and the catalog-driven MCP model list. The constructor example, which does not download weights, is [Chapter 21](21-time-series-forecasting.md#chronos-2-optional-extra).
+`chronos_reg` constructs a Chronos-2 spec (`engine="brulee_chronos"`, default `model_id="amazon/chronos-2"`, `allow_download=False`). The weights are an optional extra: `pip install "py-tidymodels[chronos]"`. That extra is not in `[all]`. `UNPUBLISHED_OPTIONAL_MODELS` keeps the spec out of `catalog.json`, the dashboard catalog, and the catalog-driven MCP model list. The constructor example, which does not download weights, is [Chapter 35](21-time-series-forecasting.md#chronos-2-optional-extra).
 
 ## Deprecated
 
@@ -4753,7 +4780,7 @@ loop and see the warning repeated.
 model's own docstring gives the exact mapping: identical keyword names
 (`non_seasonal_ar`, `non_seasonal_differences`, `non_seasonal_ma`, `seasonal_ar`,
 `seasonal_differences`, `seasonal_ma`, `seasonal_period`) carry over unchanged; only the function
-name changes. See **Chapter 21** for `arima_reg()`'s full treatment, including the `auto_arima`
+name changes. See **Chapter 35** for `arima_reg()`'s full treatment, including the `auto_arima`
 engine for automatic order selection (not available for `sarimax_reg()`).
 
 **Migration caveat (observed, worth a reader's attention).** The two engines are independent

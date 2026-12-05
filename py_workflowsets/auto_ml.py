@@ -493,10 +493,68 @@ def _extract_primary_metric_name(metrics: Any) -> str:
     return _default_metric_name()
 
 
-def _default_metrics() -> Any:
-    from py_yardstick import metric_set, rmse, mae, r_squared
+def _default_metrics(mode: str = "regression") -> Any:
+    """``metric_set(rmse, mae, r_squared)``, or ``metric_set(accuracy, roc_auc,
+    log_loss)`` when ``mode == "classification"``."""
+    from py_tune.tune import _default_metric_set_for_mode
 
-    return metric_set(rmse, mae, r_squared)
+    return _default_metric_set_for_mode(mode)
+
+
+# Model types in the presets that fit in classification mode. ``linear_reg``
+# specs are swapped for the matching ``logistic_reg`` (same penalty/mixture);
+# preset models outside this set (gen_additive_mod, pls) are left out.
+_CLASSIFICATION_MODEL_TYPES = frozenset(
+    {
+        "logistic_reg",
+        "decision_tree",
+        "rand_forest",
+        "bag_tree",
+        "extra_trees",
+        "boost_tree",
+        "svm_rbf",
+        "nearest_neighbor",
+        "mlp",
+    }
+)
+
+
+def _models_for_mode(models: Dict[str, Any], mode: str, preset: str) -> Dict[str, Any]:
+    """Set every preset model to ``mode``.
+
+    For ``mode="classification"``, ``linear_reg`` becomes ``logistic_reg`` with
+    the same ``penalty``/``mixture``, and models with no classification mode are
+    dropped. The ``time_series`` preset has no classifiers and raises.
+    """
+    if mode != "classification":
+        out = {}
+        for name, spec in models.items():
+            if spec.mode != mode:
+                spec = spec.set_mode(mode)
+            out[name] = spec
+        return out
+
+    if preset == "time_series":
+        raise ValueError(
+            "auto_ml(mode='classification') does not support preset='time_series' "
+            "(its models are regression forecasters). Use 'quick', "
+            "'interpretable', 'full' or 'boosting'."
+        )
+    from py_parsnip.models.logistic_reg import logistic_reg
+
+    out = {}
+    for name, spec in models.items():
+        if spec.model_type == "linear_reg":
+            args = dict(spec.args or {})
+            spec = logistic_reg(penalty=args.get("penalty"), mixture=args.get("mixture"))
+            if name == "linear_reg":
+                name = "logistic_reg"
+        elif spec.model_type not in _CLASSIFICATION_MODEL_TYPES:
+            continue
+        if spec.mode != "classification":
+            spec = spec.set_mode("classification")
+        out[name] = spec
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -543,10 +601,16 @@ def auto_ml(
             (``vfold_cv(v=5, seed=seed)``, or ``time_series_cv`` for
             time-series presets).
         metrics: A ``metric_set`` for evaluation.  Default:
-            ``metric_set(rmse, mae, r_squared)``.
+            ``metric_set(rmse, mae, r_squared)``, or
+            ``metric_set(accuracy, roc_auc, log_loss)`` when
+            ``mode="classification"``.
         n_jobs: Number of parallel jobs (``-1`` = all cores).
         verbose: Print progress messages.
-        mode: Model mode (default ``"regression"``).
+        mode: Model mode (default ``"regression"``).  With
+            ``"classification"`` the preset's ``linear_reg`` models become
+            ``logistic_reg`` (same penalty/mixture), models with no
+            classification mode (``gen_additive_mod``, ``pls``) are left out,
+            and ``preset="time_series"`` raises ``ValueError``.
         formula: Explicit formula (e.g. ``"y ~ x1 + x2"``).  If ``None``,
             ``"<outcome> ~ ."`` is generated.
         suppress_warnings: Suppress fitting warnings.
@@ -628,11 +692,7 @@ def auto_ml(
     # --- build models ------------------------------------------------------
     models = _PRESET_BUILDERS[preset]()
 
-    model_dict = {}
-    for name, spec in models.items():
-        if spec.mode != mode:
-            spec = spec.set_mode(mode)
-        model_dict[name] = spec
+    model_dict = _models_for_mode(models, mode, preset)
 
     # --- build recipes / formulas ------------------------------------------
     recipe_dict = _build_recipes(data_info, preset, outcome, formula)
@@ -652,7 +712,7 @@ def auto_ml(
 
     # --- build metrics if not provided -------------------------------------
     if metrics is None:
-        metrics = _default_metrics()
+        metrics = _default_metrics(mode)
 
     # --- fit resamples -----------------------------------------------------
     if verbose:

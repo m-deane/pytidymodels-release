@@ -95,11 +95,13 @@ def _model_id(text):
 
 
 def _paired_residuals(ctx, id_a, id_b):
+    """Test-split errors only: the tool never pools training residuals."""
     out_a, _, _ = ctx.lifespan_context.models.get(id_a).extract_outputs()
     out_b, _, _ = ctx.lifespan_context.models.get(id_b).extract_outputs()
-    n = min(len(out_a), len(out_b))
-    e1 = out_a["residuals"].iloc[:n].astype(float).to_numpy()
-    e2 = out_b["residuals"].iloc[:n].astype(float).to_numpy()
+    out_a = out_a[out_a["split"] == "test"]
+    out_b = out_b[out_b["split"] == "test"]
+    e1 = (out_a["actuals"] - out_a["fitted"]).astype(float).to_numpy()
+    e2 = (out_b["actuals"] - out_b["fitted"]).astype(float).to_numpy()
     return e1, e2
 
 

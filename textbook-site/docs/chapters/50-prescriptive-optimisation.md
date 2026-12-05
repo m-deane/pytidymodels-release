@@ -1,10 +1,10 @@
-# Chapter 50: Choosing inputs for a fitted model
+# Chapter 110: Choosing inputs for a fitted model
 
 ![Part XI opener: a path of waypoints climbing a landscape inside constraint walls to the optimum, with a night owl on the peak.](../images/art/art-part11-prescriptive-optimisation.jpg)
 
 ![Concept visual: a miner owl and a fitted-model crystal beside a waypoint trail across a fenced field to an optimum beacon.](../images/art/concept-ch50-optimisation-search.jpg)
 
-Chapter 49 (Evaluating a Forecast by the Decision It Drives) costed a forecast after the fact: the gas shipper had a number, acted on it, and paid for the miss. This chapter turns the question round.
+Chapter 34 (Evaluating a Forecast by the Decision It Drives) costed a forecast after the fact: the gas shipper had a number, acted on it, and paid for the miss. This chapter turns the question round.
 
 You already have a fitted model, and you get to choose some of its inputs. Which values, inside the limits the plant will accept, give the best predicted outcome?
 
@@ -24,16 +24,35 @@ Part XI is about one decision problem, worked from several sides. A planner has 
 
 The chapters build in this order:
 
-- **Chapter 50** (this one) sets up the problem with a single continuous lever and shows what comes back.
-- **Chapter 56** adds whole-number levers, sets of categorical levels and columns held fixed.
-- **Chapter 57** adds plant limits as linear constraints and as callables.
-- **Chapter 58** opens up the solver choice: when an exact linear program runs and when a search takes over.
-- **Chapter 59** checks the direction of each recommended move against what the engineering says it should be.
-- **Chapter 60** runs one search per refinery on a nested fit.
-- **Chapter 61** trades margin against sulphur with a desirability score.
-- **Chapter 62** covers what the package refuses, what it can't catch, and why a predicted optimum isn't a causal claim.
+- **Chapter 110** (this one) sets up the problem with a single continuous lever and shows what comes back.
+- **Chapter 111** adds whole-number levers, sets of categorical levels and columns held fixed.
+- **Chapter 112** adds plant limits as linear constraints and as callables.
+- **Chapter 113** opens up the solver choice: when an exact linear program runs and when a search takes over.
+- **Chapter 116** checks the direction of each recommended move against what the engineering says it should be.
+- **Chapter 117** runs one search per refinery on a nested fit.
+- **Chapter 118** trades margin against sulphur with a desirability score.
+- **Chapter 119** covers what the package refuses, what it can't catch, and why a predicted optimum isn't a causal claim.
 
-Chapters 106 to 111 sit later in the nav. They cover the named solvers, `surface_kind`, the result tables, the `opt_spec` guards, the MCP tools, and which entry point to call.
+```mermaid
+flowchart LR
+    A["Fitted model"] --> B["Baseline row and levers"]
+    B --> C["optimize_inputs"]
+    C --> D["Constraints (Ch. 112)"]
+    C --> E["Solver choice (Ch. 113)"]
+    C --> F["Sign check (Ch. 116)"]
+    C --> G["Per refinery (Ch. 117)"]
+    C --> H["Desirability (Ch. 118)"]
+    D --> I["OptimizeResult"]
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+    I --> J["Refusals and limits (Ch. 119)"]
+```
+
+*Every later chapter changes one box around the same search call.*
+
+Chapters 114, 115, 120, 126, 127 and 128 sit later in the nav. They cover the named solvers, `surface_kind`, the result tables, the `opt_spec` guards, the MCP tools, and which entry point to call.
 
 Every chapter in the Part uses the same refinery scenario, built by the same code block, so you can run any chapter on its own.
 
@@ -106,7 +125,7 @@ print(round(margin_fit.predict(pd.DataFrame([baseline]))[".pred"].iloc[0], 3))
 
 The baseline is an ordinary month: an 18 $/bbl crack, a 6 $/bbl differential, 30% heavy and 30% light crude (the rest is medium sour), 200 kb/d, 5 cargoes and the unit on gasoline. The fit predicts a margin of 19.994 $/bbl for it.
 
-The generator has 2 features that matter later in the Part, and both were put there on purpose. Margin is curved in throughput, peaking near 225 kb/d, and a linear formula can't see the curve (Chapter 58 deals with that). Heavy share also moves against the crack spread in the sample, which Chapter 59 uses to show a slope with the wrong sign.
+The generator has 2 features that matter later in the Part, and both were put there on purpose. Margin is curved in throughput, peaking near 225 kb/d, and a linear formula can't see the curve (Chapter 113 deals with that). Heavy share also moves against the crack spread in the sample, which Chapter 116 uses to show a slope with the wrong sign.
 
 ### Worked example 1: the fitted slopes
 
@@ -194,7 +213,7 @@ print(round(slope * (240.0 - 200.0), 3))
 
 The hand calculation and the search agree. A linear fit has a constant slope, so the best point in a box is always a corner, and with a positive slope the corner is the upper bound.
 
-> **Warning:** The corner answer is only as good as the straight line behind it. The generator in this chapter peaks near 225 kb/d, so the true best rate sits inside the band. The linear fit can't know that. Chapter 58 refits with a squared term and gets a different answer; Chapter 62 shows what happens when the bounds run past the training data.
+> **Warning:** The corner answer is only as good as the straight line behind it. The generator in this chapter peaks near 225 kb/d, so the true best rate sits inside the band. The linear fit can't know that. Chapter 113 refits with a squared term and gets a different answer; Chapter 119 shows what happens when the bounds run past the training data.
 
 ## What comes back
 
@@ -212,8 +231,8 @@ The hand calculation and the search agree. A linear fit has a constant slope, so
 | `solver_success` | the solver's own success flag, which can be `False` on a run that did reach its target |
 | `method` | which solver ran |
 | `warnings` | plain-text notes about the run |
-| `sign_check` | direction checks against expected signs (Chapter 59) |
-| `by_group` | per-group results on a nested fit (Chapter 60) |
+| `sign_check` | direction checks against expected signs (Chapter 116) |
+| `by_group` | per-group results on a nested fit (Chapter 117) |
 
 ### Worked example 3: reading the search record
 
@@ -235,7 +254,7 @@ print(result.by_group)
 None
 ```
 
-`history` has 2 rows. Row 0 is the baseline, scored first so every later row has something to beat. Row 1 is the solution. `feasible` and `violation` matter once constraints arrive in Chapter 57; with only bounds, every row is feasible.
+`history` has 2 rows. Row 0 is the baseline, scored first so every later row has something to beat. Row 1 is the solution. `feasible` and `violation` matter once constraints arrive in Chapter 112; with only bounds, every row is feasible.
 
 So why only 2 evaluations? `method` says `linprog`.
 
@@ -243,7 +262,7 @@ When the fit is `linear_reg`, the objective is to maximise or minimise, there ar
 
 The probes do call `predict()`, but they aren't logged. The next example counts every call, which is why `n_evals` and the true number of `predict()` calls differ.
 
-The warning says no expected signs were given, so the run used bounds and constraints only. That's a reminder, and it goes away once you declare signs (Chapter 59). `sign_check` is an empty frame with its full set of columns, and `by_group` is `None` because this is a single workflow fit.
+The warning says no expected signs were given, so the run used bounds and constraints only. That's a reminder, and it goes away once you declare signs (Chapter 116). `sign_check` is an empty frame with its full set of columns, and `by_group` is `None` because this is a single workflow fit.
 
 For anything that has to leave Python (a dashboard, a JSON log, an API reply) there's `to_dict()`:
 
@@ -310,7 +329,7 @@ No call to `fit`. 8 calls to `predict()`: 1 to score the baseline, 4 for the slo
 
 Only 2 of them are logged in `history`, as the last section explained. The coefficient table is identical afterwards, and the baseline dict you passed in is untouched.
 
-The same holds for every method the package runs. When the search can't use an exact solver it evaluates many more rows (Chapter 58 shows runs with hundreds), but each is still one call to `predict()` on a fit that doesn't change.
+The same holds for every method the package runs. When the search can't use an exact solver it evaluates many more rows (Chapter 113 shows runs with hundreds), but each is still one call to `predict()` on a fit that doesn't change.
 
 > **Coming from R?** Base R's `stats::optim()` with `method = "L-BFGS-B"` does bounded search over a function you write, and a common pattern wraps `predict()` inside that function. `optimize_inputs` packages the same idea for a fitted workflow: it builds each candidate row from the baseline, applies the fitted formula or recipe through `predict()`, and keeps the record of what it tried.
 
@@ -407,7 +426,7 @@ The search found the rate where the line crosses 21 $/bbl. Check it against the 
 
 `converged` is `True` because the answer is within 1e-6 of the target, and it's right to 9 decimal places. The search ran its default budget and the solver itself may still report that it hadn't met its own stopping rule. That flag is kept apart in `hit.solver_success`, so a run that reaches its target is never called unconverged just because the solver used up its budget.
 
-Chapter 58 explains the budget arguments and what `converged` means on each solver path. For a target, `converged=False` means the prediction missed the target by more than the tolerance, so check the history.
+Chapter 113 explains the budget arguments and what `converged` means on each solver path. For a target, `converged=False` means the prediction missed the target by more than the tolerance, so check the history.
 
 The `seed=1` makes the search repeatable. Without it, 2 runs can differ in the last few decimal places.
 
@@ -444,25 +463,26 @@ For `linear_reg` with no transformation of the lever, \(\hat f(b \oplus x) = c +
 
 The package doesn't read \(\beta\) from the coefficient table. It estimates slopes from `predict()` itself, by finite differences at the 25% and 75% points of the range, and only uses the linear program when both estimates agree.
 
-That's why a recipe that keeps the prediction linear in the lever still gets the exact solver, and a recipe that bends it doesn't. Chapter 58 tests both.
+That's why a recipe that keeps the prediction linear in the lever still gets the exact solver, and a recipe that bends it doesn't. Chapter 113 tests both.
 
 ## Where the rest of the Part goes
 
 This chapter's problem had one lever, no limits beyond its range, and a straight-line model. Real planning has more of everything.
 
-- Cargoes come in whole numbers, and the unit mode is a choice between 2 settings. Chapter 56 handles both, plus columns held at a scenario value.
-- Heavy and light crude share one slate, and the coker can only take so much heavy crude. Chapter 57 writes those limits.
-- The squared throughput term and the tree models in Chapter 58 move the search off the exact solver.
-- Chapter 59 asks whether each recommended move points the way the engineering says it should.
-- Chapters 60 and 61 split the decision by refinery and add sulphur as a second response.
-- Chapter 62 collects the refusals and the limits of reading a predicted optimum as advice.
+- Cargoes come in whole numbers, and the unit mode is a choice between 2 settings. Chapter 111 handles both, plus columns held at a scenario value.
+- Heavy and light crude share one slate, and the coker can only take so much heavy crude. Chapter 112 writes those limits.
+- The squared throughput term and the tree models in Chapter 113 move the search off the exact solver.
+- Chapter 116 asks whether each recommended move points the way the engineering says it should.
+- Chapters 117 and 118 split the decision by refinery and add sulphur as a second response.
+- Chapter 119 collects the refusals and the limits of reading a predicted optimum as advice.
 - A path of future prices or promotions is the next section. The stored model is still not refit.
+- Chapters 129 to 133 run the tools on the bundled `refinery_margins` file: a first search (199), exploring the surface first (200), auditing an answer (201), the dashboard's Optimise tab (202), and desirability and horizon plans (203).
 
 ## A path of decisions
 
-`optimize_path` searches one decision column across every row of `new_data`. `reduce` is `"sum"`, `"mean"`, or `"last"`. `scorer="predict"` scores `fit.predict` and still refuses a raw-path engine such as ARIMA. `scorer="forecast"` scores `fit.forecast` (or a `ForecastTable` when the fit has no `forecast`) and allows that engine. `roll_forward=True` is taken ahead of `scorer="forecast"`: each step calls the stored `predict`, then copies the prediction into the next step's outcome lags. An outcome lag is not a lever. A formula fit with `<outcome>_lag_<n>` columns in `new_data` rolls them forward and raises one `UserWarning` naming them. A fit whose recipe builds the lag with `step_lag` needs `history=`, the trailing raw rows with the outcome, or the call raises `ValueError`; Chapter 84 works that case. A nested fit needs `group=`; this call does not stack groups. `optimize_shared` is the shared-budget search, and it requires a nested fit. There is no fairness split: the steeper group can take the whole budget.
+`optimize_path` searches one decision column across every row of `new_data`. `reduce` is `"sum"`, `"mean"`, or `"last"`. `scorer="predict"` scores `fit.predict` and still refuses a raw-path engine such as ARIMA. `scorer="forecast"` scores `fit.forecast` (or a `ForecastTable` when the fit has no `forecast`) and allows that engine. `roll_forward=True` is taken ahead of `scorer="forecast"`: each step calls the stored `predict`, then copies the prediction into the next step's outcome lags. An outcome lag is not a lever. A formula fit with `<outcome>_lag_<n>` columns in `new_data` rolls them forward and raises one `UserWarning` naming them. A fit whose recipe builds the lag with `step_lag` needs `history=`, the trailing raw rows with the outcome, or the call raises `ValueError`; Chapter 121 works that case. A nested fit needs `group=`; this call does not stack groups. `optimize_shared` is the shared-budget search, and it requires a nested fit. There is no fairness split: the steeper group can take the whole budget.
 
-`optimize_desirability(..., new_data=, reduce="mean")` reduces each response over the horizon, then maximises the geometric mean of the Derringer–Suich ramps. The composite depends on that reduced path, so the path itself is not unique. The design note is `docs/design/optimisation.md`. The MCP tool that forwards `new_data` and `horizon` is [Chapter 44](44-mcp-for-modelers.md). See [Parity API homes](../parity-homes.md).
+`optimize_desirability(..., new_data=, reduce="mean")` reduces each response over the horizon, then maximises the geometric mean of the Derringer–Suich ramps. The composite depends on that reduced path, so the path itself is not unique. The design note is `docs/design/optimisation.md`. The MCP tool that forwards `new_data` and `horizon` is [Chapter 85](44-mcp-for-modelers.md). See [Parity API homes](../parity-homes.md).
 
 <!-- wave-e-example -->
 ```python
@@ -611,9 +631,9 @@ The figure below plots the two ramps and their geometric mean against the mean o
 
 A result carries more than the answer, and `print(result)` dumps all of it. Two readers cut it down. `tidy()` gives one row per decision variable, with the baseline beside the recommended value. `glance()` gives one row for the run. `baseline_inputs` is the dictionary behind the `baseline` column: the decision variables as the search started, keyed the same way as `best_inputs`.
 
-`to_frame(result)` from `py_optimize.result_access` is `tidy()` plus `delta` (`recommended` minus `baseline`). `result_summary(result)` is `to_dict()` plus `baseline_inputs`. `decision_note(result)` is one paragraph. `decision_stability` from `py_optimize.decision_stability` re-solves after a shock to a context column. Chapter 131 runs that search: baseline `x=1`, `z=2`, target prediction 5, unshocked `x=3`. `ModelStory` on an `OptimizeResult` raises `AttributeError`. Build the story on the fit and paste `decision_note` beside it.
+`to_frame(result)` from `py_optimize.result_access` is `tidy()` plus `delta` (`recommended` minus `baseline`). `result_summary(result)` is `to_dict()` plus `baseline_inputs`. `decision_note(result)` is one paragraph. `decision_stability` from `py_optimize.decision_stability` re-solves after a shock to a context column. Chapter 148 runs that search: baseline `x=1`, `z=2`, target prediction 5, unshocked `x=3`. `ModelStory` on an `OptimizeResult` raises `AttributeError`. Build the story on the fit and paste `decision_note` beside it.
 
-The block below searches 2 levers at once, with the slate budget from Chapter 57 so the heavy share can't take all the intake.
+The block below searches 2 levers at once, with the slate budget from Chapter 112 so the heavy share can't take all the intake.
 
 ```python
 # FENCE-50-15
@@ -656,7 +676,7 @@ n_warnings                  1
 0  throughput     200.0        240.0
 ```
 
-`glance()` reads as a log line: the solver, the gain of 3.427 $/bbl, the 2 evaluations an exact linear program needs, and one warning (no expected signs were declared). The table is transposed to fit the page. The second frame is `tidy()` on the single-lever result from Worked example 2. On a nested or shared-budget result `tidy()` gains a leading `group` column, and `glance()` keeps NaN in its three top-line columns (Chapter 60).
+`glance()` reads as a log line: the solver, the gain of 3.427 $/bbl, the 2 evaluations an exact linear program needs, and one warning (no expected signs were declared). The table is transposed to fit the page. The second frame is `tidy()` on the single-lever result from Worked example 2. On a nested or shared-budget result `tidy()` gains a leading `group` column, and `glance()` keeps NaN in its three top-line columns (Chapter 117).
 
 ## Reading a horizon search as a table
 
@@ -821,7 +841,7 @@ ValueError: scorer='forecast' and roll_forward=True need new_data: a forecast/ro
 
 The composite, 0.5847, has no per-step column because it belongs to the whole horizon. The per-step predictions are there instead. Asking for a forecast scorer with no horizon is an undefined combination, since a forecast needs steps to forecast over, and it raises a `ValueError` that says so.
 
-> **Note:** The same problems can be built one verb at a time with `opt_spec()`, `set_objective()`, `add_constraint()` and `set_engine()`. Chapter 99 teaches that interface.
+> **Note:** The same problems can be built one verb at a time with `opt_spec()`, `set_objective()`, `add_constraint()` and `set_engine()`. Chapter 125 teaches that interface.
 
 ## Summary
 
@@ -829,7 +849,7 @@ You have a fitted model and some inputs you control. `optimize_inputs(fit, basel
 
 `OptimizeResult` reports the answer (`best_inputs`, `predicted`), the comparison (`baseline_predicted`, `improvement`) and the record of the run (`history`, `n_evals`, `converged`, `method`, `warnings`). A `linear_reg` fit with a lever that enters linearly goes to an exact linear program and logs 2 evaluations. `objective` picks maximise, minimise or a target, and `improvement` is positive whenever the answer beats the baseline on that objective.
 
-A straight-line fit always answers with a corner. Chapter 56 adds integer and categorical levers and columns held fixed.
+A straight-line fit always answers with a corner. Chapter 111 adds integer and categorical levers and columns held fixed.
 
 ## Exercises
 

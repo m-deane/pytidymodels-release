@@ -1,4 +1,4 @@
-# Chapter 68: Comparing sensitivity across models, workflow sets and groups
+# Chapter 141: Comparing sensitivity across models, workflow sets and groups
 
 So far in this Part every sensitivity result has come from one fit. A desk rarely has just one. It has a linear model the risk team trusts, a boosted model that scores better on the test weeks, a second formula someone proposed last month and a separate fit for each hub.
 
@@ -105,7 +105,7 @@ The first 10 rows are the 2 fits, each ranked within itself. They're exactly wha
 
 Read them as a trader would. Shuffle demand across the 108 test weeks and the linear model loses 0.432 of its r_squared; the boosted model loses 0.422.
 
-Shuffle stocks and the boosted model loses 0.494, more than it loses for demand. So the 2 models swap the top 2. Chapter 67 (How much to trust an importance ranking) showed that the boosted stocks and demand intervals overlap, so that swap is weak evidence on its own.
+Shuffle stocks and the boosted model loses 0.494, more than it loses for demand. So the 2 models swap the top 2. Chapter 140 (How much to trust an importance ranking) showed that the boosted stocks and demand intervals overlap, so that swap is weak evidence on its own.
 
 The last 5 rows carry `model_id == "__aggregate__"` and `model == "aggregate_mean"`. Each one is the plain mean of the per-fit importances for that feature, re-ranked among the aggregate rows. Stocks comes out at 0.442 and demand at 0.427: on average the 2 models think those inputs matter about equally.
 
@@ -125,11 +125,11 @@ __aggregate__  demand       0.427     2
       boosted  demand       0.422     2
        linear  demand       0.432     1
        linear  stocks       0.389     2
-{'label_column': 'model_id', 'n_fits': 2, 'n_fits_succeeded': 2, 'n_fits_failed': 0, 'failed_fits': {}, 'aggregate': 'mean', 'n_repeats': 10, 'aggregate_partial_coverage_dropped': [], 'aggregate_allow_partial': False}
+{'label_column': 'model_id', 'n_fits': 2, 'n_fits_succeeded': 2, 'n_fits_failed': 0, 'failed_fits': {}, 'perturb_by_fit': {'linear': 'baked', 'boosted': 'baked'}, 'aggregate': 'mean', 'n_repeats': 10, 'aggregate_partial_coverage_dropped': [], 'aggregate_allow_partial': False}
 ['linear', 'boosted']
 ```
 
-The `metadata` dict records how the comparison went. `n_fits_succeeded` and `n_fits_failed` count the outcome of each fit, `failed_fits` maps a label to its error, and `per_fit_metadata` holds each fit's own metadata dict (the PFI settings, row count and target that Chapter 34 described). The 2 `aggregate_*` keys come up in the next section.
+The `metadata` dict records how the comparison went. `n_fits_succeeded` and `n_fits_failed` count the outcome of each fit, `failed_fits` maps a label to its error, and `per_fit_metadata` holds each fit's own metadata dict (the PFI settings, row count and target that Chapter 134 described). The 2 `aggregate_*` keys come up in the next section.
 
 ![PFI importance with intervals on the linear fit (blue), the boosted fit (orange) and the mean of the two as the aggregate row (grey), on the same test rows. Stocks leads on the boosted fit and demand leads on the linear fit.](../images/ch68_pfi_two_fits.png)
 
@@ -202,7 +202,7 @@ feature  importance  ci_lower  ci_upper
 
 ### Worked example 3: a picture of the comparison
 
-`cmp.plot()` builds the importance bar chart from Chapter 34. On a comparison it drops the aggregate rows and draws one bar trace per model, named by `model_id`, with the features ordered by their mean importance across models:
+`cmp.plot()` builds the importance bar chart from Chapter 134. On a comparison it drops the aggregate rows and draws one bar trace per model, named by `model_id`, with the features ordered by their mean importance across models:
 
 ```python
 fig = cmp.plot()
@@ -241,7 +241,7 @@ The aggregate row exists only for `pfi`, `pdp`, `ice` and `ale`. For `elasticity
 
 ### Worked example 4: elasticities across the 2 fits
 
-Elasticity (Chapter 64, Shocks, tornadoes and elasticities) is the percentage change in the mean predicted crack for a 1% move in one input. Passing `perturb="baked"` names the strategy that runs anyway on these formula fits (Chapter 34); extra keyword arguments go straight through to each fit's sensitivity call.
+Elasticity (Chapter 137, Shocks, tornadoes and elasticities) is the percentage change in the mean predicted crack for a 1% move in one input. Passing `perturb="baked"` names the strategy that runs anyway on these formula fits (Chapter 134); extra keyword arguments go straight through to each fit's sensitivity call.
 
 ```python
 el = compare_sensitivity(fits, test, method="elasticity", perturb="baked")
@@ -355,7 +355,7 @@ And the linear stocks importance is 0.389 here, the same as the 0.389 earlier. E
 
 ## Workflow sets
 
-A `WorkflowSet` (Chapter 15, Screening Many Models) crosses formulas with model specs. `WorkflowSet.sensitivity` runs one sensitivity method over every workflow in the set and passes the fits to `compare_sensitivity` with the workflow ids as `model_id`.
+A `WorkflowSet` (Chapter 24, Screening Many Models) crosses formulas with model specs. `WorkflowSet.sensitivity` runs one sensitivity method over every workflow in the set and passes the fits to `compare_sensitivity` with the workflow ids as `model_id`.
 
 It has 2 modes:
 
@@ -443,7 +443,7 @@ The cached scores are the same numbers as the refit run, for the 2 boosted workf
 
 ## One fit per hub
 
-A nested fit (Chapter 24, Panel Data and Nested Modeling) holds one fitted workflow per group. `NestedWorkflowFit.sensitivity(data, method=...)` runs the method on each group's fit using only that group's rows of `data`, drops the group column before scoring, and labels the result with a `group` column. Behind the scenes it's `compare_sensitivity` with `label="group"`.
+A nested fit (Chapter 44, Panel Data and Nested Modeling) holds one fitted workflow per group. `NestedWorkflowFit.sensitivity(data, method=...)` runs the method on each group's fit using only that group's rows of `data`, drops the group column before scoring, and labels the result with a `group` column. Behind the scenes it's `compare_sensitivity` with `label="group"`.
 
 The signature carries `by_group=True`, `aggregate="mean"` and `include_aggregate=True`. `data` must still contain the group column, or the call raises `ValueError`.
 
@@ -578,7 +578,7 @@ Test r_squared drops from 0.792 to 0.790 and rmse rises by about 0.01 $/bbl. By 
 
 The coefficients show where the temp effect went. The demand slope rises from 0.0200 to 0.0283 $/bbl per kb/d, and the stocks, freight and brent slopes barely move. Demand absorbs temp's share, and PFI follows the slope.
 
-So when 2 models in a comparison disagree about a correlated input, check their formulas before you check their algorithms. Score the pair together with `groups=` (Chapter 67) when you need a number that doesn't depend on which of the 2 a model happened to keep.
+So when 2 models in a comparison disagree about a correlated input, check their formulas before you check their algorithms. Score the pair together with `groups=` (Chapter 140) when you need a number that doesn't depend on which of the 2 a model happened to keep.
 
 > **Coming from R?** In R you'd usually loop over models with `purrr::map()` and `vip::vi_permute()` (or `DALEX::model_parts()` per explainer, then plot the explainers together) and bind the rows yourself. `compare_sensitivity` is that loop with the labels, the aggregate row and the failure record built in. `WorkflowSet.sensitivity` plays the role you'd write by hand over `workflowsets::extract_workflow()`.
 
@@ -595,7 +595,7 @@ So when 2 models in a comparison disagree about a correlated input, check their 
 - `NestedWorkflowFit.sensitivity` scores each hub's fit on that hub's rows and tags them with `group`. Temp matters only in the usgc fit, because that fit gave it a larger slope.
 - Dropping temp moves its share of importance onto demand (0.432 to 0.802 on the linear fit) while test r_squared moves by 0.002. Importance belongs to a model and its formula.
 
-Chapter 69 (Recipes, time series and the limits of sensitivity) takes sensitivity onto lag recipes and an ARIMA fit, and says what a sensitivity result can't tell you. For using per-group results to make decisions, see Chapter 60 (Per-refinery decisions with nested fits).
+Chapter 142 (Recipes, time series and the limits of sensitivity) takes sensitivity onto lag recipes and an ARIMA fit, and says what a sensitivity result can't tell you. For using per-group results to make decisions, see Chapter 117 (Per-refinery decisions with nested fits).
 
 ## Exercises
 

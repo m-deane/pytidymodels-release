@@ -1,4 +1,4 @@
-# Chapter 8: Feature Engineering with Recipes
+# Chapter 9: Feature Engineering with Recipes
 
 ![Concept visual: raw data cubes pass through a prep station and an oven that stamps them into uniform tiles, with an owl chef.](../images/art/concept-ch08-recipe-prep-bake.jpg)
 
@@ -185,6 +185,50 @@ knn     imputed values: [4.54, 2.76, 0.26]  remaining NaN: 0
 
 `step_impute_mode()` does the same for categoricals. Imputation of **predictors** is routine. Imputation of the **outcome** is a different matter and is the subject of the first hazard below.
 
+#### The step classes behind `step_impute_mean()`, `step_impute_median()` and `step_mutate()`
+
+Each `step_*` method on a recipe appends an instance of a step class, and the classes are exported from `py_recipes` (`StepImputeMean`, `StepImputeMedian`, `StepMutate`). You rarely construct them yourself; the methods are the normal route. The classes matter when you build a step list programmatically or inspect `recipe.steps`.
+
+| Class | Signature | What it does |
+|---|---|---|
+| `StepImputeMean` | `StepImputeMean(columns=None)` | Fills missing numeric values with the training mean. `None` means every numeric column with missing values, or pass names or a selector. |
+| `StepImputeMedian` | `StepImputeMedian(columns=None)` | The same with the training median, which resists outliers. |
+| `StepMutate` | `StepMutate(transformations)` | Creates or overwrites columns. `transformations` maps a column name to a function that takes the whole DataFrame and returns a Series. |
+
+`step_mutate()` is the escape hatch for a derived column no dedicated step covers. It does not know which columns are outcomes or which rows are training rows, so keep its functions row-wise and never fit statistics inside them.
+
+```python
+from py_recipes import StepImputeMean, StepImputeMedian
+
+demo = pd.DataFrame({"y": [1., 2, 3, 4, 5, 6],
+                     "x1": [1., np.nan, 3, 40, 5, 6],
+                     "x2": [2., 3, 4, 5, 6, 7]})
+for name, step in [("mean", StepImputeMean(columns=["x1"])),
+                   ("median", StepImputeMedian(columns=["x1"]))]:
+    r_ = recipe(demo, "y ~ .")
+    r_.steps.append(step)
+    print(name, r_.prep(demo).bake(demo)["x1"].tolist())
+
+r_ = (recipe(demo, "y ~ .")
+      .step_impute_median(["x1"])
+      .step_mutate({"x_ratio": lambda d: d["x1"] / d["x2"]}))
+print([type(s).__name__ for s in r_.steps])
+print(r_.prep(demo).bake(demo).round(2))
+```
+
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">mean [1.0, 11.0, 3.0, 40.0, 5.0, 6.0]
+median [1.0, 5.0, 3.0, 40.0, 5.0, 6.0]
+['StepImputeMedian', 'StepMutate']
+     y    x1   x2  x_ratio
+0  1.0   1.0  2.0     0.50
+1  2.0   5.0  3.0     1.67
+2  3.0   3.0  4.0     0.75
+3  4.0  40.0  5.0     8.00
+4  5.0   5.0  6.0     0.83
+5  6.0   6.0  7.0     0.86</div>
+
+The single outlier (40) pulls the mean fill to 11 while the median fill stays at 5, which is the usual reason to prefer the median.
+
 ### Dimensionality Reduction
 
 `step_pca()` replaces the chosen columns with principal components (`PC1`, `PC2`, ...), and `step_pls()` does the supervised equivalent:
@@ -219,7 +263,7 @@ show(recipe(train_f, G).step_select_corr("gas_demand", threshold=0.9), test_f)
 show(recipe(train_f, G).step_vif(threshold=5.0), test_f)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">(804, 7) ['wind_speed', 'doy_sin', 'doy_cos', 'month_name', 'temp_f']</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">(804, 8) ['temperature', 'wind_speed', 'doy_sin', 'doy_cos', 'month_name', 'temp_f']</div>
 
 **`step_select_shap()`** keeps the predictors a fitted model finds most important. It needs the outcome name and a model instance, and returns the `top_n` columns:
 
@@ -347,7 +391,7 @@ baseline RMSE (raw outcome, no hazard): 10,199</div>
 
 ### Hazard 1: transforming, imputing or capping the outcome
 
-A recipe step that touches the outcome changes the thing being predicted, not just an input. The reference entries are `step_log()` and `step_hampel()` in [Chapter 35](35-recipe-steps-in-depth.md). We measure two versions of the same mistake.
+A recipe step that touches the outcome changes the thing being predicted, not just an input. The reference entries are `step_log()` and `step_hampel()` in [Chapter 181](35-recipe-steps-in-depth.md). We measure two versions of the same mistake.
 
 First, log-transform the outcome in place and let `fit_resamples` report an error. Then do what a careful analyst does and back-transform each prediction with `exp()` before scoring against the raw demand:
 
@@ -372,7 +416,7 @@ print(f"log outcome, exp() back:       {backtransformed:10,.0f}   ({backtransfor
 log outcome, as reported:          47,372   &lt;- predictions on log scale scored against raw demand
 log outcome, exp() back:           10,648   (+4.4% vs raw)</div>
 
-The reported error is several times larger than the baseline because log-scale predictions are being compared with raw-scale truth. Even after the back-transformation, the log model is worse than the plain one on the scale that matters, because `exp()` of a mean log is not the mean. Chapter 35's `step_log()` entry covers bias correction; the point here is that you have to look at the number on the scale you will be judged on.
+The reported error is several times larger than the baseline because log-scale predictions are being compared with raw-scale truth. Even after the back-transformation, the log model is worse than the plain one on the scale that matters, because `exp()` of a mean log is not the mean. Chapter 181's `step_log()` entry covers bias correction; the point here is that you have to look at the number on the scale you will be judged on.
 
 Second, cap the outcome. `step_hampel(strategy="cap")` clips outliers using a rolling median:
 
@@ -389,7 +433,7 @@ Capping the training outcome moves the error by about one percent in this series
 
 ### Hazard 2: panel data without `group_by`
 
-The gas file is a panel: 24 series stacked in one frame. Lags and rolling windows are computed row by row, so on stacked data a lag of one row is *the previous row*, which is not the previous day of the same country unless you say so. Sorted by date and then country, which is the natural long layout, the row above Germany's is another country on the same day. Chapter 35 documents `group_by` under `step_lag()` and `step_rolling()`.
+The gas file is a panel: 24 series stacked in one frame. Lags and rolling windows are computed row by row, so on stacked data a lag of one row is *the previous row*, which is not the previous day of the same country unless you say so. Sorted by date and then country, which is the natural long layout, the row above Germany's is another country on the same day. Chapter 181 documents `group_by` under `step_lag()` and `step_rolling()`.
 
 ```python
 pan = gas.sort_values(["date", "country"]).reset_index(drop=True)
@@ -434,7 +478,7 @@ The ungrouped feature is never the right value (0.0 percent of rows match), yet 
 
 ### Hazard 3: warm-up rows after lag and rolling, and `step_naomit`
 
-Lags and rolling windows create missing values at the start of each baked frame, and `step_naomit()` removes those rows. In a resampling loop the recipe is baked on each assessment set separately, so the first rows of every assessment window are dropped from scoring. Chapter 35 documents the warm-up behaviour under `step_lag()`, `step_rolling()` and `step_naomit()`.
+Lags and rolling windows create missing values at the start of each baked frame, and `step_naomit()` removes those rows. In a resampling loop the recipe is baked on each assessment set separately, so the first rows of every assessment window are dropped from scoring. Chapter 181 documents the warm-up behaviour under `step_lag()`, `step_rolling()` and `step_naomit()`.
 
 ```python
 feat = (recipe(tr0, FORM)

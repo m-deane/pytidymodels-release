@@ -1583,8 +1583,39 @@ def _interval_metric_names(metrics):
     return [n for n in _metric_names(metrics) if n in _INTERVAL_METRIC_NAMES]
 
 
+def _fold_spec(wf_fit):
+    """Model spec of a fitted workflow (``wf_fit.fit.spec``, else the workflow's)."""
+    spec = getattr(getattr(wf_fit, "fit", None), "spec", None)
+    if spec is None:
+        spec = getattr(getattr(wf_fit, "workflow", None), "spec", None)
+    return spec
+
+
+def _is_classification_fit(wf_fit):
+    """True when the fitted workflow is a classification model scored on classes.
+
+    ``logistic_bayes`` keeps its own convention (posterior-mean probability as a
+    numeric ``.pred``, see :func:`_predict_fold`), so it is not routed through the
+    class/probability scoring below.
+    """
+    spec = _fold_spec(wf_fit)
+    return (
+        getattr(spec, "mode", None) == "classification"
+        and getattr(spec, "model_type", None) != "logistic_bayes"
+    )
+
+
 def _predict_fold(wf_fit, test_data):
-    """Point predictions for one resample fold, as a frame with a ``.pred`` column.
+    """Predictions for one resample fold, as a frame with a ``.pred`` column.
+
+    Regression fits return ``wf_fit.predict(test_data)`` unchanged.
+
+    Classification fits are predicted with ``type="class"`` (``.pred_class``,
+    copied to ``.pred`` so saved predictions and downstream readers keep one
+    point column) and, when the engine supports it, ``type="prob"`` (one
+    ``.pred_<level>`` column per class). The default ``type="numeric"`` raises
+    for most classifiers and returns a probability for ``logistic_reg``, which
+    class metrics then scored as 0 on every fold.
 
     ``logistic_bayes`` predicts only ``type="prob"``/``"class"`` (no ``"numeric"``),
     so the default call fails on every fold. For it the posterior-mean success
@@ -1592,11 +1623,198 @@ def _predict_fold(wf_fit, test_data):
     (``type="numeric"`` is the mean probability). Metrics that need a probability
     or a numeric truth/estimate pair (rmse, mae, ...) then score it directly.
     """
-    spec = getattr(getattr(wf_fit, "fit", None), "spec", None)
+    spec = _fold_spec(wf_fit)
     if getattr(spec, "model_type", None) == "logistic_bayes":
         preds = wf_fit.predict(test_data, type="prob")
         return preds.rename(columns={".pred_prob": ".pred"})
+    if _is_classification_fit(wf_fit):
+        class_preds = wf_fit.predict(test_data, type="class")
+        out = pd.DataFrame(
+            {".pred": class_preds[".pred_class"].to_numpy()}, index=class_preds.index
+        )
+        out[".pred_class"] = class_preds[".pred_class"].to_numpy()
+        try:
+            prob_preds = wf_fit.predict(test_data, type="prob")
+        except Exception:  # engine without probabilities: class metrics still work
+            prob_preds = None
+        if prob_preds is not None and len(prob_preds) == len(out):
+            for col in prob_preds.columns:
+                if str(col).startswith(".pred_") and col not in out.columns:
+                    out[col] = prob_preds[col].to_numpy()
+        return out
     return wf_fit.predict(test_data)
+
+
+# Class-label metrics: scored on the predicted class.
+_CLASS_LABEL_METRIC_NAMES = frozenset(
+    {"accuracy", "precision", "recall", "f_meas", "specificity", "bal_accuracy", "mcc"}
+)
+
+
+def _default_metric_set_for_mode(mode=None):
+    """Default metric set: rmse/mae/r_squared, or accuracy/roc_auc/log_loss for
+    ``mode == "classification"`` (accuracy first, so it is the primary metric)."""
+    if mode == "classification":
+        from py_yardstick import metric_set, accuracy, roc_auc, log_loss
+
+        return metric_set(accuracy, roc_auc, log_loss)
+    from py_yardstick import metric_set, rmse, mae, r_squared
+
+    return metric_set(rmse, mae, r_squared)
+
+
+def _metric_functions(metrics):
+    """The member functions of ``metrics`` (metric_set, single callable or list)."""
+    if metrics is None:
+        return []
+    if callable(metrics) and hasattr(metrics, "metrics"):
+        import inspect
+
+        try:
+            fns = inspect.getclosurevars(metrics).nonlocals.get("metrics")
+        except (TypeError, ValueError):
+            fns = None
+        if isinstance(fns, (tuple, list)) and all(callable(f) for f in fns):
+            return list(fns)
+        import py_yardstick
+
+        resolved = []
+        for name in metrics.metrics:
+            fn = getattr(py_yardstick, name, None)
+            if fn is None:
+                raise ValueError(
+                    f"Cannot score classification metric '{name}': pass the metric "
+                    f"functions as a list instead of an opaque metric set."
+                )
+            resolved.append(fn)
+        return resolved
+    if callable(metrics):
+        return [metrics]
+    return list(metrics)
+
+
+def _classification_metric_kind(fn):
+    """``"class"``, ``"prob"`` or ``"numeric"`` for a metric function.
+
+    Probability metrics are recognised by an ``estimate_prob``-style second
+    parameter (roc_auc, log_loss, brier_score, expected_calibration_error,
+    pr_auc, ...). Known class-label metrics and unknown custom metrics get the
+    predicted class. Other py_yardstick metrics (rmse, mae, ...) get the
+    positive-class probability against a 0/1 truth, which is what the numeric
+    ``.pred`` of ``logistic_reg`` used to give them.
+    """
+    import inspect
+
+    name = getattr(fn, "__name__", "")
+    if name in _CLASS_LABEL_METRIC_NAMES:
+        return "class"
+    try:
+        params = [
+            p
+            for p in inspect.signature(fn).parameters.values()
+            if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+        ]
+    except (TypeError, ValueError):
+        params = []
+    if len(params) >= 2 and "prob" in params[1].name:
+        return "prob"
+    if getattr(fn, "__module__", "").startswith("py_yardstick"):
+        return "numeric"
+    return "class"
+
+
+def _positive_level(levels):
+    """Event level for binary scoring: ``1`` when present (py_yardstick's
+    ``positive_class=1`` default), else the second level in sorted order."""
+    for lvl in levels:
+        try:
+            if lvl == 1 and not isinstance(lvl, bool):
+                return lvl
+        except Exception:
+            continue
+    return levels[1]
+
+
+def _sorted_levels(values):
+    uniq = pd.unique(pd.Series(values).dropna())
+    try:
+        return sorted(uniq.tolist())
+    except TypeError:
+        return sorted(uniq.tolist(), key=str)
+
+
+def _score_classification_fold(metrics, truth, predictions, train_outcome=None):
+    """Score one classification fold.
+
+    Class metrics get the predicted class; probability metrics get the
+    probability of the positive level (``_positive_level``) against a 0/1
+    truth. For a two-class outcome the labels are also coded 0/1 (positive
+    level = 1) so ``precision``/``recall``/``f_meas``/``specificity`` score the
+    same event as ``roc_auc``. With more than two classes, class metrics use the
+    raw labels and probability/numeric metrics return NaN with a warning.
+    """
+    fns = _metric_functions(metrics)
+    truth = pd.Series(np.asarray(truth)).reset_index(drop=True)
+    class_est = pd.Series(np.asarray(predictions[".pred_class"])).reset_index(drop=True)
+    truth, class_est = _guard_truth_estimate_lengths(truth, class_est)
+    n = len(truth)
+
+    level_source = [truth, class_est]
+    if train_outcome is not None:
+        level_source.append(pd.Series(np.asarray(train_outcome)))
+    levels = _sorted_levels(pd.concat(level_source, ignore_index=True))
+    binary = len(levels) == 2
+
+    prob_pos = None
+    positive = None
+    if binary:
+        positive = _positive_level(levels)
+        col = f".pred_{positive}"
+        if col in predictions.columns:
+            prob_pos = pd.Series(np.asarray(predictions[col], dtype=float)[:n]).reset_index(
+                drop=True
+            )
+        truth_code = (truth == positive).astype(int)
+        class_code = (class_est == positive).astype(int)
+        # Keep missing labels missing (the metrics drop NaN pairs).
+        truth_code = truth_code.where(truth.notna())
+        class_code = class_code.where(class_est.notna())
+
+    results = []
+    for fn in fns:
+        name = getattr(fn, "__name__", str(fn))
+        kind = _classification_metric_kind(fn)
+        if kind == "class":
+            t, e = (truth_code, class_code) if binary else (truth, class_est)
+        else:
+            reason = None
+            if not binary:
+                reason = f"it needs a two-class outcome, found {len(levels)} classes"
+            elif prob_pos is None:
+                reason = "the model returned no class probabilities (type='prob')"
+            if reason is not None:
+                warnings.warn(
+                    f"Metric '{name}' returned NaN: {reason}.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                results.append(pd.DataFrame({"metric": [name], "value": [np.nan]}))
+                continue
+            t, e = truth_code, prob_pos
+        try:
+            results.append(fn(t, e))
+        except (TypeError, ValueError):
+            raise
+        except Exception as exc:
+            warnings.warn(
+                f"Metric '{name}' failed with error: {exc}. Returning NaN.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            results.append(pd.DataFrame({"metric": [name], "value": [np.nan]}))
+    if not results:
+        return pd.DataFrame(columns=["metric", "value"])
+    return pd.concat(results, ignore_index=True)
 
 
 def _attach_interval_bounds(wf_fit, test_data, predictions, metrics):
@@ -1885,7 +2103,18 @@ def _fit_single_fold(
                 upper = upper.iloc[:n] if hasattr(upper, "iloc") else upper[:n]
 
             # Compute metrics
-            if metrics is None:
+            if _is_classification_fit(wf_fit):
+                metric_results = _score_classification_fold(
+                    (
+                        metrics
+                        if metrics is not None
+                        else _default_metric_set_for_mode("classification")
+                    ),
+                    truth,
+                    predictions,
+                    train_outcome,
+                )
+            elif metrics is None:
                 from py_yardstick import metric_set, rmse, mae, r_squared
 
                 metric_fn = metric_set(rmse, mae, r_squared)
@@ -2058,7 +2287,18 @@ def _fit_single_config_fold(
                 upper = upper.iloc[:n] if hasattr(upper, "iloc") else upper[:n]
 
             # Compute metrics
-            if metrics is None:
+            if _is_classification_fit(wf_fit):
+                metric_results = _score_classification_fold(
+                    (
+                        metrics
+                        if metrics is not None
+                        else _default_metric_set_for_mode("classification")
+                    ),
+                    truth,
+                    predictions,
+                    train_outcome,
+                )
+            elif metrics is None:
                 from py_yardstick import metric_set, rmse, mae, r_squared
 
                 metric_fn = metric_set(rmse, mae, r_squared)

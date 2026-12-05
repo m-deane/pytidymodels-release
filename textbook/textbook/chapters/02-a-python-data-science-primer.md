@@ -24,7 +24,7 @@ We do not aim to teach Python from scratch. This is a targeted primer on the pat
 
 ## The running example
 
-Every chapter from here to Chapter 8 uses one real dataset that ships with the repository: daily natural-gas demand and weather for 24 European countries, 2013-01-01 to 2024-01-01. Chapter 4 introduces the whole panel; here we read the file and work on one country, Germany, so the pandas idioms have something concrete to act on. The path is relative to the repository root, so run these examples from there.
+Every chapter from here to Chapter 9 uses one real dataset that ships with the repository: daily natural-gas demand and weather for 24 European countries, 2013-01-01 to 2024-01-01. Chapter 4 introduces the whole panel; here we read the file and work on one country, Germany, so the pandas idioms have something concrete to act on. The path is relative to the repository root, so run these examples from there.
 
 ## pandas DataFrames
 
@@ -134,7 +134,8 @@ min       5348.895175
 25%      21471.194014
 50%      33880.348337
 75%      47690.256311
-max      92827.550187</div>
+max      92827.550187
+Name: gas_demand, dtype: float64</div>
 
 ```python
 de.groupby("month")["gas_demand"].mean().round(0)
@@ -152,7 +153,8 @@ de.groupby("month")["gas_demand"].mean().round(0)
 9     16431.0
 10    22029.0
 11    30956.0
-12    40132.0</div>
+12    40132.0
+Name: gas_demand, dtype: float64</div>
 
 Demand in January is about three times its August level. That seasonal swing is the structure the rest of the book teaches models to learn.
 
@@ -261,7 +263,7 @@ t_loop = time.perf_counter() - t0
 print(f"vectorized {t_vec*1000:.2f} ms, loop {t_loop*1000:.0f} ms, ratio {t_loop/t_vec:.0f}x")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">vectorized 0.58 ms, loop 27 ms, ratio 47x</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">vectorized 0.58 ms, loop 119 ms, ratio 206x</div>
 
 ![Vectorized vs loop performance: numpy/pandas vectorized operations are 100-670x faster than Python loops across all array sizes](../images/ch02_vectorized_performance.png)
 
@@ -317,7 +319,8 @@ Poland     35713.0
 Germany    35552.0
 France     34789.0
 Spain      33161.0
-Italy      32545.0</div>
+Italy      32545.0
+Name: gas_demand, dtype: float64</div>
 
 ```python
 # Multiple aggregations
@@ -348,7 +351,7 @@ Belgium      17621.6      10.8    4018
 Bulgaria      6128.4       8.0    4018
 Croatia       6090.1       8.2    4018</div>
 
-Groupby is essential for panel data and nested modeling (Chapter 24), where you fit separate models per group.
+Groupby is essential for panel data and nested modeling (Chapter 44), where you fit separate models per group.
 
 ### Transform and Apply
 
@@ -442,7 +445,7 @@ dtype: int64
 4015
 0</div>
 
-Filling with the median of the whole column, as above, uses the future to fill the past, which is the wrong habit for a time series. py-tidymodels provides recipe steps for imputation that learn imputation values from training data and apply them consistently to test data; Chapter 8 returns to the time-series version of this problem:
+Filling with the median of the whole column, as above, uses the future to fill the past, which is the wrong habit for a time series. py-tidymodels provides recipe steps for imputation that learn imputation values from training data and apply them consistently to test data; Chapter 9 returns to the time-series version of this problem:
 
 ```python
 holes = de.copy()

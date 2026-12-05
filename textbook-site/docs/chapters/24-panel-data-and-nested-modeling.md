@@ -1,4 +1,4 @@
-# Chapter 24: Panel Data and Nested Modeling
+# Chapter 44: Panel Data and Nested Modeling
 
 ## Learning Objectives
 
@@ -138,7 +138,7 @@ Workflow.fit_nested(
 
 ![Undersized groups: n ≥ 30 is fitted with per_group_prep; n < 30 is skipped unless you opt into allow_pooled_fallback=True, which bakes the small group through a pooled global_recipe. Formula-only workflows never skip.](../images/ch24_nested_skip.png)
 
-> **Policy (2026-06):** the default is to skip an undersized group. Chapter 38 walks through a recipe-backed skip (group C, 8 rows) and the formula-only pitfall (`per_group_prep` falls back to `False` without a recipe, so the skip never fires). The rest of this section documents the *opt-in* leak so you know what `allow_pooled_fallback=True` still does.
+> **Policy (2026-06):** the default is to skip an undersized group. Chapter 33 walks through a recipe-backed skip (group C, 8 rows) and the formula-only pitfall (`per_group_prep` falls back to `False` without a recipe, so the skip never fires). The rest of this section documents the *opt-in* leak so you know what `allow_pooled_fallback=True` still does.
 
 ### The `allow_pooled_fallback=True` Path Is a Pooled-Data Leak Hole
 
@@ -192,7 +192,7 @@ small = pd.DataFrame({
     "x1": np.random.randn(12) * 0.1 + 1,
     "y": np.random.randn(12) * 0.1 + 2,
 })
-data = pd.concat([big, small], ignore_index=True)
+leak_data = pd.concat([big, small], ignore_index=True)
 
 # Spy on every Recipe.prep() call to see exactly what data it receives
 prep_calls = []
@@ -202,9 +202,9 @@ def spy_prep(self, data=None, *args, **kwargs):
     return orig_prep(self, data, *args, **kwargs)
 Recipe.prep = spy_prep
 
-wf = (
+wf_leak = (
     workflow()
-    .add_recipe(recipe(data, "y ~ x1").step_normalize(all_numeric_predictors()))
+    .add_recipe(recipe(leak_data, "y ~ x1").step_normalize(all_numeric_predictors()))
     .add_model(linear_reg())
 )
 
@@ -212,7 +212,7 @@ def fit(pooled):
     prep_calls.clear()
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        out = wf.fit_nested(data, group_col="store_id", per_group_prep=True,
+        out = wf_leak.fit_nested(leak_data, group_col="store_id", per_group_prep=True,
                             min_group_size=30, allow_pooled_fallback=pooled)
     msgs = [str(x.message) for x in w if str(x.message).startswith("Group 'small'")]
     print("allow_pooled_fallback =", pooled)
@@ -516,106 +516,130 @@ nested_results = wf_set.fit_nested(
     n_jobs=-1
 )
 
-# Compare across models
+# Compare across models (rank_results scores the test split, so evaluate first)
+nested_results = nested_results.evaluate(test_data)
 metrics = nested_results.collect_metrics()
 ranked = nested_results.rank_results("rmse")
 ```
 
-For cross-validated evaluation of nested models:
+For cross-validated evaluation of nested models, build one `time_series_cv` per group and pass them as a dict. `fit_nested_resamples` takes `resamples={group: splits}`; handing it a single `time_series_cv` object built on the stacked panel fails, because stacked rows repeat each date and `time_series_cv` requires ascending dates (`ValueError: Date column 'date' is not sorted in ascending order`). `train` here is the 144-row training frame (3 stores, 48 months each) built in the practical example below, and `wf_set` is the set from the previous snippet:
 
 ```python
-from py_rsample.time_series_cv import time_series_cv
+from py_rsample import time_series_cv
+from py_yardstick import metric_set, rmse
 
-cv = time_series_cv(data, date_column="date", initial="6 months", assess="1 month")
+resamples = {
+    store: time_series_cv(g, date_column="date", initial="24 months",
+                          assess="6 months", skip="6 months", cumulative=True)
+    for store, g in train.groupby("store_id")
+}
 
 nested_cv_results = wf_set.fit_nested_resamples(
-    data,
-    group_col="store_id",
-    resamples=cv,
-    n_jobs=-1
+    resamples, group_col="store_id", metrics=metric_set(rmse)
 )
+print(nested_cv_results.collect_metrics()[["wflow_id", "group", "metric", "mean", "std", "n"]])
 ```
+
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">             wflow_id group metric      mean       std  n
+0   prep_1_linear_reg     A   rmse  5.001024  2.095301  2
+1   prep_1_linear_reg     B   rmse  6.168085  1.748652  2
+2   prep_1_linear_reg     C   rmse  6.984148  3.000427  2
+3  prep_1_rand_forest     A   rmse  5.566562  1.397641  2
+4  prep_1_rand_forest     B   rmse  6.792485  2.449581  2
+5  prep_1_rand_forest     C   rmse  8.002749  2.825000  2</div>
+
+Two folds per group is all 48 months allow with these settings, so `std` is a spread over two numbers. Use more history or a smaller `initial` before reading anything into it.
 
 > **py-tidymodels Extra:** Both `Workflow.fit_nested()` and `WorkflowSet.fit_nested()` default to `per_group_prep=True` (each group gets its own recipe fit). Pass `per_group_prep=False` explicitly to prep once globally for speed on many-group runs. Set this parameter explicitly when the difference matters for your use case.
 
 ## Practical Example: Multi-Store Sales Forecasting
 
-Here is a complete workflow for panel forecasting, from data preparation through model comparison:
+Here is a complete workflow for panel forecasting, from data preparation through model comparison. The panel is seeded synthetic data: three stores with 60 months each, where each store has its own price sensitivity and promotion lift. The last 12 months are held out.
 
 ```python
+import numpy as np
 import pandas as pd
 from py_workflows.workflow import workflow
 from py_recipes.recipe import recipe
 from py_recipes.selectors import all_numeric_predictors
-from py_parsnip.models.linear_reg import linear_reg
-from py_parsnip.models.rand_forest import rand_forest
-from py_parsnip.models.panel_reg import panel_reg
-from py_workflowsets.workflowset import WorkflowSet
-from py_rsample.initial_split import initial_time_split
+from py_parsnip import linear_reg, rand_forest, boost_tree
 
-# --- 1. Define preprocessing ---
-rec = (
-    recipe(data, "sales ~ price + promo")
-    .step_normalize(all_numeric_predictors())
-)
+# --- 1. A seeded panel: 3 stores, 60 months, store-specific price sensitivity ---
+rng = np.random.default_rng(42)
+frames = []
+for store, base, slope, lift in [("A", 200, -3.0, 25), ("B", 120, -1.5, 10), ("C", 300, -5.0, 40)]:
+    price = rng.uniform(8, 14, 60)
+    promo = rng.integers(0, 2, 60)
+    sales = base + slope * price + lift * promo + rng.normal(0, 6, 60)
+    frames.append(pd.DataFrame({
+        "date": pd.date_range("2019-01-01", periods=60, freq="MS"),
+        "store_id": store, "price": price, "promo": promo, "sales": sales,
+    }))
+data = pd.concat(frames, ignore_index=True)
+train = data[data["date"] < "2023-01-01"]
+test = data[data["date"] >= "2023-01-01"]
+print(len(train), len(test))
 
-# --- 2. Define models ---
-models = [
-    linear_reg(),
-    rand_forest(trees=100),
-    panel_reg(random_effects="intercept"),
-]
-
-# --- 3. Nested fitting: one model per store ---
+# --- 2. One recipe, one model per store ---
+rec = recipe(train, "sales ~ price + promo").step_normalize(all_numeric_predictors())
 wf = workflow().add_recipe(rec).add_model(linear_reg())
-nested_fit = wf.fit_nested(data, group_col="store_id", min_group_size=12, n_jobs=-1)
+nested_fit = wf.fit_nested(train, group_col="store_id", min_group_size=12)
 
-# --- 4. Extract and compare per-group results ---
+# --- 3. Score on the held-out year and compare per-group results ---
+nested_fit = nested_fit.evaluate(test)
 outputs, coefficients, stats = nested_fit.extract_outputs()
-
-# Per-group RMSE
-print(stats[stats["metric"] == "rmse"][["group", "value"]])
+print(stats[stats["metric"] == "rmse"][["group", "split", "value"]].to_string(index=False))
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  group   value
-0     A   5.234
-1     B   8.127
-2     C   3.891</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">144 36
+group split     value
+    A train  5.139822
+    A  test  8.505974
+    B train  6.204693
+    B  test  6.025836
+    C train  5.713255
+    C  test  4.648823</div>
+
+Store A's test RMSE (8.5) is well above its training RMSE (5.1), which is what a single 12-month holdout of 12 noisy points can do; stores B and C score about the same on both splits. Read per-group scores as one draw each, not as a ranking of the stores.
 
 ```python
-# Per-group coefficients for price
+# Per-group coefficients for price (predictors were standardised by the recipe)
 price_coefs = coefficients[coefficients["variable"] == "price"]
-print(price_coefs[["group", "coefficient"]])
+print(price_coefs[["group", "coefficient"]].round(2).to_string(index=False))
+
+# --- 4. Feature comparison across groups ---
+print(nested_fit.get_feature_comparison())
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  group  coefficient
-0     A       -2.34
-1     B       -3.12
-2     C       -1.56</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">group  coefficient
+    A        -4.65
+    B        -3.44
+    C        -7.35
+   price  promo
+A   True   True
+B   True   True
+C   True   True</div>
+
+The price coefficients differ by store, as they were built to (the recipe standardises the predictors, so the numbers are per standard deviation of price, not per currency unit). `get_feature_comparison()` returns a boolean table of which features each group's recipe produced; with no selection step in the recipe every group keeps both.
 
 ```python
-# --- 5. Feature comparison across groups ---
-feature_comp = nested_fit.get_feature_comparison()
-print(feature_comp)
-```
+from py_workflowsets.workflowset import WorkflowSet
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  variable  group_A  group_B  group_C   mean    std
-0    price    -2.34    -3.12    -1.56  -2.34   0.78
-1    promo     8.45     5.23    12.67   8.78   3.73</div>
-
-```python
-# --- 6. Multi-model comparison via WorkflowSet ---
-formulas = ["sales ~ price + promo"]
-wf_set = WorkflowSet.from_cross(preproc=formulas, models=models)
-nested_results = wf_set.fit_nested(data, group_col="store_id", min_group_size=12, n_jobs=-1)
+# --- 5. Multi-model comparison via WorkflowSet ---
+models = [linear_reg(), rand_forest(trees=100), boost_tree()]
+wf_set = WorkflowSet.from_cross(preproc=["sales ~ price + promo"], models=models)
+nested_results = wf_set.fit_nested(train, group_col="store_id", min_group_size=12)
+nested_results = nested_results.evaluate(test)
 ranked = nested_results.rank_results("rmse")
-print(ranked)
+print(ranked[["rank", "wflow_id", "mean", "std", "n"]].to_string(index=False))
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   rank                      wflow_id  metric   mean    std
-0     1   sales ~ price + promo_rf      rmse   5.12   1.34
-1     2   sales ~ price + promo_lr      rmse   5.89   1.67
-2     3   sales ~ price + promo_panel   rmse   6.23   1.45</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">rank           wflow_id      mean  std  n
+   1 prep_1_rand_forest   6.12958 1.43  3
+   2  prep_1_linear_reg  6.393545 1.95  3
+   3  prep_1_boost_tree  7.882192 2.47  3</div>
+
+`rank_results()` defaults to `split="test"`, so it needs `evaluate(test)` to have run first; on an un-evaluated result it raises `ValueError: No data found for metric 'rmse' and split 'test'`. The `mean` and `std` columns are the test RMSE averaged over the three groups. With three groups and 12 test rows each, the gap between the forest and the linear model is smaller than the spread (`std`), so do not treat that ordering as settled.
 
 ## Per-group ensembles with `NestedEnsemble`
 

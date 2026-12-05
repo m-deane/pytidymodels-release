@@ -894,6 +894,22 @@ def build_ensemble(request: EnsembleRequest) -> Dict[str, Any]:
             status_code=404,
             detail=f"Models not found: {missing}. Available: {list(fitted)}",
         )
+    # A nested run fits each member once per group and also keeps the first
+    # group's fit under the member's own name; blending that one fit over every
+    # group's rows would score every group with one group's model.
+    per_group = [
+        m for m in request.model_ids if any(str(key).startswith(f"{m}__") for key in fitted)
+    ]
+    if per_group:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"{', '.join(per_group)} {'was' if len(per_group) == 1 else 'were'} fitted "
+                "once per group, so there is no single model to "
+                f"{'average' if request.kind == 'simple' else 'stack'}. Use kind "
+                "'nested' (Nested (per group)) to combine each group's own fits."
+            ),
+        )
     members = {m: fitted[m] for m in request.model_ids}
     first = members[request.model_ids[0]]
     outcome = _get_outcome_column(first)

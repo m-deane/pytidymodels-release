@@ -529,16 +529,16 @@ py-tidymodels is a comprehensive Python port of the R tidymodels ecosystem with 
 
 These gaps will block important chapters:
 
-1. **Bootstrap resampling** (`bootstraps()`) — blocks Chapter 10 partial content, Chapter 21
+1. **Bootstrap resampling** (`bootstraps()`) — blocks Chapter 18 partial content, Chapter 35
 2. **Three-way splits** (`initial_validation_split()`) — landed; Chapter 5 teaches them
-3. **Effect/likelihood encoding** (`step_lencode_*`) — blocks Chapter 17 (major chapter focus)
-4. **Confusion matrix object** (`conf_mat()`) — blocks Chapter 9 multiclass section
-5. **Model stacking `predict()`** — landed after `fit_members()`; Chapter 20 teaches it
-6. **Statistical model comparison** (`perf_mod()`, `contrast_models()`) — blocks Chapter 11
-7. **`infer` package equivalent** — blocks Chapter 21 hypothesis testing section
-8. **Feature hashing** (`step_dummy_hash()`) — blocks Chapter 17 section
-9. **Calibration** (`probably` package) — blocks Chapter 19 equivocal zone section
-10. **Applicability domains** (`applicable` package) — blocks Chapter 19 section
+3. **Effect/likelihood encoding** (`step_lencode_*`) — blocks Chapter 10 (major chapter focus)
+4. **Confusion matrix object** (`conf_mat()`) — blocks Chapter 13 multiclass section
+5. **Model stacking `predict()`** — landed after `fit_members()`; Chapter 149 teaches it
+6. **Statistical model comparison** (`perf_mod()`, `contrast_models()`) — blocks Chapter 19
+7. **`infer` package equivalent** — blocks Chapter 35 hypothesis testing section
+8. **Feature hashing** (`step_dummy_hash()`) — blocks Chapter 10 section
+9. **Calibration** (`probably` package) — blocks Chapter 29 equivocal zone section
+10. **Applicability domains** (`applicable` package) — blocks Chapter 29 section
 
 ---
 
@@ -548,15 +548,15 @@ Lower priority; chapters can be written without these:
 
 1. `mc_cv()` — Monte Carlo cross-validation
 2. `loo_cv()` — Leave-one-out CV
-3. `grid_latin_hypercube()` — Space-filling grid (Chapter 13)
-4. `dials` parameter objects — Named parameter specification (Chapter 12-13)
-5. `kap()` — Cohen's kappa metric (Chapter 9)
-6. `j_index()` — Youden's J (Chapter 9)
-7. `roc_curve()` as standalone function (Chapter 9)
+3. `grid_latin_hypercube()` — Space-filling grid (Chapter 21)
+4. `dials` parameter objects — Named parameter specification (Chapter 20-21)
+5. `kap()` — Cohen's kappa metric (Chapter 13)
+6. `j_index()` — Youden's J (Chapter 13)
+7. `roc_curve()` as standalone function (Chapter 13)
 8. `pr_auc()`, `pr_curve()` — Precision-recall curves
 9. `lift_curve()`, `gain_curve()` — Lift/gain analysis
 10. `autoplot()` for tune results — Visualization in tuning chapters
-11. `reg_intervals()` / `int_pctl()` — Bootstrap confidence intervals
+19. `reg_intervals()` / `int_pctl()` — Bootstrap confidence intervals
 12. `collect_predictions()` in workflowsets
 13. `select_by_pct_loss()` — Tuning selection utility
 14. `step_ratio()` — Feature ratios in recipes
@@ -696,4 +696,4 @@ Listed by impact on textbook chapter coverage:
 | dials-style data-dependent parameter ranges | Medium |
 | `reg_intervals()` bootstrap CIs | Medium |
 | `tidy()` on recipe steps | Medium |
-| `last_fit()` | Landed — Chapter 13 |
+| `last_fit()` | Landed — Chapter 21 |

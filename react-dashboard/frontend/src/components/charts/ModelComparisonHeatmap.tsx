@@ -16,6 +16,7 @@ import { SafePlot } from './SafePlot';
 import { getPlotlyThemeTokens } from './plotlyTheme';
 import { useOrbitalTheme } from '../../preview-orbital/theme/useOrbitalTheme';
 import { isHigherBetter } from '../../utils/metricThresholds';
+import { minMax } from '../../utils/cellValues';
 
 export interface HeatmapModel {
   name: string;
@@ -89,8 +90,7 @@ export function ModelComparisonHeatmap({
       return;
     }
 
-    const min = Math.min(...values);
-    const max = Math.max(...values);
+    const { min, max } = minMax(values) ?? { min: 0, max: 0 };
     const range = max - min || 1;
     const higher = isHigherBetter(metric);
 

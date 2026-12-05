@@ -1,14 +1,16 @@
-# Chapter 47: Feature Selection Playbook
+# Chapter 68: Feature Selection Playbook
+
+> **Deep dive:** Chapters 69 to 76 enumerate all 78 feature selection steps, run each one, and describe the dashboard Feature Selection page. Start at [Chapter 69](150-feature-selection-deep-dive-catalogue.md).
 
 ![Part VII opener: a funnel sieving a cloud of particles so only a few bright ones pass through, with a night owl beside it.](../images/art/art-part07-feature-selection.jpg)
 
-Chapter 25 is the method catalog. Chapter 33 is the genetic-algorithm chapter. Chapter 16 is dimensionality *reduction* (new axes instead of dropped columns). This chapter is the missing **playbook**: what feature selection *is*, when each family earns its keep, how the same steps run in a `Recipe` / `Workflow`, and how Spatial Hub's Build templates fire those steps without reimplementing them.
+Chapter 77 is the method catalog. Chapter 78 is the genetic-algorithm chapter. Chapter 12 is dimensionality *reduction* (new axes instead of dropped columns). This chapter is the missing **playbook**: what feature selection *is*, when each family earns its keep, how the same steps run in a `Recipe` / `Workflow`, and how Spatial Hub's Build templates fire those steps without reimplementing them.
 
 ![Style A: filter (VIF / corr / NZV) then screen (perm / knockoff) then search (GA / NSGA-II) then bake the survivor mask. Prep on train only.](../images/style-a/sa_ch47_select_ladder.png)
 
 ## Learning Objectives
 
-- Distinguish selection (keep named columns) from reduction (PCA / PLS invent axes) and from formula screening (`DatasetVariant`, Chapter 15)
+- Distinguish selection (keep named columns) from reduction (PCA / PLS invent axes) and from formula screening (`DatasetVariant`, Chapter 24)
 - Place every `step_select_*` / `step_vif` / `step_boruta` family on a cheap → expensive ladder
 - Choose a first-pass recipe for tabular, time-series, panel, and causal questions
 - Run regularization as *embedded* selection (`step_select_lasso` / `step_select_sgl`) versus a filter (`step_vif`)
@@ -17,15 +19,15 @@ Chapter 25 is the method catalog. Chapter 33 is the genetic-algorithm chapter. C
 
 ## What it is (and is not)
 
-Feature selection is a **recipe step**. During `prep()` on the training window it learns a column mask; during `bake()` it applies that mask to new data. The outcome column is excluded by the default selector (Chapter 8 / 35). If the step sits inside a `Workflow`, the mask cannot see the holdout; that is the leak-safe contract.
+Feature selection is a **recipe step**. During `prep()` on the training window it learns a column mask; during `bake()` it applies that mask to new data. The outcome column is excluded by the default selector (Chapter 9 / 181). If the step sits inside a `Workflow`, the mask cannot see the holdout; that is the leak-safe contract.
 
 `step_select_auto` is the blended filter. It scores each numeric predictor on the training rows only (`corr`, `variance`, `mutual_info`), maps each score through the same Derringer ramp the workflow-set desirability table uses, and keeps `top_n` columns or a `prop_terms` fraction. Both of those arguments accept `tune()`. `score_corr`, `score_variance`, and `score_mutual_info` return a `ScoreResult` for one of those scorers. `step_predictors_best` and `step_predictors_desirability` (singular: `step_predictor_best`, `step_predictor_desirability`) call `step_select_auto` and keep the same columns. Desirability defaults to all three scores. `suggest_model_type(data, outcome)` labels the outcome as count, binary, continuous, or intermittent; `auto_ml(..., model_type="auto")` records that label on the result.
 
 It is **not**:
 
-- Dimensionality reduction (`step_pca`, `step_pls`, `step_ica`, `step_kpca`): those *replace* columns with components. See Chapter 16.
-- Formula screening (`generate_formula_combinations`, `WorkflowSet.from_variants`): those compare *whole recipes × models*, not columns inside one recipe. See Chapter 15.
-- Hyperparameter search (`tune_genetic`): that evolves `trees=` / `learn_rate=`, not a feature mask. See Chapter 14 vs Chapter 33.
+- Dimensionality reduction (`step_pca`, `step_pls`, `step_ica`, `step_kpca`): those *replace* columns with components. See Chapter 12.
+- Formula screening (`generate_formula_combinations`, `WorkflowSet.from_cross`): those compare *whole recipes × models*, not columns inside one recipe. See Chapter 24.
+- Hyperparameter search (`tune_genetic`): that evolves `trees=` / `learn_rate=`, not a feature mask. See Chapter 22 vs Chapter 78.
 
 ![Style A: selection keeps named columns (price stays, id dropped); reduction invents PC1 / PC2.](../images/style-a/sa_ch16_reduce_vs_select.png)
 
@@ -42,7 +44,7 @@ It is **not**:
 | "Which columns should several cheap scores agree on?" | `step_select_auto(scores=["corr", "variance"], top_n=10)` | a single filter |
 | "Which columns a *model* actually uses?" | `step_select_permutation`, `step_select_shap`, `step_boruta`, `step_rfe` | VIF alone |
 | "Which series *lead* the target?" | `step_select_granger`, `step_select_pcmci`, `step_select_varlingam` | contemporaneous corr |
-| "Which *subset* is jointly best?" | `step_select_genetic_algorithm` (Chapter 33) | single-feature ranks |
+| "Which *subset* is jointly best?" | `step_select_genetic_algorithm` (Chapter 78) | single-feature ranks |
 | "The GA stalled on a wide table" | `step_select_genetic_rl` (CQL / IQL / BC mutation) | more generations of uniform bit-flip |
 | "I must keep promo and forbid `customer_id`" | `step_select_domain_constraints` after any statistical step | hoping the GA notices |
 | "Linear model, grouped lags" | `step_select_sgl` (`pip install asgl`) | independent lasso |
@@ -58,7 +60,7 @@ It is **not**:
 
 A default that does not embarrass you:
 
-1. **Filter**: `step_nzv` / `step_select_variance_threshold` → `step_select_corr` / `step_select_smart_corr` / `step_select_corr_cluster` → `step_vif(threshold=5)`. `method="ts"` fits each auxiliary regression with a HAC covariance, but VIF depends only on R², so it returns the same values as the default `method="standard"`; see Chapter 35.
+1. **Filter**: `step_nzv` / `step_select_variance_threshold` → `step_select_corr` / `step_select_smart_corr` / `step_select_corr_cluster` → `step_vif(threshold=5)`. `method="ts"` fits each auxiliary regression with a HAC covariance, but VIF depends only on R², so it returns the same values as the default `method="standard"`; see Chapter 181.
 2. **Time-series screens** (only if the table is a series): `step_select_autocorr_filter` → `step_select_stationary` / `step_select_cointegration` / `step_select_seasonal` → `step_select_ts_stability` or `step_select_ts_cv`.
 3. **Screen**: `step_select_permutation` or `step_select_fold_aware_importance` (inner-CV / holdout guard) or `step_select_block_permutation` when autocorrelation would fool i.i.d. shuffles.
 4. **Search** (optional): GA / NSGA-II on the survivors. Warm-start from the screen.
@@ -141,7 +143,7 @@ rows 7-37: ['diesel_crack', 'gasoline_crack', 'hsfo_crack', 'lsfo_crack']
 rows 14-44: ['diesel_crack', 'hsfo_crack', 'sweet_margin', 'vlsfo_crack']
 ```
 
-The three windows keep different predictors; only `diesel_crack` and `hsfo_crack` appear in all three, `gasoline_crack` and `lsfo_crack` appear in two, and `sweet_margin` is kept in only the last window. With 30 to 44 rows, a permutation screen cannot tell several of these columns apart, so do not read any one kept set as the answer. That is the case for `step_select_ts_stability` (chapter 25), which keeps only the columns that survive in most windows, and for `step_select_domain_constraints`, which lets you force in a column you know belongs (here `sweet_margin`, which two of the three windows dropped) regardless of what the screen decides on a given window.
+The three windows keep different predictors; only `diesel_crack` and `hsfo_crack` appear in all three, `gasoline_crack` and `lsfo_crack` appear in two, and `sweet_margin` is kept in only the last window. With 30 to 44 rows, a permutation screen cannot tell several of these columns apart, so do not read any one kept set as the answer. That is the case for `step_select_ts_stability` (chapter 77), which keeps only the columns that survive in most windows, and for `step_select_domain_constraints`, which lets you force in a column you know belongs (here `sweet_margin`, which two of the three windows dropped) regardless of what the screen decides on a given window.
 
 ![Heatmap of which predictors the permutation screen kept in three overlapping windows of the refinery margin data. Diesel and HSFO cracks are kept in all three; the other columns come and go.](../images/ch47_selection_stability.png)
 
@@ -182,7 +184,7 @@ rec = (
 
 ## RL-guided GA
 
-Chapter 33's GA flips bits uniformly. `step_select_genetic_rl` keeps the same selection / crossover / elitism / CV fitness and **replaces mutation** with a small MLP policy trained offline (CQL default, or IQL / BC).
+Chapter 78's GA flips bits uniformly. `step_select_genetic_rl` keeps the same selection / crossover / elitism / CV fitness and **replaces mutation** with a small MLP policy trained offline (CQL default, or IQL / BC).
 
 ![Style A: vanilla GA uses uniform bit-flip; RL-GA learns mutation with CQL / IQL / BC.](../images/style-a/sa_ch47_ga_vs_rl.png)
 
@@ -212,7 +214,7 @@ Pass exactly one of `ga_step=` (a pre-built `StepSelectGeneticAlgorithm`) or `ga
 
 ## Remaining causal discovery (beyond Granger / PCMCI / VARLiNGAM)
 
-Chapter 25 already teaches Granger, PCMCI, and VARLiNGAM. The rest of the causal *selection* catalog is the same idea; keep columns that look like causes; with different assumptions:
+Chapter 77 already teaches Granger, PCMCI, and VARLiNGAM. The rest of the causal *selection* catalog is the same idea; keep columns that look like causes; with different assumptions:
 
 | Step | Assumption / extra | Use when |
 |------|--------------------|----------|
@@ -221,9 +223,9 @@ Chapter 25 already teaches Granger, PCMCI, and VARLiNGAM. The rest of the causal
 | `step_select_ges` / `step_select_dynotears` | Score-based / time-varying NOTEARS DAG | You want a graph, not a lag test |
 | `step_select_ci_tests` | Conditional independence battery | Constraint-based discovery |
 | `step_select_causal_impact` | Interrupted series | A known intervention date |
-| `step_select_dowhy` / `step_select_iv` | DoWhy identification / instruments | You have a treatment + instrument story (Chapter 26 is the *model* side) |
+| `step_select_dowhy` / `step_select_iv` | DoWhy identification / instruments | You have a treatment + instrument story (Chapter 67 is the *model* side) |
 
-These are **selection** steps (they drop columns). They do not estimate CATE; that is `causal_forest` / metalearners in Chapter 26.
+These are **selection** steps (they drop columns). They do not estimate CATE; that is `causal_forest` / metalearners in Chapter 67.
 
 ## Time-series and SHAP-family extras
 
@@ -241,7 +243,7 @@ These are **selection** steps (they drop columns). They do not estimate CATE; th
 | `step_select_two_stage` / `step_select_screening` | Fast filter → slow refined (wide tables) |
 | `step_select_psi` | Drop features whose distribution already shifted (PSI) |
 
-`step_select_for_model(outcome=, model_type=, estimator=)` routes: tree/forest/boosting `ModelSpec` values are coerced to the matching sklearn estimator; a non-tree `ModelSpec` raises `ValueError`. Omit `estimator` and you get `RandomForestRegressor`. `model_type="linear"` is a VIF-oriented route; do not assume it is "lasso in disguise" (Chapter 35 documents the executed behaviour).
+`step_select_for_model(outcome=, model_type=, estimator=)` routes: tree/forest/boosting `ModelSpec` values are coerced to the matching sklearn estimator; a non-tree `ModelSpec` raises `ValueError`. Omit `estimator` and you get `RandomForestRegressor`. `model_type="linear"` is a VIF-oriented route; do not assume it is "lasso in disguise" (Chapter 181 documents the executed behaviour).
 
 ## Supervised filters: score every column against the outcome
 
@@ -413,7 +415,7 @@ A linear model splits the credit between `wti_spread` and its noisy copy `curve_
 
 ### The score registry: `py_recipes.filter_scores`
 
-The same scorers are available without a recipe, for a quick look at a table or for building your own comparison. `py_recipes.filter_scores` holds a `FILTER_SCORES` registry of `FilterScore` entries (`name`, `fn`, `direction`, `description`), 13 in all, and one `score_*` function per entry. `list_filter_scores()` lists them, `score_filter(name, data, outcome)` runs one, and `compute_filter_scores(data, outcome, scores=[...])` returns a wide table with one column per score. Import from the submodule. `py_recipes.score_mutual_info` at the package top level is a different function that belongs to `step_select_auto`.
+The same scorers are available without a recipe, for a quick look at a table or for building your own comparison. `py_recipes.filter_scores` holds a `FILTER_SCORES` registry of `FilterScore` entries (`name`, `fn`, `direction`, `description`), 15 in all, and one `score_*` function per entry. `list_filter_scores()` lists them, `score_filter(name, data, outcome)` runs one, and `compute_filter_scores(data, outcome, scores=[...])` returns a wide table with one column per score. Import from the submodule. `py_recipes.score_mutual_info` at the package top level is a different function that belongs to `step_select_auto`.
 
 ```python
 from py_recipes.filter_scores import (FILTER_SCORES, compute_filter_scores,
@@ -431,6 +433,7 @@ print(table.round(3).to_string())
                    name direction
             cor_pearson  maximize
            cor_spearman  maximize
+               variance  maximize
               aov_fstat  maximize
                aov_pval  minimize
                 roc_auc  maximize
@@ -442,7 +445,8 @@ symmetrical_uncertainty  maximize
             fisher_pval  minimize
                  imp_rf  maximize
      imp_rf_permutation  maximize
-FilterScore 13
+     imp_rf_conditional  maximize
+FilterScore 15
                     cor_pearson  aov_fstat  mutual_info  imp_rf
 variable                                                       
 wti_spread                0.662    185.541        0.253   0.243
@@ -455,7 +459,7 @@ noise_b                   0.026      0.167        0.060   0.047
 curve_slope               0.648    172.348        0.275   0.225
 ```
 
-`direction` tells you which way is good: `aov_pval`, `chisq_pval` and `fisher_pval` are p-values, so lower wins, and the other ten are scores where higher wins. Mixing both kinds in one rank needs a flip first. `step_select_auto` does that through a Derringer ramp.
+`direction` tells you which way is good: `aov_pval`, `chisq_pval` and `fisher_pval` are p-values, so lower wins, and the other twelve are scores where higher wins. Mixing both kinds in one rank needs a flip first. `step_select_auto` does that through a Derringer ramp.
 
 Reading the table across a row is the cheap sturdiness check: a column that ranks high on correlation, F, mutual information and forest importance together is a safer keep than one that tops a single score.
 
@@ -479,10 +483,10 @@ Reading the table across a row is the cheap sturdiness check: a column that rank
 
 ## What this chapter does not add
 
-- Argument-by-argument reference: Chapter 35 (Tier 1 for every select step).
-- GA operators, NSGA-II knee, ensemble mode: Chapter 33 and the Genetic Algorithm quickstart.
-- Causal *models* (CATE, metalearners): Chapter 26.
-- Agentic *loops* that *choose* formulas rather than columns: Chapter 48.
+- Argument-by-argument reference: Chapter 181 (Tier 1 for every select step).
+- GA operators, NSGA-II knee, ensemble mode: Chapter 78 and the Genetic Algorithm quickstart.
+- Causal *models* (CATE, metalearners): Chapter 67.
+- Agentic *loops* that *choose* formulas rather than columns: Chapter 89.
 
 ## Blending scores: `step_select_auto`
 
@@ -513,4 +517,4 @@ rec = (
 1. **Ladder.** On a series with 40 lagged predictors, time the three-step ladder (VIF → permutation `top_n=15` → GA `generations=10`) against GA-from-scratch. Did the ladder keep the same core columns cheaper?
 2. **Studio.** In Spatial Hub Build, add the Filtering template then Screening. Confirm `per_group_prep` stays on. Run from Mission Overview. Which columns did Screening drop that Filtering kept?
 3. **RL vs GA.** On `p ≥ 40`, run `step_select_genetic_algorithm` and `step_select_genetic_rl` with the same `ga_config`. Compare selected sets and wall-clock. If they agree, the extra RL pass was not worth it.
-4. **Select vs reduce.** Swap the select steps for `step_pca(threshold=0.9)` and try to write a one-sentence stakeholder story. That pain is why Chapter 16 and this chapter are different tools.
+4. **Select vs reduce.** Swap the select steps for `step_pca(threshold=0.9)` and try to write a one-sentence stakeholder story. That pain is why Chapter 12 and this chapter are different tools.

@@ -368,7 +368,7 @@ prep-once path on many-group runs.
 ## See Also
 
 * [workflows](../user_guide/workflows.md) - User guide for workflows and workflowsets
-* [Chapter 31 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/31-workflowsets-multi-model.ipynb) - Textbook chapter with worked example
+* [Chapter 46 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/31-workflowsets-multi-model.ipynb) - Textbook chapter with worked example
 
 ## Names added in this refresh
 

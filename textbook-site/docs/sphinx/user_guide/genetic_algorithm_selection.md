@@ -1,5 +1,7 @@
 # Genetic Algorithm Feature Selection
 
+**See also:** textbook Chapter 73 compares the genetic algorithm with the other embedded selectors.
+
 py-tidymodels provides a powerful genetic algorithm (GA) framework for feature selection that optimizes model performance while satisfying optional statistical constraints. The implementation supports single-objective optimization, multi-objective optimization via NSGA-II, and ensemble mode for robust selection.
 
 ## Overview

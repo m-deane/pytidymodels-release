@@ -48,6 +48,8 @@ export interface GenerationConfig {
   timeSeriesSplitConfig?: TimeSeriesSplitConfig;
   parsedData: ParsedCSV | null;
   fileId?: string;
+  /** The data file's name as the user knows it; recorded with the run. */
+  fileName?: string;
   modelConfig?: {
     expectedSigns: Record<string, -1 | 0 | 1>;
     postprocessor?: PostprocessorSettings;
@@ -106,6 +108,9 @@ export function convertToAPIConfig(config: GenerationConfig): APIWorkflowConfig 
 
   return {
     data_file_id: fileId || dataConfig.selectedFileId || 'default',
+    // An unsaved upload (or an example card's copy) has no sidecar to name it,
+    // so the run records the name the dashboard shows.
+    ...(config.fileName ? { data_file_name: config.fileName } : {}),
     column_roles: {
       target: dataConfig.outcomeColumn || 'y',
       predictors: predictorColumns,

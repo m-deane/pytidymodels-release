@@ -173,6 +173,8 @@ export function StackingPanel() {
       // the outputs carry: a global (pooled) run has groups too.
       const mode = runMode ?? (await getEnsembleRunMode(jobId).catch(() => UNKNOWN_RUN_MODE));
       if (mode.fit_mode === 'nested') {
+        // A nested run has no pooled fit to blend: the fit saved under each
+        // workflow's own name is one group's, so there is no fallback.
         try {
           setResult(
             await buildEnsemble({
@@ -185,11 +187,10 @@ export function StackingPanel() {
           );
         } catch (e) {
           if (!(e instanceof ApiError) || e.status !== 422) throw e;
-          setResult(await buildEnsemble(stackRequest));
-          setNotice(
+          throw new Error(
             `Per-group stacking is not available for this nested run: ${e.message.replace(/\.$/, '')}. ` +
-              "This blend uses the fit saved under each workflow's own name, which is one " +
-              'group’s fit, so the weights and scores below do not describe every group.',
+              'Its models were fitted once per group, so they cannot be blended as one model; ' +
+              'run the workflow again to save its per-group fits.',
           );
         }
       } else {
@@ -325,8 +326,8 @@ export function StackingPanel() {
               </div>
               {isNestedRun && (
                 <p className="mt-2 text-xs text-[var(--text-muted)]">
-                  Method, penalty and mixture apply only if per-group stacking is unavailable and
-                  the fits saved under each workflow&apos;s name are blended instead.
+                  Method, penalty and mixture do not apply to a nested run: each group&apos;s
+                  members are weighted by their rank within the group.
                 </p>
               )}
             </div>

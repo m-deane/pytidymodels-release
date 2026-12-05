@@ -1,4 +1,4 @@
-# Chapter 9: Judging Model Effectiveness
+# Chapter 13: Judging Model Effectiveness
 
 ![Part III opener: a ring of cross-validation folds orbiting a tuning console, with a night owl peering through a magnifying lens.](../images/art/art-part03-judging-resampling-tuning.jpg)
 
@@ -401,11 +401,11 @@ results = metrics(actuals, predictions)
 print(results)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  metric       value
-0   rmse   23456.78
-1    mae   17234.56
-2   mape      12.34
-3     r2       0.82</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">      metric        value
+0       rmse  9316.648971
+1        mae  7533.091870
+2       mape     4.202349
+3  r_squared     0.709434</div>
 
 The result is always a DataFrame with `metric` and `value` columns.
 
@@ -440,7 +440,7 @@ These are compatible with `metric_set()` and can be mixed with the other predict
 
 For classification models, `py_yardstick.metrics` exposes the functions below. The public names match R yardstick (`f_meas`, `roc_auc`, `bal_accuracy`). scikit-learn's `f1_score` / `roc_auc_score` / `balanced_accuracy_score` are different names, and they are not importable from `py_yardstick`.
 
-The end-to-end classification path (which specs classify, `type="class"` / `type="prob"`, tuning) is **Chapter 46**. This section is the metric list only.
+The end-to-end classification path (which specs classify, `type="class"` / `type="prob"`, tuning) is **Chapter 7**. This section is the metric list only.
 
 ```python title="Live classification metric names — f_meas, roc_auc, bal_accuracy"
 from py_yardstick.metrics import (
@@ -724,6 +724,10 @@ auc = roc_auc(actuals, predicted_probabilities)
 # roc_auc(actuals, pred_prob[".pred_churn"], positive_class="churn")
 ```
 
+![ROC curve and precision-recall curve for a classifier scored on 600 seeded synthetic cases with 22% positives; the ROC curve rises well above the diagonal and the precision-recall curve falls from 1.0 toward the 0.22 prevalence line](../images/ch09_roc_pr_curves.png)
+
+*Synthetic classification scores, seed 42: 600 cases, about 22% positive. The curves come from `roc_curve()` and `pr_curve()`, and the titles show `roc_auc()` and `pr_auc()`. With rare positives the precision-recall curve is the more demanding picture, because its floor is the prevalence, not 0.5.*
+
 **Log Loss**: Penalizes confident wrong predictions heavily:
 
 ```python
@@ -881,11 +885,11 @@ clf_metrics = metric_set(accuracy, precision, recall, f_meas)
 results = clf_metrics(actuals, predictions)
 ```
 
-`roc_auc` / `log_loss` / `brier_score` do not belong in the same `metric_set` call as label metrics unless you pass probabilities as the estimate. Chapter 46 shows the split: class metrics on `.pred_class`, `roc_auc` on `.pred_<level>`.
+`roc_auc` / `log_loss` / `brier_score` do not belong in the same `metric_set` call as label metrics unless you pass probabilities as the estimate. Chapter 7 shows the split: class metrics on `.pred_class`, `roc_auc` on `.pred_<level>`.
 
 > **Coming from R?** Function names match R yardstick (`f_meas`, `roc_auc`, `bal_accuracy`, `sens`/`spec` in R vs `recall`/`specificity` here). The output columns are `metric` and `value` (not `.metric` and `.estimate`).
 >
-> **Not yardstick:** `step_select_genetic_algorithm(metric=)` accepts the strings `'f1'` and `'auc_roc'` (Chapter 33). Those are keys of that step. `py_yardstick` has no functions by those names.
+> **Not yardstick:** `step_select_genetic_algorithm(metric=)` accepts the strings `'f1'` and `'auc_roc'` (Chapter 78). Those are keys of that step. `py_yardstick` has no functions by those names.
 
 ## Diagnostic Tests
 
@@ -1215,11 +1219,11 @@ from py_yardstick.metrics import pinball_loss
 loss = pinball_loss(actuals, quantile_predictions, quantile=0.9)
 ```
 
-> **py-tidymodels Extra:** CRPS and pinball loss are not in R's yardstick. They are essential for evaluating probabilistic forecasts and quantile regression models. Chapter 45 decides when to score pinball (`boost_tree(quantiles=)`, `quantile_reg`) versus coverage / Winkler (conformal wrap).
+> **py-tidymodels Extra:** CRPS and pinball loss are not in R's yardstick. They are essential for evaluating probabilistic forecasts and quantile regression models. Chapter 30 decides when to score pinball (`boost_tree(quantiles=)`, `quantile_reg`) versus coverage / Winkler (conformal wrap).
 
 ### Interval Calibration Metrics
 
-CRPS and pinball loss evaluate a *distribution* or a single quantile. When your model instead emits a prediction interval --- a `.pred_lower`/`.pred_upper` pair, as produced by `conformal_predict()` (see Chapter 19) or any quantile-regression model's two outer quantiles --- the question changes: **did the interval actually contain the truth, and how wide did it have to be to do so?** Three metrics answer this, and none of them exist in R's yardstick:
+CRPS and pinball loss evaluate a *distribution* or a single quantile. When your model instead emits a prediction interval --- a `.pred_lower`/`.pred_upper` pair, as produced by `conformal_predict()` (see Chapter 29) or any quantile-regression model's two outer quantiles --- the question changes: **did the interval actually contain the truth, and how wide did it have to be to do so?** Three metrics answer this, and none of them exist in R's yardstick:
 
 ```python
 from py_yardstick.metrics import interval_coverage, interval_width, winkler_score
@@ -1403,7 +1407,11 @@ print(winkler_score(actual, lower, upper, alpha=0.05))
           metric    value
 0  winkler_score  48800.0</div>
 
-Nine of the ten houses fall inside their interval (the $189,000 sale sits just above its $210,000 upper bound), so empirical coverage is 90% --- below the 95% these intervals were supposed to guarantee. That gap is exactly the signal these metrics exist to expose: a model can look excellent on RMSE while its intervals silently under-cover, and only `interval_coverage()` catches it.
+Nine of the ten houses fall inside their interval (the $189,000 sale sits $6,000 below its $195,000 lower bound), so empirical coverage is 90% --- below the 95% these intervals were supposed to guarantee. That gap is exactly the signal these metrics exist to expose: a model can look excellent on RMSE while its intervals silently under-cover, and only `interval_coverage()` catches it.
+
+![Ten sale-price intervals drawn as vertical bars with the actual sale price as a dot; nine dots sit inside their bar and one marked X sits just below its bar](../images/ch09_interval_coverage.png)
+
+*The ten-house example above (hand-entered prices and intervals from the chapter's code). Coverage, width and Winkler score in the title come from `interval_coverage()`, `interval_width()` and `winkler_score()`. House 5, the $189,000 sale, is the one miss.*
 
 All three are also `metric_set()`-aware: tag them with `requires_interval = True`, and `metric_set()` will route `lower=`/`upper=`/`alpha=` to them automatically while still calling point metrics like `rmse` the normal `(truth, estimate)` way:
 
@@ -1529,16 +1537,16 @@ print(comparison["residual"].describe())
 print(f"Mean absolute percentage error: {comparison['pct_error'].abs().mean():.1f}%")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">count      586.000000
-mean       -234.567890
-std       23456.781234
-min      -78234.560000
-25%      -12456.780000
-50%        -189.450000
-75%       11234.560000
-max       67890.120000
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">count       12.000000
+mean     10375.595544
+std      18189.088034
+min     -17966.023736
+25%      -1848.788917
+50%      11971.782663
+75%      20145.449541
+max      47254.681646
 Name: residual, dtype: float64
-Mean absolute percentage error: 12.3%</div>
+Mean absolute percentage error: 8.1%</div>
 
 Look for patterns in residuals:
 - **Fan shape**: Errors grow with predicted values (heteroscedasticity) --- consider log-transforming the target
@@ -1661,9 +1669,9 @@ print(f"Mean sale price: ${test['sale_price'].mean():,.0f}")
 print(f"RMSE as % of mean: {test_rmse / test['sale_price'].mean() * 100:.1f}%")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">RMSE: $23,457
-Mean sale price: $184,329
-RMSE as % of mean: 12.7%</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">RMSE: $20,271
+Mean sale price: $185,472
+RMSE as % of mean: 10.9%</div>
 
 ### Using R-squared Alone
 
@@ -1673,7 +1681,7 @@ R-squared measures variance explained but not error magnitude. A model with R-sq
 
 ![Scale sensitivity: the same predictions at different scales show that RMSE changes with scale while MAPE stays constant](../images/ch09_scale_sensitivity.png)
 
-The words "scale sensitivity" here mean the metric. RMSE moves when you change units. MAPE does not. Which inputs move a fitted prediction is a different question, and Part XII answers it. [Chapter 34](34-sensitivity-analysis.md) runs `fit.sensitivity(test, method="pfi")` on held-out rows and reads the drop in score. A raw-path time series model needs `perturb="raw"`.
+The words "scale sensitivity" here mean the metric. RMSE moves when you change units. MAPE does not. Which inputs move a fitted prediction is a different question, and Part XII answers it. [Chapter 134](34-sensitivity-analysis.md) runs `fit.sensitivity(test, method="pfi")` on held-out rows and reads the drop in score. A raw-path time series model needs `perturb="raw"`.
 
 If you log-transform the target, RMSE computed on log-scale predictions is not directly comparable to RMSE on the original scale. Be consistent: either always evaluate on the log scale (which penalizes proportional errors equally) or always exponentiate predictions back to the original scale before computing metrics.
 
@@ -1749,6 +1757,19 @@ Different metrics favor different models. Here is a decision framework:
 
 **Classification with balanced classes:** Use `accuracy` or `f_meas`. **With imbalanced classes:** Use `roc_auc`, precision/recall, or `bal_accuracy`.
 
+```mermaid
+flowchart TD
+    A["What are you judging?"] --> B{"Numbers, classes or intervals?"}
+    B -->|"numbers"| C{"Do big misses cost more?"}
+    C -->|"yes"| D["RMSE"]
+    C -->|"no"| E["MAE"]
+    B -->|"numbers across scales"| F["MAPE, SMAPE or MASE"]
+    B -->|"classes"| G{"Balanced classes?"}
+    G -->|"yes"| H["accuracy or f_meas"]
+    G -->|"no"| I["roc_auc, precision and recall, or bal_accuracy"]
+    B -->|"intervals"| J["interval_coverage with winkler_score"]
+```
+
 No single metric tells the full story. Always report at least two complementary metrics.
 
 ## Practical Example: Multi-Metric Evaluation
@@ -1778,11 +1799,11 @@ held = outputs[outputs["split"] == "test"]
 print(metric_set(rmse, mae, mape, r_squared)(held["actuals"], held["fitted"]))
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  metric     value
-0   rmse  0.131245
-1    mae  0.091876
-2   mape  0.762341
-3     r2  0.865432</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">      metric         value
+0       rmse  14658.415856
+1        mae  11499.005843
+2       mape     31.737214
+3  r_squared      0.255294</div>
 
 ## Judging a Comparison, Not Just a Number
 
@@ -1847,53 +1868,23 @@ correction is on by default). A negative statistic means the first model is more
 accurate:
 
 ```python
-# standalone setup so this block runs alone
-import numpy as np
 import pandas as pd
-import warnings
-warnings.filterwarnings("ignore")
-from py_yardstick.metrics import (
-    rmse, mae, mape, smape, r_squared, mase, metric_set,
-    aic, bic, hqic, accuracy, precision, recall, f_meas,
-    specificity, bal_accuracy, mcc, roc_auc, log_loss, brier_score,
-    durbin_watson, ljung_box, shapiro_wilk, adf_test,
-    crps, pinball_loss, interval_coverage, interval_width, winkler_score,
-)
-from py_yardstick import dm_test, weighted_interval_score
-from py_rsample import time_series_cv
-from py_rsample.initial_split import initial_time_split
-from py_workflows import workflow
-from py_workflows.workflow import Workflow
-from py_parsnip import linear_reg, boost_tree, decision_tree, rand_forest
-from py_workflowsets import WorkflowSet
-rng = np.random.default_rng(2026)
-n = 48
-actuals = rng.normal(180000, 20000, n)
-predictions = actuals + rng.normal(0, 8000, n)
-predicted_probabilities = np.clip(rng.random(n), 0.05, 0.95)
-residuals = actuals - predictions
-series = np.cumsum(rng.normal(0, 1, n)) + 50
-lower = predictions - 15000
-upper = predictions + 15000
-actual = actuals
-log_predictions = np.log(np.clip(predictions, 1, None))
-train_y = actuals[:30]
-predicted_means = predictions
-predicted_stds = np.full(n, 8000.0)
-quantile_predictions = predictions + 5000
-sale = pd.DataFrame({
-    "sale_price": actuals,
-    "gr_liv_area": rng.normal(1600, 200, n),
-})
-train, test = sale.iloc[:36], sale.iloc[36:]
-fit = linear_reg().fit(train, "sale_price ~ gr_liv_area")
-test_rmse = float(rmse(test["sale_price"], fit.predict(test)[".pred"])["value"].iloc[0])
-errors = {
-    "lm_full": rng.normal(0, 1, 40),
-    "lm_wti": rng.normal(0.2, 1.1, 40),
-}
-
+from py_parsnip import linear_reg
 from py_yardstick import dm_test
+
+ref = pd.read_csv("_md/__data/refinery_margins.csv", parse_dates=["date"])
+ref = (
+    ref[ref["country"] == "Germany"]
+    .rename(columns={"brent_cracking_nw_europe": "y"})[["date", "y", "brent", "dubai", "wti"]]
+    .dropna()
+    .reset_index(drop=True)
+)
+train, test = ref.iloc[:140], ref.iloc[140:]
+
+errors = {}
+for name, formula in {"lm_full": "y ~ brent + dubai + wti", "lm_wti": "y ~ wti"}.items():
+    fit = linear_reg().fit(train, formula)
+    errors[name] = test["y"].to_numpy() - fit.predict(test)[".pred"].to_numpy()
 
 dm_test(errors["lm_full"], errors["lm_wti"], h=1, loss="squared")
 ```
@@ -1963,11 +1954,11 @@ the rank on its own.
 !!! tip "Ranking on more than one metric"
     When no single metric decides, `results.desirability(targets=...)` scores
     each workflow against absolute targets and `results.pareto(...)` returns the
-    non-dominated set. Chapter 15 covers both.
+    non-dominated set. Chapter 24 covers both.
 
 ## Weighted interval score
 
-`weighted_interval_score` scores a point forecast plus one or more central intervals. Lower is better (`direction` is `"minimize"`). Pass the point forecast as `estimate` and one interval as `lower` / `upper`. `quantile_levels` defaults to `(0.1, 0.9)`, so those bounds are the 0.1 and 0.9 quantiles unless you say otherwise. The result is a one-row frame with columns `metric` and `value`. Coverage, width, and the Winkler score stay in [Chapter 39](39-panel-guards-and-interval-metrics.md). See [Parity API homes](../parity-homes.md).
+`weighted_interval_score` scores a point forecast plus one or more central intervals. Lower is better (`direction` is `"minimize"`). Pass the point forecast as `estimate` and one interval as `lower` / `upper`. `quantile_levels` defaults to `(0.1, 0.9)`, so those bounds are the 0.1 and 0.9 quantiles unless you say otherwise. The result is a one-row frame with columns `metric` and `value`. Coverage, width, and the Winkler score stay in [Chapter 31](39-panel-guards-and-interval-metrics.md). See [Parity API homes](../parity-homes.md).
 
 <!-- wave-e-example -->
 ```python
@@ -1986,7 +1977,7 @@ The value is 1.622222. The direction is `minimize`.
 
 ## Summary
 
-py-yardstick provides 25 prediction metrics and 4 diagnostic tests. Regression metrics (RMSE, MAE, MAPE, R-squared) measure prediction accuracy at different scales and sensitivities. Classification metrics (`accuracy`, `precision`, `recall`, `f_meas`, `roc_auc`, `bal_accuracy`) cover the confusion-matrix and probability spectrum. Those are the import names; `f1_score` / `auc_roc` / `balanced_accuracy` are not. Chapter 46 walks the classification workflow. `metric_set()` bundles multiple metrics into a single callable that integrates with `evaluate()`. Always evaluate on test data, report metrics with context, and look for patterns in residuals beyond aggregate numbers.
+py-yardstick provides 25 prediction metrics and 4 diagnostic tests. Regression metrics (RMSE, MAE, MAPE, R-squared) measure prediction accuracy at different scales and sensitivities. Classification metrics (`accuracy`, `precision`, `recall`, `f_meas`, `roc_auc`, `bal_accuracy`) cover the confusion-matrix and probability spectrum. Those are the import names; `f1_score` / `auc_roc` / `balanced_accuracy` are not. Chapter 7 walks the classification workflow. `metric_set()` bundles multiple metrics into a single callable that integrates with `evaluate()`. Always evaluate on test data, report metrics with context, and look for patterns in residuals beyond aggregate numbers.
 
 ## Exercises
 
@@ -1998,4 +1989,4 @@ py-yardstick provides 25 prediction metrics and 4 diagnostic tests. Regression m
 
 4. **Residual Diagnostics**: Fit a linear regression on the Ames data. Compute residuals and run the Durbin-Watson and Shapiro-Wilk tests. What do the results tell you about the model's assumptions?
 
-5. **Classification Metrics**: Create a binary target (e.g., `sale_price > median`) and fit a classification model (Chapter 46). Compute `accuracy`, `precision`, `recall`, and `f_meas`. Score `roc_auc` on the probability column (`.pred_<level>` or `logistic_bayes`'s `.pred_prob`), and leave `.pred_class` out of it. If you change the classification threshold from 0.5 to 0.3, how do the label metrics change?
+5. **Classification Metrics**: Create a binary target (e.g., `sale_price > median`) and fit a classification model (Chapter 7). Compute `accuracy`, `precision`, `recall`, and `f_meas`. Score `roc_auc` on the probability column (`.pred_<level>` or `logistic_bayes`'s `.pred_prob`), and leave `.pred_class` out of it. If you change the classification threshold from 0.5 to 0.3, how do the label metrics change?

@@ -295,6 +295,12 @@ except ImportError as exc:
 4. **Consider model type**: Tree-based models get exact SHAP values
 5. **Background data**: For kernel explainer, use a representative sample
 
+## Beyond SHAP: permutation importance, curves and stories
+
+SHAP is one of several ways to ask which inputs matter. `fit.sensitivity(data, method="pfi", target="y")` scores each predictor by how much held-out R-squared falls when it is shuffled, and `method="pdp"`, `"ice"` and `"ale"` return effect curves (a long `curves` frame with `feature`, `feature_value`, `effect`). `method="h_statistic"` scores pairs of predictors for interaction. `py_story.ModelStory` turns importance, relationships and interactions into plain-language text; evaluate the fit on a test set first, because without test statistics the executive summary falls back to the training split (with a `UserWarning`).
+
+The textbook chapters 59, 60, 61, 64, 65 and 66 work these through on a simulated dataset with a known answer: importance four ways (144), the shape of a relationship (145), interactions and signs (146), checking generated story text (147), the dashboard Explain tab (148) and explaining to stakeholders (149).
+
 ## See Also
 
 * [interpret](../api/interpret.md) - Complete API reference

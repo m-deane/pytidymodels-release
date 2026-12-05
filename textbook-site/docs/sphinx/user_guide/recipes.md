@@ -100,7 +100,7 @@ print([type(step).__name__ for step in rec.steps])
 
 ### Encoding Steps
 
-`step_dummy` requires `columns`. `step_target_encode` requires `columns` and `outcome`. Recipe has no `step_ordinal`; `step_integer` encodes categories as integers. Likelihood encodings are documented in [Chapter 98](../../chapters/98-likelihood-encodings-and-embeddings.md).
+`step_dummy` requires `columns`. `step_target_encode` requires `columns` and `outcome`. Recipe has no `step_ordinal`; `step_integer` encodes categories as integers. Likelihood encodings are documented in [Chapter 11](../../chapters/98-likelihood-encodings-and-embeddings.md).
 
 ```python
 from py_recipes import recipe
@@ -389,7 +389,7 @@ print(len(rec.steps))
 
 ## Filter scores
 
-Score tables are not recipe steps. [Chapter 86](../../chapters/86-filter-scores-and-supervised-step-safety.md) is the full treatment of supervised-step safety. The helpers below live on `py_recipes`:
+Score tables are not recipe steps. [Chapter 80](../../chapters/86-filter-scores-and-supervised-step-safety.md) is the full treatment of supervised-step safety. The helpers below live on `py_recipes`:
 
 * `bind_scores(scores, names=None)` joins tidy frames (columns `variable`, `score`, `direction`) into one predictor-by-score table
 * `fill_safe_values(scores, directions=None)` replaces missing and infinite scores with a finite value on the safe side of that score's direction
@@ -702,12 +702,12 @@ print(rec.steps[0].threshold)
 * [Workflows](workflows.md)
 * [Time series](time_series.md)
 * [Basic regression](../examples/basic_regression.md)
-* [Chapter 86: Filter scores and supervised-step safety](../../chapters/86-filter-scores-and-supervised-step-safety.md)
-* [Chapter 98: Likelihood encodings, sparse PCA and UMAP](../../chapters/98-likelihood-encodings-and-embeddings.md)
-* [Chapter 99: Building an optimisation step by step with opt_spec](../../chapters/99-the-opt-spec-verb-api.md)
-* [Chapter 100: Simulating trades from a signal panel](../../chapters/100-simulating-trades-from-signals.md)
-* [Chapter 101: Calibrators, the Diebold-Mariano test and metrics you cannot rank by](../../chapters/101-calibrators-forecast-comparison-and-unrankable-metrics.md)
-* [Chapter 102: Nested tuning with the genetic, racing and annealing tuners](../../chapters/102-nested-tuning-with-every-tuner.md)
-* [Chapter 103: One recursive forecaster for many series, and causal one-step volatility](../../chapters/103-multi-series-recursion-and-causal-volatility.md)
-* [Chapter 104: Model cards, monitoring data and the overlap plot](../../chapters/104-model-cards-monitoring-data-and-overlap.md)
-* [Chapter 105: What the skills can do, and when to use them](../../chapters/105-what-the-skills-can-do.md)
+* [Chapter 80: Filter scores and supervised-step safety](../../chapters/86-filter-scores-and-supervised-step-safety.md)
+* [Chapter 11: Likelihood encodings, sparse PCA and UMAP](../../chapters/98-likelihood-encodings-and-embeddings.md)
+* [Chapter 125: Building an optimisation step by step with opt_spec](../../chapters/99-the-opt-spec-verb-api.md)
+* [Chapter 103: Simulating trades from a signal panel](../../chapters/100-simulating-trades-from-signals.md)
+* [Chapter 17: Calibrators, the Diebold-Mariano test and metrics you cannot rank by](../../chapters/101-calibrators-forecast-comparison-and-unrankable-metrics.md)
+* [Chapter 26: Nested tuning with the genetic, racing and annealing tuners](../../chapters/102-nested-tuning-with-every-tuner.md)
+* [Chapter 42: One recursive forecaster for many series, and causal one-step volatility](../../chapters/103-multi-series-recursion-and-causal-volatility.md)
+* [Chapter 83: Model cards, monitoring data and the overlap plot](../../chapters/104-model-cards-monitoring-data-and-overlap.md)
+* [Chapter 186: What the skills can do, and when to use them](../../chapters/105-what-the-skills-can-do.md)

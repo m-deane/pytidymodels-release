@@ -313,7 +313,7 @@ ale = story.analyze_relationships(method="ale")
 
 `story.export_json(path)` writes the same record as `story_to_dict(story)` and `generate_json_report`. The record has `target`, `model_type`, `n_rows`, `importance` and `sensitivity_caveats`. It has no figures. On a 40-row line `y = 2x + 1` the first note is `small_sample`.
 
-`check_enhanced_narrative` reads `.99`, `1.25e3` and `1_250` as the numbers they spell. A rewrite of `0.82` as `82%` is still refused. "ninety" is still not a number. Chapter 75 has the four-row table.
+`check_enhanced_narrative` reads `.99`, `1.25e3` and `1_250` as the numbers they spell. A rewrite of `0.82` as `82%` is still refused. "ninety" is still not a number. Chapter 156 has the four-row table.
 
 ## Related Guides
 

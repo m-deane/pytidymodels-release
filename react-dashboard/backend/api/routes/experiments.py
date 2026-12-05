@@ -90,7 +90,17 @@ def _job_record(job_id: str) -> Optional[Dict[str, Any]]:
 
 
 def _data_file(summary: Dict[str, Any], job: Optional[Dict[str, Any]]) -> Dict[str, Optional[str]]:
-    """The run's upload id and, while the upload still exists, its file name."""
+    """The run's upload id and its file name.
+
+    The name is the upload's sidecar name while it has one (a rename shows),
+    else the name the run recorded when it was submitted: an unsaved upload
+    or an example card's copy has no sidecar.
+    """
+    recorded = summary.get("data_file_name")
+    submitted = job.get("workflow") if job else None
+    if not (isinstance(recorded, str) and recorded) and isinstance(submitted, dict):
+        recorded = submitted.get("data_file_name")
+    recorded = recorded if isinstance(recorded, str) and recorded else None
     file_id: Optional[str] = None
     stored = summary.get("data_file")
     if isinstance(stored, str) and stored:
@@ -111,7 +121,9 @@ def _data_file(summary: Dict[str, Any], job: Optional[Dict[str, Any]]) -> Dict[s
             name = meta.get("original_filename") or meta.get("name")
     except (HTTPException, OSError, ValueError):
         name = None
-    return {"data_file_id": file_id, "data_file_name": name if isinstance(name, str) else None}
+    if not (isinstance(name, str) and name):
+        name = recorded
+    return {"data_file_id": file_id, "data_file_name": name}
 
 
 def _run_row(entry_name: str, results_dir: Path) -> Optional[Dict[str, Any]]:
@@ -304,8 +316,12 @@ def get_run_config(job_id: str) -> RunConfigResponse:
     path = _stored_run(job_id)
     metadata = _run_metadata(path)
     stored_file = metadata.get("data_file")
+    stored_name = metadata.get("data_file_name")
     data = _data_file(
-        {"data_file": stored_file if isinstance(stored_file, str) else None},
+        {
+            "data_file": stored_file if isinstance(stored_file, str) else None,
+            "data_file_name": stored_name if isinstance(stored_name, str) else None,
+        },
         _job_record(path.stem),
     )
     available = False

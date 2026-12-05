@@ -112,6 +112,11 @@ ENGINE_EXTRA_ARGS = {
     # trend_type engine args) are routed through set_args(); the pymc engines
     # read them from spec.args, other engines ignore them.
     "stoch_vol_reg": {"draws", "chains", "tune", "target_accept"},
+    # linear_reg's factory is (penalty, mixture, intercept, engine); the
+    # pymc / pymc_hierarchical engines (py_bayes) read the sampler knobs from
+    # spec.args. Without this entry they reached linear_reg() as kwargs and
+    # the model could not be created.
+    "linear_reg": {"draws", "chains", "tune", "target_accept"},
     "arima_reg": {"draws", "chains", "tune", "target_accept"},
     "garch_reg": {"draws", "chains", "tune", "target_accept", "garch_in_mean"},
     "exp_smoothing": {"draws", "chains", "tune", "target_accept", "trend_type"},

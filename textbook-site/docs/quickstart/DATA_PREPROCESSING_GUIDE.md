@@ -1,7 +1,7 @@
 # Data Preprocessing Guide: Feature Engineering with Recipes
 
 **Last Updated:** 2026-03-16
-**Status:** Production Ready (265 recipe tests passing)
+**Status:** Production Ready (203 recipe test files under `tests/test_recipes/`)
 **Library Version:** v1.1.0 (78 model spec files, 99 engines on the default import, 184 recipe step methods)
 **Audience:** Intermediate users learning feature engineering
 **Estimated Reading Time:** 35 minutes
@@ -235,18 +235,31 @@ formulaic's `ModelSpec` is fully picklable, which enables:
 
 The `Blueprint` dataclass uses `MappingProxyType` for dict fields and tuples for list fields to ensure immutability. This has one important consequence for downstream code:
 
-```python title="Illustrative: AttributeError. AttributeError: 'ellipsis' object has no attribute 'factor_info'"
-from py_hardhat import Blueprint
+```python
+import collections.abc
+import numpy as np
+import pandas as pd
+from py_hardhat import mold
 
-blueprint = ...  # From mold() or extract
+df = pd.DataFrame({"y": np.arange(10.0), "x": np.arange(10.0) ** 2, "g": list("ab") * 5})
+blueprint = mold("y ~ x + g", df).blueprint
 
 # WRONG: isinstance check fails after MappingProxyType freezing
-isinstance(blueprint.factor_info, dict)  # False!
-
+print(isinstance(blueprint.factor_levels, dict))                      # False
 # CORRECT: Use collections.abc.Mapping
-import collections.abc
-isinstance(blueprint.factor_info, collections.abc.Mapping)  # True
+print(isinstance(blueprint.factor_levels, collections.abc.Mapping))   # True
+print(type(blueprint.factor_levels).__name__)
 ```
+
+Output (run in this session):
+
+```text
+False
+True
+mappingproxy
+```
+
+(The attribute is `factor_levels`; `Blueprint` has no `factor_info` field. The dataclass fields are `formula, roles, factor_levels, column_order, ptypes, intercept, indicators, model_spec, outcome_spec`.)
 
 ### Pickle Serialization
 
@@ -504,7 +517,7 @@ rec = (recipe()
 - `step_outlier()`, `step_hampel()`, `step_winsorizer()`, `step_outlier_trimmer()` - Flag, cap or remove outliers
 - `step_naomit()` - Complete case analysis
 
-See the Row Operations section of chapter 35 for each of these steps in depth.
+See the Row Operations section of chapter 181 for each of these steps in depth.
 
 **Important:** `step_naomit()` now removes rows with both NaN and ±Inf values (2025-11-09 enhancement).
 
@@ -1379,7 +1392,7 @@ You've learned:
 
 ✓ **When to use recipes vs formulas** - Guidelines for choosing approach
 ✓ **Recipe lifecycle** - prep() learns, bake() applies
-✓ **169 preprocessing steps** - Complete reference across 8+ categories
+✓ **184 recipe step methods** - Complete reference across 8+ categories
 ✓ **Selector functions** - Apply steps to multiple columns efficiently
 ✓ **7 common patterns** - Standard, tree-based, PCA, feature selection, time series, polynomial, robust
 ✓ **Per-group preprocessing** - Separate recipes per group for heterogeneous data
@@ -1395,19 +1408,19 @@ You've learned:
 
 **Recipe Statistics:**
 - **Total Steps:** 140 across 79 step files
-- **Tests Passing:** 265 recipe tests
+- **Recipe tests:** 203 test files under `tests/test_recipes/`
 - **Selector Functions:** 8 built-in selectors
 - **New Step Categories:** Causal selection (PCMCI, VARLiNGAM, Granger), genetic selection (NSGA-II), ensemble selection, regime detection
 
 **Code References:**
 - Recipe implementation: `py_recipes/recipe.py`
-- All 169 steps: `py_recipes/steps/` directory
-- Step tests: `tests/test_recipes/` (265 tests)
+- All 184 step methods: `py_recipes/steps/` directory
+- Step tests: `tests/test_recipes/` (203 test files)
 - Per-group preprocessing: `py_workflows/workflow.py:121-179, 255-311, 392-543, 1023-1113`
 - Recent enhancements: CLAUDE.md "Recipe Enhancements (2025-11-09)" section
 
 **Related Guides:**
-- COMPLETE_RECIPE_REFERENCE.md - Detailed documentation for all 169 steps
+- COMPLETE_RECIPE_REFERENCE.md - Detailed documentation for all 184 step methods
 - GETTING_STARTED_GUIDE.md - Basic recipe usage examples
 - COMPLETE_PANEL_GROUPED_GUIDE.md - Per-group preprocessing deep dive
 - TROUBLESHOOTING_GUIDE.md - Common recipe issues and solutions

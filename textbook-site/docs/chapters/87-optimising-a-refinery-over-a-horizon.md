@@ -1,14 +1,14 @@
-# Chapter 87: Planning a refinery over a horizon
+# Chapter 122: Planning a refinery over a horizon
 
 You plan the crude slate and the crude-unit rate for the next twelve months, and next month's decision depends on this month's. The unit cannot jump between 130 and 240 kb/d overnight, a turnaround is already booked, and the crack spread you earn from is seasonal. A flat plan ignores all of that. This chapter runs `optimize_path` against a fitted margin model and shows what the planner gets back: a month-by-month plan, what it is worth against the flat plan, and which limit is paying for the difference.
 
-If you build the model, the chapter doubles as a worked tour of the path constraints. It uses a ramp limit, a total-volume budget, per-month ceilings and floors carried as plain columns, and two ways of scoring a horizon. It also records three places where the library stops, with the real output of each. Chapter 84 is the API reference for `optimize_path` and `optimize_shared`; this chapter is a case study and does not repeat it.
+If you build the model, the chapter doubles as a worked tour of the path constraints. It uses a ramp limit, a total-volume budget, per-month ceilings and floors carried as plain columns, and two ways of scoring a horizon. It also records three places where the library stops, with the real output of each. Chapter 121 is the API reference for `optimize_path` and `optimize_shared`; this chapter is a case study and does not repeat it.
 
 ## Learning Objectives
 
 - Fit a margin model on monthly history and plan throughput and heavy-crude share across a 12-month horizon
 - Write a ramp limit on throughput, and read which months it binds
-- Carry the slate limit from Chapter 57 across every month of the path
+- Carry the slate limit from Chapter 112 across every month of the path
 - Express a planned turnaround with per-month floor and ceiling columns, and price it
 - Explain what `reduce="sum"`, `"mean"` and `"last"` do to the plan and to the reported numbers
 - Read a cumulative constraint correctly: it bounds the total, not a running sum
@@ -20,7 +20,7 @@ Everything here is **synthetic**. The history comes from a seeded generator, so 
 
 The margin the model has to learn is `0.03 * throughput * (-13.5 + 0.95 * crack) + 6 * heavy * (3 * diff - 0.9 * crack) + 4 * light + noise`. A barrel only pays when the crack covers the variable cost, so running hard in a weak-crack month loses money. Heavy crude pays when the differential is wide and the crack is low. That is why the best plan is not the same every month.
 
-The formula includes `throughput:crack`, `heavy_share:crack` and `heavy_share:diff`. Each is a product of one lever and one market input, so the prediction stays a straight line in the levers. Chapter 58 explains why that matters: a prediction that is affine in the levers is solved exactly by `linprog`, with no search. The first block fits the model, checks it on the last 12 months held out, then refits on all 72.
+The formula includes `throughput:crack`, `heavy_share:crack` and `heavy_share:diff`. Each is a product of one lever and one market input, so the prediction stays a straight line in the levers. Chapter 113 explains why that matters: a prediction that is affine in the levers is solved exactly by `linprog`, with no search. The first block fits the model, checks it on the last 12 months held out, then refits on all 72.
 
 ```python
 import warnings
@@ -84,7 +84,7 @@ Read the throughput slope off the table. A kb/d of throughput is worth `-0.4634 
 
 The 2026 frame has one row per month. The market columns (`crack`, `diff` and the two seasonal terms) are the forward view, here the seasonal average with no noise. The levers, `throughput` and `heavy_share`, hold the flat plan: 200 kb/d and 30% heavy every month, with the turnaround month at its reduced rate.
 
-Two columns do the work of the plant limits. `rate_cap` and `rate_floor` give each month its own ceiling and floor on throughput. The April turnaround runs one crude train at 140 kb/d, so April has floor and ceiling both at 140. Chapter 57 bounded every month the same way. A bound given in `decision_vars` applies to all steps of a column, and `fixed=` is one scalar for every row, so a single pinned month has to be carried as data and checked by a linear constraint.
+Two columns do the work of the plant limits. `rate_cap` and `rate_floor` give each month its own ceiling and floor on throughput. The April turnaround runs one crude train at 140 kb/d, so April has floor and ceiling both at 140. Chapter 112 bounded every month the same way. A bound given in `decision_vars` applies to all steps of a column, and `fixed=` is one scalar for every row, so a single pinned month has to be carried as data and checked by a linear constraint.
 
 Last month ran at 200 kb/d. The ramp constraint compares consecutive rows only and has no row before January, so the opening rate is encoded the same way: January's floor is `200 - ramp`.
 
@@ -141,7 +141,7 @@ The flat plan is worth 250.25 $M across the year, with April already cut to the 
 
 ## The first plan
 
-Three constraints and the ramp go in one list. The slate limit is the one from Chapter 57: heavy plus light cannot exceed 70% of intake, because medium sour is bought on a term contract for at least 30%. Light is a column of the frame at 25%, so the constraint reads 25% off each row and heavy can reach 45%. The two linear constraints read the per-month floor and ceiling from the frame. The ramp is the new kind: `{"type": "ramp", "column": "throughput", "max_delta": 60.0}` means throughput may not move by more than 60 kb/d between one month and the next.
+Three constraints and the ramp go in one list. The slate limit is the one from Chapter 112: heavy plus light cannot exceed 70% of intake, because medium sour is bought on a term contract for at least 30%. Light is a column of the frame at 25%, so the constraint reads 25% off each row and heavy can reach 45%. The two linear constraints read the per-month floor and ceiling from the frame. The ramp is the new kind: `{"type": "ramp", "column": "throughput", "max_delta": 60.0}` means throughput may not move by more than 60 kb/d between one month and the next.
 
 ```python
 dv = {"throughput": (130.0, 240.0), "heavy_share": (0.10, 0.55)}
@@ -466,8 +466,8 @@ At each month the scorer predicts the last row of `history` plus the months so f
 
 ## What this chapter did not do
 
-- The plan is bang-bang, at a bound or at a ramp edge, because the model is a straight line in the levers. A real unit has diminishing returns on heavy crude and a coker limit. A squared term moves the problem off `linprog` and onto the search, which Chapter 58 covers, and the long-horizon search problem above applies.
-- The forward market inputs are a seasonal average. A plan built on a forward curve with its own uncertainty needs the `quantile` or `cvar` objectives of `optimize_path`, described in Chapter 84.
+- The plan is bang-bang, at a bound or at a ramp edge, because the model is a straight line in the levers. A real unit has diminishing returns on heavy crude and a coker limit. A squared term moves the problem off `linprog` and onto the search, which Chapter 113 covers, and the long-horizon search problem above applies.
+- The forward market inputs are a seasonal average. A plan built on a forward curve with its own uncertainty needs the `quantile` or `cvar` objectives of `optimize_path`, described in Chapter 121.
 - A plan from the solver is only as good as the margin model, and a bang-bang plan magnifies a wrong slope. Check the signs of `throughput:crack` and `heavy_share:diff` against engineering before you take a plan to a meeting.
 
 ## Summary

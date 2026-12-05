@@ -1,4 +1,4 @@
-# Chapter 83: Predicting sub-models with multi_predict
+# Chapter 27: Predicting sub-models with multi_predict
 
 You fit a boosted model with 500 trees and want to know whether 100 would have done as well. Or you fit a 15-neighbour model and want to see 1, 5 and 15 side by side. Refitting for each value works, but for some models the smaller models are already inside the bigger one. `multi_predict()` reads them out of a single fit.
 
@@ -139,7 +139,7 @@ Pass exactly one parameter list that matches the model. `multi_predict()` also w
 
 ## Tuning with it
 
-`multi_predict()` shows a validation curve over one parameter from a single fit, which is a quick way to see where to centre a grid before you spend a nested run on it (Chapter 82). It doesn't replace resampling. The curves above come from one 40-row test set.
+`multi_predict()` shows a validation curve over one parameter from a single fit, which is a quick way to see where to centre a grid before you spend a nested run on it (Chapter 25). It doesn't replace resampling. The curves above come from one 40-row test set.
 
 ## Summary
 

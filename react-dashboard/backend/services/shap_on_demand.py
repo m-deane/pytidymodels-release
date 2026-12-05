@@ -119,8 +119,7 @@ def nested_group_rows(
     reason = shap_availability.shap_unavailable_reason()
     if reason:
         raise OnDemandShapError(reason)
-    from py_interpret.shap_engine import ShapEngine
-    from services.executor.result_serialize import _tag_explained_rows
+    from services.executor.result_serialize import _tag_explained_rows, explain_workflow_rows
 
     fitted = _load_fitted(job_id)
     wf_fit = (fitted or {}).get(f"{wf_id}__{group}")
@@ -141,15 +140,15 @@ def nested_group_rows(
         )
     group_rows = group_rows.head(min(_GROUP_SAMPLE, len(group_rows)))
     try:
-        shap_df = ShapEngine.explain(
-            wf_fit.fit,
+        shap_df, explained = explain_workflow_rows(
+            wf_fit,
             group_rows,
-            method="auto",
-            background_size=min(_GROUP_BACKGROUND, len(group_rows)),
+            context=test[test[group_column].astype(str) == str(group)],
+            background_size=_GROUP_BACKGROUND,
         )
     except Exception as exc:  # noqa: BLE001 - reported to the user as the reason
         raise OnDemandShapError(str(exc)) from exc
-    shap_df = _tag_explained_rows(shap_df, group_rows, None, _date_column(results, test))
+    shap_df = _tag_explained_rows(shap_df, explained, None, _date_column(results, test))
     shap_df["wflow_id"] = wf_id
     shap_df["model_id"] = wf_id
     shap_df["group"] = str(group)
@@ -196,7 +195,7 @@ COMPUTABLE_MESSAGE = (
 )
 NO_FIT_MESSAGE = (
     "This run did not keep the fitted model, so SHAP values cannot be computed "
-    "for it now. Run the workflow again with SHAP turned on."
+    "for it now. Run the workflow again to keep it."
 )
 NO_TEST_ROWS_MESSAGE = "This run has no test rows to explain, so SHAP values cannot be computed."
 NEEDS_GROUP_MESSAGE = (
@@ -256,11 +255,35 @@ def _unavailable() -> Optional[ShapRefusal]:
     return ShapRefusal(STATE_UNAVAILABLE, UNAVAILABLE_MESSAGE, SHAP_ENGINE_DETAIL)
 
 
-def _stored_fit(job_id: str, wf_id: str, group: Optional[str]) -> Tuple[Any, bool]:
+def _missing_fit(results: Optional[Dict[str, Any]], wf_id: str, group: Optional[str]):
+    """The refusal for a model whose fit is not in the saved file.
+
+    When the run recorded that it could not save this fit, that is the reason
+    given; otherwise the run simply kept no fit.
+    """
+    from services.fit_store import fit_save_failure
+
+    reason = fit_save_failure(results, wf_id, group)
+    if reason:
+        return ShapRefusal(STATE_MISSING, f"{reason} SHAP values cannot be computed for it.")
+    return ShapRefusal(STATE_MISSING, NO_FIT_MESSAGE)
+
+
+def _stored_fit(
+    job_id: str,
+    wf_id: str,
+    group: Optional[str],
+    results: Optional[Dict[str, Any]] = None,
+) -> Tuple[Any, bool]:
     """The run's saved fit for a model: ``(wf_fit, nested)``.
 
     ``nested`` is True when the model was fitted once per group (keys
-    ``"<wflow_id>__<group>"``); such a model needs ``group``.
+    ``"<wflow_id>__<group>"``); such a model needs ``group``. A nested run also
+    keeps one group's fit under the bare ``"<wflow_id>"`` key (other routes
+    read the workflow's spec from it), so that key never decides the mode:
+    explaining every group with it would explain them all with one group's
+    model. ``results`` lets
+    a refusal name a fit the run could not save.
     """
     try:
         fitted = _load_fitted(job_id)
@@ -268,14 +291,14 @@ def _stored_fit(job_id: str, wf_id: str, group: Optional[str]) -> Tuple[Any, boo
         logger.warning("Could not load the fitted models of %s: %s", job_id, exc)
         fitted = None
     if not isinstance(fitted, dict) or not fitted:
-        raise ShapRefusal(STATE_MISSING, NO_FIT_MESSAGE)
+        raise _missing_fit(results, wf_id, group)
     prefix = f"{wf_id}__"
-    nested = wf_id not in fitted and any(str(key).startswith(prefix) for key in fitted)
+    nested = any(str(key).startswith(prefix) for key in fitted)
     if nested and not group:
         raise ShapRefusal(STATE_UNSUPPORTED, NEEDS_GROUP_MESSAGE)
     wf_fit = fitted.get(f"{prefix}{group}") if nested else fitted.get(wf_id)
     if wf_fit is None or getattr(wf_fit, "fit", None) is None:
-        raise ShapRefusal(STATE_MISSING, NO_FIT_MESSAGE)
+        raise _missing_fit(results, wf_id, group)
     return wf_fit, nested
 
 
@@ -338,7 +361,7 @@ def shap_state(
         return {"state": STATE_READY, "message": "", "admin_detail": None}
     unavailable = _unavailable()
     try:
-        wf_fit, _ = _stored_fit(job_id, workflow_id_of(model_id), group)
+        wf_fit, _ = _stored_fit(job_id, workflow_id_of(model_id), group, results)
     except ShapRefusal as refusal:
         # No fit to judge: a server without shap says that, not "run it again".
         if unavailable is not None and refusal.state == STATE_MISSING:
@@ -449,7 +472,7 @@ def compute_model_shap(
         raise ShapRefusal(STATE_BUSY, BUSY_MESSAGE)
     try:
         unavailable = _unavailable()
-        wf_fit, nested = _stored_fit(job_id, wf_id, group)
+        wf_fit, nested = _stored_fit(job_id, wf_id, group, results)
         reason = unsupported_reason(wf_fit)
         if reason:
             raise ShapRefusal(STATE_UNSUPPORTED, reason)
@@ -466,6 +489,7 @@ def compute_model_shap(
         from services.executor.result_serialize import (
             _tag_explained_rows,
             explain_fit_rows,
+            explain_workflow_rows,
             shap_run_sample,
         )
 
@@ -473,8 +497,6 @@ def compute_model_shap(
         date_column = _date_column(results, test)
         try:
             if nested:
-                from py_interpret.shap_engine import ShapEngine
-
                 group_column = _group_column(results, test, str(group))
                 group_rows = (
                     sample[sample[group_column].astype(str) == str(group)]
@@ -488,13 +510,13 @@ def compute_model_shap(
                         f"{group}, so there is nothing to compute SHAP values on.",
                     )
                 group_rows = group_rows.head(min(_GROUP_SAMPLE, len(group_rows)))
-                shap_df = ShapEngine.explain(
-                    wf_fit.fit,
+                shap_df, explained = explain_workflow_rows(
+                    wf_fit,
                     group_rows,
-                    method="auto",
-                    background_size=min(_GROUP_BACKGROUND, len(group_rows)),
+                    context=test[test[group_column].astype(str) == str(group)],
+                    background_size=_GROUP_BACKGROUND,
                 )
-                shap_df = _tag_explained_rows(shap_df, group_rows, None, date_column)
+                shap_df = _tag_explained_rows(shap_df, explained, None, date_column)
                 shap_df["wflow_id"] = wf_id
                 shap_df["model_id"] = wf_id
                 shap_df["group"] = str(group)
@@ -507,6 +529,7 @@ def compute_model_shap(
                     sample,
                     run_group_column if run_group_column in sample.columns else None,
                     date_column,
+                    context=test,
                 )
         except ShapRefusal:
             raise

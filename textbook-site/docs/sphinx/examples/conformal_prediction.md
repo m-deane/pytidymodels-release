@@ -43,23 +43,27 @@ methods = ['split', 'cv+', 'jackknife+']
 for method in methods:
     preds = fit.conformal_predict(test, alpha=0.05, method=method)
     interval_width = (preds['.pred_upper'] - preds['.pred_lower']).mean()
-    coverage = ((test['y'] >= preds['.pred_lower']) &
-                (test['y'] <= preds['.pred_upper'])).mean()
+    # preds has a fresh 0..n-1 index, test keeps its original one: compare arrays
+    coverage = ((test['y'].to_numpy() >= preds['.pred_lower'].to_numpy()) &
+                (test['y'].to_numpy() <= preds['.pred_upper'].to_numpy())).mean()
     print(f"{method}: width={interval_width:.2f}, coverage={coverage:.1%}")
 ```
 
 ## Integration with extract_outputs()
 
-Include intervals in standard output:
+``WorkflowFit.extract_outputs()`` takes no arguments, so the intervals are
+added by joining the ``conformal_predict()`` frame onto the test rows:
 
 ```python
 # Fit and evaluate
 fit = wf.fit(train).evaluate(test)
+outputs, coefs, stats = fit.extract_outputs()
 
-# Include conformal intervals in outputs
-outputs, coefs, stats = fit.extract_outputs(conformal_alpha=0.05)
-
-print(outputs[['actuals', 'fitted', '.pred_lower', '.pred_upper']])
+# Conformal intervals for the same rows, as a separate frame
+preds = fit.conformal_predict(test, alpha=0.05)
+test_rows = outputs[outputs['split'] == 'test'].reset_index(drop=True)
+combined = pd.concat([test_rows[['actuals', 'fitted']], preds[['.pred_lower', '.pred_upper']]], axis=1)
+print(combined.head())
 ```
 
 ## Time Series Forecasting
@@ -105,9 +109,10 @@ Check empirical coverage:
 ```python
 def verify_coverage(test_y, preds, alpha):
     """Verify empirical coverage matches target."""
+    test_y = np.asarray(test_y)
     in_interval = (
-        (test_y >= preds['.pred_lower']) &
-        (test_y <= preds['.pred_upper'])
+        (test_y >= preds['.pred_lower'].to_numpy()) &
+        (test_y <= preds['.pred_upper'].to_numpy())
     )
     empirical = in_interval.mean()
     target = 1 - alpha
@@ -155,17 +160,16 @@ wf_set = WorkflowSet.from_cross(
     models=[linear_reg(), rand_forest(trees=100), boost_tree(trees=100)]
 )
 
-# Fit all workflows
-wf_set_fit = wf_set.fit(train)
-
-# Compare conformal intervals
-comparison = wf_set_fit.compare_conformal(test, alpha=0.05)
+# compare_conformal() fits every workflow itself, then reports intervals on
+# the data it was given. Because it fits and calibrates on that same frame,
+# the widths and coverage are in-sample (the method warns about this).
+comparison = wf_set.compare_conformal(train, alpha=0.05)
 
 print("Interval Comparison:")
-print(comparison[['wflow_id', 'mean_interval_width', 'coverage']])
+print(comparison[['wflow_id', 'avg_interval_width', 'coverage']])
 
 # Select model with narrowest intervals
-best = comparison.loc[comparison['mean_interval_width'].idxmin()]
+best = comparison.loc[comparison['avg_interval_width'].idxmin()]
 print(f"\nBest model: {best['wflow_id']}")
 ```
 

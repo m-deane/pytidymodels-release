@@ -1,4 +1,4 @@
-# Chapter 13: Grid Search
+# Chapter 21: Grid Search
 
 ## Learning Objectives
 
@@ -28,6 +28,21 @@ graph LR
 
 Start by creating a workflow where tunable parameters use the `tune()` placeholder:
 
+The snippets in this chapter run in order on one synthetic table: 300 rows, three predictors and `y = 1 + 2*x1 - x2 + 0.5*x3 + noise` (seed 42), with the first 240 rows as `train_data` and the last 60 as `test_data`. Replace `data` with your own frame to reuse them.
+
+```python
+import numpy as np
+import pandas as pd
+
+pd.set_option("display.width", 140)
+pd.set_option("display.max_columns", 30)
+rng = np.random.default_rng(42)
+n = 300
+data = pd.DataFrame({"x1": rng.normal(size=n), "x2": rng.normal(size=n), "x3": rng.normal(size=n)})
+data["y"] = 1.0 + 2.0 * data["x1"] - 1.0 * data["x2"] + 0.5 * data["x3"] + rng.normal(scale=0.5, size=n)
+train_data, test_data = data.iloc[:240], data.iloc[240:]
+```
+
 ```python
 from py_tune.tune import tune
 from py_workflows.workflow import workflow
@@ -55,19 +70,32 @@ grid = grid_regular(param_info, levels=5)
 print(grid)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">     penalty  mixture
-0   0.001000     0.00
-1   0.001000     0.25
-2   0.001000     0.50
-3   0.001000     0.75
-4   0.001000     1.00
-5   0.005623     0.00
-6   0.005623     0.25
-..       ...      ...
-23  1.000000     0.75
-24  1.000000     1.00
-
-[25 rows x 2 columns]</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">     penalty  mixture     .config
+0   0.001000     0.00  config_001
+1   0.001000     0.25  config_002
+2   0.001000     0.50  config_003
+3   0.001000     0.75  config_004
+4   0.001000     1.00  config_005
+5   0.005623     0.00  config_006
+6   0.005623     0.25  config_007
+7   0.005623     0.50  config_008
+8   0.005623     0.75  config_009
+9   0.005623     1.00  config_010
+10  0.031623     0.00  config_011
+11  0.031623     0.25  config_012
+12  0.031623     0.50  config_013
+13  0.031623     0.75  config_014
+14  0.031623     1.00  config_015
+15  0.177828     0.00  config_016
+16  0.177828     0.25  config_017
+17  0.177828     0.50  config_018
+18  0.177828     0.75  config_019
+19  0.177828     1.00  config_020
+20  1.000000     0.00  config_021
+21  1.000000     0.25  config_022
+22  1.000000     0.50  config_023
+23  1.000000     0.75  config_024
+24  1.000000     1.00  config_025</div>
 
 With 2 parameters and 5 levels each, this produces 25 combinations (5 x 5). The `"trans": "log"` specification ensures penalty values are spaced evenly on the log scale (e.g., 0.001, 0.01, 0.1, ...) rather than the linear scale.
 
@@ -185,12 +213,12 @@ best_configs = results.show_best("rmse", n=5, maximize=False)
 print(best_configs)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   .config  penalty  mixture       mean   std_err
-0  Config05  0.02154    0.750  23012.340   876.54
-1  Config12  0.03162    0.500  23145.670   912.31
-2  Config08  0.01000    1.000  23234.560   845.67
-3  Config19  0.05623    0.250  23456.780   923.45
-4  Config03  0.00562    0.750  23567.890   867.89</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">      .config      mean   penalty   mixture
+0  config_016  0.496340  0.004805  0.189471
+1  config_009  0.496377  0.002423  0.154289
+2  config_018  0.496427  0.001554  0.475705
+3  config_005  0.496436  0.001917  0.778383
+4  config_011  0.496665  0.012954  0.744762</div>
 
 The `maximize` parameter is critical:
 - `maximize=False` for error metrics (RMSE, MAE) --- lower is better
@@ -207,7 +235,7 @@ best_params = results.select_best("rmse", maximize=False)
 print(best_params)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">{'penalty': 0.02154, 'mixture': 0.75}</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">{'penalty': 0.00480525196915746, 'mixture': 0.1894713590842857}</div>
 
 Note that `select_best()` returns a **dictionary**, not a DataFrame. This dictionary can be used directly to finalize a model specification.
 
@@ -220,7 +248,7 @@ conservative_params = results.select_by_one_std_err("rmse", maximize=False)
 print(conservative_params)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">{'penalty': 0.05623, 'mixture': 0.25}</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">{'penalty': 0.0015540026974329244, 'mixture': 0.47570492622593374}</div>
 
 The idea is that if a simpler model performs nearly as well (within the noise of the CV estimates), you should prefer it.
 
@@ -241,17 +269,20 @@ final_spec = linear_reg(
 
 # Build and fit the final workflow
 final_wf = workflow().add_formula("y ~ x1 + x2 + x3").add_model(final_spec)
-final_fit = final_wf.fit(train_data)
+final_fit = final_wf.fit(train_data).evaluate(test_data)
 
 # Evaluate on held-out test set
 outputs, coefficients, stats = final_fit.extract_outputs()
-print(stats)
+print(stats[stats["split"] == "test"][["metric", "value"]])
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  metric     value
-0   rmse  0.142567
-1    mae  0.098234
-2     r2  0.841023</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">       metric      value
+8        rmse   0.571569
+9         mae   0.461775
+10       mape  81.594333
+11      smape  41.407783
+12  r_squared   0.938443
+13        mda  89.830508</div>
 
 ## A Complete Grid Search Example
 
@@ -290,7 +321,7 @@ results = tune_grid(
     grid=5,
     metrics=my_metrics,
     n_jobs=-1,
-    verbose=True,
+    verbose=False,
 )
 
 # --- 5. Analyze results ---
@@ -307,12 +338,12 @@ final_wf = workflow().add_formula("y ~ .").add_model(final_spec)
 final_fit = final_wf.fit(train_data)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   .config  trees  learn_rate  tree_depth       mean   std_err
-0  Config18    325    0.045678           6  0.125432   0.00876
-1  Config09    275    0.031623           7  0.126789   0.00912
-2  Config22    400    0.056234           5  0.127345   0.00845
-3  Config11    200    0.100000           8  0.128901   0.00934
-4  Config04    175    0.021544           6  0.129567   0.00901</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">      .config      mean  trees  learn_rate  tree_depth
+0  config_041  0.637348    162    0.072084           3
+1  config_066  0.638820    275    0.072084           3
+2  config_111  0.641397    500    0.017321           3
+3  config_091  0.642425    388    0.072084           3
+4  config_116  0.645906    500    0.072084           3</div>
 
 ## When Grid Search Falls Short
 
@@ -322,7 +353,7 @@ Grid search works well for 1-3 parameters with moderate ranges. It struggles whe
 - **Expensive models**: Deep learning or large gradient boosting ensembles can take minutes per fit
 - **Continuous spaces**: A grid necessarily misses values between grid points
 
-For these situations, the iterative search methods in Chapter 14 (Bayesian optimization, simulated annealing, racing) are more efficient.
+For these situations, the iterative search methods in Chapter 22 (Bayesian optimization, simulated annealing, racing) are more efficient.
 
 ## Finalize, list, and weight
 

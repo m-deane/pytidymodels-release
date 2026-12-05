@@ -14,7 +14,66 @@ from py_parsnip.engine_registry import register_engine
 from py_parsnip.engines.base_ts_engine import TimeSeriesEngine, _normalize_alpha, _alpha_to_col_name
 from py_parsnip.model_spec import ModelSpec, ModelFit
 from py_hardhat import MoldedData
-from py_parsnip.utils import _infer_date_column, _parse_ts_formula, _expand_dot_notation
+from py_parsnip.utils import (
+    _infer_date_column,
+    _parse_ts_formula,
+    _expand_dot_notation,
+    positional_index_if_irregular,
+)
+
+
+def diffuse_burn_in(order, seasonal_order, n_obs: int, fitted_model: Any = None) -> int:
+    """Number of leading in-sample rows to mask as unfitted for an ARIMA fit.
+
+    statsmodels' SARIMAX starts the differenced (and, with
+    ``enforce_stationarity=False``, the AR) states from an approximate diffuse
+    prior, so the first one-step predictions are ~0 and their residuals are of
+    the order of the series level. Those rows corrupt train metrics, residual-
+    based interval widths and any stage-2 model trained on the residuals.
+
+    The count is ``d + D*s`` (the differencing burn-in) or statsmodels' own
+    ``loglikelihood_burn`` (the rows it leaves out of the likelihood), whichever
+    is larger. It is capped at ``n_obs - 1`` so at least one row stays fitted.
+    """
+    try:
+        d = int(order[1]) if order is not None and len(order) > 1 else 0
+    except (TypeError, ValueError):
+        d = 0
+    try:
+        D = int(seasonal_order[1]) if seasonal_order is not None and len(seasonal_order) > 3 else 0
+        s = int(seasonal_order[3]) if seasonal_order is not None and len(seasonal_order) > 3 else 0
+    except (TypeError, ValueError):
+        D, s = 0, 0
+    burn = max(d, 0) + (max(D, 0) * s if s > 1 else 0)
+    llf_burn = getattr(fitted_model, "loglikelihood_burn", None)
+    if llf_burn is not None:
+        try:
+            burn = max(burn, int(llf_burn))
+        except (TypeError, ValueError):
+            pass
+    return int(max(0, min(burn, max(int(n_obs) - 1, 0))))
+
+
+def mask_burn_in(values, burn: int) -> np.ndarray:
+    """Return a float copy of ``values`` with the first ``burn`` entries set to NaN."""
+    out = np.array(values, dtype=float, copy=True)
+    if burn > 0:
+        out[:burn] = np.nan
+    return out
+
+
+def finite_pairs(actuals, fitted):
+    """Keep only rows where both the actual and the fitted value are finite."""
+    a = np.asarray(actuals, dtype=float)
+    f = np.asarray(fitted, dtype=float)
+    ok = np.isfinite(a) & np.isfinite(f)
+    return a[ok], f[ok]
+
+
+def finite_values(values) -> np.ndarray:
+    """Drop non-finite entries (masked burn-in rows) from a residual vector."""
+    v = np.asarray(values, dtype=float)
+    return v[np.isfinite(v)]
 
 
 @register_engine("arima_reg", "statsmodels")
@@ -126,6 +185,9 @@ class StatsmodelsARIMAEngine(TimeSeriesEngine):
             else:
                 exog = None
 
+        # Dates with no inferable frequency: fit on positions so forecasts work.
+        y, exog = positional_index_if_irregular(y, exog)
+
         # Build order and seasonal_order tuples (cast to int for defense-in-depth)
         args = spec.args
         order = (
@@ -166,10 +228,13 @@ class StatsmodelsARIMAEngine(TimeSeriesEngine):
             warnings.simplefilter("ignore")
             fitted_model = model.fit(disp=False)
 
-        # Get fitted values and residuals
-        fitted_values = fitted_model.fittedvalues.values
+        # Get fitted values and residuals. The first rows come from the diffuse
+        # initial state (fitted ~0, residual ~ series level); mask them as
+        # unfitted (NaN) so metrics, interval widths and diagnostics skip them.
+        burn_in = diffuse_burn_in(order, seasonal_order, len(y), fitted_model)
+        fitted_values = mask_burn_in(fitted_model.fittedvalues.values, burn_in)
         actuals = y.values if isinstance(y, pd.Series) else y
-        residuals = fitted_model.resid.values
+        residuals = mask_burn_in(fitted_model.resid.values, burn_in)
 
         # Extract dates for outputs DataFrame
         if inferred_date_col == "__index__":
@@ -199,6 +264,7 @@ class StatsmodelsARIMAEngine(TimeSeriesEngine):
             "y_train": actuals,
             "fitted": fitted_values,
             "residuals": residuals,
+            "burn_in": burn_in,
             "dates": dates,
         }
 
@@ -311,12 +377,13 @@ class StatsmodelsARIMAEngine(TimeSeriesEngine):
                     if hasattr(full_fitted, "values")
                     else np.asarray(full_fitted)
                 )
+                full_fitted = mask_burn_in(full_fitted, int(fit.fit_data.get("burn_in", 0) or 0))
                 in_sample_vals, oos_mask = self._split_in_out(date_index, train_dates, full_fitted)
                 pred_mean = np.asarray(in_sample_vals, dtype=float)
                 # For in-sample, use training residual std as SE approximation
                 train_resid = fit.fit_data.get("residuals")
                 if train_resid is not None:
-                    pred_se = np.full(n_periods, np.std(train_resid))
+                    pred_se = np.full(n_periods, np.nanstd(np.asarray(train_resid, dtype=float)))
                 else:
                     pred_se = np.full(n_periods, np.nan)
                 # Straddling window: forecast the OOS tail and stitch its mean and
@@ -382,6 +449,7 @@ class StatsmodelsARIMAEngine(TimeSeriesEngine):
                 # Do NOT pass exog= here — the fitted model already holds training exog
                 pred = model.predict(start=0, end=model.nobs - 1)
                 pred = pred.values if hasattr(pred, "values") else np.asarray(pred)
+                pred = mask_burn_in(pred, int(fit.fit_data.get("burn_in", 0) or 0))
                 forecast_values, oos_mask = self._split_in_out(date_index, train_dates, pred)
                 # Straddling window: some requested dates fall after train_end. The
                 # in-sample slots are date-matched fitted values; the OOS tail would
@@ -412,11 +480,12 @@ class StatsmodelsARIMAEngine(TimeSeriesEngine):
                 # Do NOT pass exog= here — the fitted model already holds training exog
                 pred = model.predict(start=0, end=model.nobs - 1)
                 pred = pred.values if hasattr(pred, "values") else np.asarray(pred)
+                pred = mask_burn_in(pred, int(fit.fit_data.get("burn_in", 0) or 0))
                 pred_values, oos_mask = self._split_in_out(date_index, train_dates, pred)
                 # Approximate intervals from training residuals
                 train_resid = fit.fit_data.get("residuals")
                 if train_resid is not None:
-                    se = np.std(train_resid)
+                    se = np.nanstd(np.asarray(train_resid, dtype=float))
                     lower = pred_values - 1.96 * se
                     upper = pred_values + 1.96 * se
                 else:
@@ -633,7 +702,7 @@ class StatsmodelsARIMAEngine(TimeSeriesEngine):
 
         # Training metrics
         if y_train is not None and fitted is not None:
-            train_metrics = self._calculate_metrics(y_train, fitted)
+            train_metrics = self._calculate_metrics(*finite_pairs(y_train, fitted))
 
             for metric_name, value in train_metrics.items():
                 stats_rows.append(
@@ -662,7 +731,7 @@ class StatsmodelsARIMAEngine(TimeSeriesEngine):
 
         # Residual diagnostics (on training data)
         if residuals is not None and len(residuals) > 0:
-            resid_diag = self._calculate_residual_diagnostics(residuals)
+            resid_diag = self._calculate_residual_diagnostics(finite_values(residuals))
             for metric_name, value in resid_diag.items():
                 stats_rows.append(
                     {

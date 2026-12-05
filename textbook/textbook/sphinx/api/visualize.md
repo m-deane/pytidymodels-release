@@ -278,7 +278,7 @@ fig.show()
 ## See Also
 
 * [visualization](../user_guide/visualization.md) - User guide for visualizations
-* [Chapter 30 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/30-visualize-gallery.ipynb) - Textbook gallery demonstrating all 11 plot functions
+* [Chapter 82 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/30-visualize-gallery.ipynb) - Textbook gallery demonstrating all 11 plot functions
 
 ## Names added in this refresh
 

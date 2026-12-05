@@ -1,4 +1,4 @@
-# Chapter 82: Nested cross-validation
+# Chapter 25: Nested cross-validation
 
 You tune a model with 5-fold CV, pick the best penalty, and report that fold-averaged RMSE to the desk. The number is the best of several noisy scores, so it flatters the model. It tells you how well the best candidate did on the folds that chose it, not how well the whole "tune, then pick" recipe will do on data it hasn't seen.
 
@@ -19,9 +19,20 @@ If you build the pipeline, the rest of the chapter covers `nested_resamples()`, 
 - Nest per series on a stacked panel with `nested_tune_per_group()`
 - Read the held-out and nested lines that the MCP tuning tools report
 
+```mermaid
+flowchart LR
+    A["All rows"] --> B["Outer fold: analysis rows"]
+    B --> C["Inner CV tunes and picks a candidate"]
+    C --> D["Refit the pick on the outer analysis rows"]
+    D --> E["Score on the outer assessment rows"]
+    E --> F["Outer mean and std_err estimate the whole procedure"]
+    A --> G["nested_final_fit replays the tuning on all rows"]
+    G --> H["Deployable model"]
+```
+
 ## Two meanings of "nested"
 
-In this library "nested" already meant something else. `fit_nested()` and `time_series_nested_cv()` fit or resample each group of a panel separately (Chapter 24). That is per-group modelling, and `time_series_nested_cv()` is single-level CV for each group. It is not nested cross-validation.
+In this library "nested" already meant something else. `fit_nested()` and `time_series_nested_cv()` fit or resample each group of a panel separately (Chapter 44). That is per-group modelling, and `time_series_nested_cv()` is single-level CV for each group. It is not nested cross-validation.
 
 The functions in this chapter do the Varma and Simon (2006) thing: tune inside, evaluate outside. The names `nested_resamples`, `nested_tune_*` and `nested_final_fit` follow the R package `nestedtune`. `fit_nested()` is untouched.
 
@@ -252,7 +263,7 @@ runs["race_anova"] = nested_tune_race_anova(wf, design, grid=grid, param_info=pi
 runs["bayes"] = nested_tune_bayes(wf, design, param_info=pi,
                                   control=control_bayes(n_initial=3, n_iter=2),
                                   metrics=ms, seed=7)
-rows = [{"tuner": k, **r.collect_metrics().iloc[0][["mean", "std_err"]].round(4)}
+rows = [{"tuner": k, **r.collect_metrics().iloc[0][["mean", "std_err"]].astype(float).round(4)}
         for k, r in runs.items()]
 print(pd.DataFrame(rows).to_string(index=False))
 print(runs["random"].collect_selections()[["outer_id", "penalty", "mixture"]].round(4)
@@ -333,7 +344,7 @@ The examples so far used synthetic rows. This section runs the same functions on
 
 ### `NestedResamples`
 
-`nested_resamples()` returns a `NestedResamples`. `outer` is the outer rset, `inner` is a list with one inner rset per outer split, and `outer_ids` names the outer splits. Iterating it yields `(outer_split, inner_rset)` pairs. `inner_for(outer_id)` returns one inner rset. `check()` reruns the nested checks and returns the design, and `audit()` returns a `ResampleAudit` ([Chapter 10](10-resampling-for-evaluating-performance.md#the-resample-classes-and-auditing-them-with-resampleaudit)) instead of raising.
+`nested_resamples()` returns a `NestedResamples`. `outer` is the outer rset, `inner` is a list with one inner rset per outer split, and `outer_ids` names the outer splits. Iterating it yields `(outer_split, inner_rset)` pairs. `inner_for(outer_id)` returns one inner rset. `check()` reruns the nested checks and returns the design, and `audit()` returns a `ResampleAudit` ([Chapter 18](10-resampling-for-evaluating-performance.md#the-resample-classes-and-auditing-them-with-resampleaudit)) instead of raising.
 
 ```python
 import warnings
@@ -528,7 +539,7 @@ The MCP server reports both ideas in plain text.
 - If you also choose among workflows or feature sets using these numbers, that choice needs its own outer loop.
 - The examples use a linear model on 160 synthetic rows. They show the mechanics and the reader outputs. How large the optimism gap is on your data is something to measure: compare the best inner score with the outer mean on your own problem.
 
-> **Note:** Chapter 102 runs the same nested design with the genetic, racing and annealing tuners and inspects the `NestedFinalFit` object.
+> **Note:** Chapter 26 runs the same nested design with the genetic, racing and annealing tuners and inspects the `NestedFinalFit` object.
 
 ## Summary
 

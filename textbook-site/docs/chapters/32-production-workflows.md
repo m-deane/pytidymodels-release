@@ -1,4 +1,4 @@
-# Chapter 32: Production Workflows
+# Chapter 81: Production Workflows
 
 ![Part VIII opener: a night-shift owl at a control console as model packages ride a conveyor to a shipping dock.](../images/art/art-part08-operating-the-stack.jpg)
 
@@ -14,13 +14,27 @@
 
 Picture the operations desk at a German gas utility. Every morning it nominates tomorrow's volume to the network operator. The nomination is a number the desk has to stand behind, so the model behind it is never "done": it is retrained, checked, challenged, and sometimes switched off in favour of something simpler.
 
-This chapter runs that desk for one year, 2022, on the Germany series from the gas-demand panel (`european_gas_demand_weather_data.csv`) that Chapters 2 to 8 introduced. One loop, five decisions:
+This chapter runs that desk for one year, 2022, on the Germany series from the gas-demand panel (`european_gas_demand_weather_data.csv`) that Chapters 2, 3, 4, 5, 6, 8 and 9 introduced. One loop, five decisions:
 
 1. Retrain on a rolling origin, on the last four years of daily history.
 2. Gate each retrain on a backtest against a seasonal-naive benchmark (same weekday last week).
 3. Compare the champion (a frozen model) with the challenger (the retrained one) on the errors that were actually realised.
 4. Fall back to seasonal naive when the prediction interval stops covering.
 5. Reconcile each forecast to the actual as it lands, and diff the forecast against the one issued the day before.
+
+```mermaid
+flowchart TD
+    A["Month origin"] --> B["Retrain on the last 1,460 days"]
+    B --> C{"Backtest gate: MAE at most 0.90 x seasonal naive?"}
+    C -->|"pass"| D["Promote the retrain"]
+    C -->|"fail"| E["Stay on the previous fit"]
+    D --> F{"Last month's interval coverage at least 0.80?"}
+    E --> F
+    F -->|"yes"| G["Serve the model forecast"]
+    F -->|"no"| H["Serve seasonal naive"]
+    G --> I["Issue, reconcile to the actual, diff"]
+    H --> I
+```
 
 The model is deliberately plain: a linear regression on temperature, heating degrees, wind, a weekend flag and demand one week earlier. The decisions around it, not its sophistication, are the subject. Every block below runs top to bottom in one session, and every printed number comes from that run.
 
@@ -76,7 +90,7 @@ Seasonal naive here means "tomorrow looks like the same weekday last week" (`sna
 
 ## 32.2 Retrain on a rolling origin
 
-A rolling origin means each refit sees only the history that existed on that day. `retrain(origin)` takes the 1,460 days before `origin` and fits the workflow; nothing at or after the origin leaks in (Chapter 8 covers leakage in features, Chapter 10 the resampling schemes).
+A rolling origin means each refit sees only the history that existed on that day. `retrain(origin)` takes the 1,460 days before `origin` and fits the workflow; nothing at or after the origin leaks in (Chapter 9 covers leakage in features, Chapter 18 the resampling schemes).
 
 ```python
 FORMULA = "gas_demand ~ temperature + hdd + wind_speed + weekend + snaive"
@@ -193,14 +207,14 @@ challenger 7965 -1112            -50.9
        p_value      0.294234
              n    365.000000
              h      1.000000
-mean_loss_diff 374472.429097
+mean_loss_diff 374472.429096
 ```
 
 Read the table in two steps. Both models beat seasonal naive on MAE (about 7,900 against 9,400). But both under-forecast, and the tracking signals of -58 and -51 are far past the plus or minus 4 alarm line: the series climbs and a model fitted to the past runs low. Seasonal naive is nearly unbiased here (-11), which is why it is an uncomfortable benchmark to keep around. The Diebold-Mariano statistic of 1.05 (p = 0.29; positive means the first set of errors, the challenger's, is the larger) says the monthly retrains did not buy a reliably better forecast than the frozen champion; the challenger's MAE is a little higher. The sensible decision is therefore to keep the champion in service, and to treat the large bias as the thing to fix (a level or trend term, or a shorter window); another round of retraining will not fix it.
 
 ## 32.5 Fall back when interval coverage fails
 
-The nomination also needs a range. `conformal_predict` wraps the fitted workflow with distribution-free intervals; here each month gets a 90 percent split-conformal interval calibrated on the 90 days before the origin, and is scored on the days that followed. Chapter 45 compares conformal with quantile models.
+The nomination also needs a range. `conformal_predict` wraps the fitted workflow with distribution-free intervals; here each month gets a 90 percent split-conformal interval calibrated on the 90 days before the origin, and is scored on the days that followed. Chapter 30 compares conformal with quantile models.
 
 ```python
 # 90 percent split-conformal intervals for the challenger, calibrated each month
@@ -277,6 +291,10 @@ MAE challenger only: 7965 | with fallback: 8886 | seasonal naive: 9435
 
 The rule switches to seasonal naive in March, April, May, November and December. It costs accuracy over the year (MAE 8,886 against 7,965 for the challenger alone) while remaining better than seasonal naive on its own (9,435). That is the price of the rule, and whether it is worth paying depends on what a bad interval costs the desk. The rule is a circuit-breaker and searches for nothing; you set the threshold from the cost of a missed nomination.
 
+![Left: bars of the model-to-seasonal-naive MAE ratio at each 2022 monthly origin, green for the ten origins that pass the 0.90 gate and red for November and December. Right: line of realised monthly coverage of the 90 percent conformal interval, falling below the 0.80 fallback line in several months.](../images/ch32_gate_and_coverage.png)
+
+*Retrain-gate ratio and realised interval coverage by month, Germany daily gas demand, 2022 (the gate_table and cov frames printed above).*
+
 ### Adaptive conformal intervals
 
 Fixed calibration windows lag the season. Adaptive conformal inference (ACI, `method='aci'`) instead nudges the miscoverage level after every observed outcome, so the intervals widen when recent days were missed and tighten when they were not. `gamma` is the step size, and `new_data` must contain the outcome in time order. Here it is run against the same frozen champion for the whole year, with two step sizes, next to the fixed split interval.
@@ -311,20 +329,20 @@ print("infinite intervals:", {k: int(np.isinf(v[".pred_upper"] - v[".pred_lower"
 ```text
 coverage of the nominal 90 percent interval
     split  aci_g0.01  aci_g0.002
-Q1  0.767        1.0         1.0
-Q2  0.747        1.0         1.0
-Q3  1.000        1.0         1.0
-Q4  0.902        1.0         1.0
+Q1  0.767      0.856       0.844
+Q2  0.747      0.901       0.824
+Q3  1.000      1.000       1.000
+Q4  0.902      0.880       0.935
 median interval width
       split  aci_g0.01  aci_g0.002
-Q1  29611.0   127849.0    104596.0
-Q2  29611.0   118578.0    129275.0
-Q3  29611.0   105715.0    120566.0
-Q4  29611.0    98857.0    116376.0
-infinite intervals: {'split': 0, 'aci_g0.01': 11, 'aci_g0.002': 0}
+Q1  29611.0    36774.0     34401.0
+Q2  29611.0    49001.0     37280.0
+Q3  29611.0    34192.0     36256.0
+Q4  29611.0    28907.0     34942.0
+infinite intervals: {'split': 0, 'aci_g0.01': 0, 'aci_g0.002': 0}
 ```
 
-This is the table from our own run, and it tells a mixed story. ACI covers 100 percent in every quarter, where the split interval gives 0.767 in Q1 and 0.747 in Q2, so it does repair the first half of the year. But the repair is bought with width: the median ACI interval is 99,000 to 129,000 wide, three to four times the split interval's 29,600, and in a quarter where the split interval was already right (Q4, 0.902) ACI is far wider than it needs to be. With `gamma=0.01` the miscoverage level also dropped so low early in the year that 11 intervals became infinite; the smaller step size avoided that. Coverage of 100 percent on a nominal 90 percent target is over-coverage, which is a cost in its own right when a range feeds a nomination. Try ACI against your own history before you adopt it; it is no assured upgrade.
+This is the table from our own run, and it tells a mixed story. ACI repairs the first half of the year, where the split interval gives 0.767 in Q1 and 0.747 in Q2: with `gamma=0.01` coverage rises to 0.856 and 0.901. The repair is bought with width in the quarter that needs it most (Q2: median width 49,001 against the split interval's 29,611). In Q3 the split interval already covers everything, and in Q4 the faster step size slips to 0.880 while the split interval holds 0.902. The smaller step size (`gamma=0.002`) adapts more slowly, so it lags in the first half (0.844 and 0.824) and then overshoots in Q4 (0.935). No interval became infinite in this run. The `gamma=0.01` run stays below the nominal 0.90 in Q1 and Q4, so treat ACI as a trade you test against your own history before you adopt it, since it is no assured upgrade.
 
 ## 32.6 Issue, reconcile, diff
 
@@ -365,7 +383,7 @@ Two different checks sit side by side. The revision column (v2 minus v1) is the 
 
 ## 32.7 Recording the loop (not executed here)
 
-`py_mlflow` is an optional extra and is not installed in the environment that built this chapter, so nothing below was run. Chapter 29 covers the registry. In the loop above, the natural places to log are: the gate result at each origin, the monthly coverage, and the running tracking signal. The monitoring helpers read those metrics back by window:
+`py_mlflow` is an optional extra and is not installed in the environment that built this chapter, so nothing below was run. Chapter 84 covers the registry. In the loop above, the natural places to log are: the gate result at each origin, the monthly coverage, and the running tracking signal. The monitoring helpers read those metrics back by window:
 
 ```python
 # NOT EXECUTED: requires the optional py_mlflow package and a tracking server.
@@ -378,12 +396,12 @@ history = monitor_model_performance("gas-day-ahead", window="30d", metrics=["mae
 
 This chapter used to be a tour of individual library features. They are unchanged, and they now live where the chapters teach them:
 
-- Parallel fitting with `n_jobs`, including the worker cap on large nested fits: Chapters 10, 15 and 24.
-- NaN targets and `drop_na_target`: Chapters 5 and 10.
-- Generating formula and recipe grids for model search: Chapter 15.
-- Leakage-safe lag and rolling features: Chapter 8.
-- Conformal intervals, and how they compare with quantile regression: Chapters 7 and 45.
-- Blueprints and saving fitted pipelines: Chapters 6, 7 and 29.
+- Parallel fitting with `n_jobs`, including the worker cap on large nested fits: Chapters 18, 24 and 44.
+- NaN targets and `drop_na_target`: Chapters 5 and 18.
+- Generating formula and recipe grids for model search: Chapter 24.
+- Leakage-safe lag and rolling features: Chapter 9.
+- Conformal intervals, and how they compare with quantile regression: Chapters 8 and 30.
+- Blueprints and saving fitted pipelines: Chapters 6, 8 and 84.
 
 ![n_jobs=-1 is fine below about 120 groups; fit_nested caps workers (default 4) with a UserWarning when the panel is huge.](../images/style-a/sa_ch32_njobs_cap.png)
 
@@ -394,8 +412,14 @@ The nomination model in this chapter is a linear regression. Once it is fitted, 
 ```python
 from py_workflows.export import to_sql, workflow_to_script
 
+# wf_fit: the same linear model as in Section 32.10, fitted on the German 2021-2022 rows
 sql = to_sql(wf_fit, table="scoring", dialect="sqlite")
 script = workflow_to_script(wf_fit)
+print(sql)
+```
+
+```text
+SELECT (48667.324711167894 + -1399.7269431454342 * ("temperature") + 318.84718894371429 * ("wind_speed")) AS ".pred" FROM "scoring"
 ```
 
 `dialect` is `ansi`, `sqlite`, `postgres`, or `duckdb`. Supported models are `linear_reg`, and `glm` with a gaussian identity link or a binomial logit link (the logit score wraps the linear predictor in the logistic function). Supported prepared steps are `step_normalize`, `step_center`, `step_scale`, `step_impute_mean`, `step_impute_median`, and `step_dummy`. Another step or model raises `NotImplementedError` and names that piece. The script does not embed the training rows. `build_workflow().fit(train)` refits those steps on `train`.
@@ -404,9 +428,9 @@ Run `sql` in SQLite, Postgres, or DuckDB against a table that has the same colum
 
 ## 32.10 Saving the three output frames with `save_result_bundle()`
 
-Section 32.7 points to MLflow (Chapter 29) for recording the loop, which stores fitted models and their runs. Sometimes the reviewer needs only the numbers: the observation table, the coefficients and the metrics that `extract_outputs()` returns. `py_parsnip.save_result_bundle(outputs, coefficients, stats, path, processed_data=None)` writes those frames as CSV files into the directory `path`, plus a `bundle_meta.json` sidecar. The sidecar lists the datetime columns and, under `schema`, one entry per column in column order: its name, the type of the label, and its dtype. For text (`object` or `string`) columns an entry also records which cells were missing and the type of the cells (`date`, `datetime` and `Timestamp` cells included), one letter per row when a column mixes types. For `category` columns it records the categories, their order and the missing rows. Because the entries go by position, duplicate column names and non-string names such as `0` come back as they were. `load_result_bundle(path)` reads the frames back as `(outputs, coefficients, stats, processed_data)` and uses the sidecar to restore them. `processed_data` is `None` when it was not saved, and every frame comes back with a fresh `RangeIndex` because the index is not written. Unlike `py_mlflow.load_bundle`, nothing here can predict: it is a portable copy of the results.
+Section 32.7 points to MLflow (Chapter 84) for recording the loop, which stores fitted models and their runs. Sometimes the reviewer needs only the numbers: the observation table, the coefficients and the metrics that `extract_outputs()` returns. `py_parsnip.save_result_bundle(outputs, coefficients, stats, path, processed_data=None)` writes those frames as CSV files into the directory `path`, plus a `bundle_meta.json` sidecar. The sidecar lists the datetime columns and, under `schema`, one entry per column in column order: its name, the type of the label, and its dtype. For text (`object` or `string`) columns an entry also records which cells were missing and the type of the cells (`date`, `datetime` and `Timestamp` cells included), one letter per row when a column mixes types. For `category` columns it records the categories, their order and the missing rows. Because the entries go by position, duplicate column names and non-string names such as `0` come back as they were. `load_result_bundle(path)` reads the frames back as `(outputs, coefficients, stats, processed_data)` and uses the sidecar to restore them. `processed_data` is `None` when it was not saved, and every frame comes back with a fresh `RangeIndex` because the index is not written. Unlike `py_mlflow.load_bundle`, nothing here can predict: it is a portable copy of the results.
 
-The example reuses the German gas-demand fit from Chapter 19 (`_md/__data/european_gas_demand_weather_data.csv`, train 2021-2022, test 2023):
+The example reuses the German gas-demand fit from Chapter 29 (`_md/__data/european_gas_demand_weather_data.csv`, train 2021-2022, test 2023):
 
 ```python
 import json, tempfile, warnings
@@ -472,9 +496,9 @@ rmse       13300.874  12943.441
 
 All four frames compare equal with `assert_frame_equal`, dtypes included. `model_group_name`, an empty string for an ungrouped fit, stays `''` and does not become `NaN`. The `stats` `value` column is still `object`, and its cells come back as `bool`, `float`, `int` and `str` rather than as text, so the RMSE and R² rows are numbers again. NumPy floats come back as Python floats, which compare equal. An `object` column of `Timestamp` cells in several time zones comes back with each cell's UTC offset rather than its zone name; the cells still compare equal.
 
-> **Tip:** Bundles written before the sidecar had a `schema` entry still load, the old way: an empty `model_group_name` reads as `NaN`, and the mixed `value` cells read as text. Re-save such a bundle from the original frames to get the exact round trip. Keep the bundle for review and audit. To predict again, store the fit itself (Chapter 29).
+> **Tip:** Bundles written before the sidecar had a `schema` entry still load, the old way: an empty `model_group_name` reads as `NaN`, and the mixed `value` cells read as text. Re-save such a bundle from the original frames to get the exact round trip. Keep the bundle for review and audit. To predict again, store the fit itself (Chapter 84).
 
-> **Note:** Chapter 104 covers `create_model_card()`, `create_monitoring_dashboard_data()` and `validate_model_exists()` from `py_mlflow`.
+> **Note:** Chapter 83 covers `create_model_card()`, `create_monitoring_dashboard_data()` and `validate_model_exists()` from `py_mlflow`.
 
 ## Chapter Summary
 

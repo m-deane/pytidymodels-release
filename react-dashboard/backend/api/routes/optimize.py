@@ -21,6 +21,42 @@ from py_optimize.result import python_scalar
 
 router = APIRouter()
 
+OUTCOME_LAG_REFUSAL = (
+    "This model's recipe builds features from the outcome '{outcome}' (for example its "
+    "lags), and one baseline row cannot supply that history, so it cannot be optimised "
+    "here. Choose a model whose recipe does not use the outcome."
+)
+
+
+def _outcome_feature_refusal(wf_fit: Any) -> Optional[str]:
+    """The refusal text when the fit's recipe builds features from its outcome.
+
+    Optimise scores one baseline row. A recipe step that names the outcome
+    (``step_lag(["sales"])`` or ``all_numeric()``) needs earlier outcome values,
+    which that row does not have, so every candidate fails in ``predict()``.
+    ``None`` when the recipe does not use the outcome, or the fit has no recipe.
+    """
+    fits = getattr(wf_fit, "group_fits", None)
+    member = next(iter(fits.values()), None) if isinstance(fits, dict) and fits else wf_fit
+    workflow = getattr(member, "workflow", None) or getattr(wf_fit, "workflow", None)
+    recipe = getattr(workflow, "preprocessor", None)
+    if workflow is None or recipe is None or isinstance(recipe, str):
+        return None
+    data = getattr(member, "training_data", None)
+    if data is None:
+        data = getattr(member, "_raw_training_data", None)
+    try:
+        outcome = workflow._get_outcome_from_recipe(getattr(member, "pre", recipe))
+    except Exception:  # noqa: BLE001 - no recipe outcome means nothing to refuse
+        return None
+    if data is None or not outcome:
+        return None
+    try:
+        names_outcome = workflow._recipe_names_outcome(recipe, data, outcome)
+    except Exception:  # noqa: BLE001
+        return None
+    return OUTCOME_LAG_REFUSAL.format(outcome=outcome) if names_outcome else None
+
 
 class OptimizeRequest(BaseModel):
     """Decision search against one stored workflow fit."""
@@ -68,6 +104,9 @@ def run_optimize(request: OptimizeRequest) -> Dict[str, Any]:
             status_code=400,
             detail="Time-series models cannot be optimised from one feature row.",
         )
+    refusal = _outcome_feature_refusal(wf_fit)
+    if refusal:
+        raise HTTPException(status_code=400, detail=refusal)
     group = request.group_val if is_nested(wf_fit) else None
     try:
         result = optimize_inputs(

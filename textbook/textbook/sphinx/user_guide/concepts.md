@@ -333,6 +333,7 @@ print(stats.loc[stats["metric"] == "rmse", "value"].tolist())
 PyMC integration for probabilistic inference:
 
 ```python
+import py_bayes  # registers the PyMC engines (needs the [bayes] extra)
 from py_parsnip import linear_reg
 # Priors are string specs parsed by py_bayes.priors.parse_prior, e.g. "normal(0, 10)"
 

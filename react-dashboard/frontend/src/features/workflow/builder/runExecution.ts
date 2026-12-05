@@ -386,6 +386,7 @@ export function useRunExecution() {
           workflowSetConfig,
           timeSeriesSplitConfig,
           parsedData: selectedFile?.parsedData || null,
+          fileName: selectedFile?.name,
         },
         (progress, step) => {
           setExecutionStatus({ progress, currentWorkflow: step });

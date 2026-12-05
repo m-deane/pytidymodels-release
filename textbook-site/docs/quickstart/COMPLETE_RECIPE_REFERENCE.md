@@ -2,7 +2,7 @@
 
 **py-tidymodels Recipe Step Library - Comprehensive Documentation**
 
-*Last Updated: 2026-03-16 | Library Version: v1.1.0 | 5,900+ tests across 1169 test files, 78 model spec files, 99 engines on the default import, 184 recipe step methods, recipe combination generator*
+*Last Updated: 2026-12-04 | Library Version: v1.1.0 | 1028 test files under `tests/`, 78 model spec files, 99 engines on the default import, 184 recipe step methods, recipe combination generator*
 
 This reference covers all recipe steps with complete parameter signatures, usage examples, and recent enhancements including the new recipe combination generator for systematic preprocessing comparison.
 
@@ -20,7 +20,7 @@ This reference covers all recipe steps with complete parameter signatures, usage
 8. [Categorical Encoding](#categorical-encoding)
 9. [Feature Selection](#feature-selection)
 10. [Supervised Filters](#supervised-filters)
-11. [Advanced Selection Steps](#advanced-selection-steps)
+11. [Advanced Selection Steps](#advanced-feature-selection)
 12. [Practical Selection Steps](#practical-selection-steps)
 13. [Adaptive Transformations](#adaptive-transformations)
 14. [Data Quality Filters](#data-quality-filters)
@@ -60,7 +60,7 @@ The `py_recipes` module provides 184 recipe step methods, organized into categor
 - **Type-safe selectors**: `all_numeric()`, `all_nominal()`, etc.
 - **Systematic comparison**: `generate_recipe_combinations()` for preprocessing grid search
 
-![169 steps in five families: impute/scale, non-overwrite transforms, TS (lag/rolling/fourier), selection, and panel guards. Default selector excludes the outcome.](../images/quickstart/qs_recipe_categories.png)
+![184 step methods in five families: impute/scale, non-overwrite transforms, TS (lag/rolling/fourier), selection, and panel guards. Default selector excludes the outcome.](../images/quickstart/qs_recipe_categories.png)
 
 ![Style A: multivariate recipes exclude y via all_numeric_predictors(); a univariate series with zero predictors falls back to all_numeric() so step_lag can hit the target.](../images/style-a/sa_ch35_selector.png)
 
@@ -243,7 +243,7 @@ result = prepped.bake(data)
 
 `step_corr()` is the unsupervised filter (`recipes::step_corr`). It does not take an outcome. On a pair above `threshold`, it removes the column with the higher mean absolute correlation, and the earlier column on a tie.
 
-`step_select_corr(outcome)` is the supervised filter. `method="multicollinearity"` uses the outcome and removes the later column on a tie. The Studio executor still maps the palette name `step_corr` onto `step_select_corr`. In the library the two methods are distinct. Chapter 8 runs both.
+`step_select_corr(outcome)` is the supervised filter. `method="multicollinearity"` uses the outcome and removes the later column on a tie. The Studio executor still maps the palette name `step_corr` onto `step_select_corr`. In the library the two methods are distinct. Chapter 9 runs both.
 
 ---
 
@@ -1103,25 +1103,23 @@ Linear interpolation for time series data.
 
 ---
 
-#### `step_impute_bag(columns=None, impute_with=None, trees=25, seed_val=None)`
+#### `step_impute_bag(columns=None, trees=25, seed_val=None)`
 Bagged tree models for sophisticated imputation.
 
 **Parameters:**
 - `columns` (list, str, or None): Columns to impute (None = all columns with NA)
-- `impute_with` (list or None): Predictor columns (None = all other columns)
 - `trees` (int): Number of bagged trees (default: 25)
 - `seed_val` (int or None): Random seed for reproducibility
 
 **Example:**
 ```python title="Illustrative: syntax. invalid syntax"
-# Let algorithm choose predictors
+# Impute two columns with 50 bagged trees
 .step_impute_bag(["income", "age"], trees=50)
 
-# Specify predictor columns
-.step_impute_bag(["salary"],
-    impute_with=["age", "education", "experience"],
-    trees=100,
-    seed_val=42)
+# Reproducible imputation
+.step_impute_bag(["salary"], trees=100, seed_val=42)
+
+# The step has no `impute_with` argument: every other column is a predictor.
 ```
 
 **Note:** Most sophisticated but slowest imputation method
@@ -1215,7 +1213,7 @@ Scale to have standard deviation of one (divides by std).
 
 ---
 
-#### `step_best_normalize(columns=None, transforms=None, cv_folds=5, normality_test='shapiro', standardize=True, allow_box_cox_shift=True)`
+#### `step_best_normalize(columns=None, cv_folds=5, cv_type='timeseries', date_col=None, normality_test='shapiro', transforms=None, standardize=True)`
 Automatically select the best normalizing transformation per column.
 
 For each selected predictor, tries multiple normalizing transformations and selects the one that produces the most normal-looking output via cross-validated normality testing. Data-adaptive alternative to manually choosing between log, sqrt, Yeo-Johnson, etc.
@@ -1226,7 +1224,8 @@ For each selected predictor, tries multiple normalizing transformations and sele
 - `cv_folds` (int): Number of CV folds for transformation selection (default: 5)
 - `normality_test` (str): Test statistic for normality: `'shapiro'` (default), `'dagostino'`, `'anderson'`
 - `standardize` (bool): Whether to z-score after transformation (default: True)
-- `allow_box_cox_shift` (bool): Whether to shift data to be positive for Box-Cox (default: True)
+- `cv_type` (str): `'timeseries'` (default) or `'blocked'` score each transform only on rows after the ones it was fitted on; `'kfold'` shuffles the rows and warns
+- `date_col` (str or None): Column giving the time order; rows are sorted by it before the folds are cut (row order is used when omitted)
 
 **Example:**
 ```python title="Illustrative: syntax. invalid syntax"
@@ -1605,7 +1604,7 @@ Correlation-based feature selection.
 
 ## Supervised Filters
 
-#### `step_filter_anova(outcome, threshold=None, top_n=None, top_p=None, use_pvalue=True, columns=None)`
+#### `step_filter_anova(outcome, threshold=None, top_n=None, top_p=None, use_pvalue=True, combine='and', case_weights=None)`
 ANOVA F-test feature selection (fast, linear relationships).
 
 **Parameters:**
@@ -1614,7 +1613,8 @@ ANOVA F-test feature selection (fast, linear relationships).
 - `top_n` (int or None): Keep top N features
 - `top_p` (float or None): Keep top proportion (e.g., 0.5 for top 50%)
 - `use_pvalue` (bool): Use -log10(p-value) as score (default: True)
-- `columns` (list, str, or None): Columns to filter (None = all numeric)
+- `combine` (str): How `threshold` combines with `top_n`/`top_p` when both are given: `'and'` (default, intersection) or `'or'` (union)
+- `case_weights` (str or None): Name of a non-negative numeric case-weight column; it is never scored, passes through `bake` untouched, and zero-weight rows are ignored when scoring
 
 **Example:**
 ```python title="Illustrative: syntax. invalid syntax"
@@ -1632,7 +1632,7 @@ ANOVA F-test feature selection (fast, linear relationships).
 
 ---
 
-#### `step_filter_rf_importance(outcome, threshold=None, top_n=None, top_p=None, trees=100, mtry=None, min_n=2, random_state=None, columns=None)`
+#### `step_filter_rf_importance(outcome, threshold=None, top_n=None, top_p=None, trees=100, mtry=None, min_n=2, random_state=None, combine='and', case_weights=None)`
 Random Forest feature importance filter (powerful, captures non-linearity).
 
 **Parameters:**
@@ -1642,7 +1642,8 @@ Random Forest feature importance filter (powerful, captures non-linearity).
 - `mtry` (int or None): Features per split (None = sqrt(n_features))
 - `min_n` (int): Min samples per leaf (default: 2)
 - `random_state` (int or None): Random seed
-- `columns` (list, str, or None): Columns to filter
+- `combine` (str): `'and'` (default, intersection) or `'or'` (union) when `threshold` is combined with `top_n`/`top_p`
+- `case_weights` (str or None): Name of a non-negative numeric case-weight column (never scored, passes through `bake`)
 
 **Example:**
 ```python title="Illustrative: syntax. invalid syntax"
@@ -1660,7 +1661,7 @@ Random Forest feature importance filter (powerful, captures non-linearity).
 
 ---
 
-#### `step_filter_mutual_info(outcome, threshold=None, top_n=None, top_p=None, n_neighbors=3, random_state=None, columns=None)`
+#### `step_filter_mutual_info(outcome, threshold=None, top_n=None, top_p=None, n_neighbors=3, random_state=None, combine='and', case_weights=None)`
 Mutual information filter (captures non-linear dependencies).
 
 **Parameters:**
@@ -1668,7 +1669,8 @@ Mutual information filter (captures non-linear dependencies).
 - `threshold/top_n/top_p` (specify ONE): Selection mode
 - `n_neighbors` (int): Neighbors for MI estimation (default: 3)
 - `random_state` (int or None): Random seed
-- `columns` (list, str, or None): Columns to filter
+- `combine` (str): `'and'` (default, intersection) or `'or'` (union) when `threshold` is combined with `top_n`/`top_p`
+- `case_weights` (str or None): Name of a non-negative numeric case-weight column (never scored, passes through `bake`)
 
 **Example:**
 ```python title="Illustrative: syntax. invalid syntax"
@@ -1686,14 +1688,15 @@ Mutual information filter (captures non-linear dependencies).
 
 ---
 
-#### `step_filter_roc_auc(outcome, threshold=None, top_n=None, top_p=None, multiclass_strategy='ovr', columns=None)`
+#### `step_filter_roc_auc(outcome, threshold=None, top_n=None, top_p=None, multiclass_strategy='ovr', combine='and', case_weights=None)`
 ROC AUC filter for classification tasks.
 
 **Parameters:**
 - `outcome` (str): Outcome variable name (required, must be categorical)
 - `threshold/top_n/top_p` (specify ONE): Selection mode
 - `multiclass_strategy` (str): "ovr" (one-vs-rest) or "ovo" (one-vs-one)
-- `columns` (list, str, or None): Columns to filter
+- `combine` (str): `'and'` (default, intersection) or `'or'` (union) when `threshold` is combined with `top_n`/`top_p`
+- `case_weights` (str or None): Name of a non-negative numeric case-weight column (never scored, passes through `bake`)
 
 **Example:**
 ```python title="Illustrative: syntax. invalid syntax"
@@ -1713,7 +1716,7 @@ ROC AUC filter for classification tasks.
 
 ---
 
-#### `step_filter_chisq(outcome, threshold=None, top_n=None, top_p=None, method='chisq', use_pvalue=True, columns=None)`
+#### `step_filter_chisq(outcome, threshold=None, top_n=None, top_p=None, method='chisq', use_pvalue=True, combine='and', case_weights=None)`
 Chi-squared/Fisher exact test for categorical outcomes.
 
 **Parameters:**
@@ -1721,7 +1724,8 @@ Chi-squared/Fisher exact test for categorical outcomes.
 - `threshold/top_n/top_p` (specify ONE): Selection mode
 - `method` (str): "chisq" or "fisher"
 - `use_pvalue` (bool): Use -log10(p-value) as score (default: True)
-- `columns` (list, str, or None): Columns to filter
+- `combine` (str): `'and'` (default, intersection) or `'or'` (union) when `threshold` is combined with `top_n`/`top_p`
+- `case_weights` (str or None): Name of a non-negative numeric case-weight column (never scored, passes through `bake`)
 
 **Example:**
 ```python title="Illustrative: syntax. invalid syntax"
@@ -2433,13 +2437,15 @@ from sklearn.linear_model import Ridge
 
 ---
 
-#### `step_select_granger(outcome, max_lag=5, alpha=0.05, columns=None)`
+#### `step_select_granger(outcome, max_lag=5, test='ssr_ftest', alpha=0.05, bidirectional=False, columns=None, skip=False, id=None)`
 Granger causality test - select features that Granger-cause the outcome (time series).
 
 **Parameters:**
 - `outcome` (str): Outcome variable name (**required**)
 - `max_lag` (int): Maximum lag to test (default: 5)
+- `test` (str): `'ssr_ftest'` (default), `'ssr_chi2test'`, `'lrtest'` or `'params_ftest'`
 - `alpha` (float): Significance level (default: 0.05)
+- `bidirectional` (bool): Also test the outcome → feature direction and flag feedback (default: False)
 - `columns` (list, str, or None): Columns to test (None = all numeric predictors)
 
 **Algorithm:**
@@ -2463,20 +2469,15 @@ Tests if past values of X help predict Y beyond Y's own history.
     alpha=0.05
 )
 
-# More lags for longer dependencies
+# Bidirectional testing (flag feedback loops)
 .step_select_granger(
     outcome='stock_price',
-    max_lag=30,
-    alpha=0.01
+    max_lag=10,
+    bidirectional=True
 )
 
-# Specific predictors
-.step_select_granger(
-    outcome='demand',
-    max_lag=5,
-    columns=['price', 'advertising', 'temperature'],
-    alpha=0.05
-)
+# Likelihood-ratio test
+.step_select_granger(outcome='demand', max_lag=30, test='lrtest')
 ```
 
 **Use case:** Time series feature selection, identify leading indicators
@@ -2698,16 +2699,17 @@ rec = (
 
 ---
 
-#### `step_select_block_permutation(outcome, n_features_to_select=None, top_p=None, threshold=None, block_size=20, n_repeats=5, fdr_method='by', alpha=0.10, feature_groups=None, cv_splitter=None, random_state=None)`
+#### `step_select_block_permutation(outcome, feature_groups=None, block_size='auto', n_repeats=30, threshold=0.0, n_features_to_select=None, fdr_method='by', alpha=0.1, estimator=None, scoring='neg_mean_squared_error', cv_splitter=None, random_state=None)`
 Block permutation importance for time series — shuffles contiguous blocks to preserve autocorrelation structure. Supports grouped permutation (for correlated feature clusters), FDR-controlled selection, and stability assessment across CV folds.
 
 **Parameters:**
 - `outcome` (str): Outcome variable name (**required**) — extracted internally from the full DataFrame passed to `prep()`
 - `n_features_to_select` (int or None): Keep exactly this many features (or feature groups)
-- `top_p` (float or None): Keep top proportion of features (0–1)
-- `threshold` (float or None): Importance threshold; fallback always keeps at least 1 feature
-- `block_size` (int or `'auto'`, default=20): Size of contiguous blocks shuffled during permutation. `'auto'` uses the `arch` package to estimate optimal block size (install with `pip install arch`)
-- `n_repeats` (int, default=5): Permutation repeats per feature / group
+- `threshold` (float, default=0.0): Keep a feature (group) when its mean importance is above this value
+- `block_size` (int or `'auto'`, default=`'auto'`): Size of contiguous blocks shuffled during permutation. `'auto'` estimates the block size from the data (see the class docstring for the `arch` dependency)
+- `n_repeats` (int, default=30): Permutation repeats per feature / group
+- `estimator` (sklearn-compatible estimator or None): Model used to score the permutations
+- `scoring` (str, default=`'neg_mean_squared_error'`): sklearn scoring string
 - `fdr_method` (str or None, default=`'by'`): FDR correction applied to block-PIMP permutation p-values
   - `'by'` (**default**): Benjamini-Yekutieli — recommended for correlated/dependent features
   - `'bh'`: Benjamini-Hochberg
@@ -2804,25 +2806,26 @@ rec = (
 
 ---
 
-#### `step_select_purged_background_shap(outcome, estimator=None, top_n=None, threshold=0.0, n_background=100, embargo_periods=5, feature_perturbation='interventional', use_partition_explainer=False, random_state=None)`
-Purged background SHAP importance — computes SHAP values using a time-purged background dataset to prevent look-ahead contamination. Supports both TreeExplainer (fast, for tree models) and PartitionExplainer (Owen values, for any model).
+#### `step_select_purged_background_shap(outcome, n_background=256, embargo_rows=0, background_mode='expanding', rolling_window=500, feature_perturbation='interventional', threshold=0.0, n_features_to_select=None, estimator=None, cv_splitter=None, random_state=None)`
+Purged background SHAP importance — computes SHAP values using a time-purged background dataset to prevent look-ahead contamination. Uses SHAP's TreeExplainer on a tree-based estimator.
 
 **Requires:** `pip install shap`
 
 **Parameters:**
 - `outcome` (str): Outcome variable name (**required**)
-- `estimator` (sklearn model or None): Fitted or unfitted estimator (default: RandomForestRegressor)
-- `top_n` (int or None): Keep top N features by mean |SHAP|
+- `n_background` (int, default=256): Number of background samples drawn from the purged background set
+- `embargo_rows` (int, default=0): Rows dropped from the end of the training fold before the background is sampled (match the CV embargo)
+- `background_mode` (str, default=`'expanding'`): `'expanding'` or `'rolling'`
+- `rolling_window` (int, default=500): Background pool size when `background_mode='rolling'`
+- `feature_perturbation` (str, default=`'interventional'`): `'interventional'` or `'tree_path_dependent'`. **`'auto'` is forbidden** (removed to prevent silent fallback to non-interventional SHAP).
 - `threshold` (float, default=0.0): Minimum mean |SHAP| to retain a feature
-- `n_background` (int, default=100): Number of background samples drawn from the purged background set
-- `embargo_periods` (int, default=5): Rows to remove before the test window to build the purged background. Prevents leakage when background observations are temporally close to test observations.
-- `feature_perturbation` (str, default=`'interventional'`): SHAP perturbation mode — `'interventional'` or `'tree_path_dependent'`. **`'auto'` is forbidden** (removed to prevent silent fallback to non-interventional SHAP).
-- `use_partition_explainer` (bool, default=False): When True, uses `shap.PartitionExplainer` (Owen values) instead of TreeExplainer. Required for non-tree models or when interventional SHAP is needed for tree models without direct support.
+- `n_features_to_select` (int or None): Keep exactly this many top features
+- `estimator` (sklearn tree estimator or None): Model whose SHAP values are computed
+- `cv_splitter` (time-series CV splitter or None): Optional, for per-fold stability diagnostics
 - `random_state` (int or None): Random seed
 
 **Attributes (post-prep):**
 - `_importances` (dict): Mean |SHAP| per feature
-- `_shap_values` (np.ndarray): Raw SHAP value matrix (shape: n_test × n_features)
 - `_selected_features` (list): Retained feature names
 
 **Example:**
@@ -2839,21 +2842,20 @@ rec = (
     )
 )
 
-# Use PartitionExplainer (Owen values) for any model type
-from sklearn.linear_model import Ridge
+# Rolling background pool instead of an expanding one
 rec = (
     recipe("y ~ .", data)
     .step_select_purged_background_shap(
         outcome='y',
-        estimator=Ridge(alpha=1.0),
+        background_mode='rolling',
+        rolling_window=500,
         n_features_to_select=10,
-        
         embargo_rows=5,
     )
 )
 ```
 
-**Why purged background?** Standard SHAP uses background samples drawn from the full training set, including observations temporally adjacent to test points. For time series, those "future-adjacent" background observations leak information. Purging removes `embargo_periods` rows before each test window, ensuring background samples are causally prior.
+**Why purged background?** Standard SHAP uses background samples drawn from the full training set, including observations temporally adjacent to test points. For time series, those "future-adjacent" background observations leak information. Purging removes `embargo_rows` rows before each test window, ensuring background samples are causally prior.
 
 **Why ban `feature_perturbation='auto'`?** SHAP's `'auto'` mode silently falls back to `'tree_path_dependent'` for certain tree structures, changing the SHAP semantics without warning. Explicit `'interventional'` or `'tree_path_dependent'` is required.
 
@@ -3033,15 +3035,17 @@ rec = (
 
 ---
 
-#### `step_select_grouped(group_col, top_n=None, pool_mode='pooled_then_prune', local_threshold=0.1, n_estimators=100)`
+#### `step_select_grouped(outcome, group_col, global_step, local_step=None, min_global_features=3, min_local_features=1, pool_mode='pooled_then_prune', columns=None, skip=False, id=None)`
 Two-phase panel data feature selection — pooled selection followed by optional per-group pruning.
 
 **Parameters:**
+- `outcome` (str): Outcome column name
 - `group_col` (str): Name of the group/entity column (e.g., `'store_id'`)
-- `top_n` (int, optional): Keep top N features after pooled selection
+- `global_step`: A selection step instance (e.g. `StepSelectCorr(...)`) run on the pooled data
+- `local_step` (step instance or None): Optional selection step run inside each group
+- `min_global_features` (int, default=3) / `min_local_features` (int, default=1): Floors on how many features are kept globally / per group
 - `pool_mode` (str, default='pooled_then_prune'): `'pooled_then_prune'` or `'pooled_only'`
-- `local_threshold` (float, default=0.1): Per-group importance pruning threshold
-- `n_estimators` (int, default=100): Number of trees
+- `columns` (list or None): Candidate columns
 
 **Attributes (post-prep):** `_group_selections` (dict: group → feature list), `_n_groups_processed` (int)
 
@@ -3072,16 +3076,17 @@ These practical selection methods provide efficient, production-ready feature se
 
 ### Regularization-Based Selection
 
-#### `step_select_lasso(outcome, alpha=1.0, threshold=None, top_n=None, normalize=True, max_iter=1000, columns=None)`
+#### `step_select_lasso(outcome, alpha=None, n_alphas=100, cv=5, cv_type='timeseries', cv_initial=None, cv_assess=None, cv_skip=0, cv_slice_limit=None, cv_window='expanding', threshold='mean', top_n=None, max_iter=10000, columns=None)`
 Select features using Lasso (L1 regularization) regression coefficients.
 
 **Parameters:**
 - `outcome` (str): Outcome variable name (**required**)
-- `alpha` (float): Regularization strength (default: 1.0). Larger values = more regularization
-- `threshold` (float or None): Keep features with |coefficient| ≥ threshold (default: None = all non-zero)
+- `alpha` (float or None): Regularization strength. `None` (default) chooses it by cross-validation over `n_alphas` candidates; larger values = more regularization
+- `n_alphas` (int): Number of alphas tried when `alpha=None` (default: 100)
+- `cv` (int): Number of CV folds used to choose alpha (default: 5); `cv_type` (`'timeseries'` default), `cv_initial`, `cv_assess`, `cv_skip`, `cv_slice_limit`, `cv_window` (`'expanding'` default) shape the time-series folds
+- `threshold` (float or str): Keep features with |coefficient| above this value; the default `'mean'` uses the mean |coefficient|
 - `top_n` (int or None): Keep top N features by |coefficient| (default: None)
-- `normalize` (bool): Normalize features before fitting (default: True) - **Note:** Ignored in sklearn 1.2+
-- `max_iter` (int): Maximum iterations for solver (default: 1000)
+- `max_iter` (int): Maximum iterations for solver (default: 10000)
 - `columns` (list, str, callable, or None): Columns to consider (default: None = all numeric predictors)
 
 **Algorithm:**
@@ -3688,7 +3693,7 @@ from py_recipes.steps import (
 
 lasso_step = StepSelectLasso(outcome='y', alpha=0.1)
 granger_step = StepSelectGranger(outcome='y', max_lag=5)
-pcmci_step = StepSelectPCMCI(outcome='y', max_lag=3)
+pcmci_step = StepSelectPCMCI(outcome='y', tau_max=3)
 
 .step_select_aggregator(
     outcome='target',
@@ -3783,52 +3788,49 @@ Regime-switching feature selection for time series with different market states.
 
 These steps use causal inference methods to select features that have causal relationships with the outcome.
 
-### `step_select_pcmci(outcome, max_lag=3, alpha=0.05, top_n=None, return_all_significant=False, min_effect_size=None, include_contemporaneous=True, check_stationarity=True, stationarity_alpha=0.05, columns=None)`
+### `step_select_pcmci(outcome, tau_max=3, pc_alpha=0.05, top_n=10, method='parcorr', algorithm='pcmci', verbosity=0, skip=False, id=None)`
 PCMCI causal discovery algorithm for time series feature selection.
 
 **Parameters:**
 - `outcome` (str): Outcome variable name (**required**)
-- `max_lag` (int): Maximum lag to test (default: 3)
-- `alpha` (float): Significance level (default: 0.05)
-- `top_n` (int or None): Keep top N causal features
-- `return_all_significant` (bool): Return ALL significant causal features, ignoring top_n (default: False) **NEW**
-- `min_effect_size` (float or None): Minimum absolute effect size to keep (filters weak effects) **NEW**
-- `include_contemporaneous` (bool): Include lag=0 effects (default: True) **NEW**
-- `check_stationarity` (bool): Check stationarity before running (default: True) **NEW**
-- `stationarity_alpha` (float): Significance for stationarity tests (default: 0.05) **NEW**
+- `tau_max` (int): Maximum time lag to consider (default: 3)
+- `pc_alpha` (float): Significance level for the conditional-independence tests (default: 0.05)
+- `top_n` (int): Number of top causal parents to select (default: 10)
+- `method` (str): Conditional-independence test: `'parcorr'` (default), `'gpdc'` or `'cmi_knn'`
+- `algorithm` (str): `'pcmci'` (default) or `'pcmci+'` (faster on large datasets)
+- `verbosity` (int): 0-2 (default: 0)
 
-**Stationarity Checking (NEW):**
-Uses both ADF (Augmented Dickey-Fuller) and KPSS tests. Issues warning if both tests agree the series is non-stationary. PCMCI assumes stationarity.
-
-**Effect Size Interpretation:**
-- |effect| < 0.1: Weak effect (may be noise)
-- |effect| 0.1-0.3: Moderate effect
-- |effect| > 0.3: Strong effect
+The earlier `max_lag`, `alpha`, `return_all_significant`, `min_effect_size`, `include_contemporaneous`, `check_stationarity` and `stationarity_alpha` arguments are not on the installed `step_select_pcmci` signature (checked with `inspect.signature`); a call that passes them raises `TypeError`.
 
 **Example:**
-```python title="Illustrative: syntax. invalid syntax"
-# Basic PCMCI
-.step_select_pcmci(
-    outcome='sales',
-    max_lag=7,
-    alpha=0.05,
-    top_n=10
-)
+```python
+import warnings
+import numpy as np
+import pandas as pd
+from py_recipes import recipe
 
-# Get ALL significant causal parents
-.step_select_pcmci(
-    outcome='target',
-    max_lag=5,
-    return_all_significant=True,  # Ignores top_n
-    min_effect_size=0.1  # Filter weak effects
-)
+warnings.filterwarnings("ignore")
+rng = np.random.default_rng(0)
+n = 200
+x1, x2, x3 = (rng.normal(size=n) for _ in range(3))
+sales = np.zeros(n)
+for i in range(1, n):          # sales depends on its own past and on x1 one step back
+    sales[i] = 0.5 * sales[i - 1] + 0.8 * x1[i - 1] + rng.normal(scale=0.5)
+data = pd.DataFrame({"x1": x1, "x2": x2, "x3": x3, "sales": sales})
 
-# With stationarity checking disabled (pre-differenced data)
-.step_select_pcmci(
-    outcome='returns',
-    max_lag=3,
-    check_stationarity=False  # Data already stationary
-)
+rec = recipe(data, "sales ~ .").step_select_pcmci(outcome="sales", tau_max=3, pc_alpha=0.05, top_n=2)
+print(list(rec.prep(data).bake(data).columns))
+
+# Faster PCMCI+ variant
+rec = recipe(data, "sales ~ .").step_select_pcmci(outcome="sales", tau_max=3, algorithm="pcmci+")
+print(list(rec.prep(data).bake(data).columns))
+```
+
+Output (run in this session with `tigramite` installed):
+
+```text
+['x1', 'x2', 'sales']
+['x1', 'sales']
 ```
 
 **Use case:** Discover causal predictors in time series, filter out spurious correlations
@@ -3837,25 +3839,22 @@ Uses both ADF (Augmented Dickey-Fuller) and KPSS tests. Issues warning if both t
 
 ---
 
-### `step_select_granger(outcome, max_lag=5, alpha=0.05, bidirectional=False, require_unidirectional=False, test_instantaneous=False, optimal_lag=False, lag_criterion='aic', min_effect_size=None, columns=None)`
-Enhanced Granger causality test with bidirectional and instantaneous testing.
+### `step_select_granger(outcome, max_lag=5, test='ssr_ftest', alpha=0.05, bidirectional=False, columns=None, skip=False, id=None)`
+Granger causality test with optional reverse-direction (feedback) testing.
 
 **Parameters:**
 - `outcome` (str): Outcome variable name (**required**)
 - `max_lag` (int): Maximum lag to test (default: 5)
 - `alpha` (float): Significance level (default: 0.05)
-- `bidirectional` (bool): Test reverse causality (Y → X) (default: False) **NEW**
-- `require_unidirectional` (bool): Only keep pure predictors (X → Y but not Y → X) (default: False) **NEW**
-- `test_instantaneous` (bool): Test contemporaneous causality via VAR residuals (default: False) **NEW**
-- `optimal_lag` (bool): Select optimal lag per feature using AIC/BIC (default: False) **NEW**
-- `lag_criterion` (str): Criterion for optimal lag - 'aic' or 'bic' (default: 'aic') **NEW**
-- `min_effect_size` (float or None): Minimum F-statistic to keep (filters weak effects) **NEW**
+- `bidirectional` (bool): Test reverse causality (Y → X) (default: False)
+- `test` (str): `'ssr_ftest'` (default), `'ssr_chi2test'`, `'lrtest'` or `'params_ftest'`
+
+The earlier `require_unidirectional`, `test_instantaneous`, `optimal_lag`, `lag_criterion` and `min_effect_size` arguments are not on the installed signature (checked with `inspect.signature`).
 
 **Causality Types (with bidirectional=True):**
 - **Unidirectional**: X → Y (X predicts Y, Y doesn't predict X)
 - **Bidirectional**: X ↔ Y (mutual Granger causality)
 - **Feedback**: Detected feedback loops
-- **Instantaneous**: Contemporaneous correlation (with test_instantaneous=True)
 
 **Example:**
 ```python title="Illustrative: syntax. invalid syntax"
@@ -3866,29 +3865,15 @@ Enhanced Granger causality test with bidirectional and instantaneous testing.
     alpha=0.05
 )
 
-# Bidirectional testing (filter feedback loops)
+# Bidirectional testing (flag feedback loops)
 .step_select_granger(
     outcome='stock_price',
     max_lag=10,
-    bidirectional=True,
-    require_unidirectional=True  # Keep only pure predictors
-)
-
-# With optimal lag selection
-.step_select_granger(
-    outcome='demand',
-    max_lag=30,
-    optimal_lag=True,
-    lag_criterion='bic'
-)
-
-# Test instantaneous effects
-.step_select_granger(
-    outcome='returns',
-    max_lag=5,
-    test_instantaneous=True,
     bidirectional=True
 )
+
+# Likelihood-ratio test
+.step_select_granger(outcome='demand', max_lag=30, test='lrtest')
 ```
 
 **Use case:** Identify leading indicators, filter out feedback effects
@@ -5033,7 +5018,7 @@ Projects predictors onto a low-dimensional central subspace that retains all inf
 
 ---
 
-#### `step_scaled_pca(outcome, columns=None, num_comp=5, scale_method='ols', standardize=True, prefix='SPCA', drop_original=True)`
+#### `step_scaled_pca(outcome, columns=None, n_components=2, scale_method='ols', skip=False, id=None)`
 Scaled PCA — supervised dimension reduction via predictive scaling.
 
 Before computing PCA, each predictor is rescaled by its regression coefficient from a simple regression on the outcome. This gives higher weight to predictors with stronger linear relationships to the target (Bair et al., 2006).
@@ -5041,22 +5026,19 @@ Before computing PCA, each predictor is rescaled by its regression coefficient f
 **Parameters:**
 - `outcome` (str): Name of the outcome variable (required — supervised step)
 - `columns` (list of str or selector, optional): Columns to transform — defaults to all numeric predictors except outcome
-- `n_components` (int): Number of principal components to retain (default: 5)
+- `n_components` (int): Number of principal components to retain (default: 2)
 - `scale_method` (str): How to compute scaling weights: `'ols'` (OLS regression slope, default), `'ridge'` (Ridge regression, alpha=1.0), `'correlation'` (Pearson), `'abs_correlation'` (absolute Pearson)
-- `standardize` (bool): Whether to standardize before scaling and PCA (default: True)
-- `prefix` (str): Prefix for output column names (default: `'SPCA'`)
-- `drop_original` (bool): Whether to drop original columns (default: True)
 
 **Example:**
 ```python title="Illustrative: syntax. invalid syntax"
 # Supervised PCA with OLS weighting
-.step_scaled_pca(outcome='y', num_comp=5)
+.step_scaled_pca(outcome='y', n_components=5)
 
 # Ridge-weighted PCA (more stable with collinear predictors)
-.step_scaled_pca(outcome='sales', scale_method='ridge', num_comp=3)
+.step_scaled_pca(outcome='sales', scale_method='ridge', n_components=3)
 
 # Correlation-weighted PCA
-.step_scaled_pca(outcome='revenue', scale_method='abs_correlation', num_comp=10)
+.step_scaled_pca(outcome='revenue', scale_method='abs_correlation', n_components=10)
 ```
 
 **Creates:** Columns `SPCA_1`, `SPCA_2`, ..., `SPCA_{n_components}`.
@@ -5065,25 +5047,25 @@ Before computing PCA, each predictor is rescaled by its regression coefficient f
 
 ---
 
-#### `step_fpca(columns, num_comp=3, smooth=True, n_basis=15, prefix='FPCA', drop_original=True)`
+#### `step_fpca(columns=None, n_components=2, smooth=False, n_basis=10, skip=False, id=None)`
 Functional PCA for windowed/panel time series features.
 
 Treats a set of ordered columns (e.g., lag_1 through lag_24) as a single functional observation and extracts principal component scores that capture dominant patterns across the window.
 
 **Parameters:**
 - `columns` (list of str): Ordered columns representing the functional observation (e.g., `['lag_1', 'lag_2', ..., 'lag_24']`). **Order matters!**
-- `n_components` (int): Number of functional principal components to retain (default: 3)
-- `smooth` (bool): Whether to apply B-spline smoothing before FPCA (default: True)
-- `n_basis` (int): Number of B-spline basis functions for smoothing (default: 15; only used when `smooth=True`)
-- `prefix` (str): Prefix for output column names (default: `'FPCA'`)
-- `drop_original` (bool): Whether to drop original window columns (default: True)
+- `n_components` (int): Number of functional principal components to retain (default: 2)
+- `smooth` (bool): Whether to apply B-spline smoothing before FPCA (default: False)
+- `n_basis` (int): Number of B-spline basis functions for smoothing (default: 10; only used when `smooth=True`)
+
+The window columns are replaced by the `FPCA_<k>` score columns (verified by running the step on a 5-column frame: output columns `y, FPCA_1, FPCA_2, FPCA_3`).
 
 **Example:**
 ```python title="Illustrative: syntax. invalid syntax"
 # 3 functional PCs from 24-hour lag window
 .step_fpca(
     columns=[f"lag_{i}" for i in range(1, 25)],
-    num_comp=3,
+    n_components=3,
     smooth=True
 )
 # Creates: FPCA_1, FPCA_2, FPCA_3
@@ -5091,7 +5073,7 @@ Treats a set of ordered columns (e.g., lag_1 through lag_24) as a single functio
 # More components without smoothing
 .step_fpca(
     columns=["hour_0", "hour_1", ..., "hour_47"],
-    num_comp=5,
+    n_components=5,
     smooth=False
 )
 ```
@@ -5586,7 +5568,7 @@ Computes ratio, difference, or percentage change of selected columns relative to
 
 ## Row Operations
 
-> **Row filtering, sampling and sorting are not recipe steps.** The library has no row-filter, row-slice, row-sample, sort or shuffle step. Do those in pandas before the recipe (`df.query(...)`, `df.sort_values("date")`, `df.sample(frac=0.8, random_state=1)`), and use the steps below inside it. Chapter 35 (Row Operations) covers the real row-level steps: `step_naomit`, `step_outlier`, `step_hampel`, `step_winsorizer`, `step_outlier_trimmer` and `step_clean_anomalies`.
+> **Row filtering, sampling and sorting are not recipe steps.** The library has no row-filter, row-slice, row-sample, sort or shuffle step. Do those in pandas before the recipe (`df.query(...)`, `df.sort_values("date")`, `df.sample(frac=0.8, random_state=1)`), and use the steps below inside it. Chapter 181 (Row Operations) covers the real row-level steps: `step_naomit`, `step_outlier`, `step_hampel`, `step_winsorizer`, `step_outlier_trimmer` and `step_clean_anomalies`.
 
 #### `step_mutate(transformations)`
 Create or modify columns using custom functions.
@@ -5750,8 +5732,8 @@ rec = (
     .step_pca(all_numeric_predictors(), num_comp=5)  # PCA on predictors only
 )
 
-# During prep with formula "y ~ .", outcome is detected and excluded
-prepped = rec.prep(train_data, formula="y ~ .")
+# During prep the outcome is taken from the recipe formula (or the `outcome=` argument) and excluded
+prepped = rec.prep(train_data, outcome="y")
 ```
 
 **How it works:**
@@ -6845,7 +6827,7 @@ result = prepped.bake(new_data)
 ## Summary Statistics
 
 **Library Coverage:**
-- ✅ 1169 test files (265 recipe tests, all passing)
+- ✅ 1028 test files under `tests/` (203 of them under `tests/test_recipes/`)
 - ✅ 184 recipe step methods
 - ✅ 8 selector functions for flexible column selection
 - ✅ Per-group recipe preparation support
@@ -6871,13 +6853,13 @@ result = prepped.bake(new_data)
 
 **Code References:**
 - Recipe class: `py_recipes/recipe.py`
-- All 169 steps: `py_recipes/steps/` directory
+- All 184 step methods: `py_recipes/steps/` directory
 - Selectors: `py_recipes/selectors.py`
 - Per-group prep: `py_workflows/workflow.py:255-311`
-- Tests: `tests/test_recipes/` (265 tests)
+- Tests: `tests/test_recipes/` (203 test files)
 
 ---
 
 **End of Guide** | *Complete Recipe Steps Reference* | py-tidymodels v2025.11
 
-**Teaching walkthroughs:** textbook Chapter 39 + `_md/46-panel-guards-and-interval-metrics.ipynb` cover `step_hampel`, `step_cumcount_sign`, and `step_impute_locf`. Chapter 35 is the in-depth catalog.
+**Teaching walkthroughs:** textbook Chapter 31 + `_md/46-panel-guards-and-interval-metrics.ipynb` cover `step_hampel`, `step_cumcount_sign`, and `step_impute_locf`. Chapter 181 is the in-depth catalog.

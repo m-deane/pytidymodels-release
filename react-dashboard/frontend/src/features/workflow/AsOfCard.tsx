@@ -16,6 +16,7 @@ import {
   allFileColumns,
   appendAsOfParams,
   asOfIsActive,
+  EMPTY_AS_OF,
   observationDateColumn,
   suggestVintageColumn,
   vintageBounds,
@@ -59,7 +60,15 @@ export function AsOfCard({ fileId }: { fileId: string }) {
 
   useEffect(() => {
     if (vintageColumn) return;
-    if (columnRoles.some((entry) => entry.role === 'vintage')) return;
+    const vintageRole = columnRoles.find((entry) => entry.role === 'vintage')?.column;
+    if (vintageRole) {
+      // A vintage role that came from somewhere other than setColumnRole (a
+      // saved dataset's roles, an older stored config) is the snapshot's
+      // vintage column too; leaving it unlinked showed "Vintage column: None".
+      const current = useWorkflowStore.getState().dataConfig.asOf;
+      setDataConfig({ asOf: { ...EMPTY_AS_OF, ...current, vintageColumn: vintageRole } });
+      return;
+    }
     const suggested = suggestVintageColumn(columns);
     if (!suggested) return;
     const current = columnRoles.find((entry) => entry.column === suggested);
@@ -75,7 +84,7 @@ export function AsOfCard({ fileId }: { fileId: string }) {
       setColumnRole(observation, 'date');
     }
     setColumnRole(suggested, 'vintage');
-  }, [columnKey, columnRoles, columns, vintageColumn, setColumnRole, columnInfo, dateRanges]);
+  }, [columnKey, columnRoles, columns, vintageColumn, setColumnRole, setDataConfig, columnInfo, dateRanges]);
 
   const previewKey =
     fileId && vintageColumn

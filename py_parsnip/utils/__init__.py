@@ -15,6 +15,7 @@ from .time_series_utils import (
     formula_outcome_name,
     formula_predictor_terms,
     frame_covers_formula,
+    positional_index_if_irregular,
     restore_dates,
 )
 
@@ -37,6 +38,7 @@ __all__ = [
     "formula_outcome_name",
     "formula_predictor_terms",
     "frame_covers_formula",
+    "positional_index_if_irregular",
     "restore_dates",
     "calculate_engine_metrics",
     "calculate_classification_metrics",

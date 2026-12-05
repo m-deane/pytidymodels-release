@@ -1,8 +1,8 @@
-# Chapter 52: Assessing Signals: Timing and Vintage
+# Chapter 95: Assessing Signals: Timing and Vintage
 
-Chapter 51 built a panel and a first assessment, and it returned `NO_TRADE`. That result is only useful if the inputs were available on the day they are used. This chapter asks three questions of a signal. The first is about information: did the assessment use only what was known at the as-of date? The second is about statistics: does the divergence carry any information about how the gap closes? The third is about timing: which horizon, if any, is worth entering?
+Chapter 94 built a panel and a first assessment, and it returned `NO_TRADE`. That result is only useful if the inputs were available on the day they are used. This chapter asks three questions of a signal. The first is about information: did the assessment use only what was known at the as-of date? The second is about statistics: does the divergence carry any information about how the gap closes? The third is about timing: which horizon, if any, is worth entering?
 
-The same synthetic market from chapter 51 is used throughout, built in code from a seeded generator. Two panels are compared. In one, the fundamental model sees the latent view that drives the spot price. In the other it does not. The comparison is the point of the chapter: a check that cannot separate the two panels is not much of a check.
+The same synthetic market from chapter 94 is used throughout, built in code from a seeded generator. Two panels are compared. In one, the fundamental model sees the latent view that drives the spot price. In the other it does not. The comparison is the point of the chapter: a check that cannot separate the two panels is not much of a check.
 
 ## Learning Objectives
 
@@ -14,7 +14,7 @@ The same synthetic market from chapter 51 is used throughout, built in code from
 
 ## The synthetic market
 
-The first block imports the package and defines the generator. It is the market from chapter 51, with one argument added. `view_k` sets how much of the latent view the fundamental model can see. The default is 3.0, and 0.0 removes the view from the fair values. The block defines the function and does not print anything.
+The first block imports the package and defines the generator. It is the market from chapter 94, with one argument added. `view_k` sets how much of the latent view the fundamental model can see. The default is 3.0, and 0.0 removes the view from the fair values. The block defines the function and does not print anything.
 
 ```python
 import warnings

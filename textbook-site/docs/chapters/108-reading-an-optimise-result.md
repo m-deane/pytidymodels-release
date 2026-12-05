@@ -1,12 +1,23 @@
-# Chapter 108: Reading an optimise result
+# Chapter 120: Reading an optimise result
 
-`OptimizeResult` holds the chosen inputs and the search that produced them. Four readers turn that object into tables. `tidy` is baseline against recommended. `glance` is one row about the run. `augment` is one row per candidate, with `.best` on the row that was returned. `path_table` is the horizon, one row per step. Chapter 50 introduced the fields. This page is the column layout on a scalar search, a path and a nested fit.
+`OptimizeResult` holds the chosen inputs and the search that produced them. Four readers turn that object into tables. `tidy` is baseline against recommended. `glance` is one row about the run. `augment` is one row per candidate, with `.best` on the row that was returned. `path_table` is the horizon, one row per step. Chapter 110 introduced the fields. This page is the column layout on a scalar search, a path and a nested fit.
 
 ## Learning Objectives
 
 - Call `tidy`, `glance` and `augment` and name the columns
 - Build `path_table` from an `optimize_path` result and see a scalar result refuse it
 - Read a stacked nested result: the top line is missing, and `augment` marks one `.best` row per group
+
+```mermaid
+flowchart TD
+    R["OptimizeResult"] --> T["tidy: baseline vs recommended"]
+    R --> G["glance: one row about the run"]
+    R --> A["augment: one row per candidate, .best marked"]
+    R --> P["path_table: one row per step"]
+    P -.->|"needs best_path from a horizon search"| X["Scalar result raises"]
+```
+
+*The four readers and the result shape each one needs.*
 
 ## A scalar search
 
@@ -123,7 +134,7 @@ group variable  baseline  recommended
 best rows 2 groups ['A', 'B']
 ```
 
-`optimize_shared` marks a single `.best` row for the joint candidate. Chapter 84 is the shared budget. Chapter 60 is the per-site baseline.
+`optimize_shared` marks a single `.best` row for the joint candidate. Chapter 121 is the shared budget. Chapter 117 is the per-site baseline.
 
 ## Summary
 

@@ -123,7 +123,7 @@ mlflow.set_tracking_uri(f'file://{mlflow_dir}')
 ## See Also
 
 * [mlflow tracking](../user_guide/mlflow_tracking.md) - User guide for experiment tracking
-* [Chapter 28 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/28-mlflow-experiment-tracking.ipynb) - Textbook chapter with worked example
+* [Chapter 52 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/28-mlflow-experiment-tracking.ipynb) - Textbook chapter with worked example
 
 ## Names added in this refresh
 

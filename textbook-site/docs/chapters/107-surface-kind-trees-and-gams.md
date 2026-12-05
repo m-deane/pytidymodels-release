@@ -1,6 +1,6 @@
-# Chapter 107: What kind of surface the fit has
+# Chapter 114: What kind of surface the fit has
 
-`auto` has to decide before it searches. `surface_kind` is the label it can read off the spec: `linear`, `smooth`, `piecewise_constant` or `unknown`. Chapter 58 showed the dispatch. This page is the label, and what `optimize_inputs(..., method="auto")` then reports on one lever.
+`auto` has to decide before it searches. `surface_kind` is the label it can read off the spec: `linear`, `smooth`, `piecewise_constant` or `unknown`. Chapter 113 showed the dispatch. This page is the label, and what `optimize_inputs(..., method="auto")` then reports on one lever.
 
 ## Learning Objectives
 
@@ -75,13 +75,13 @@ tree piecewise_constant tree_milp 0.0 9.6283 2 True
 gam smooth differential_evolution+polish 0.402 10.0002 93 False
 ```
 
-`linear_reg` stays `linear` even when the data bend, because the spec is a straight line. `auto` reports `linprog`. The tree reports `tree_milp`. The GAM reports a search: `surface_kind` says `smooth`, and `auto` does not switch to `slsqp` on that label. Name `slsqp` yourself when you want the local solver. Chapter 106 is that comparison.
+`linear_reg` stays `linear` even when the data bend, because the spec is a straight line. `auto` reports `linprog`. The tree reports `tree_milp`. The GAM reports a search: `surface_kind` says `smooth`, and `auto` does not switch to `slsqp` on that label. Name `slsqp` yourself when you want the local solver. Chapter 115 is that comparison.
 
 ![Three curves of predicted y against x: a straight line with a star at a bound, a staircase with a star on a flat step, and a smooth hump with a star near the peak.](../images/ch107_three_surfaces.png)
 
 Figure: the star is the `auto` answer. The line's star sits on a bound. The tree's star sits on a step. The GAM's star sits on the hump, and that one was a search.
 
-A transformed column changes the tree route. `tree_milp` refuses a lever that is not a raw feature of the encoded trees, and `auto` then falls through to the search. Chapter 58's log recipe is the same idea on a linear fit: the slopes disagree, so the linear program steps aside.
+A transformed column changes the tree route. `tree_milp` refuses a lever that is not a raw feature of the encoded trees, and `auto` then falls through to the search. Chapter 113's log recipe is the same idea on a linear fit: the slopes disagree, so the linear program steps aside.
 
 ## Summary
 

@@ -1,6 +1,6 @@
-# Chapter 105: What the skills can do, and when to use them
+# Chapter 186: What the skills can do, and when to use them
 
-Chapter 90 described the skills repository, Chapter 96 showed how to install the skills and phrase a request, and Chapter 97 explained how the skills were checked. This chapter answers a different question: given a modelling task, which skill helps, what does it add that the library's own docstrings do not, and when is a skill the wrong tool? It maps all 28 skills to use cases, runs three requests through the traps the skills steer around, compares the skills with the three other kinds of help in and around py-tidymodels, and reads the measured evidence without stretching it.
+Chapter 188 described the skills repository, Chapter 185 showed how to install the skills and phrase a request, and Chapter 187 explained how the skills were checked. This chapter answers a different question: given a modelling task, which skill helps, what does it add that the library's own docstrings do not, and when is a skill the wrong tool? It maps all 28 skills to use cases, runs three requests through the traps the skills steer around, compares the skills with the three other kinds of help in and around py-tidymodels, and reads the measured evidence without stretching it.
 
 Every code block below was run, and its output is printed underneath. The scenarios ran against library HEAD (`e3ab24d9b`), because the textbook tracks HEAD. Each was also run against the skills' pin, `4c363bf`, and the text says where the two differ.
 
@@ -8,14 +8,14 @@ Every code block below was run, and its output is printed underneath. The scenar
 
 - Find the skill that covers a modelling task, from fitting a model to adding a metric to the library
 - Say what a skill adds over the docstrings: traps that span several calls, the order of steps, and facts that hold only at one commit
-- Recognise three traps the skills catch that Chapter 96 does not show: lags that cross series, a "univariate" ARIMA with a regressor in it, and permutation importances read in the wrong units
+- Recognise three traps the skills catch that Chapter 185 does not show: lags that cross series, a "univariate" ARIMA with a regressor in it, and permutation importances read in the wrong units
 - Choose between calling the library directly, the in-repo `py_skills_ai` package, the standalone skills plugins, and the library repository's own `.claude/skills`
 - Read the efficacy results exactly as recorded, and state what they do not show
 - State the case against relying on the skills
 
 ## Capability map by use case
 
-The skills are split into two plugins (Chapter 90): `pytidymodels-users`, 24 skills for people running models, and `pytidymodels-developers`, 4 skills for people extending the library. The table maps each one to the task it covers. The last column says what the skill adds that the docstring of the function you would call does not. Docstrings describe one function. Most traps live between functions: a split that the next step scores wrongly, a default that a later reader misreads, or a fact that changed between commits.
+The skills are split into two plugins (Chapter 188): `pytidymodels-users`, 24 skills for people running models, and `pytidymodels-developers`, 4 skills for people extending the library. The table maps each one to the task it covers. The last column says what the skill adds that the docstring of the function you would call does not. Docstrings describe one function. Most traps live between functions: a split that the next step scores wrongly, a default that a later reader misreads, or a fact that changed between commits.
 
 The entries in the third column come from each skill's Gotchas section. They are the skills' own claims, verified at the pin in the way each gotcha's note states (a signature, an example script, or a run). The three scenarios after the table run three of them here.
 
@@ -50,11 +50,11 @@ The entries in the third column come from each skill's Gotchas section. They are
 | Add a recipe step | `add-recipe-step` | The default selector excludes the outcome; supervised steps declare `is_supervised`; value-changing steps do not overwrite |
 | Add a metric | `add-yardstick-metric` | Return a one-row `metric`/`value` frame and keep `**kwargs`; without `register_metric_direction`, `py_tune` and `rank_results` rank a custom metric in opposite orders |
 
-> **Tip:** Use the table as a lookup. When an agent's script uses a package, open the matching skill's Gotchas and check the script against the left side of each line, as Chapter 96 describes.
+> **Tip:** Use the table as a lookup. When an agent's script uses a package, open the matching skill's Gotchas and check the script against the left side of each line, as Chapter 185 describes.
 
 ## Three requests, three traps
 
-Each scenario gives the request a user might type, the skill whose description matches it, the call an agent writes from memory, and the call the skill gives instead. None of the three is among the five traps in Chapter 96.
+Each scenario gives the request a user might type, the skill whose description matches it, the call an agent writes from memory, and the call the skill gives instead. None of the three is among the five traps in Chapter 185.
 
 ### Lag features on a store panel
 
@@ -148,7 +148,7 @@ y ~ .     exog_vars: ['promo'] | terms: ['intercept', 'promo', 'ar.L1', 'ar.S.L1
 y ~ .     forecast(horizon=6) ValueError: Exogenous variables ['promo'] not found in new_data. Required: ['promo']
 y ~ date  exog_vars: [] | terms: ['intercept', 'ar.L1', 'ar.S.L12', 'sigma2']
 y ~ date  forecast(horizon=6): ['date', '.pred'] 6 rows
-y ~ .     forecast(new_data=future): 12 rows, first .pred 70.4
+y ~ .     forecast(new_data=future): 12 rows, first .pred 70.23
 ```
 
 The fit itself gives no sign of the difference: with warnings recorded instead of ignored, both formulas emit the same single statsmodels frequency warning and nothing about `promo`. `y ~ .` puts `promo` in the coefficient table, and the forecast then needs future values of `promo` that a "next six months" request does not supply. The error at `forecast(horizon=6)` is the loud half of the trap. The quiet half is a model described to the user as univariate that is not. The skill gives both routes: `y ~ date` for a univariate model, or keep the regressor and pass `forecast(new_data=future)` with `date` and every column in `exog_vars`. The pin prints the same five lines.
@@ -221,6 +221,17 @@ Two facts differ between the commits. At the pin, `metric="rmse"` raises, becaus
 
 There are four places an agent, or a person, can get help with py-tidymodels. They are easy to confuse because three of them are called "skills".
 
+```mermaid
+flowchart TD
+    Q["What is the job?"] --> A{"One call you know well?"}
+    A -- "yes" --> a1["(a) Call the library directly"]
+    A -- "no" --> B{"Unattended path that must refuse a leaking split?"}
+    B -- "yes" --> b1["(b) py_skills_ai in the library"]
+    B -- "no" --> C{"Developing py-tidymodels itself?"}
+    C -- "yes" --> d1["(d) Library repo .claude/skills"]
+    C -- "no" --> c1["(c) Standalone skills plugins"]
+```
+
 The library repository's own `.claude/skills` is a set of process skills for working in that repository. A listing and a search show what is there:
 
 ```bash
@@ -269,11 +280,11 @@ The five skills are `vintage_pit_safety`, `mcp_host_usage`, `backtest_pit`, `sto
 | (c) The standalone skills plugins | People asking Claude Code for modelling work (`pytidymodels-users`) or for library extensions (`pytidymodels-developers`) | A plugin install, the library at the pin, and more context per request: the plugin arm's median cost per task was higher (next section) | Run code, enforce anything, or know what changed after the pin |
 | (d) The library repo's `.claude/skills` | People developing py-tidymodels itself: reviews, releases, sprints, debugging tests | Nothing beyond a clone of the library repository | Tell you anything about the modelling API; 0 of 92 name the core packages |
 
-Read the table by the job in front of you. For a one-off call you know well, use (a). For an unattended path that must refuse a leaking split, (b) is the only option that actually stops a call, and only for the cases it covers. For an agent writing a modelling script across several packages, (c) is the option built for it, and Chapter 96 shows how to use it. (d) is for when you are changing the library itself. You can use (c) and (d) together in the library repository: one covers what to write, the other how to ship it.
+Read the table by the job in front of you. For a one-off call you know well, use (a). For an unattended path that must refuse a leaking split, (b) is the only option that actually stops a call, and only for the cases it covers. For an agent writing a modelling script across several packages, (c) is the option built for it, and Chapter 185 shows how to use it. (d) is for when you are changing the library itself. You can use (c) and (d) together in the library repository: one covers what to write, the other how to ship it.
 
 ## Measured evidence
 
-The skills repository records its efficacy run in `evals/skills/scores.json`. Each task in `evals/skills/tasks/` was run with no skills (baseline) and with the skills copied into the project (plugin). Chapter 90 explains how a task is checked. This snippet, run from the skills repository root, reads the file and computes the aggregates.
+The skills repository records its efficacy run in `evals/skills/scores.json`. Each task in `evals/skills/tasks/` was run with no skills (baseline) and with the skills copied into the project (plugin). Chapter 188 explains how a task is checked. This snippet, run from the skills repository root, reads the file and computes the aggregates.
 
 ```python
 import json
@@ -325,7 +336,7 @@ Twenty-two tasks, three runs per task per arm, 66 runs per arm.
 
 That supports one sentence: on 22 tasks, agents with the skills were as correct, faster, and more expensive. It does not support "the skills make agents more accurate", because the baseline arm left no room to improve. It does not say how the arms would compare on harder tasks, on more tasks per skill, or with other models.
 
-> **Note:** The per-skill evals in each skill's `evals/evals.json` (84 in all, Chapter 90) are not graded by any script. They are not part of these numbers.
+> **Note:** The per-skill evals in each skill's `evals/evals.json` (84 in all, Chapter 188) are not graded by any script. They are not part of these numbers.
 
 ## The case against
 
@@ -354,9 +365,9 @@ Git counts 233 commits on HEAD that are not in the pin, and the pin is not an an
 
 ## Where to go next
 
-- **Chapter 90** describes the skills repository: its layout, the pin, the static checks, and the two kinds of eval.
-- **Chapter 96** covers installing the skills, phrasing a request, and five more traps, with output.
-- **Chapter 97** explains how the skills were built and verified, including the triage of 415 gaps and the rebuild of the library's notebooks from the skills alone.
+- **Chapter 188** describes the skills repository: its layout, the pin, the static checks, and the two kinds of eval.
+- **Chapter 185** covers installing the skills, phrasing a request, and five more traps, with output.
+- **Chapter 187** explains how the skills were built and verified, including the triage of 415 gaps and the rebuild of the library's notebooks from the skills alone.
 - **The showcase notebooks**, in `notebooks/showcase/` in the skills repository, are executed notebooks that together exercise all 28 skills. Each one starts from a plain request, names the skill that loads, shows one gotcha with real output, and ends with a "when to use this skill" table.
 - **The skills repository's documentation site** publishes those notebooks on its `showcase.html` page.
 
@@ -377,3 +388,7 @@ Git counts 233 commits on HEAD that are not in the pin, and the pin is not an an
 4. Pick a skill from the capability map whose third column you find surprising. Open its `examples/` folder and find the script that prints the fact.
 5. Using `scores.json`, list the tasks where the plugin arm's median cost was lower than the baseline's. Do they have anything in common?
 6. Write one `py_skills_ai.run_hook("pit_leak", ...)` event that is allowed and one that is refused, other than the random-fold case above.
+
+7. Chapter 91 notes that `py_skills_ai.load_skill` is singular. Run `hasattr(py_skills_ai, "load_skills")` and confirm the answer.
+
+Runnable deep dives for the in-library pieces: [Chapter 91](160-in-repo-skills-files.md) (skills files), [Chapter 92](161-workflows-and-hooks.md) (workflows and hooks), [Chapter 93](162-evals-and-gen-ai-integration.md) (evals and the narrative guard).

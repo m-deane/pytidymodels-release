@@ -1,4 +1,4 @@
-# Chapter 7: A Model Workflow
+# Chapter 8: A Model Workflow
 
 ## Learning Objectives
 
@@ -114,7 +114,7 @@ print(type(wf).__name__)
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Workflow</div>
 
-The recipe path gives you access to the full library of preprocessing steps. Recipes are covered in detail in Chapter 8.
+The recipe path gives you access to the full library of preprocessing steps. Recipes are covered in detail in Chapter 9.
 
 You must choose one or the other --- a workflow cannot have both a formula and a recipe.
 
@@ -219,7 +219,7 @@ outputs, coefficients, stats = fit.extract_outputs()
 print(outputs.shape, coefficients.shape, stats.shape)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">(4018, 9) (7, 11) (27, 6)</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">(4018, 12) (7, 11) (31, 6)</div>
 
 The output is identical in structure to what you get from a bare `ModelFit` (Chapter 3). The workflow adds no extra columns; it passes the model's outputs through unchanged.
 
@@ -254,11 +254,11 @@ print(f"share of test days inside the 95% interval: {inside:.3f}")
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">     .pred  .pred_lower  .pred_upper
-0  23557.0       5482.0      41831.0
-1  27879.0       9737.0      46208.0
-2  30518.0      12427.0      48712.0
-3  29926.0      11787.0      48048.0
-4  30727.0      12553.0      48806.0
+0  23560.0       5462.0      41753.0
+1  27886.0       9710.0      46083.0
+2  30521.0      12418.0      48603.0
+3  29922.0      11870.0      48083.0
+4  30721.0      12618.0      48908.0
 share of test days inside the 95% interval: 0.896</div>
 
 
@@ -301,7 +301,7 @@ for name, model in models:
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Linear: test RMSE = 10983
-Forest: test RMSE = 11097
+Forest: test RMSE = 11098
 Boost: test RMSE = 12068</div>
 
 
@@ -327,7 +327,7 @@ print(type(global_fit).__name__)
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">NestedWorkflowFit ['France', 'Germany', 'Italy']
 WorkflowFit</div>
 
-These are covered in depth in Chapter 24 (Panel Data and Nested Modeling).
+These are covered in depth in Chapter 44 (Panel Data and Nested Modeling).
 
 ## Forecasting
 
@@ -350,9 +350,9 @@ print(future_preds.head(3))
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">                 date         .pred
 date                               
-2021-10-20 2021-10-20  32291.150180
-2021-10-21 2021-10-21  25680.573970
-2021-10-22 2021-10-22  19407.598582</div>
+2021-10-20 2021-10-20  32291.150179
+2021-10-21 2021-10-21  25680.573969
+2021-10-22 2021-10-22  19407.598581</div>
 
 The `forecast()` method automatically generates future dates and handles the time series machinery.
 

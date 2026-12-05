@@ -1,4 +1,4 @@
-# Chapter 22: Bayesian Modeling
+# Chapter 48: Bayesian Modeling
 
 ![Concept visual: a wide purple fog of prior belief passing through an evidence lens into a narrow teal posterior beam.](../images/art/concept-ch22-bayesian-update.jpg)
 
@@ -26,8 +26,17 @@ This difference matters when:
 ### Basic Usage
 
 ```python
+import numpy as np
+import pandas as pd
 from py_workflows.workflow import workflow
 from py_parsnip.models.linear_reg import linear_reg
+
+# synthetic data, seed 22: y depends on x1 and x2; x3 is pure noise
+rng = np.random.default_rng(22)
+n = 120
+data = pd.DataFrame({"x1": rng.normal(size=n), "x2": rng.normal(size=n), "x3": rng.normal(size=n)})
+data["y"] = 1.8 + 0.7 * data["x1"] - 0.4 * data["x2"] + rng.normal(scale=0.5, size=n)
+train_data, test_data = data.iloc[:90], data.iloc[90:]
 
 spec = linear_reg(engine="pymc")
 wf = workflow().add_formula("y ~ x1 + x2 + x3").add_model(spec)
@@ -89,7 +98,18 @@ After fitting, check that the MCMC sampler converged:
 
 ```python
 outputs, coefficients, stats = wf_fit.extract_outputs()
+print(coefficients[["term", "estimate", "std_error", "lower_ci", "upper_ci", "rhat", "ess_bulk"]].round(3))
 ```
+
+```text
+        term  estimate  std_error  lower_ci  upper_ci  rhat  ess_bulk
+0  Intercept     1.860      0.052     1.757     1.963   1.0   12246.0
+1         x1     0.709      0.045     0.619     0.796   1.0   12898.0
+2         x2    -0.382      0.058    -0.498    -0.266   1.0   10619.0
+3         x3     0.014      0.054    -0.094     0.121   1.0   10317.0
+```
+
+The posterior means recover the generating values (0.7 and -0.4) and the interval for the noise variable `x3` straddles zero.
 
 The `coefficients` DataFrame includes:
 - `term`: Parameter name
@@ -100,24 +120,26 @@ The `coefficients` DataFrame includes:
 The `stats` DataFrame includes convergence diagnostics:
 
 ```python
-print(stats)
-# Check diagnostics
-# - rhat_ok: True if all Rhat values < 1.05
-# - ess_ok: True if effective sample size is adequate
-# - divergences_ok: True if no divergent transitions
+diag_rows = ["n_divergences", "max_rhat", "min_ess_bulk", "min_ess_tail", "waic", "loo"]
+print(stats[stats["metric"].isin(diag_rows)][["metric", "value"]].round(3).to_string(index=False))
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">            metric     value
-0         rhat_ok      True
-1          ess_ok      True
-2   divergences_ok      True
-3             rmse     4.231
-4              mae     3.187
-5        r_squared     0.873</div>
+```text
+       metric     value
+n_divergences     0.000
+     max_rhat     1.002
+ min_ess_bulk 10316.805
+ min_ess_tail  5149.134
+         waic   127.399
+          loo   127.453
+```
+
+Zero divergences, a worst-case R-hat of 1.002 and effective sample sizes in the thousands: this fit passes. `check_convergence(fit)` turns the same numbers into the booleans `rhat_ok`, `ess_ok` and `divergences_ok` (Chapter 49 shows it on a deliberately short fit).
+
 
 ### Interpreting Diagnostics
 
-- **Rhat**: Should be < 1.05 for all parameters. Rhat > 1.1 indicates chains have not converged.
+- **Rhat**: `check_convergence()` defaults to 1.01 for `rhat` and 400 for ESS. Rhat well above 1.01 (and certainly above 1.1) indicates chains have not converged.
 - **ESS (Effective Sample Size)**: Should be > 100 per chain. Low ESS means samples are highly autocorrelated.
 - **Divergences**: Should be 0. Divergent transitions indicate the sampler is struggling with the posterior geometry.
 
@@ -126,6 +148,16 @@ If diagnostics indicate problems:
 - Increase `draws` (more samples)
 - Increase `target_accept` (more conservative)
 - Reparameterize the model (use stronger priors)
+
+```mermaid
+flowchart LR
+    A["spec + priors"] --> B["fit: MCMC sampling"]
+    B --> C["extract_outputs: rhat, ess, divergences"]
+    C --> D{"all pass?"}
+    D -->|"yes"| E["predict: numeric, conf_int, predictive"]
+    D -->|"no"| F["more tune/draws, higher target_accept, rescale priors"]
+    F --> B
+```
 
 ![MCMC Convergence Diagnostics](../images/ch22_trace_plots.png)
 
@@ -144,7 +176,7 @@ preds = wf_fit.predict(test_data, type="numeric")
 
 # Confidence intervals (credible intervals for the mean)
 preds = wf_fit.predict(test_data, type="conf_int")
-# Columns: .pred_lower, .pred_upper
+# Columns: .pred, .pred_lower, .pred_upper (first rows: 1.88 [1.68, 2.08], 2.84 [2.70, 2.99], 2.17 [2.03, 2.30])
 
 # Full posterior samples
 preds = wf_fit.predict(test_data, type="posterior")
@@ -299,28 +331,6 @@ preds = wf_fit.predict(test, type="conf_int")
 print(preds.head())
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Convergence diagnostics:
-            metric     value
-0         rhat_ok      True
-1          ess_ok      True
-2   divergences_ok      True
-3             rmse     3.845
-4              mae     2.912
-5        r_squared     0.891
-
-Coefficients (posterior summary):
-        term  estimate  std_error  lower_ci  upper_ci
-0  Intercept      1.82      0.341      1.15      2.49
-1         x1      0.72      0.098      0.53      0.91
-2         x2     -0.45      0.112     -0.67     -0.23
-3         x3      0.31      0.085      0.14      0.48
-
-   .pred_lower  .pred_upper
-0        12.45        18.92
-1        10.87        17.34
-2        14.21        20.68
-3        11.56        18.03
-4        13.78        20.25</div>
 
 ## Bayesian engines for time series, smooths and trees
 
@@ -438,6 +448,12 @@ Stick with frequentist models when:
 - Convergence diagnostics add unwanted complexity
 
 > **R Equivalent:** R's tidymodels ecosystem interfaces with Stan (via `rstanarm` or `brms`) for Bayesian modeling. py-tidymodels uses PyMC instead of Stan. The prior specification differs: R packages use function-based prior specification (`prior(normal(0, 1), class = b)`), while py-tidymodels uses string kwargs (`prior_coefs="normal(0, 1)"`).
+
+## Deeper dives and the dashboard
+
+The first fit, its coefficient table and its diagnostics above were run on seeded synthetic data and the printed output is real. The other blocks show the API shape and build on that fit; hand-written output that used to sit under two of them has been removed. Chapter 49 runs the same ideas with real printed results: the default priors assume standardised data (a default-prior fit on an unscaled target had test RMSE 86.4 against 21.6 with scaled priors, although both converged), the actual `check_convergence` thresholds, the four `predict` types (`numeric`, `conf_int`, `posterior`, `predictive`; `pred_int` is not supported), posterior predictive checks, and hierarchical, Poisson and logistic engines. Chapter 51 covers `dynamic_reg` and sequential updating.
+
+**Dashboard.** `poisson_bayes` and `logistic_bayes` are in the dashboard's model catalogue under Bayesian; the PyMC `linear_reg` engines are library-only there, and SHAP for PyMC models returns a 422 from the dashboard.
 
 ## Summary
 

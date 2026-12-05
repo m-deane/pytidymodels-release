@@ -1,4 +1,4 @@
-# Chapter 21: Time Series Forecasting
+# Chapter 35: Time Series Forecasting
 
 ![Part V opener: parallel time-series strands flowing into a branching hierarchy tree, with a night owl on a branch.](../images/art/art-part05-time-series-panels.jpg)
 
@@ -167,45 +167,48 @@ Hybrid models first fit the time series component, then fit the ML model on the 
 
 **Dates after recipes and row drops.** The residual-correction specs (`arima_boost`, `prophet_boost`, `ets_boost`, `stl_boost`) call `ensure_dates_for_fit` (`py_parsnip/utils/time_series_utils.py:268`). If a recipe removed the date column, the helper restores it from the original training frame. Row drops such as `step_naomit` can leave gaps in the training index. `arima_boost` then forecasts with an explicit datetime index, so statsmodels can extend the series (`py_parsnip/engines/hybrid_arima_boost.py`, `_forecast_kwargs` at line 27). When the prediction frame carries the date column, the ARIMA hybrid forecasts from those recovered dates rather than from a RangeIndex.
 
-The same residual-correction stack continues beyond ARIMA/Prophet: `ets_boost`, `stl_boost`, `gam_boost`, `lm_boost`, and `lm_gam` (linear first, then a GAM; the inverse of `gam_boost`). Chapter 21 stops at the two worked hybrids. **Chapter 43** is the family walkthrough and decision table; the QuickStart [LM_GAM_GUIDE.md](../quickstart/LM_GAM_GUIDE.md) is the `lm_gam` operator manual. Do not confuse those *model-level* hybrids with `NestedWorkflowFit.fit_residuals()` (Chapter 38).
+The same residual-correction stack continues beyond ARIMA/Prophet: `ets_boost`, `stl_boost`, `gam_boost`, `lm_boost`, and `lm_gam` (linear first, then a GAM; the inverse of `gam_boost`). Chapter 35 stops at the two worked hybrids. **Chapter 32** is the family walkthrough and decision table; the QuickStart [LM_GAM_GUIDE.md](../quickstart/LM_GAM_GUIDE.md) is the `lm_gam` operator manual. Do not confuse those *model-level* hybrids with `NestedWorkflowFit.fit_residuals()` (Chapter 33).
 
 ## Score a Baseline Before You Score a Model
 
 A forecast error means little on its own: an RMSE of 2.8 might be excellent or useless depending on how hard the series is. Always score a seasonal-naive forecast (repeat the value from one season ago) on exactly the same holdout, and read every other model relative to it. `mase(truth, estimate, train=, m=)` bakes that comparison into one number: it divides your MAE by the in-sample MAE of a naive forecast with period `m`, so a MASE below 1.0 beats the naive benchmark.
 
-The data below is WTI crude (`CL=F`) from the 24-ticker commodity futures file (daily, 2000-2024); the holdout is the last 20 trading days. Futures trade five days a week, so the seasonal period is `m=5`.
+The data below is the monthly airline-passengers series shipped with the dashboard (144 months, 1949-1960); the holdout is the last 12 months, so the seasonal period is `m=12`. The ARIMA row is a seasonal SARIMA, not a plain ARIMA, because the series has a strong yearly cycle.
 
 ```python title="Seasonal-naive baseline next to naive and ARIMA on one holdout"
+import warnings
+warnings.filterwarnings("ignore")
 import pandas as pd
 from py_parsnip import naive_reg, arima_reg
 from py_workflows import workflow
 from py_yardstick import mase, rmse
 
-raw = pd.read_csv("_md/__data/all_commodities_futures_collection.csv", parse_dates=["date"])
-wti = (raw[raw["ticker"] == "CL=F"][["date", "close"]]
-       .sort_values("date").query("date >= '2022-01-01'").reset_index(drop=True))
-train, test = wti.iloc[:-20], wti.iloc[-20:]
+ap = pd.read_csv("react-dashboard/backend/sample_data/airpassengers.csv", parse_dates=["date"])
+train, test = ap.iloc[:-12], ap.iloc[-12:]
 
 rows = []
 def score(name, spec):
-    fit = workflow().add_formula("close ~ date").add_model(spec).fit(train)
+    fit = workflow().add_formula("passengers ~ date").add_model(spec).fit(train)
     pred = fit.predict(test)[".pred"].to_numpy()
     rows.append({"model": name,
-                 "rmse": rmse(test["close"], pd.Series(pred)).iloc[0]["value"],
-                 "mase": mase(test["close"], pd.Series(pred), train=train["close"], m=5).iloc[0]["value"]})
+                 "rmse": rmse(test["passengers"], pd.Series(pred)).iloc[0]["value"],
+                 "mase": mase(test["passengers"], pd.Series(pred), train=train["passengers"], m=12).iloc[0]["value"]})
 
-score("seasonal naive (m=5)", naive_reg(strategy="seasonal_naive", seasonal_period=5))
+score("seasonal naive (m=12)", naive_reg(strategy="seasonal_naive", seasonal_period=12))
 score("naive", naive_reg())
-score("ARIMA(1,1,1)", arima_reg(non_seasonal_ar=1, non_seasonal_differences=1, non_seasonal_ma=1))
+score("SARIMA(1,1,1)(0,1,1)12", arima_reg(non_seasonal_ar=1, non_seasonal_differences=1, non_seasonal_ma=1,
+                                           seasonal_differences=1, seasonal_ma=1, seasonal_period=12))
 print(pd.DataFrame(rows).round(3).to_string(index=False))
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">               model  rmse  mase
-seasonal naive (m=5) 2.940 0.617
-               naive 2.805 0.669
-        ARIMA(1,1,1) 2.823 0.674</div>
+```text
+                 model   rmse  mase
+ seasonal naive (m=12) 41.501 1.008
+                 naive 52.487 1.275
+SARIMA(1,1,1)(0,1,1)12 16.950 0.441
+```
 
-The ARIMA row is not better than the naive row, and the seasonal-naive row has the lowest MASE. Twenty days is a short holdout, so treat the ranking as a warning rather than a verdict; the point is that without the first two rows the ARIMA number would have looked like a result. To test whether a gap between two forecasts is more than noise, use `py_yardstick.dm_test` (Diebold-Mariano); to check for systematic over- or under-forecasting use `py_yardstick.bias` and `py_yardstick.tracking_signal`.
+The seasonal-naive row scores a MASE of 1.008, so it is no better than the in-sample naive benchmark, while the SARIMA row (0.441) beats it clearly: here the model earns its place. Twelve months is a short holdout, so treat the ranking as indicative; the point is that without the first two rows the SARIMA number would have no yardstick. (An earlier edition of this block used WTI futures; that data file did not load in this checkout, so the example was replaced and re-run.) To test whether a gap between two forecasts is more than noise, use `py_yardstick.dm_test` (Diebold-Mariano); to check for systematic over- or under-forecasting use `py_yardstick.bias` and `py_yardstick.tracking_signal`.
 
 ## Time Series Cross-Validation
 
@@ -253,15 +256,13 @@ results = fit_resamples(wf, cv, metrics=metric_set(rmse, mae))
 print(results.collect_metrics())
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">        wflow_id  metric    mean     std   n
-0  sales ~ ._arima    rmse  12.34    2.15   5
-1  sales ~ ._arima     mae   9.87    1.63   5</div>
 
 ## Forecasting with `forecast()`
 
 The `forecast()` method on `WorkflowFit` generates multi-step ahead predictions:
 
 ```python
+wf = workflow().add_formula("sales ~ date").add_model(arima_reg())
 wf_fit = wf.fit(train_data)
 
 # 12-step ahead forecast
@@ -270,13 +271,18 @@ print(fcast.columns.tolist())
 # ['date', '.pred']
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['date', '.pred']</div>
 
 For models with exogenous regressors, provide future predictor values:
 
 ```python
-fcast = wf_fit.forecast(horizon=6, new_data=future_exog)
+wf_x = workflow().add_formula("sales ~ temperature + promotion").add_model(arima_reg())
+wf_x_fit = wf_x.fit(train_data)
+
+# future_exog: one row per future date with columns date, temperature, promotion
+fcast = wf_x_fit.forecast(horizon=6, new_data=future_exog)
 ```
+
+Without `new_data` this fit raises `ValueError: Exogenous variables ['temperature', 'promotion'] not found in new_data`.
 
 Add prediction intervals:
 
@@ -286,9 +292,8 @@ print(fcast.columns.tolist())
 # ['date', '.pred', '.pred_lower', '.pred_upper']
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['date', '.pred', '.pred_lower', '.pred_upper']</div>
 
-`h` is an alias of `horizon`. `conf_interval` is an alias of `conf_level`: both are a coverage in (0, 1). `alpha` is the two-sided tail, so the coverage is `1 - alpha`, and it must agree with the other coverage arguments when more than one is set. When both `horizon` and `h` are omitted and `new_data` is given, the horizon is the row count of `new_data`. Intervals use conformal prediction when coverage is set. The columns are `date` and `.pred`, plus `.pred_lower` and `.pred_upper` when coverage is set.
+`h` is an alias of `horizon`. `conf_interval` is an alias of `conf_level`: both are a coverage in (0, 1). `alpha` is the two-sided tail, so the coverage is `1 - alpha`, and it must agree with the other coverage arguments when more than one is set. When both `horizon` and `h` are omitted and `new_data` is given, the horizon is the row count of `new_data`. When coverage is set the interval comes from the engine's own model-based forecast interval (`conf_method="conformal_default"` is the default route); split-conformal intervals (`conf_method="conformal_split"`) are refused for raw-path time series models, and `recursive_reg` returns no interval columns at all (executed in Chapter 37). The columns are `date` and `.pred`, plus `.pred_lower` and `.pred_upper` when coverage is set.
 
 ```python
 fcast = wf_fit.forecast(h=12, conf_interval=0.95)
@@ -310,8 +315,8 @@ rec = (
     recipe(data, "sales ~ temperature + promotion")
     .step_lag(["sales"], lags=[1, 7, 14])
     .step_rolling(["sales"], window=7, stats=["mean", "std"])
-    .step_date(["date"])
-    .step_fourier(["date"], period=365.25, K=3)
+    .step_date("date")
+    .step_fourier("date", period=365.25, K=3)
     .step_naomit()  # Remove rows with NaN from lag/rolling
 )
 
@@ -357,10 +362,6 @@ ranked = nested_results.rank_results("rmse")
 print(ranked)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   rank                     wflow_id  metric   mean    std
-0     1  sales ~ temperature_prophet    rmse  10.23   2.14
-1     2      sales ~ temperature_xgb    rmse  11.87   3.05
-2     3    sales ~ temperature_arima    rmse  12.45   2.67</div>
 
 ## A Complete Time Series Workflow
 
@@ -391,38 +392,20 @@ models = {
 # --- 3. Time series CV ---
 cv = time_series_cv(train, date_column="date", initial="2 years", assess="3 months")
 
-# --- 4. Evaluate ---
-wf_set = WorkflowSet.from_cross(formulas=["sales ~ temperature"], models=models)
+# --- 4. Evaluate (date-only formula: no future predictor values are needed to forecast) ---
+wf_set = WorkflowSet.from_cross(formulas=["sales ~ date"], models=models)
 results = wf_set.fit_resamples(cv, metrics=metric_set(rmse, mae, mape))
 ranked = results.rank_results("rmse")
 print(ranked)
 
 # --- 5. Fit best model and forecast ---
-best_wf = workflow().add_formula("sales ~ temperature").add_model(arima_boost(trees=200))
+best_wf = workflow().add_formula("sales ~ date").add_model(arima_boost(trees=200))
 best_fit = best_wf.fit(train)
 
 fcast = best_fit.forecast(horizon=12, conf_level=0.95)
 print(fcast)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   rank                           wflow_id  metric   mean    std
-0     1  sales ~ temperature_arima_boost    rmse   9.87   1.92
-1     2            sales ~ temperature_xgb    rmse  11.23   2.45
-2     3          sales ~ temperature_arima    rmse  12.56   2.81
-
-         date    .pred  .pred_lower  .pred_upper
-0  2024-01-01   245.30       218.42       272.18
-1  2024-02-01   251.87       221.15       282.59
-2  2024-03-01   268.45       234.02       302.88
-3  2024-04-01   282.19       244.38       320.00
-4  2024-05-01   295.63       254.12       337.14
-5  2024-06-01   310.41       265.03       355.79
-6  2024-07-01   318.72       269.58       367.86
-7  2024-08-01   312.05       259.23       364.87
-8  2024-09-01   298.67       242.34       355.00
-9  2024-10-01   279.34       219.68       339.00
-10 2024-11-01   262.18       199.45       324.91
-11 2024-12-01   255.91       190.12       321.70</div>
 
 > **py-tidymodels Extra:** The dual-path architecture is unique to py-tidymodels. R's modeltime package handles time series models differently, using a separate calibration step. py-tidymodels integrates time series models into the same workflow interface used by tabular models, with automatic path dispatch.
 
@@ -447,10 +430,8 @@ flagged = detect_anomalies(fit, n_sigmas=3.0)
 print(flagged.loc[flagged["anomaly"], ["actuals", "fitted", "residuals", "residual_z", "anomaly"]])
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">    actuals  fitted  residuals  residual_z  anomaly
-5     21.0     1.0       20.0        20.0     True</div>
 
-The library has no in-process scheduler; run residual checks from your own cron (Chapter 48).
+The library has no in-process scheduler; run residual checks from your own cron (Chapter 89).
 
 ### Nowcast the incomplete current period --- `predict_nowcast`
 
@@ -472,13 +453,6 @@ ahead = fit.forecast(horizon=8)
 print(ahead.head(3))
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">        date  temperature  .pred
-0 2024-06-15         22.4  268.1
-
-        date    .pred
-0 2024-07-01   271.4
-1 2024-08-01   274.8
-2 2024-09-01   278.0</div>
 
 ![Left: detect_anomalies marks residual spikes beyond ±3 MAD-z. Right: predict_nowcast fills the open period (as_of); forecast(horizon=) continues beyond the last complete observation.](../images/ch21_anomaly_nowcast.png)
 
@@ -508,14 +482,6 @@ direct = compose_direct_multi_horizon_forecast(fits, new, date_col="date")
 print(direct)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">[1, 3, 7]
-        date  .pred  horizon
-0 2024-05-30  264.2        1
-1 2024-05-31  265.1        1
-2 2024-05-30  266.8        3
-3 2024-05-31  267.4        3
-4 2024-05-30  270.0        7
-5 2024-05-31  271.2        7</div>
 
 `compose_direct_multi_horizon_forecast` returns a long frame with `horizon`, `.pred`, and `date` when `date_col` is on `new_data`. Interval columns (`.pred_lower` / `.pred_upper`) are kept when the engine emits them.
 
@@ -532,7 +498,7 @@ Panel profiling and frequency changes sit next to these: `profile_panel(panel, d
 
 ## A forecast table
 
-`forecast_table` holds several fitted models. `calibrate(new_data)` predicts that holdout and stores actuals, predictions, and residuals. The holdout needs a date column. `accuracy` scores the calibration. The default metrics are mae, mape, mase, smape, rmse, and rsq. `weighted_interval_score` is not one of them; that metric is [Chapter 9](09-judging-model-effectiveness.md#weighted-interval-score). See [Parity API homes](../parity-homes.md).
+`forecast_table` holds several fitted models. `calibrate(new_data)` predicts that holdout and stores actuals, predictions, and residuals. The holdout needs a date column. `accuracy` scores the calibration. The default metrics are mae, mape, mase, smape, rmse, and rsq. `weighted_interval_score` is not one of them; that metric is [Chapter 13](09-judging-model-effectiveness.md#weighted-interval-score). See [Parity API homes](../parity-homes.md).
 
 <!-- wave-e-example -->
 ```python
@@ -556,7 +522,7 @@ Both rows report mae 0.0 and rmse 0.0 (the unrounded error is numerical noise on
 
 ## Chronos-2, optional extra
 
-`chronos_reg` is a raw-path Chronos-2 spec. The pip extra is `chronos` (`chronos-forecasting`). It is not part of `[all]`, and it is not in the dashboard catalog. `allow_download` defaults to `False`: a fit uses cached weights and raises `FileNotFoundError` when they are missing. Set `allow_download=True` only when a download is intended. Importing and constructing the spec does not import `chronos-forecasting` and does not download weights. This example stops before `fit`. The catalog note is [Chapter 36](36-the-model-catalog-in-depth.md#chronos-2-is-not-in-the-catalog).
+`chronos_reg` is a raw-path Chronos-2 spec. The pip extra is `chronos` (`chronos-forecasting`). It is not part of `[all]`, and it is not in the dashboard catalog. `allow_download` defaults to `False`: a fit uses cached weights and raises `FileNotFoundError` when they are missing. Set `allow_download=True` only when a download is intended. Importing and constructing the spec does not import `chronos-forecasting` and does not download weights. This example stops before `fit`. The catalog note is [Chapter 182](36-the-model-catalog-in-depth.md#chronos-2-is-not-in-the-catalog).
 
 <!-- wave-e-example -->
 ```python
@@ -641,7 +607,22 @@ ValueError: series too short for this trim
 
 Conditioning on the Brent price moves the estimated break to May 2020, still with the floor p-value. `n_boot=0` skips the bootstrap and returns `p_value` as NaN; `step_breakpoint_dummies(method="supf")` uses it this way, only to place a break. The series must leave at least one candidate date after trimming, with more rows than coefficients on each side, or `ValueError` is raised. The bootstrap resamples residuals independently, so strong autocorrelation in the residuals can make the p-value too small. `cusum_test(y, X)` is a stability test that does not assume one break.
 
-> **Note:** Chapter 103 fits one `recursive_reg` model across many series with the `skforecast_multiseries` engine, and explains the causal one-step variance that `stoch_vol_reg` reports in-sample.
+> **Note:** Chapter 42 fits one `recursive_reg` model across many series with the `skforecast_multiseries` engine, and explains the causal one-step variance that `stoch_vol_reg` reports in-sample.
+
+## Deeper dives and the dashboard
+
+The blocks in this chapter show the API shape. Only the seasonal-naive baseline block was re-executed in this revision; the others were not. Where an earlier edition printed hand-written output beneath a block, that output has been removed; the executed versions, with real printed results, live in the deep-dive chapters:
+
+| Topic | Chapter |
+|---|---|
+| Every registered time series model, with a benchmark and a choosing table | 132 |
+| `predict` versus `forecast`, intervals, exogenous inputs, rolling origins | 133 |
+| ARIMA engines, ETS, TBATS, Croston, unobserved components, ARFIMA, regime switching | 134 |
+| Panel forecasting with `fit_nested` and `fit_global` | 135 |
+| Hybrid and machine-learning forecasters | 136 |
+| Multivariate and volatility models | 137 |
+
+**Dashboard.** The Forecast tab (`features/dashboard/ForecastTab.tsx`, wrapping `components/workflow/ForecastPanel.tsx`) takes a horizon, a coverage level (None, 80, 90 or 95) and an interval method (Auto, Split conformal or Conformal default), and offers a values table with CSV download and copy. Chapter 37 has the walkthrough and a screenshot.
 
 ## Summary
 
@@ -659,7 +640,7 @@ Time series forecasting in py-tidymodels uses the same workflow interface as tab
 
 1. **ARIMA vs. Prophet**: Fit both `arima_reg()` and `prophet_reg()` on a monthly time series with trend and seasonality. Compare RMSE on a held-out test period. Which handles the seasonal pattern better?
 
-2. **Hybrid Models**: Fit `arima_reg()`, `boost_tree()`, and `arima_boost()` on the same data. Does the hybrid model outperform both individual components? Then try one non-ARIMA hybrid from Chapter 43 (`ets_boost` or `lm_gam`).
+2. **Hybrid Models**: Fit `arima_reg()`, `boost_tree()`, and `arima_boost()` on the same data. Does the hybrid model outperform both individual components? Then try one non-ARIMA hybrid from Chapter 32 (`ets_boost` or `lm_gam`).
 
 3. **Feature Engineering**: Create a recipe with `step_lag()`, `step_rolling()`, and `step_fourier()`. Pair it with `boost_tree()`. Compare against a raw `arima_reg()` on time series CV. Does feature engineering help the tree model compete with ARIMA?
 

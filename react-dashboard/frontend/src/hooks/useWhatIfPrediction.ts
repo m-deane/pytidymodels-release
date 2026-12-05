@@ -141,7 +141,9 @@ export function useWhatIfPrediction({
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Timestamp of the last throttled fire (leading edge of the next window).
   const lastFireRef = useRef(0);
-  const abortRef = useRef<AbortController | null>(null);
+  // Each request takes a number; only the latest one may set state, so a slow
+  // earlier response (the defaults' first prediction) never overwrites a newer one.
+  const requestSeqRef = useRef(0);
   // Bug 7 fix: track whether we've fired the initial prediction so we can
   // bypass the debounce on first render and avoid showing "--" until the
   // user moves a slider.
@@ -232,11 +234,8 @@ export function useWhatIfPrediction({
       return;
     }
 
-    // Cancel previous in-flight request
-    if (abortRef.current) {
-      abortRef.current.abort();
-    }
-    abortRef.current = new AbortController();
+    const seq = ++requestSeqRef.current;
+    const isLatest = () => seq === requestSeqRef.current;
 
     setIsLoadingPrediction(true);
     setError(null);
@@ -255,6 +254,7 @@ export function useWhatIfPrediction({
       ...(activeAsOf() ?? {}),
     })
       .then((resp) => {
+        if (!isLatest()) return;
         setPrediction(resp.prediction);
         setPredictionLower(resp.prediction_lower);
         setPredictionUpper(resp.prediction_upper);
@@ -266,6 +266,7 @@ export function useWhatIfPrediction({
         noFittedWorkflowRef.current = false;
       })
       .catch((err) => {
+        if (!isLatest()) return;
         if (err instanceof DOMException && err.name === 'AbortError') return;
         const msg = err instanceof Error ? err.message : 'Prediction failed';
         // Detect "no fitted workflow" 404 responses so subsequent auto-fires are
@@ -276,7 +277,7 @@ export function useWhatIfPrediction({
         setError(msg);
       })
       .finally(() => {
-        setIsLoadingPrediction(false);
+        if (isLatest()) setIsLoadingPrediction(false);
       });
   }, [predict, workflowId, modelId, groupVal, featureValues, defaults, features.length]);
 
@@ -314,8 +315,8 @@ export function useWhatIfPrediction({
     }
 
     // H-P2-33: throttle (leading + trailing) instead of a 300ms trailing
-    // debounce, so the readout follows the finger. An in-flight request is
-    // aborted by firePrediction itself when the next one starts.
+    // debounce, so the readout follows the finger. A response that arrives
+    // after a newer request was sent is dropped by firePrediction.
     const elapsed = Date.now() - lastFireRef.current;
     const fire = () => {
       lastFireRef.current = Date.now();

@@ -1,4 +1,4 @@
-# Chapter 77: Pictures of a signal panel
+# Chapter 100: Pictures of a signal panel
 
 A table of divergences answers one question at a time. A figure answers the ones you didn't think to ask: whether the gap is wider in some months, whether the data are complete, whether the model started to drift. This chapter draws the standard set of figures for a signal panel, on either plotting backend, and says what each one is for.
 
@@ -19,9 +19,9 @@ If you build the model, the rest of the chapter covers the global plot configura
 
 The data are **synthetic**: generated in code from a seeded random number generator, so every number below can be rerun. They aren't market prices, and nothing in them is a finding about coal.
 
-The scenario is thermal coal in USD per tonne. `drivers` holds 84 monthly rows. `fwd_df` holds weekly forward prices for target months M+0 to M+6. `fair_df` holds a house fair value for the same 2009 keys, and from 2023-01-01 the model is 5 USD/t too high on purpose, so the figures have something to find. `settle_df` holds the 78 monthly settlements. Chapter 76 fits a workflow on `drivers`; this chapter takes the fair values as given, as chapters 51 to 55 do.
+The scenario is thermal coal in USD per tonne. `drivers` holds 84 monthly rows. `fwd_df` holds weekly forward prices for target months M+0 to M+6. `fair_df` holds a house fair value for the same 2009 keys, and from 2023-01-01 the model is 5 USD/t too high on purpose, so the figures have something to find. `settle_df` holds the 78 monthly settlements. Chapter 99 fits a workflow on `drivers`; this chapter takes the fair values as given, as chapters 94 to 98 do.
 
-The library behind Part X is `py_signals`, the same package chapters 51 to 55 use.
+The library behind Part X is `py_signals`, the same package chapters 94 to 98 use.
 
 ```python
 import warnings
@@ -69,7 +69,7 @@ print(len(drivers), len(fair_df), len(fwd_df), len(settle_df))
 84 2009 2009 78
 ```
 
-The panel is built the way chapter 51 builds it. One call to `align` joins the fair values, the forwards and the settlements.
+The panel is built the way chapter 94 builds it. One call to `align` joins the fair values, the forwards and the settlements.
 
 ```python
 from py_signals import ForwardCurve, Settlements, VintagedForecast, align
@@ -91,7 +91,7 @@ print(df.groupby("relative_horizon").divergence.mean().round(2).to_dict())
 {0: 0.91, 1: 0.68, 2: -0.38, 3: -0.67, 4: -1.84, 5: -2.21, 6: -3.13}
 ```
 
-The mean gap falls from +0.91 at M+0 to -3.13 at M+6. That slope is the forward's own carry (0.8 USD/t per month in the generator), and every long-horizon figure below inherits it. Chapter 78 takes it out.
+The mean gap falls from +0.91 at M+0 to -3.13 at M+6. That slope is the forward's own carry (0.8 USD/t per month in the generator), and every long-horizon figure below inherits it. Chapter 101 takes it out.
 
 ## One configuration for every plot
 
@@ -230,7 +230,7 @@ Data Coverage by Horizon and Date | Date | Horizon
 [3] 0
 ```
 
-Compare the figure with the numbers. The lag between observation and vintage is a constant 3 days in this scenario, and no row has a negative lag. So the lag histogram has one value and the freshness line has nothing to show. A real panel with a lag that grows or jumps would show it here first. `show_violations=True` highlights rows whose vintage is later than the observation date, and the constructors refuse those anyway (chapter 52).
+Compare the figure with the numbers. The lag between observation and vintage is a constant 3 days in this scenario, and no row has a negative lag. So the lag histogram has one value and the freshness line has nothing to show. A real panel with a lag that grows or jumps would show it here first. `show_violations=True` highlights rows whose vintage is later than the observation date, and the constructors refuse those anyway (chapter 95).
 
 For the analyst, the reading rule is short. Gaps in the coverage heatmap mean missing weeks at some horizons. A vintage lag that changes over time means older and newer fair values are not comparable.
 
@@ -274,13 +274,13 @@ heatmap 2 | Divergence Heatmap (divergence by relative_horizon)
 
 The standard deviation by horizon rises from 3.8 at M+0 to 14.0 at M+6, and the box plot shows the same widening. The generator makes the fair-value noise grow with horizon (3.0 + 1.5 per month), so the picture is a check that the code does what it should. In a real panel, a box that stays narrow while you expect it to widen deserves a question about the data.
 
-Treat the seasonal plot with care in a 5-year sample. Each calendar month has only 5 or 6 years behind it, and the generator has no seasonality at all, so any pattern you see there is noise. Chapter 67 makes the same point about one window being one draw.
+Treat the seasonal plot with care in a 5-year sample. Each calendar month has only 5 or 6 years behind it, and the generator has no seasonality at all, so any pattern you see there is noise. Chapter 140 makes the same point about one window being one draw.
 
 ## Cohorts and the funnel
 
-A cohort is one target month followed across its horizons, from M+6 down to settlement (chapter 51). Two figures draw cohorts.
+A cohort is one target month followed across its horizons, from M+6 down to settlement (chapter 94). Two figures draw cohorts.
 
-`plot_cohort_paths` overlays the paths of the most recent complete cohorts, green where the gap closed and red where it didn't, with the mean path on top. `plot_funnel` takes a `ConvergenceAnalysis` and draws a fan chart: the gap against horizon, from M+6 down to settlement, with percentile bands. It needs cohorts that reach a low horizon, and this panel has M+0 rows, so it draws. Chapter 53 covers what happens when no cohort is complete.
+`plot_cohort_paths` overlays the paths of the most recent complete cohorts, green where the gap closed and red where it didn't, with the mean path on top. `plot_funnel` takes a `ConvergenceAnalysis` and draws a fan chart: the gap against horizon, from M+6 down to settlement, with percentile bands. It needs cohorts that reach a low horizon, and this panel has M+0 rows, so it draws. Chapter 96 covers what happens when no cohort is complete.
 
 `analyze_convergence` wants the `CohortCollection`, and a panel raises `TypeError`.
 
@@ -331,7 +331,7 @@ mean_compression_rate = mean((|d_entry| - |d_settle|) / |d_entry|)
 convergence_rate      = share of targets with |d_settle| < convergence_threshold
 ```
 
-The threshold is an absolute level in price units. A target converges when its settlement-proxy gap is under `convergence_threshold` USD/t, and the default is 0.5. `analyze_convergence` uses the same meaning, and its `absolute_threshold` argument is the clearer name. The Bayesian functions of chapter 55 use a relative fraction under a similar name, so check which module you're in.
+The threshold is an absolute level in price units. A target converges when its settlement-proxy gap is under `convergence_threshold` USD/t, and the default is 0.5. `analyze_convergence` uses the same meaning, and its `absolute_threshold` argument is the clearer name. The Bayesian functions of chapter 98 use a relative fraction under a similar name, so check which module you're in.
 
 ```python
 from py_signals.analysis import convergence_by_quantile
@@ -363,7 +363,7 @@ Read the first table from the top. The entry gap rises from 1.8 to 13.3 USD/t ac
 
 With the default 0.5 USD/t cut, between 0% and 18% of targets end inside the threshold in a quartile, because the settlement-proxy gap carries fair-value noise of several dollars. With 3.0 the rates run from 0.50 to 0.71 and don't rise steadily with the size of the gap: the lowest is in Q3. With 16 or 17 targets per quartile, a rate has a standard error near 0.12, so those differences are small against the noise.
 
-The last line is a counting check. `n_cohorts` sums to 66 across the 4 rows, and the panel has 72 target months. The 66 are the targets that have an M+3 row. On weekly data a target has about 4 rows at M+3, and the function keeps the earliest one, so each target is in exactly one quantile. The 6 targets without an M+3 row are not counted. Subset the panel to the first observation of each month, as chapter 76 does, and the entry columns and counts stay the same while `mean_convergence` moves a little, because the settlement proxy is then the first M+0 date instead of the last.
+The last line is a counting check. `n_cohorts` sums to 66 across the 4 rows, and the panel has 72 target months. The 66 are the targets that have an M+3 row. On weekly data a target has about 4 rows at M+3, and the function keeps the earliest one, so each target is in exactly one quantile. The 6 targets without an M+3 row are not counted. Subset the panel to the first observation of each month, as chapter 99 does, and the entry columns and counts stay the same while `mean_convergence` moves a little, because the settlement proxy is then the first M+0 date instead of the last.
 
 ```python
 fig = plot_convergence_by_quantile(q3, metric="convergence_rate")
@@ -396,7 +396,7 @@ The plot draws grouped bars, one group per quantile and one bar per horizon, col
 
 Two figures draw results from other chapters. Neither does new analysis.
 
-`plot_assessment_scorecard` draws the `AssessmentResult` of `assess_signal` (chapter 51) as a grid of cells: the recommendation, the confidence, the convergence probability with its credible interval, the expected return, the risk and reward, and the historical percentile. `plot_convergence_outcomes` draws the Beta posterior from `posterior_convergence_probability` (chapter 55): the posterior density on the left and the observed outcomes on the right.
+`plot_assessment_scorecard` draws the `AssessmentResult` of `assess_signal` (chapter 94) as a grid of cells: the recommendation, the confidence, the convergence probability with its credible interval, the expected return, the risk and reward, and the historical percentile. `plot_convergence_outcomes` draws the Beta posterior from `posterior_convergence_probability` (chapter 98): the posterior density on the left and the observed outcomes on the right.
 
 ```python
 from py_signals import assess_signal
@@ -486,13 +486,13 @@ False
 
 > **Coming from R?** the closest relatives are `autoplot()` methods in tidymodels packages. Those return `ggplot` objects you modify with `+`. The figures here return a matplotlib `Figure` or a plotly `Figure`, which you modify with each library's own API.
 
-> **py-tidymodels Extra:** Chapter 30 covers interactive visualisations and dashboards built on `py_visualize`. The signals plots are independent of it, so you can use them without that package.
+> **py-tidymodels Extra:** Chapter 82 covers interactive visualisations and dashboards built on `py_visualize`. The signals plots are independent of it, so you can use them without that package.
 
 ## What a picture can't show
 
-- **A model's quality.** A tidy funnel can come from a bad model that is stable. The yardstick-style metrics in chapter 76 and the significance checks in chapter 78 say more.
-- **Cause.** A shaded drift stretch says the gap changed. It doesn't say why the model drifted, and nothing here is a claim that stocks or demand move the price (chapter 62).
-- **More than one window.** A figure of one sample is one draw. A pattern that appears in one stretch of data and not in another is a question about stability (chapter 67).
+- **A model's quality.** A tidy funnel can come from a bad model that is stable. The yardstick-style metrics in chapter 99 and the significance checks in chapter 101 say more.
+- **Cause.** A shaded drift stretch says the gap changed. It doesn't say why the model drifted, and nothing here is a claim that stocks or demand move the price (chapter 119).
+- **More than one window.** A figure of one sample is one draw. A pattern that appears in one stretch of data and not in another is a question about stability (chapter 140).
 - **A decision.** Colours, classifications and bands describe a fair value against a market. Whether to act is a separate judgement with costs the figure doesn't include.
 
 ## Summary
@@ -509,5 +509,9 @@ False
 1. Draw `plot_divergence_timeseries` with `show_bands=True` and `band_window=52`, once for each backend. Which horizon do the plotly bands belong to, and how do you know from `pfig.data`?
 2. Build `regimes` from a drift window you find yourself. Compute the M+3 mean gap inside and outside the window and check that it matches what the shading suggests.
 3. Run `convergence_by_quantile` with `n_quantiles=5` and `horizons=[2, 4]`. Why does Q1 have a negative `mean_convergence` at both horizons?
-4. Subset the panel to the first observation of each month (see chapter 76) and rerun `convergence_by_quantile(horizons=[3])`. Which columns of the result stay the same and which move, and why?
+4. Subset the panel to the first observation of each month (see chapter 99) and rerun `convergence_by_quantile(horizons=[3])`. Which columns of the result stay the same and which move, and why?
 5. Call `set_config(default_backend="plotly")`, then draw the cohort paths and the funnel without `backend=`. What type comes back, and what do you have to reset before the next matplotlib figure?
+
+## Further reading
+
+Chapter 107 uses a small set of these plots in an exploratory order on the dashboard sample tables, and Chapter 108 shows the four plots the dashboard draws.

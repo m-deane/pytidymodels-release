@@ -4,7 +4,7 @@
 
 This example builds the candidates from in-sample predictions. The stack warns that there is no `.fold` column, so the meta-learner can overfit. For a real blend, pass out-of-fold predictions from `fit_resamples`. The interval is still computed. On this 40-row draw the first two stack predictions are about 1.264 and 2.139, each with a band of roughly 0.43 on either side.
 
-The stacks API page is [py-stacks](../api/stacks.md). Chapter 36 lists the member models.
+The stacks API page is [py-stacks](../api/stacks.md). Chapter 182 lists the member models.
 
 ![Stacked predictions ordered by x, with a constant-width residual band around the blend.](../../images/ex_ws7_stack_interval.png)
 

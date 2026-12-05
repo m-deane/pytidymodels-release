@@ -1213,6 +1213,18 @@ print(fit.extract_outputs()[2].query("metric == 'rmse'"))
 print(prophet_reg(seasonality_mode="additive", seasonality_yearly=True))
 ```
 
+## Deeper Dives
+
+Executed chapters with real printed output, in the textbook:
+
+* Chapter 36: every registered time series model and a benchmark on one series
+* Chapter 37: `predict` versus `forecast`, intervals (split-conformal is refused for raw-path models), exogenous inputs, rolling origins
+* Chapter 38: ARIMA engine behaviour (on `auto_arima` and `statsforecast` the AR/MA orders are search caps, not exact orders), ETS, TBATS, Croston, unobserved components, ARFIMA, regime switching
+* Chapter 39: panel forecasting with `fit_nested` and `fit_global`
+* Chapter 40 and 41: hybrid, machine-learning, multivariate and volatility models
+
+Dashboard: the Forecast tab takes a horizon, a coverage level and an interval method; see Chapter 37.
+
 ## Next Steps
 
 * [parsnip](../api/parsnip.md) - All time series models

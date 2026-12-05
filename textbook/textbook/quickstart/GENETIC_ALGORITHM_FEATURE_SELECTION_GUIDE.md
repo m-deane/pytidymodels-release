@@ -1,5 +1,7 @@
 # Genetic Algorithm Feature Selection Guide
 
+**See also:** [Chapter 73](../chapters/154-embedded-and-search-selectors.md) for the genetic algorithm beside the other embedded selectors.
+
 **py-tidymodels Advanced Feature Selection with Evolutionary Optimization**
 
 *Last Updated: 2026-03-16 | Library Version: v1.1.0 — 1169 test files, 78 model spec files, 99 engines on the default import, 184 recipe step methods*

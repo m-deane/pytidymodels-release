@@ -1,12 +1,12 @@
-# Chapter 58: Exact solvers and search
+# Chapter 113: Exact solvers and search
 
-Every run in the last 3 chapters printed a `method` field. Sometimes it said `linprog`, sometimes `milp`, and the coker run in Chapter 57 said `differential_evolution+polish` and took 341 evaluations where the others took 2.
+Every run in the last 3 chapters printed a `method` field. Sometimes it said `linprog`, sometimes `milp`, and the coker run in Chapter 112 said `differential_evolution+polish` and took 341 evaluations where the others took 2.
 
 That field tells you how the answer was found. And how it was found decides how much you can trust it.
 
 For the planner, the short version is this. When the model is a straight line in every lever, the library solves the problem exactly: it reads the slopes, works out the best corner, and checks it with 2 predictions.
 
-When the model bends, or the fit is a smooth GAM, there's no straight-line corner to read, so the library searches. A search spends a budget, can stop early, and reports whether the solver thought it had finished. An eligible tree is a third case: `auto` encodes its leaves and solves that program. Chapter 106 is the named solvers. Chapter 107 is how `surface_kind` labels the fit.
+When the model bends, or the fit is a smooth GAM, there's no straight-line corner to read, so the library searches. A search spends a budget, can stop early, and reports whether the solver thought it had finished. An eligible tree is a third case: `auto` encodes its leaves and solves that program. Chapter 115 is the named solvers. Chapter 114 is how `surface_kind` labels the fit.
 
 This chapter shows you how `method="auto"` makes that call, what moves it from one path to the other, and which 3 knobs (`n_starts`, `max_evals`, `seed`) control the search when it runs.
 
@@ -87,7 +87,20 @@ Then a local "polish" tightens the winner: L-BFGS-B first, then a Nelder-Mead pa
 | 3. Exact linear program | fit is `linear_reg`, objective maximize or minimize, no callable constraints, no lever pinned to one value (`low == high`, or a single level), categorical combinations at most 32, and the slopes measured at 2 interior points agree | `linprog`, `milp` or `enumeration` |
 | 4. Search | everything else | `differential_evolution+polish`, `enumeration`, or `enumeration+differential_evolution+polish` |
 
-Step 2 uses `expected_signs`, which Chapter 59 owns, and it probes the fit before it trusts the sign. This chapter leaves signs out, so step 2 never fires here.
+```mermaid
+flowchart TD
+    S["method = auto"] --> A{"Eligible tree, scalar, no callable?"}
+    A -->|"yes"| T["tree_milp"]
+    A -->|"no"| B{"One free lever, nonzero expected sign, fit agrees?"}
+    B -->|"yes"| M["monotone_bound"]
+    B -->|"no"| C{"linear_reg, no callable, affine check passes?"}
+    C -->|"yes"| L["linprog, milp or enumeration"]
+    C -->|"no"| D["differential_evolution+polish or enumeration"]
+```
+
+*The four rules of the table above, tried top to bottom; the first that applies wins.*
+
+Step 2 uses `expected_signs`, which Chapter 116 owns, and it probes the fit before it trusts the sign. This chapter leaves signs out, so step 2 never fires here.
 
 Step 3 has one test that does most of the work: the affine check. The library doesn't read the formula or the coefficients. It calls `predict()`.
 
@@ -153,7 +166,7 @@ The search and the algebra agree to 3 decimal places. (Use the unrounded coeffic
 
 And the generator's true peak is 225, so the curved fit's answer is also the better one. The 240 kb/d corner from the straight line is where you end up when the model can't bend.
 
-Chapter 62 comes back to what that costs once the box runs past the data.
+Chapter 119 comes back to what that costs once the box runs past the data.
 
 > **Tip:** When the search and an exact answer are both available, as here, run both once. Agreement to the third decimal is a cheap check that the budget was big enough.
 
@@ -381,7 +394,7 @@ The solver's own verdict is kept on the result as `solver_success`. For every ob
 
 ## Forcing a method
 
-`method` takes 9 names: `"auto"`, `"differential_evolution"`, `"linprog"`, `"milp"`, `"slsqp"`, `"trust_constr"`, `"tree_milp"`, `"optuna"` and `"cma"`. The last 5 run on a scalar `optimize_inputs` search. A horizon call (`optimize_path`, or `new_data` / `horizon` greater than 1) also rejects `method="milp"`. The message says the horizon solver is continuous and names `linprog`. Chapter 106 compares the scalar solvers. Chapter 131 prints the horizon refusal. Forcing a method is mostly useful for checking one path against the other. Here's the linear fit forced through the search:
+`method` takes 9 names: `"auto"`, `"differential_evolution"`, `"linprog"`, `"milp"`, `"slsqp"`, `"trust_constr"`, `"tree_milp"`, `"optuna"` and `"cma"`. The last 5 run on a scalar `optimize_inputs` search. A horizon call (`optimize_path`, or `new_data` / `horizon` greater than 1) also rejects `method="milp"`. The message says the horizon solver is continuous and names `linprog`. Chapter 115 compares the scalar solvers. Chapter 148 prints the horizon refusal. Forcing a method is mostly useful for checking one path against the other. Here's the linear fit forced through the search:
 
 ```python
 # FENCE-58-10
@@ -397,7 +410,7 @@ differential_evolution+polish 240.0 22.3906 247 False
 
 Same answer as `linprog`, 247 evaluations in place of 2, and `converged` is `False` under the default budget. The exact path is the better tool for this problem by every measure.
 
-Now the 3-lever problem from Chapter 56, with integer cargoes and the unit mode as a category:
+Now the 3-lever problem from Chapter 111, with integer cargoes and the unit mode as a category:
 
 ```python
 # FENCE-58-11
@@ -447,8 +460,8 @@ for label, kw in attempts.items():
 milp on a continuous lever: method='milp' does not apply to this problem (the exact solver would use 'linprog').
 linprog on the curve: method='linprog' does not apply: it needs a linear_reg fit, objective 'minimize' or 'maximize', no callable constraints, and a prediction that is affine in the decision variables
 unknown method: method must be one of ('auto', 'differential_evolution', 'linprog', 'milp', 'slsqp', 'trust_constr', 'tree_milp', 'optuna', 'cma'), got 'simplex'. method='auto' selects linprog or milp when the fitted prediction is affine in the decision variables.
-float seed: seed must be an int or None, got float
-zero starts: n_starts must be >= 1, got 0
+float seed: seed must be an int or None, got 1.5
+zero starts: n_starts must be an integer >= 1, got 0
 ```
 
 The `milp` refusal is strict: the problem is solvable exactly, just by the other solver, and the message names it.
@@ -489,7 +502,7 @@ Decision variable(s) ['cargoes'] have a single allowed value, so the exact linea
 
 The fit is affine in both levers. The exact path declined because `cargoes` has `low == high` (`py_optimize/linear_exact.py` hands the whole problem to the search when any lever is pinned like this), and the warning names the lever and the fix.
 
-An infeasible linear problem from Chapter 57 gets its own note too, saying no point inside the bounds meets the constraints. The not-affine warning is kept for the case where no note applies, which on a `linear_reg` fit means the slope check failed.
+An infeasible linear problem from Chapter 112 gets its own note too, saying no point inside the bounds meets the constraints. The not-affine warning is kept for the case where no note applies, which on a `linear_reg` fit means the slope check failed.
 
 As the warning says, put a lever you want held at one value in `fixed=` and the exact path comes back:
 
@@ -529,7 +542,7 @@ That last point is why the quadratic fit matters here. The exact solver is exact
 - `converged` reports the solver's success flag on the search path, including every inner evolution after enumeration, and is always `True` for pure enumeration with a feasible row. For `objective="target"` it reports whether the prediction is within 1e-6 (relative) of the target, and `solver_success` keeps the solver's own flag. Same `seed`, same answer; no seed, small differences between runs.
 - Forced exact methods refuse problems they don't fit. A pinned lever or an empty feasible set gets its own note instead of the not-affine warning.
 
-Chapter 59 brings in `expected_signs`: what the physics says each lever should do, how `sign_check` flags a move that disagrees, and the monotone bound that step 1 of the rules above uses.
+Chapter 116 brings in `expected_signs`: what the physics says each lever should do, how `sign_check` flags a move that disagrees, and the monotone bound that step 1 of the rules above uses.
 
 ## Exercises
 

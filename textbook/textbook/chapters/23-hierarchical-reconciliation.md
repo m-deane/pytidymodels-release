@@ -1,4 +1,4 @@
-# Chapter 23: Hierarchical Reconciliation
+# Chapter 45: Hierarchical Reconciliation
 
 ![Concept visual: a pyramid whose bottom blocks balance exactly into the levels above, illustrating forecast reconciliation.](../images/art/concept-ch23-hierarchy.jpg)
 
@@ -200,12 +200,14 @@ print(result.forecasts)      # Reconciled forecasts DataFrame
 print(result.method)         # Method used
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">    Total   East   West  East/CT  East/NJ  East/NY  West/CA  West/OR  West/WA
-0  107.0   64.0   43.0     16.0     21.0     27.0     19.0     13.0     11.0
-1  108.7   65.0   43.7     16.2     21.3     27.5     19.4     13.1     11.2
-2  110.4   66.0   44.4     16.4     21.6     28.0     19.7     13.3     11.4
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">    Total  North  South  North/N1  North/N2  North/N3  South/S1  South/S2  South/S3
+0  1063.1  525.2  537.8     138.5     170.5     216.3     138.8     177.9     221.2
+1  1106.2  552.1  554.2     144.0     183.1     225.0     149.9     182.2     222.0
+2  1131.6  566.9  564.7     151.6     188.9     226.4     148.1     187.8     228.8
 
 bottom_up</div>
+
+The output above is the first three months of the `BottomUp` result from the seeded worked example further down this chapter (2 regions, 3 stores each), so the column names are `North`, `South` and `North/N1`-style store paths.
 
 > **Pitfall:** `ReconciliationResults` is a plain dataclass with fields `forecasts`, `method`, `hierarchy`, `base_forecasts` --- there is no `.reconciled` attribute. `result.reconciled` raises `AttributeError: 'ReconciliationResults' object has no attribute 'reconciled'` (confirmed by direct execution). The reconciled DataFrame is `result.forecasts`. Also note that `result.method` is the method's short-form registry *name* as a plain string (`"bottom_up"`, `"top_down"`, `"mint"`, `"optimal_combination"`) --- not the class name. For `MinTrace` it leaves out the variant too: `MinTrace("ols")` and `MinTrace("wls")` both print as `"mint"`. If you need to know which variant produced a result, keep a reference to the `MinTrace` object you passed in rather than reading it back off `result.method`.
 
@@ -304,16 +306,24 @@ Note that both `MinTrace("ols")` and `MinTrace("wls")` print as `mint: coherent=
 ## A Complete Reconciliation Workflow
 
 ```python
+import numpy as np
 import pandas as pd
 from py_workflows.workflow import workflow
 from py_parsnip.models.arima_reg import arima_reg
 from py_reconcile.hierarchy import HierarchySpec
 from py_reconcile.methods import BottomUp, MinTrace
 
-# --- 1. Data with hierarchy ---
-# Columns: date, region, store, sales
-data = pd.read_csv("hierarchical_sales.csv")
-data["date"] = pd.to_datetime(data["date"])
+# --- 1. Seeded data with a hierarchy: 2 regions x 3 stores, 60 months ---
+rng = np.random.default_rng(42)
+dates = pd.date_range("2018-01-01", periods=60, freq="MS")
+stores = {"North": ["N1", "N2", "N3"], "South": ["S1", "S2", "S3"]}
+rows = []
+for region, names in stores.items():
+    for k, store in enumerate(names):
+        t = np.arange(60)
+        y = 100 + 40 * k + 0.8 * t + 12 * np.sin(2 * np.pi * t / 12) + rng.normal(0, 5, 60)
+        rows.append(pd.DataFrame({"date": dates, "region": region, "store": store, "sales": y}))
+data = pd.concat(rows, ignore_index=True)
 
 # --- 2. Define hierarchy ---
 hierarchy = HierarchySpec.from_groups(data, levels=["region", "store"])
@@ -351,6 +361,76 @@ print(f"MinTrace coherent: {hierarchy.coherence_check(result_mt.forecasts)}")
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Bottom-Up coherent: True
 MinTrace coherent: True</div>
+
+## Reconciling Independent Forecasts at Every Level
+
+`NestedWorkflowFit.reconcile()` only fits the bottom series, so its base forecasts are already coherent and there is nothing to adjust. The case reconciliation exists for is a model fitted to every node of the tree, which produces forecasts whose levels disagree. The next block continues from the data above: it fits one seasonal exponential-smoothing model to each of the 9 series on the first 48 months, forecasts the last 12, reconciles with five methods through the standalone `reconcile()` function, and scores each level on the held-out year.
+
+Two details matter for the inputs. `residuals=` feeds `MinTrace("wls")`, so pass in-sample residuals. `TopDown` reads its proportions from the same argument, but needs history (actuals), not residuals: given residuals it computes proportions around zero and the forecasts it returns are far off, so it gets its own call with the training series.
+
+```python
+from py_parsnip import exp_smoothing
+from py_reconcile.reconciler import reconcile
+from py_reconcile.methods import TopDown, OptimalCombination
+
+# One column per series in the hierarchy: Total, each region, each store
+wide = data.pivot(index="date", columns="store", values="sales")
+series = pd.DataFrame({"Total": wide.sum(axis=1)})
+for region, names in stores.items():
+    series[region] = wide[names].sum(axis=1)
+    for store in names:
+        series[f"{region}/{store}"] = wide[store]
+series = series[list(hierarchy.names)]
+train, test = series.iloc[:48], series.iloc[48:].reset_index(drop=True)
+
+# An independent seasonal exponential-smoothing model for every one of the 9 series
+base, resid = {}, {}
+for name in hierarchy.names:
+    d = pd.DataFrame({"date": train.index, "y": train[name].values})
+    spec = exp_smoothing(trend="additive", season="additive", seasonal_period=12)
+    fit = workflow().add_formula("y ~ date").add_model(spec).fit(d)
+    base[name] = fit.forecast(horizon=12)[".pred"].values
+    out = fit.extract_outputs()[0]
+    resid[name] = out.loc[out["split"] == "train", "residuals"].dropna().values[-48:]
+base, resid = pd.DataFrame(base), pd.DataFrame(resid)
+print("base forecasts coherent:", hierarchy.coherence_check(base))
+
+methods = {"BottomUp": BottomUp(), "MinTrace ols": MinTrace("ols"),
+           "MinTrace wls": MinTrace("wls"), "OptimalCombination": OptimalCombination()}
+results = reconcile(base, hierarchy, list(methods.values()), residuals=resid)
+# TopDown takes its proportions from history (actuals), not residuals
+results.append(reconcile(base, hierarchy, TopDown(), residuals=train.reset_index(drop=True)))
+names = list(methods) + ["TopDown"]
+
+rows = {}
+for name, res in zip(names, results):
+    m = res.collect_metrics(truth=test)
+    m = m[m["metric"] == "_rmse"]
+    rows[name] = m.groupby("level")["value"].mean()
+# unreconciled base forecasts, scored the same way
+raw = {lvl: np.mean([np.sqrt(((base[s] - test[s]) ** 2).mean()) for s in members])
+       for lvl, members in hierarchy.level_map}
+rows["base (unreconciled)"] = pd.Series(raw)
+table = pd.DataFrame(rows).T[["total", "region", "store"]]
+print(table.round(1))
+print({n: r.coherence_check() for n, r in zip(names, results)})
+```
+
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">base forecasts coherent: False
+                     total  region  store
+BottomUp              11.5    11.0    5.7
+MinTrace ols          11.7    11.1    5.7
+MinTrace wls          11.6    11.1    5.7
+OptimalCombination    11.7    11.1    5.7
+TopDown               11.7     9.0    6.2
+base (unreconciled)   11.7    11.1    5.7
+{'BottomUp': True, 'MinTrace ols': True, 'MinTrace wls': True, 'OptimalCombination': True, 'TopDown': True}</div>
+
+The base forecasts are not coherent; every reconciled set is. Accuracy barely moves here: each of these synthetic series is well described by its own model, so adjusting them toward each other has little to fix, and `BottomUp` is no worse than the rest. Reconciliation earns accuracy when the base models disagree because some levels are noisy or badly specified. On data like this, coherence is the main thing you gain. `TopDown` is the one method that changes the picture, because it overrides every lower level with a share of the total.
+
+![Held-out RMSE by hierarchy level for the unreconciled base forecasts and five reconciliation methods; bars within each level are almost the same height except TopDown at the region and store levels.](../images/ch23_reconciliation_rmse_by_level.png)
+
+*Held-out RMSE (last 12 of 60 months) per level, synthetic 2-region by 3-store monthly sales, seed 42, one exponential-smoothing model per series.*
 
 ## When to Reconcile
 

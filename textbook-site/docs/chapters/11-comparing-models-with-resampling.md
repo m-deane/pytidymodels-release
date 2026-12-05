@@ -1,4 +1,4 @@
-# Chapter 11: Comparing Models with Resampling
+# Chapter 19: Comparing Models with Resampling
 
 ## Learning Objectives
 
@@ -17,6 +17,20 @@ py-tidymodels makes this comparison systematic through the `WorkflowSet` class i
 ## Creating a WorkflowSet
 
 The `WorkflowSet.from_cross()` class method creates all combinations of preprocessors and models:
+
+The snippets in this chapter run in order on one synthetic table: 300 rows, three predictors and `y = 1 + 2*x1 - x2 + 0.5*x3 + noise` (seed 42). Replace `data` with your own frame to reuse them.
+
+```python
+import numpy as np
+import pandas as pd
+
+pd.set_option("display.width", 140)
+pd.set_option("display.max_columns", 30)
+rng = np.random.default_rng(42)
+n = 300
+data = pd.DataFrame({"x1": rng.normal(size=n), "x2": rng.normal(size=n), "x3": rng.normal(size=n)})
+data["y"] = 1.0 + 2.0 * data["x1"] - 1.0 * data["x2"] + 0.5 * data["x3"] + rng.normal(scale=0.5, size=n)
+```
 
 ```python
 from py_workflowsets.workflowset import WorkflowSet
@@ -136,25 +150,19 @@ metrics_df = results.collect_metrics()
 print(metrics_df)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">          wflow_id     metric   mean    std  n preprocessor        model
-0         basic_lr        mae  0.806  0.105  5       recipe   linear_reg
-1         basic_lr  r_squared  0.912  0.022  5       recipe   linear_reg
-2         basic_lr       rmse  1.011  0.072  5       recipe   linear_reg
-3         basic_rf        mae  1.314  0.156  5       recipe  rand_forest
-4         basic_rf  r_squared  0.751  0.029  5       recipe  rand_forest
-5         basic_rf       rmse  1.727  0.233  5       recipe  rand_forest
-6        basic_xgb        mae  1.225  0.116  5       recipe   boost_tree
-7        basic_xgb  r_squared  0.804  0.035  5       recipe   boost_tree
-8        basic_xgb       rmse  1.522  0.156  5       recipe   boost_tree
-9    normalized_lr        mae  0.806  0.105  5       recipe   linear_reg
-10   normalized_lr  r_squared  0.912  0.022  5       recipe   linear_reg
-11   normalized_lr       rmse  1.011  0.072  5       recipe   linear_reg
-12   normalized_rf        mae  1.314  0.156  5       recipe  rand_forest
-13   normalized_rf  r_squared  0.751  0.029  5       recipe  rand_forest
-14   normalized_rf       rmse  1.727  0.233  5       recipe  rand_forest
-15  normalized_xgb        mae  1.225  0.116  5       recipe   boost_tree
-16  normalized_xgb  r_squared  0.804  0.035  5       recipe   boost_tree
-17  normalized_xgb       rmse  1.522  0.156  5       recipe   boost_tree</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">            wflow_id     metric      mean       std  n preprocessor        model
+0   formula_basic_lr        mae  0.552199  0.065913  5      formula   linear_reg
+1   formula_basic_lr  r_squared  0.899441  0.024702  5      formula   linear_reg
+2   formula_basic_lr       rmse  0.705379  0.094875  5      formula   linear_reg
+3   formula_basic_rf        mae  0.675568  0.040594  5      formula  rand_forest
+4   formula_basic_rf  r_squared  0.849915  0.022223  5      formula  rand_forest
+5   formula_basic_rf       rmse  0.864037  0.043623  5      formula  rand_forest
+6      recipe_pca_lr        mae  0.390841  0.032324  5       recipe   linear_reg
+7      recipe_pca_lr  r_squared  0.949435  0.008506  5       recipe   linear_reg
+8      recipe_pca_lr       rmse  0.500959  0.031920  5       recipe   linear_reg
+9      recipe_pca_rf        mae  0.672142  0.085572  5       recipe  rand_forest
+10     recipe_pca_rf  r_squared  0.844587  0.030999  5       recipe  rand_forest
+11     recipe_pca_rf       rmse  0.880579  0.115155  5       recipe  rand_forest</div>
 
 The returned DataFrame has columns `wflow_id`, `metric`, `mean`, `std`, `n`, `preprocessor`, and `model` -- not `std_err` (there is no standard-error column; `std` is the raw standard deviation across folds). Each row is one workflow-metric combination, in long/tidy format. Notice that `preprocessor` here reads `recipe` for every row and never `basic`/`normalized`. It records the preprocessor *type* (`formula` vs. `recipe`), while the custom name you gave each preprocessor lives in `wflow_id` instead. Also notice `basic_lr` and `normalized_lr` (and the `_rf`/`_xgb` pairs) have identical metrics: `step_normalize()` rescales the predictors, but linear regression, random forests, and gradient boosting are all scale-invariant, so normalizing changed nothing for any of these three model types.
 
@@ -167,13 +175,17 @@ ranked = results.rank_results(metric="rmse")
 print(ranked)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;"> rank       wflow_id preprocessor       model  mae_mean  r_squared_mean  rmse_mean  mae_n  r_squared_n  rmse_n  mae_std  r_squared_std  rmse_std
-    1       basic_lr       recipe  linear_reg     0.806           0.912      1.011      5            5       5    0.105          0.022     0.072
-    2  normalized_lr       recipe  linear_reg     0.806           0.912      1.011      5            5       5    0.105          0.022     0.072
-    3      basic_xgb       recipe  boost_tree     1.225           0.804      1.522      5            5       5    0.116          0.035     0.156
-    4 normalized_xgb       recipe  boost_tree     1.225           0.804      1.522      5            5       5    0.116          0.035     0.156
-    5       basic_rf       recipe rand_forest     1.314           0.751      1.727      5            5       5    0.156          0.029     0.233
-    6  normalized_rf       recipe rand_forest     1.314           0.751      1.727      5            5       5    0.156          0.029     0.233</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   rank          wflow_id preprocessor        model  mae_mean  r_squared_mean  rmse_mean  mae_n  r_squared_n  rmse_n   mae_std  \
+2     1     recipe_pca_lr       recipe   linear_reg  0.390841        0.949435   0.500959    5.0          5.0     5.0  0.032324   
+0     2  formula_basic_lr      formula   linear_reg  0.552199        0.899441   0.705379    5.0          5.0     5.0  0.065913   
+1     3  formula_basic_rf      formula  rand_forest  0.675568        0.849915   0.864037    5.0          5.0     5.0  0.040594   
+3     4     recipe_pca_rf       recipe  rand_forest  0.672142        0.844587   0.880579    5.0          5.0     5.0  0.085572   
+
+   r_squared_std  rmse_std  
+2       0.008506  0.031920  
+0       0.024702  0.094875  
+1       0.022223  0.043623  
+3       0.030999  0.115155  </div>
 
 ![Horizontal bar chart of workflows ranked by RMSE with standard error bars, color-coded by model type](../images/ch11_rank_results.png)
 
@@ -247,13 +259,21 @@ fig = results.autoplot()
 fig.show()
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;"> rank       wflow_id preprocessor       model  mae_mean  r_squared_mean  rmse_mean  mae_n  r_squared_n  rmse_n  mae_std  r_squared_std  rmse_std
-    1       basic_lr       recipe  linear_reg     0.806           0.912      1.011      5            5       5    0.105          0.022     0.072
-    2  normalized_lr       recipe  linear_reg     0.806           0.912      1.011      5            5       5    0.105          0.022     0.072
-    3      basic_xgb       recipe  boost_tree     1.225           0.804      1.522      5            5       5    0.116          0.035     0.156
-    4 normalized_xgb       recipe  boost_tree     1.225           0.804      1.522      5            5       5    0.116          0.035     0.156
-    5       basic_rf       recipe rand_forest     1.314           0.751      1.727      5            5       5    0.156          0.029     0.233
-    6  normalized_rf       recipe rand_forest     1.314           0.751      1.727      5            5       5    0.156          0.029     0.233</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   rank        wflow_id preprocessor        model  mae_mean  r_squared_mean  rmse_mean  mae_n  r_squared_n  rmse_n   mae_std  \
+0     1        basic_lr       recipe   linear_reg  0.386073        0.950095   0.494569    5.0          5.0     5.0  0.034462   
+3     2   normalized_lr       recipe   linear_reg  0.386073        0.950095   0.494569    5.0          5.0     5.0  0.034462   
+2     3       basic_xgb       recipe   boost_tree  0.565009        0.891220   0.735039    5.0          5.0     5.0  0.077791   
+5     4  normalized_xgb       recipe   boost_tree  0.565009        0.891220   0.735039    5.0          5.0     5.0  0.077791   
+1     5        basic_rf       recipe  rand_forest  0.675304        0.835659   0.904168    5.0          5.0     5.0  0.084946   
+4     6   normalized_rf       recipe  rand_forest  0.675304        0.835659   0.904168    5.0          5.0     5.0  0.084946   
+
+   r_squared_std  rmse_std  
+0       0.009449  0.048769  
+3       0.009449  0.048769  
+2       0.014359  0.091097  
+5       0.014359  0.091097  
+1       0.017259  0.107078  
+4       0.017259  0.107078  </div>
 
 ![Autoplot-style dot plot with 95% confidence intervals showing model performance; overlapping intervals indicate no significant difference](../images/ch11_autoplot.png)
 
@@ -266,7 +286,7 @@ When two workflows have overlapping standard error bars on `autoplot()`, it mean
 
 This principle of parsimony is central to responsible model selection.
 
-> **py-tidymodels Extra:** Unlike R's tidymodels, where `workflow_map()` is the *only* way to evaluate a workflow set, py-tidymodels lets you call `fit_resamples()` (or any `tune_*()` method) directly on the `WorkflowSet` object --- `wf_set.workflow_map()` also exists (see [py_workflowsets in Chapter 37](37-submodule-deep-dives.md) for a worked example dispatching it by string), as a thin wrapper for the cases where you want to pick the method by name at runtime rather than call it by name in code. Either way you reach the same execution path, so the direct call and `workflow_map()` cost nothing extra. The parallel backend uses `loky` for true multiprocessing, providing 3-6x speedup on multi-core machines.
+> **py-tidymodels Extra:** Unlike R's tidymodels, where `workflow_map()` is the *only* way to evaluate a workflow set, py-tidymodels lets you call `fit_resamples()` (or any `tune_*()` method) directly on the `WorkflowSet` object --- `wf_set.workflow_map()` also exists (see [py_workflowsets in Chapter 157](37-submodule-deep-dives.md) for a worked example dispatching it by string), as a thin wrapper for the cases where you want to pick the method by name at runtime rather than call it by name in code. Either way you reach the same execution path, so the direct call and `workflow_map()` cost nothing extra. The parallel backend uses `loky` for true multiprocessing, providing 3-6x speedup on multi-core machines.
 
 ## Summary
 

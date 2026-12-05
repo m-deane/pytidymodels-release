@@ -1,5 +1,7 @@
 # Supervised Feature Selection
 
+**See also:** textbook Chapters 69 to 76 list and run every feature selection step.
+
 py-tidymodels provides a comprehensive suite of supervised feature selection methods that use the relationship between predictors and an outcome variable to identify the most important features. This guide covers all available supervised selection steps.
 
 ## Overview

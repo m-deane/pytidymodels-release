@@ -1,6 +1,6 @@
 # How a fit moves when you shuffle one column
 
-`WorkflowFit.sensitivity` perturbs inputs and records how the prediction changes. The default method is `"pfi"`: shuffle one column, score the drop, repeat. The fit is not retrained. The long treatment starts at [Chapter 34](../chapters/34-sensitivity-analysis.md).
+`WorkflowFit.sensitivity` perturbs inputs and records how the prediction changes. The default method is `"pfi"`: shuffle one column, score the drop, repeat. The fit is not retrained. The long treatment starts at [Chapter 134](../chapters/34-sensitivity-analysis.md).
 
 ## Goal
 
@@ -58,7 +58,7 @@ The rank column is the thing to read. `x1` is first because shuffling it hurts t
 
 **variables.** A list of column names. Omit it and every resolvable column is scored.
 
-`pfi` perturbs the baked matrix (`perturb="baked"`) unless you pass `perturb=`. Pass `perturb="raw"` when a lag or a rolling column has to stay consistent with the raw series. [Chapter 69](../chapters/69-sensitivity-recipes-time-series-limits.md) is the limit of that idea.
+`pfi` perturbs the baked matrix (`perturb="baked"`) unless you pass `perturb=`. Pass `perturb="raw"` when a lag or a rolling column has to stay consistent with the raw series. [Chapter 142](../chapters/69-sensitivity-recipes-time-series-limits.md) is the limit of that idea.
 
 ## Errors, with the message
 
@@ -78,8 +78,8 @@ SensitivityError: Unknown keyword argument(s) for method 'pfi': ['neighbours']. 
 
 ## Where to go next
 
-What each method is measuring: [Chapter 34](../chapters/34-sensitivity-analysis.md).
+What each method is measuring: [Chapter 134](../chapters/34-sensitivity-analysis.md).
 
-Partial dependence, ICE and ALE: [Chapter 63](../chapters/63-sensitivity-effect-curves.md).
+Partial dependence, ICE and ALE: [Chapter 136](../chapters/63-sensitivity-effect-curves.md).
 
-One-at-a-time shocks, tornado charts and elasticities: [Chapter 64](../chapters/64-sensitivity-shocks-and-scenarios.md).
+One-at-a-time shocks, tornado charts and elasticities: [Chapter 137](../chapters/64-sensitivity-shocks-and-scenarios.md).

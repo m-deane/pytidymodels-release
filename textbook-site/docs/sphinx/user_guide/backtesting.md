@@ -1,6 +1,6 @@
 # Vintage data backtesting
 
-Point-in-time backtesting scores a workflow on the revisions that had been published by each forecast date. [Chapter 28](../../chapters/28-vintage-backtesting.md) teaches `VintageCV`, `BacktestResults` and the plot functions. [Chapter 93](../../chapters/93-point-in-time-backtests.md) covers `future_predictors`, fills, panel guards and `step=`. This page is the short form of that API.
+Point-in-time backtesting scores a workflow on the revisions that had been published by each forecast date. [Chapter 52](../../chapters/28-vintage-backtesting.md) teaches `VintageCV`, `BacktestResults` and the plot functions. [Chapter 56](../../chapters/93-point-in-time-backtests.md) covers `future_predictors`, fills, panel guards and `step=`. This page is the short form of that API.
 
 `VintageCV` is constructed from a frame that already carries an as-of column. It is not fitted itself, and it is not given a list of vintage labels. You iterate it. `WorkflowSet.fit_backtests` is what fits the workflows.
 
@@ -42,7 +42,7 @@ train, test = vcv[0].training(), vcv[0].testing()
 print(len(train), len(test), int(test["x"].isna().sum()))
 ```
 
-`outcome_col="y"` keeps the realised target on the test fold. `future_predictors="persistence"` fills an unpublished `x` with the last published training value. The default `future_predictors="unavailable"` leaves that `x` as `NaN`. Chapter 93 shows the three policies side by side.
+`outcome_col="y"` keeps the realised target on the test fold. `future_predictors="persistence"` fills an unpublished `x` with the last published training value. The default `future_predictors="unavailable"` leaves that `x` as `NaN`. Chapter 56 shows the three policies side by side.
 
 ## Fit a workflow set
 
@@ -136,8 +136,16 @@ for plot in (
     print(plot.__name__, type(fig).__name__)
 ```
 
+## Dashboard
+
+The React dashboard's **Backtest** tab (`/dashboard/backtest`) runs `VintageCV` and `fit_backtests` on one model of a run, with a **Future predictors** select (`persistence`, `first_release`, `unavailable`); the Data tab's **As-of date** card sets the snapshot. Chapters 53, 54, 55 and 57 map each field.
+
 ## See also
 
-* [Chapter 28](../../chapters/28-vintage-backtesting.md) — the backtest chapter
-* [Chapter 93](../../chapters/93-point-in-time-backtests.md) — unpublished predictors, `step=`, and panel guards
+* [Chapter 52](../../chapters/28-vintage-backtesting.md) — the backtest chapter
+* [Chapter 56](../../chapters/93-point-in-time-backtests.md) — unpublished predictors, `step=`, and panel guards
+* [Chapter 53](../../chapters/140-vintage-data-and-vintagecv-folds.md) — fold arguments one at a time
+* [Chapter 54](../../chapters/141-running-backtests-and-reading-results.md) — running backtests and reading results
+* [Chapter 55](../../chapters/142-judging-a-backtest.md) — significance, drift, revisions, importance
+* [Chapter 57](../../chapters/143-point-in-time-policies-and-sensitivity.md) — policies and sensitivity on kept fits
 * [py-backtest API](../api/backtest.md)

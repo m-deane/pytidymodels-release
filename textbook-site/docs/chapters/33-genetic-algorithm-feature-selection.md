@@ -1,6 +1,8 @@
-# Chapter 33: Genetic Algorithm Feature Selection
+# Chapter 78: Genetic Algorithm Feature Selection
 
-When-to-use vs filters / wrappers / RL-GA: [Chapter 47](47-feature-selection-playbook.md). `tune_genetic` tunes hyperparameters and stays in Chapter 14; it does not search masks.
+> **See also:** [Chapter 73](154-embedded-and-search-selectors.md) puts the genetic algorithm next to the other embedded and search selectors, and [Chapter 69](150-feature-selection-deep-dive-catalogue.md) has the full catalogue.
+
+When-to-use vs filters / wrappers / RL-GA: [Chapter 68](47-feature-selection-playbook.md). `tune_genetic` tunes hyperparameters and stays in Chapter 22; it does not search masks.
 
 ![Style A: chromosome mask → CV fitness → next generation → keep the best mask. This is not tune_genetic.](../images/style-a/sa_ch33_ga_loop.png)
 
@@ -16,7 +18,7 @@ When-to-use vs filters / wrappers / RL-GA: [Chapter 47](47-feature-selection-pla
 
 ## Why Genetic Algorithms for Feature Selection?
 
-Chapter 25 introduced py-tidymodels' feature selection toolkit: statistical filters like `step_vif`, supervised methods like `step_select_shap` and `step_boruta`, and causal methods like `step_select_granger`. Each of these evaluates features individually or in a fixed order. None of them directly searches the combinatorial space of feature subsets.
+Chapter 77 introduced py-tidymodels' feature selection toolkit: statistical filters like `step_vif`, supervised methods like `step_select_shap` and `step_boruta`, and causal methods like `step_select_granger`. Each of these evaluates features individually or in a fixed order. None of them directly searches the combinatorial space of feature subsets.
 
 The genetic algorithm (GA) takes a fundamentally different approach. Given *p* candidate features, there are 2^*p* possible subsets. A GA explores this space by evolving a population of candidate solutions --- each one a binary mask indicating which features are included --- using the same operators that drive biological evolution: selection, crossover, and mutation.
 
@@ -24,7 +26,7 @@ This matters because feature interactions can be powerful: two features that are
 
 The trade-off is computational cost. Every fitness evaluation requires fitting a model and scoring it via cross-validation. A GA with 50 individuals running for 100 generations performs 5,000 model fits (minus cache hits). The rest of this chapter shows how to make that investment worthwhile --- and how to control the cost.
 
-> **Not hyperparameter search.** `tune_genetic` / `control_genetic` (Chapter 14) evolves **model hyperparameters**, not feature masks. Same vocabulary; different object. This chapter is only `step_select_genetic_algorithm`.
+> **Not hyperparameter search.** `tune_genetic` / `control_genetic` (Chapter 22) evolves **model hyperparameters**, not feature masks. Same vocabulary; different object. This chapter is only `step_select_genetic_algorithm`.
 
 ## The Basics
 
@@ -44,9 +46,21 @@ The fitness of a chromosome is the cross-validated performance of the specified 
 
 ### A Minimal Example
 
+The examples below use a seeded frame of 24 numeric predictors. Four of them drive `price`, and `x24` is a noisy copy of `x1`. The last 80 rows are held out.
+
 ```python
+import numpy as np
+import pandas as pd
 from py_recipes.recipe import recipe
 from py_parsnip.models.linear_reg import linear_reg
+
+rng = np.random.default_rng(42)
+n = 400
+data = pd.DataFrame(rng.normal(size=(n, 24)), columns=[f"x{i}" for i in range(1, 25)])
+data["x24"] = 0.9 * data["x1"] + rng.normal(scale=0.3, size=n)   # near-copy of x1
+data["price"] = (3 * data["x1"] - 2 * data["x2"] + 1.5 * data["x3"] + data["x4"]
+                 + rng.normal(scale=1.0, size=n))
+train, test = data.iloc[:320], data.iloc[320:]
 
 rec = (
     recipe(train, "price ~ .")
@@ -63,12 +77,16 @@ rec = (
 
 prepped = rec.prep(train)
 baked = prepped.bake(test)
-print(f"Selected {len(baked.columns)} features from {len(train.columns) - 1}")
+print(f"Selected {len(baked.columns) - 1} features from {len(train.columns) - 1}")
+print(prepped.steps[-1]._selected_features)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Selected 8 features from 24</div>
+```text
+Selected 10 features from 24
+['x1', 'x2', 'x3', 'x4', 'x7', 'x10', 'x14', 'x15', 'x21', 'x22']
+```
 
-This runs a GA with 50 individuals for 100 generations, evaluating each feature subset by fitting a linear regression and computing RMSE via 5-fold time series cross-validation. The result is a recipe step that, when baked, retains only the features the GA selected.
+The four true drivers are all in the set, along with six noise columns that a 5-fold cross-validated RMSE cannot tell apart from zero. `x24` was dropped. The GA ran with 50 individuals for up to 100 generations (it stopped early, as the inspection section below shows), evaluating each feature subset by fitting a linear regression and computing RMSE via 5-fold time series cross-validation. The result is a recipe step that, when baked, retains only the features the GA selected.
 
 ```mermaid
 graph TD
@@ -514,17 +532,11 @@ Single-objective GAs target one thing: model performance. But in practice, you o
 
 NSGA-II (Non-dominated Sorting Genetic Algorithm II) handles multiple conflicting objectives by finding the **Pareto front**: the set of solutions where no objective can be improved without worsening another.
 
-!!! note "Figure: Pareto Frontier"
-    X-axis: Number of features (fewer is better)
-    Y-axis: RMSE (lower is better)
+![Step plot of R squared against number of selected features for the Pareto front found by NSGA-II. R squared climbs from 0.44 with one feature to 0.93 with four features and then stays flat.](../images/ch33_nsga2_pareto.png)
 
-    The Pareto frontier is the curve of non-dominated solutions:
-    - Point A: 5 features, RMSE 0.82 (sparse but less accurate)
-    - Point B: 12 features, RMSE 0.71 (balanced)
-    - Point C: 25 features, RMSE 0.69 (accurate but complex)
+*Pareto front from `step_select_genetic_algorithm(use_nsga2=True)` on the seeded 24-predictor frame from the minimal example (eight distinct non-dominated points, population 100, 200 generations). The plateau from four features onward is the signal that extra columns buy nothing.*
 
-    All points on the frontier are equally "optimal" --- the user chooses
-    based on their complexity/accuracy preference.
+All points on the front are equally optimal; the user chooses based on the complexity and accuracy preference.
 
 ### Basic NSGA-II Usage
 
@@ -548,6 +560,31 @@ rec = recipe(data, "y ~ .").step_select_genetic_algorithm(
 | `"performance"` | Minimize or maximize (per `maximize` param) | Cross-validated model metric |
 | `"sparsity"` | Minimize | Number of selected features |
 | `"cost"` | Minimize | Total cost of selected features (requires `feature_costs`) |
+
+!!! warning "Two limits of NSGA-II in this version"
+    **Minimised metrics.** The `"performance"` objective is built from the same internal score the single-objective GA maximises, which is the *negative* RMSE for a minimised metric. With `metric="rmse"` and `maximize=False` the NSGA-II objective therefore drives RMSE up. Use a maximised metric (`metric="r_squared"`, `maximize=True`) until this is fixed. The check below runs both on the minimal example's frame.
+
+    **Mandatory features.** `mandatory_features=[...]` was not honoured under `use_nsga2=True` in a test on a lagged demand series (`demand_lag_1` was missing from the chosen subset with two and with three objectives). The single-objective GA kept it.
+
+```python
+from sklearn.linear_model import LinearRegression
+
+for metric, maximize in [("rmse", False), ("r_squared", True)]:
+    rec_nsga = recipe(train, "price ~ .").step_select_genetic_algorithm(
+        outcome="price", model=linear_reg(), metric=metric, maximize=maximize,
+        use_nsga2=True, nsga2_objectives=["performance", "sparsity"],
+        population_size=40, generations=40, random_state=42)
+    cols = rec_nsga.prep(train).steps[-1]._selected_features
+    fit = LinearRegression().fit(train[cols], train["price"])
+    err = np.sqrt(np.mean((fit.predict(train[cols]) - train["price"]) ** 2))
+    print(f"{metric:10s} {len(cols):2d} columns, train RMSE {err:.2f}, "
+          f"true drivers kept: {sorted(set(cols) & {'x1', 'x2', 'x3', 'x4'})}")
+```
+
+```text
+rmse       10 columns, train RMSE 3.89, true drivers kept: []
+r_squared   3 columns, train RMSE 1.27, true drivers kept: ['x1', 'x2', 'x3']
+```
 
 You can target 2 or 3 objectives simultaneously:
 
@@ -770,37 +807,47 @@ The custom function must accept `(y_true, y_pred)` and return a scalar. Set `max
 After preparation, the GA step exposes several attributes:
 
 ```python
-prepped = rec.prep(train)
-step = prepped.steps[-1]  # The GA step
+import numpy as np
 
-# Selected features
-print(step._selected_features)
-# ['price', 'sqft', 'age', 'pool']
+prepped = rec.prep(train)             # `rec` is the minimal example's recipe
+step = prepped.steps[-1]              # The GA step
 
-# Fitness history across generations
-print(step._ga_history)
-# [1.234, 1.156, 1.089, ..., 0.892]
-
-# Final best fitness
-print(step._final_fitness)
-# 0.892
-
-# Did the GA converge early?
-print(step._converged)
-# True
-
-# For NSGA-II: Pareto front
-if hasattr(step, '_pareto_front'):
-    print(f"Pareto front size: {len(step._pareto_front)}")
-    print(f"Pareto objectives: {step._pareto_objectives}")
+print(step._selected_features)        # selected features
+print([round(float(v), 3) for v in step._ga_history])   # best fitness per generation
+print(round(float(step._final_fitness), 3))             # final best fitness
+print(step._converged, step._n_generations)             # early stop?
+print(step._pareto_front)             # None unless use_nsga2=True
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['price', 'sqft', 'age', 'pool']
-[1.234, 1.156, 1.089, 1.023, 0.987, 0.952, 0.931, 0.918, 0.905, 0.897, 0.894, 0.893, 0.892]
-0.892
-True
-Pareto front size: 12
-Pareto objectives: ['performance', 'sparsity']</div>
+```text
+['x1', 'x2', 'x3', 'x4', 'x7', 'x10', 'x14', 'x15', 'x21', 'x22']
+[-1.078, -1.06, -1.06, -1.041, -1.035, -1.033, -1.025, -1.025, -1.025, -1.024, -1.024, -1.024, -1.019, -1.019, -1.019, -1.019, -1.019, -1.019, -1.019, -1.019, -1.019, -1.019, -1.019]
+-1.019
+True 22
+None
+```
+
+Fitness is stored as a score to maximise, so for RMSE it is the negative RMSE: the history rises toward zero as the GA finds better subsets, and the final value of -1.019 is a cross-validated RMSE of 1.019. This run stopped after 22 of 100 generations because the best fitness did not improve for 10 generations. With `use_nsga2=True` the same step also holds `_pareto_front` (the final population as 0/1 chromosomes) and `_pareto_objectives` (one row per chromosome, one column per objective, both minimised, so a maximised R squared shows as its negative). The population repeats chromosomes, so take unique rows before counting a front:
+
+```python
+rec_nsga = recipe(train, "price ~ .").step_select_genetic_algorithm(
+    outcome="price", model=linear_reg(), metric="r_squared", maximize=True,
+    use_nsga2=True, nsga2_objectives=["performance", "sparsity"],
+    population_size=100, generations=200, random_state=42)
+step = rec_nsga.prep(train).steps[-1]
+front = np.unique(np.asarray(step._pareto_objectives), axis=0)
+print(step._selected_features)
+print("distinct points:", len(front))
+print(np.round(front[np.argsort(front[:, 1])], 3).tolist())
+```
+
+```text
+['x1', 'x2', 'x3']
+distinct points: 8
+[[-0.44, 1.0], [-0.712, 2.0], [-0.881, 3.0], [-0.928, 4.0], [-0.928, 5.0], [-0.928, 6.0], [-0.928, 7.0], [-0.928, 8.0]]
+```
+
+The knee point is three features. Going from three to four buys 0.047 of R squared and adding a fifth to eighth buys nothing.
 
 ### Convergence Plot
 
@@ -883,9 +930,10 @@ wf_set = WorkflowSet.from_cross(
 
 ## Putting It All Together: A Realistic Example
 
-Here is a complete example for a time series forecasting problem with feature costs, statistical constraints, and NSGA-II multi-objective optimization:
+Here is a complete example for a time series forecasting problem with feature costs, statistical constraints, mandatory and forbidden features, and a gradient boosted model fitted on the selected columns. It uses the single-objective GA with a cost penalty (`cost_weight`), because the NSGA-II `"cost"` objective ignores `mandatory_features` in this version (see the warning in the NSGA-II section). The data are a seeded daily series of 600 rows: demand follows a temperature and price effect plus an autoregressive level, and `satellite_index` and `weather_api_precip` are expensive columns that carry no signal.
 
 ```python
+import numpy as np
 import pandas as pd
 from py_recipes.recipe import recipe
 from py_recipes.selectors import all_numeric_predictors
@@ -893,7 +941,22 @@ from py_workflows.workflow import workflow
 from py_parsnip.models.linear_reg import linear_reg
 from py_parsnip.models.boost_tree import boost_tree
 from py_rsample.initial_split import initial_time_split
-from py_yardstick.metrics import rmse, mae, metric_set
+
+rng = np.random.default_rng(42)
+n = 600
+data = pd.DataFrame({
+    "date": pd.date_range("2022-01-01", periods=n, freq="D"),
+    "weather_api_temp": rng.normal(15, 8, n),
+    "weather_api_precip": rng.gamma(1.5, 2.0, n),
+    "satellite_index": rng.normal(size=n),
+    "internal_id": np.arange(n, dtype=float),
+    "price": rng.normal(10, 2, n),
+})
+level = np.zeros(n)
+for t in range(1, n):
+    level[t] = 0.8 * level[t - 1] + rng.normal(scale=1.0)
+data["demand"] = (50 + level + 1.2 * data["weather_api_temp"]
+                  - 3.0 * data["price"] + rng.normal(scale=1.0, size=n))
 
 # Split data
 split = initial_time_split(data, prop=0.8, date_column="date")
@@ -912,12 +975,8 @@ rec = (
         metric="rmse",
         maximize=False,
 
-        # Multi-objective: balance accuracy, sparsity, and cost
-        use_nsga2=True,
-        nsga2_objectives=["performance", "sparsity", "cost"],
-        nsga2_selection_method="knee_point",
-
-        # Feature costs (API calls are expensive)
+        # Feature costs (API calls are expensive), charged through cost_weight
+        cost_weight=0.05,
         feature_costs={
             "weather_api_temp": 5.0,
             "weather_api_precip": 5.0,
@@ -931,8 +990,8 @@ rec = (
         },
 
         # GA configuration
-        population_size=100,
-        generations=200,
+        population_size=50,
+        generations=100,
         crossover_method="two_point",
         mutation_rate=0.1,
         convergence_patience=15,
@@ -943,7 +1002,6 @@ rec = (
 
         # Reproducibility
         random_state=42,
-        verbose=True,
     )
 )
 
@@ -951,25 +1009,28 @@ rec = (
 wf = workflow().add_recipe(rec).add_model(boost_tree(trees=300, learn_rate=0.1))
 wf_fit = wf.fit(train)
 
-# Evaluate
-results = wf_fit.evaluate(test, metrics=metric_set(rmse, mae))
-print(results)
+# Evaluate on the held-out rows, then read the test-split metrics
+wf_fit = wf_fit.evaluate(test)
+outputs, coefs, stats = wf_fit.extract_outputs()
+print(stats[(stats["split"] == "test") & stats["metric"].isin(["rmse", "mae"])][["metric", "value"]].to_string(index=False))
 
 # Inspect what the GA selected
-prepped_rec = rec.prep(train)
-ga_step = prepped_rec.steps[-1]
+ga_step = wf_fit.extract_preprocessor().steps[-1]
 print(f"Selected features: {ga_step._selected_features}")
 print(f"Converged: {ga_step._converged}")
 print(f"Final fitness: {ga_step._final_fitness:.4f}")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  metric   value
-0   rmse   3.245
-1    mae   2.518
-
-Selected features: ['demand_lag_1', 'temperature', 'price', 'rsi_14', 'macd_line', 'bbands_pctb_20', 'adx_14', 'gdp']
+```text
+metric     value
+  rmse  2.636154
+   mae  2.034191
+Selected features: ['weather_api_temp', 'price', 'demand_lag_1', 'demand_lag_7']
 Converged: True
-Final fitness: 3.1872</div>
+Final fitness: -2.3351
+```
+
+The GA kept the two true drivers and the mandatory lag, added `demand_lag_7`, and left both expensive columns with no signal out. The final fitness includes the cost penalty, so it is not the cross-validated RMSE alone. Note the evaluation call: `WorkflowFit.evaluate(test)` takes the held-out frame and returns the fit with test rows attached; the metrics come from `extract_outputs()`.
 
 ## Hyperparameter Guidelines
 

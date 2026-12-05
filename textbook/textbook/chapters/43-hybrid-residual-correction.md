@@ -1,6 +1,6 @@
-# Chapter 43: The Hybrid Residual-Correction Family
+# Chapter 32: The Hybrid Residual-Correction Family
 
-Chapter 21 works `arima_boost` and `prophet_boost`. Chapter 36 catalogs the rest of the hybrid family. Chapter 38 teaches *panel-level* residual boosting (`NestedWorkflowFit.fit_residuals()`). This chapter is the missing walkthrough for the **purpose-built residual-correction specs**: `lm_boost`, `ets_boost`, `stl_boost`, `gam_boost`, and `lm_gam`.
+Chapter 35 works `arima_boost` and `prophet_boost`. Chapter 182 catalogs the rest of the hybrid family. Chapter 33 teaches *panel-level* residual boosting (`NestedWorkflowFit.fit_residuals()`). This chapter is the missing walkthrough for the **purpose-built residual-correction specs**: `lm_boost`, `ets_boost`, `stl_boost`, `gam_boost`, and `lm_gam`.
 
 Companion QuickStart: [LM_GAM_GUIDE.md](../quickstart/LM_GAM_GUIDE.md) (linear first, then a GAM on residuals, the inverse of `gam_boost`).
 
@@ -11,8 +11,8 @@ Companion QuickStart: [LM_GAM_GUIDE.md](../quickstart/LM_GAM_GUIDE.md) (linear f
 - Map each hybrid: classical / linear / GAM / STL / ETS stage-1 plus XGB (or GAM) stage-2
 - Fit one non-ARIMA hybrid (`lm_gam` or `ets_boost`) and read `extract_outputs()`
 - Choose `lm_gam` vs `gam_boost` (interpretable linear stage vs flexible stage-1)
-- Contrast model-level hybrids with `NestedWorkflowFit.fit_residuals()` (Chapter 38)
-- Know `hybrid_model()`'s raw-path limitation (Chapter 36: prefer purpose-built `*_boost`)
+- Contrast model-level hybrids with `NestedWorkflowFit.fit_residuals()` (Chapter 33)
+- Know `hybrid_model()`'s raw-path limitation (Chapter 182: prefer purpose-built `*_boost`)
 
 ## One stack, five pairings
 
@@ -34,13 +34,13 @@ Stage 1 is the story you can name (linear coefficients, ETS components, STL tren
 | `gam_boost` | `LinearGAM` (`n_splines`, `select_features`) | XGBoost | `hybrid_gam_xgboost` | Smooth non-linearity first; trees mop interactions |
 | `lm_gam` | Linear (same `penalty` / `mixture` as `lm_boost`) | `LinearGAM` | `hybrid_lm_gam` | Stakeholders need the linear equation; residuals are *smooth* |
 
-`arima_boost` / `prophet_boost` (Chapter 21) sit on the same stack. `hybrid_model()` is the generic combinator underneath. **Do not** use it to invent an ARIMA+XGB pair. Chapter 36's executed pitfall: `hybrid_model()` is reliable only when **both** sub-models are standard-path (tabular). For genuine TS + booster pairings, use the purpose-built specs (they implement `predict_raw()`).
+`arima_boost` / `prophet_boost` (Chapter 35) sit on the same stack. `hybrid_model()` is the generic combinator underneath. **Do not** use it to invent an ARIMA+XGB pair. Chapter 182's executed pitfall: `hybrid_model()` is reliable only when **both** sub-models are standard-path (tabular). For genuine TS + booster pairings, use the purpose-built specs (they implement `predict_raw()`).
 
 > **ETS / STL strings.** `trend` and `seasonal` on `ets_boost` are `None` or `"additive"` / `"multiplicative"` (aliases `"add"` / `"mul"`). The string `"none"`, in any case, is stored as `None` (`_ets_component` in `py_parsnip/engines/hybrid_ets_xgboost.py`), which leaves that component off. `stl_boost`: `trend_deg` and `seasonal_deg` are integers `0` or `1`. Booster knobs (`trees`, `tree_depth`, `learn_rate`, `stop_iter`, …) default to `None` = auto-resolved at fit time; pass an explicit value only to override.
 
 ## Worked example: `lm_gam` (no booster)
 
-`lm_gam` is the teaching default here because it does not pull XGBoost (Chapter 36: LightGBM `lm_boost` can segfault in this environment; XGB wants `OMP_NUM_THREADS=1`). Install `pygam`. Stage 1 coefficients stay readable; stage 2 is a smooth correction.
+`lm_gam` is the teaching default here because it does not pull XGBoost (Chapter 182: LightGBM `lm_boost` can segfault in this environment; XGB wants `OMP_NUM_THREADS=1`). Install `pygam`. Stage 1 coefficients stay readable; stage 2 is a smooth correction.
 
 ```python title="lm_gam: linear story, then LinearGAM on the leftover"
 import numpy as np
@@ -64,6 +64,27 @@ print(coefs[["variable", "coefficient"]].head())
 print(outputs[["actuals", "lm_fitted", "gam_correction", "fitted"]].head())
 ```
 
+```text
+      variable  coefficient
+0  (Intercept)     0.010835
+1           x1     2.233020
+2           x2    -0.843463
+    actuals  lm_fitted  gam_correction    fitted
+0  0.251332   0.306002        0.045534  0.351536
+1 -2.001075  -1.753160       -0.056462 -1.809622
+2  2.566185   1.992831        0.069957  2.062788
+3  2.355524   2.433117        0.045085  2.478202
+4 -2.536457  -3.337219        0.472870 -2.864349
+```
+
+![Left, the residual of the linear stage against x1 with the learned gam_correction curve and the true 0.35 sin(2 x1) leftover. Right, fitted against actual for the linear stage and the linear plus GAM fit.](../images/ch43_lm_gam_correction.png)
+
+*Synthetic data, seed 42, 80 rows: y = 2 x1 - 0.8 x2 + 0.35 sin(2 x1) + noise.*
+
+The correction curve follows the sine the linear stage cannot express. Training RMSE falls from 0.233 for the linear stage to 0.186 after the correction, and the mean absolute correction is 0.075.
+
+The linear stage recovers the main effects (the true coefficients are 2.0 and -0.8; the fitted `x1` coefficient is a little high because the sine term leaks into it). In row 4 the correction is 0.47, the largest of these five rows, and it pulls `fitted` from -3.34 toward the actual value of -2.54.
+
 `extract_outputs()` keeps the usual three frames. On `lm_gam`, `outputs` also carries `lm_fitted` and `gam_correction` so you can see how large the second stage is. A tiny mean-abs `gam_correction` is a *good* sign: the linear stage already had the story.
 
 Ridge / Lasso / ElasticNet on stage 1:
@@ -75,7 +96,7 @@ lasso = lm_gam(penalty=0.1, mixture=1.0, n_splines=8)
 
 Standard errors on coefficients are `NaN` once `penalty > 0`, because regularized estimators do not give classical inference. Use `penalty=None` (OLS) when you need p-values.
 
-> **Tip:** Prediction intervals via `predict(..., type="conf_int")` come from pygam on the correction stage. For a distribution-free wrap, call `fit.conformal_predict(test, alpha=0.05)` (Chapter 19 / 44).
+> **Tip:** Prediction intervals via `predict(..., type="conf_int")` come from pygam on the correction stage. For a distribution-free wrap, call `fit.conformal_predict(test, alpha=0.05)` (Chapter 29 / 85).
 
 ## `lm_gam` vs `gam_boost`
 
@@ -124,13 +145,13 @@ stl = stl_boost(
 )
 ```
 
-`lm_boost` is the tabular cousin of the same idea (linear then trees). Engines: `hybrid_lm_xgboost` (default), `hybrid_lm_lightgbm`, `hybrid_lm_catboost`. Do not treat Chapter 36's LightGBM segfault as a reason to skip the XGB engine.
+`lm_boost` is the tabular cousin of the same idea (linear then trees). Engines: `hybrid_lm_xgboost` (default), `hybrid_lm_lightgbm`, `hybrid_lm_catboost`. Do not treat Chapter 182's LightGBM segfault as a reason to skip the XGB engine.
 
 ### Dates after recipes and row drops
 
 `arima_boost`, `prophet_boost`, `ets_boost` and `stl_boost` share one date path. Each engine calls `ensure_dates_for_fit` (`py_parsnip/engines/hybrid_arima_boost.py:107`, `hybrid_prophet_boost.py:169`, `hybrid_ets_xgboost.py:187`, `hybrid_stl_xgboost.py:162`). If a recipe removed the date column, the helper restores it from the original training frame (`py_parsnip/utils/time_series_utils.py:268`). Row drops can leave gaps in the training index. `arima_boost` then forecasts with an explicit datetime index, so statsmodels can extend the series (`hybrid_arima_boost.py`, `_forecast_kwargs`). Use these specs rather than `hybrid_model()` when a recipe sits between the data and a TS model.
 
-## Not Chapter 38's `fit_residuals()`
+## Not Chapter 33's `fit_residuals()`
 
 | | Model-level hybrid (`lm_boost`, `ets_boost`, …) | `NestedWorkflowFit.fit_residuals()` |
 |---|---|---|
@@ -139,17 +160,17 @@ stl = stl_boost(
 | Mutability | New `ModelFit` | Returns a **new** nested fit; original unchanged |
 | Use when | You chose the pairing up front | Stage 1 is already in production and the leftover is structured |
 
-Reach for Chapter 38 when the panel already has a nested linear (or other) fit and you want a second pass. Reach for this chapter when the *spec itself* is the two-stage model.
+Reach for Chapter 33 when the panel already has a nested linear (or other) fit and you want a second pass. Reach for this chapter when the *spec itself* is the two-stage model.
 
 ## What this chapter does not add
 
-- Catalog pitfalls and executed LightGBM notes stay in Chapter 36.
-- `arima_boost` / `prophet_boost` walkthrough stays in Chapter 21.
-- Operator helpers (`detect_anomalies`, `predict_nowcast`) stay a Chapter 21 sidebar.
+- Catalog pitfalls and executed LightGBM notes stay in Chapter 182.
+- `arima_boost` / `prophet_boost` walkthrough stays in Chapter 35.
+- Operator helpers (`detect_anomalies`, `predict_nowcast`) stay a Chapter 35 sidebar.
 
 ## Exercises
 
 1. Fit `lm_gam()` and `linear_reg()` on the same frame. Compare `outputs["gam_correction"].abs().mean()` to the RMSE gap. When is the GAM stage doing real work?
 2. Invert the stages: `lm_gam(n_splines=8)` vs `gam_boost(n_splines=8, trees=40)`. Which coefficients table can you read to a stakeholder?
 3. Fit `ets_boost` with `seasonal=None` (auto) and again with `seasonal="additive"`. On a short series, which warning or residual pattern appears?
-4. Try `hybrid_model(model1=arima, model2=boost)` only to confirm Chapter 36's raw-path hole, then replace it with `ets_boost` or `arima_boost`.
+4. Try `hybrid_model(model1=arima, model2=boost)` only to confirm Chapter 182's raw-path hole, then replace it with `ets_boost` or `arima_boost`.

@@ -1,10 +1,10 @@
-# Chapter 78: Carry, half-life and overlapping horizons
+# Chapter 101: Carry, half-life and overlapping horizons
 
 A gap that closes isn't always a signal. Some of it is the forward's own carry falling away as delivery gets close. Some of it is noise that resets every week. And monthly cohorts that overlap in time make an ordinary p-value look better than it should.
 
 If you act on the signal, here's the short version. Take the carry out of the gap before you read it, because a forward in contango sits above spot for mechanical reasons. Ask how fast a gap fades, and read that as a feature of the noise as much as of the market. Treat a significant slope with suspicion until the standard errors allow for overlap. Then watch the model for a break, because the usual way a signal stops working is that the model drifts. Everything here describes a model's fair value against a market. None of it is a recommendation, and none of it says why a price moved.
 
-If you build the model, the sections below give the formulas the library applies, the unit each number comes in, and the places where the behaviour is easy to misread. The library is `py_signals`, the same package chapters 51 to 55 use.
+If you build the model, the sections below give the formulas the library applies, the unit each number comes in, and the places where the behaviour is easy to misread. The library is `py_signals`, the same package chapters 94 to 98 use.
 
 ## Learning Objectives
 
@@ -19,7 +19,7 @@ If you build the model, the sections below give the formulas the library applies
 
 The data are **synthetic**: generated in code from a seeded random number generator, so every number below can be rerun. They aren't market prices, and nothing in them is a finding about coal.
 
-The scenario is thermal coal in USD per tonne. `fwd_df` holds weekly forward prices for target months M+0 to M+6, and each forward carries a premium of 0.8 USD/t per month of horizon that disappears at delivery. It also carries a sentiment term that the fundamentals don't share. `fair_df` holds a house fair value for the same 2009 keys, and from 2023-01-01 the model is 5 USD/t too high on purpose, so the checks at the end have something to find. `settle_df` holds the 78 monthly settlements. Chapter 76 fits a workflow on `drivers`; this chapter takes the fair values as given.
+The scenario is thermal coal in USD per tonne. `fwd_df` holds weekly forward prices for target months M+0 to M+6, and each forward carries a premium of 0.8 USD/t per month of horizon that disappears at delivery. It also carries a sentiment term that the fundamentals don't share. `fair_df` holds a house fair value for the same 2009 keys, and from 2023-01-01 the model is 5 USD/t too high on purpose, so the checks at the end have something to find. `settle_df` holds the 78 monthly settlements. Chapter 99 fits a workflow on `drivers`; this chapter takes the fair values as given.
 
 ```python
 import warnings
@@ -67,7 +67,7 @@ print(len(drivers), len(fair_df), len(fwd_df), len(settle_df))
 84 2009 2009 78
 ```
 
-The panel is built the way chapter 51 builds it. This chapter also needs a monthly version with one row per target and horizon, which is the shape chapter 76 scores. Keeping each month's first observation date gives it. The weekly panel has about four rows per target at each horizon, and those rows overlap in time almost completely, so the tests below run on the monthly one.
+The panel is built the way chapter 94 builds it. This chapter also needs a monthly version with one row per target and horizon, which is the shape chapter 99 scores. Keeping each month's first observation date gives it. The weekly panel has about four rows per target at each horizon, and those rows overlap in time almost completely, so the tests below run on the monthly one.
 
 ```python
 from py_signals import DivergencePanel, ForwardCurve, Settlements, VintagedForecast, align
@@ -130,7 +130,7 @@ relative_horizon
 
 Figure: the table of mean gaps by horizon. A positive rate deepens the slope, and the negative rate flattens it.
 
-The raw gap (first column) falls from +0.91 at M+0 to -3.13 at M+6. That slope is the forward's premium: fair value minus forward goes more negative the further out you look. Every long-horizon number in chapters 51 to 55 inherits it, including the horizon effect that chapter 52's `optimal_timing` reports.
+The raw gap (first column) falls from +0.91 at M+0 to -3.13 at M+6. That slope is the forward's premium: fair value minus forward goes more negative the further out you look. Every long-horizon number in chapters 94 to 98 inherits it, including the horizon effect that chapter 95's `optimal_timing` reports.
 
 The second column is the surprise. With `carry_rate=0.087` the mean gap at M+6 goes from -3.13 to -8.01, further from zero. The third column, with `carry_rate=-0.087`, is flat: between 0.9 and 1.8 USD/t at every horizon.
 
@@ -255,7 +255,7 @@ A half-life of 0.4 weeks should make you suspicious. A market closing half a gap
 
 Now the question that decides whether a p-value can be believed. A cohort for one target month starts at M+3 and ends at M+0. The cohort for the next target month starts a month later and ends a month later. They share two of their three months of market movement. Their forward moves aren't independent draws, and a test that treats 63 cohorts as 63 independent observations counts the same movement more than once.
 
-The usual check is the rank correlation between the entry gap and the forward's later move, which chapter 76 calls `signal_ic`. The next block builds the two arrays by hand, the entry gap `div` and the forward's move to M+0 `move`, the same way `signal_ic` does, and reports the sample size three ways.
+The usual check is the rank correlation between the entry gap and the forward's later move, which chapter 99 calls `signal_ic`. The next block builds the two arrays by hand, the entry gap `div` and the forward's move to M+0 `move`, the same way `signal_ic` does, and reports the sample size three ways.
 
 ```python
 from py_signals.tidymodels import signal_ic
@@ -407,7 +407,7 @@ count            11    12    12    12    12    11
 
 Eleven of 70 targets failed. The second row shows how a failure can look: 2020-01 went from -3.37 to +3.50, a sign flip that happens to be 0.13 larger in absolute terms, so it counts. A flag can come from a model that was wrong while the forward was right, or from fresh noise at M+0 that happened to land far from the earlier gap. The function can't tell which.
 
-Failures by year range from 0 to 0.27, and each year holds about 12 targets, so the counts are 0 to 3 cohorts. That's too few to read as a trend. A count of failed cohorts is a prompt to look at the months, and it won't diagnose a regime on its own. Chapters 53 and 54 show the per-horizon compression rate for the whole panel, and the next section watches for a change over time.
+Failures by year range from 0 to 0.27, and each year holds about 12 targets, so the counts are 0 to 3 cohorts. That's too few to read as a trend. A count of failed cohorts is a prompt to look at the months, and it won't diagnose a regime on its own. Chapters 96 and 97 show the per-horizon compression rate for the whole panel, and the next section watches for a change over time.
 
 The ten targets at the edges of the sample have fewer than 7 horizons, which is why `n_horizons` shows 2 to 6 for ten of the 70 rows.
 
@@ -440,7 +440,7 @@ observation_date  metric_value  rolling_mean  rolling_std  z_score  cusum_pos  c
       2024-03-01        -0.740         -1.77        1.758    0.586      4.171        0.0      True
 ```
 
-There are 65 dates, and the first 24 are burn-in, so `cusum_pos` is NaN there. The CUSUM starts on the 25th date, 2021-02-05, with a burn-in mean of -1.77 and standard deviation of 1.758. The first flag is 2024-02-02, with `cusum_pos` at 4.085 although the z-score that day is only 0.72. Small excesses had been adding up. The model started to drift on 2023-01-01, so the alarm came 13 months late. Chapter 55 shows the same problem from the other side, a pooled posterior pulled between two regimes.
+There are 65 dates, and the first 24 are burn-in, so `cusum_pos` is NaN there. The CUSUM starts on the 25th date, 2021-02-05, with a burn-in mean of -1.77 and standard deviation of 1.758. The first flag is 2024-02-02, with `cusum_pos` at 4.085 although the z-score that day is only 0.72. Small excesses had been adding up. The model started to drift on 2023-01-01, so the alarm came 13 months late. Chapter 98 shows the same problem from the other side, a pooled posterior pulled between two regimes.
 
 The delay has a reason in the source. For the default metric, `compression_rate`, `_build_regime_metric_series` takes each date and computes the mean slope of divergence on horizon over every cohort observed up to that date. That's an expanding mean over all past cohorts, and the docstring says so. New cohorts dilute a long history slowly, so the series moves slowly.
 
@@ -479,7 +479,7 @@ Three things to read from the table.
 - **The metric decides what is watched.** `mean_divergence` tracks the mean absolute gap per date and flags nothing. The last two lines of the output show why: on this panel the signed mean gap moved from -1.80 to +2.32 at the start of 2023, while the mean absolute gap went from 6.78 to 6.62. The sign flipped and the size didn't change. `ic` monitors a rank correlation and flagged 15 dates, the first in 2021, before the drift.
 - **No setting is correct in general.** Each choice answers a different question, and the choice needs a reason you can state before you see the result.
 
-The last block draws the two CUSUM statistics. It builds a figure and prints its type, with no `.show()`, as chapter 77 recommends.
+The last block draws the two CUSUM statistics. It builds a figure and prints its type, with no `.show()`, as chapter 100 recommends.
 
 ```python
 import matplotlib
@@ -647,7 +647,7 @@ The second report shows 1957 panel rows against 2009 forward rows, and the 52 mi
 - **HAC and the bootstrap each rest on assumptions.** HAC is a large-sample correction and the source warns that coverage is unreliable below about 30 observations. The bootstrap needs a strictly stationary series. At 63 cohorts neither is exact.
 - **`effective_sample_size` is a heuristic.** `n / block_length` is a quick check and no degrees-of-freedom calculation.
 - **A break flag arrives late and says when, not why.** It can't separate a drifting model from a shifting market. Both change the gap.
-- **A significant slope describes this sample.** It isn't a claim that stocks or demand move the price, and a different stretch of data would give a different slope (chapter 62 on why a fitted relationship isn't a lever, and chapter 67 on how one window is one draw).
+- **A significant slope describes this sample.** It isn't a claim that stocks or demand move the price, and a different stretch of data would give a different slope (chapter 119 on why a fitted relationship isn't a lever, and chapter 140 on how one window is one draw).
 - **Nothing here recommends a position.** A fair value against a forward is a model output. Whether to act on it takes costs and constraints that these checks don't include.
 
 ## Summary
@@ -668,3 +668,7 @@ The second report shows 1957 panel rows against 2009 forward rows, and the 52 mi
 5. Call `block_bootstrap_ci(pairs, slope, block_length=b, rng=7)` for `b` in 1, 3 and 6. How does the interval width move, and why?
 6. Run `detect_regime_breaks` over a grid of `window` and `threshold`. For each cell record the first break date and whether it falls before 2023-01-01. Which cells give a false alarm?
 7. Regenerate the data with `make_coal_market(seed=77)`. Does the default detector still flag the drift, and how many months late?
+
+## Further reading
+
+Chapter 106 scores a known-answer scenario lab with `signal_ic`, `convergence_hit_rate` and `inference=True`, including a carry-only market whose hit rate is high with no skill.

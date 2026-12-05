@@ -1,4 +1,4 @@
-# Chapter 91: Purged, combinatorial and walk-forward resampling for panels
+# Chapter 28: Purged, combinatorial and walk-forward resampling for panels
 
 You have a symbol by date panel and a label that looks five days ahead. A plain K-fold leaks, because a training row on Monday has a label that overlaps a test row on Wednesday. A single blocked K-fold fixes the leak and hands you one number, and that one number hides how much the answer depends on where the cut fell. This chapter shows two splitters that address those two problems: `combinatorial_purged_cv`, which gives you several out-of-sample paths through the same history, and `walk_forward_cv`, which scores one cross-section per rebalance date the way a live model would be run.
 
@@ -54,6 +54,17 @@ print(panel.head(3).round(3).to_string(index=False))
 2024-01-01     S0  0.123 -0.522  0.413
 2024-01-01     S1  0.724  0.987 -3.301
 2024-01-01     S2 -1.312 -0.158  2.095
+```
+
+```mermaid
+flowchart TD
+    A["Panel with a label horizon"] --> B{"Want several alternative backtest paths?"}
+    B -->|"yes"| C["combinatorial_purged_cv"]
+    B -->|"no: one deployable history"| D["walk_forward_cv"]
+    C --> E["cpcv_path_map stitches out-of-sample predictions into paths"]
+    D --> F["one assessed rebalance date per fold"]
+    E --> G["audit_resamples with target_horizon"]
+    F --> G
 ```
 
 ## Combinatorial purged CV

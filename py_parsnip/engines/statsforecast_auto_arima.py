@@ -17,6 +17,12 @@ from py_parsnip.engines.base_ts_engine import TimeSeriesEngine
 from py_parsnip.model_spec import ModelSpec, ModelFit
 from py_hardhat import MoldedData
 from py_parsnip.utils import _infer_date_column, _parse_ts_formula, _expand_dot_notation
+from py_parsnip.engines.statsmodels_arima import (
+    diffuse_burn_in,
+    finite_pairs,
+    finite_values,
+    mask_burn_in,
+)
 
 
 @register_engine("arima_reg", "statsforecast")
@@ -223,12 +229,22 @@ class StatsforecastAutoARIMAEngine(TimeSeriesEngine):
             fitted_values = np.full(len(y_values), np.nan)
 
         actuals = y_values
-        residuals = actuals - fitted_values
 
         # Extract selected orders (if available)
         # statsforecast AutoARIMA stores model info in model_ dict
         try:
-            if hasattr(fitted_model, "model_") and isinstance(fitted_model.model_, dict):
+            if (
+                hasattr(fitted_model, "model_")
+                and isinstance(fitted_model.model_, dict)
+                and fitted_model.model_.get("arma") is not None
+            ):
+                # statsforecast stores the selected orders as
+                # ``arma = (p, q, P, Q, season_length, d, D)`` (R forecast layout);
+                # it has no "p"/"d"/"q" keys, so reading those gave (0, 0, 0).
+                p_, q_, P_, Q_, m_, d_, D_ = (int(v) for v in fitted_model.model_["arma"][:7])
+                order = (p_, d_, q_)
+                seasonal_order = (P_, D_, Q_, seasonal_period if seasonal else 0)
+            elif hasattr(fitted_model, "model_") and isinstance(fitted_model.model_, dict):
                 m = fitted_model.model_
                 order = (
                     int(m.get("p", 0)),
@@ -252,6 +268,14 @@ class StatsforecastAutoARIMAEngine(TimeSeriesEngine):
         except (AttributeError, TypeError, IndexError):
             order = (0, 0, 0)
             seasonal_order = (0, 0, 0, seasonal_period if seasonal else 0)
+
+        # Mask the differencing burn-in: statsforecast's in-sample fitted values
+        # for the first d + D*s rows come from the initial state (fitted ~0,
+        # residual ~ series level). Treat them as unfitted (NaN) so metrics,
+        # residual diagnostics and residual-based widths skip them.
+        burn_in = diffuse_burn_in(order, seasonal_order, len(y_values))
+        fitted_values = mask_burn_in(fitted_values, burn_in)
+        residuals = np.asarray(actuals, dtype=float) - fitted_values
 
         # Extract dates
         if inferred_date_col == "__index__":
@@ -281,6 +305,7 @@ class StatsforecastAutoARIMAEngine(TimeSeriesEngine):
             "y_train": actuals,
             "fitted": fitted_values,
             "residuals": residuals,
+            "burn_in": burn_in,
             "dates": dates,
             "engine": "statsforecast",
             "train_dates": dates,
@@ -659,7 +684,7 @@ class StatsforecastAutoARIMAEngine(TimeSeriesEngine):
 
         # Training metrics
         if y_train is not None and fitted is not None:
-            train_metrics = calculate_engine_metrics(np.asarray(y_train), np.asarray(fitted))
+            train_metrics = calculate_engine_metrics(*finite_pairs(y_train, fitted))
             for metric_name, value in train_metrics.items():
                 stats_rows.append(
                     {
@@ -708,7 +733,7 @@ class StatsforecastAutoARIMAEngine(TimeSeriesEngine):
 
         # Residual diagnostics
         if residuals is not None and len(residuals) > 0:
-            diagnostics = self._calculate_residual_diagnostics(residuals)
+            diagnostics = self._calculate_residual_diagnostics(finite_values(residuals))
             for key, value in diagnostics.items():
                 stats_rows.append({"metric": key, "value": value, "split": "train"})
 

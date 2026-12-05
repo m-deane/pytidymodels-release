@@ -1,6 +1,6 @@
-# Chapter 74: Comparing models with StorySet and variable reports
+# Chapter 155: Comparing models with StorySet and variable reports
 
-Chapters 27, 72 and 73 told the story of one model. The desk head's next question is the obvious one: would a different model have told the same story?
+Chapters 152, 153 and 154 told the story of one model. The desk head's next question is the obvious one: would a different model have told the same story?
 
 If 3 models built in different ways all say crack and Brent move the pump price, you can say it with more confidence than any one of them gives you. If they only agree on the weeks they were trained on, you can't say much at all.
 
@@ -76,17 +76,17 @@ max    414.0   85.4   255.7
 
 ## Three stories at once
 
-A `StorySet` holds one `ModelStory` per model and asks the same questions of each. The usual way in is a `WorkflowSet` you've already resampled: the set ranks the workflows, picks the top few and writes a story for each. Chapter 11 covers comparing models with resampling and Chapter 15 screening many of them; this chapter starts where those end.
+A `StorySet` holds one `ModelStory` per model and asks the same questions of each. The usual way in is a `WorkflowSet` you've already resampled: the set ranks the workflows, picks the top few and writes a story for each. Chapter 19 covers comparing models with resampling and Chapter 24 screening many of them; this chapter starts where those end.
 
 ### Worked example 1: from resample results to stories
 
 `StorySet(workflow_set_results, data, target_col)` takes the result of `fit_resamples()`, a data frame and the outcome name. `generate_all_stories(top_n=3)` ranks by `metric="rmse"` and builds a story for each of the top 3. The direction comes from `rank_results()`, which knows rmse is lower-is-better. The method also takes `maximize=`, but it never passes it on, so setting it changes nothing; the docstring now says it's ignored.
 
-py_story calls py_sensitivity underneath and prints fallback warnings to stderr (Chapter 27 explains them), so this block silences `UserWarning` for the rest of the chapter. The resampling step is the slow part, about 45 seconds here.
+py_story calls py_sensitivity underneath and prints fallback warnings to stderr (Chapter 152 explains them), so this block silences `UserWarning` for the rest of the chapter. The resampling step is the slow part, about 45 seconds here.
 
 ```python
 import warnings
-warnings.filterwarnings("ignore", category=UserWarning)   # py_sensitivity fallbacks, see Chapter 27
+warnings.filterwarnings("ignore", category=UserWarning)   # py_sensitivity fallbacks, see Chapter 152
 from py_story import StorySet, ModelStory
 
 ws_results = wf_set.fit_resamples(folds)
@@ -147,7 +147,7 @@ feature  permutation_importance  importance
  demand                   0.004       0.004
 ```
 
-All 3 stories ran permutation importance on `train`, the `data` you passed: SHAP isn't installed, so `method="auto"` fell back (Chapter 72). The score is the drop in R² when one column is shuffled, averaged over 10 seeded shuffles.
+All 3 stories ran permutation importance on `train`, the `data` you passed: SHAP isn't installed, so `method="auto"` fell back (Chapter 153). The score is the drop in R² when one column is shuffled, averaged over 10 seeded shuffles.
 
 For model \(m\) and feature \(j\), with raw importance \(I_{m,j}\), the grid holds
 
@@ -387,7 +387,7 @@ The ranking holds. The boosted model is still best by a clear margin, and that a
 
 ![Grouped bars of R-squared for the boosted, forest and linear models on the train split and the test split: 0.995 and 0.905, 0.976 and 0.810, 0.889 and 0.775. Every model loses fit on the held-out year, and the forest loses the most (0.17).](../images/ch74_r2_train_vs_test.png)
 
-Notice what didn't change: importance. These stories still compute permutation importance on `train`, so the importance grid is identical to worked example 2. If you want held-out importance as well, pass `test` as the story's `data`; Chapter 72 shows the difference for the boosted model.
+Notice what didn't change: importance. These stories still compute permutation importance on `train`, so the importance grid is identical to worked example 2. If you want held-out importance as well, pass `test` as the story's `data`; Chapter 153 shows the difference for the boosted model.
 
 > **Tip:** The consensus text now names the split under its heading, but name it in your slide's caption too. "R² on the 52 held-out weeks" costs 7 words and stops the 0.995 from coming back.
 
@@ -443,7 +443,7 @@ A desk reading this panel should take away 2 things. Every model agrees Brent pu
 
 ![Left, the partial-dependence curves of the linear, forest and boosted models for Brent against the generator's slope of 2.38, redrawn in matplotlib from the compare_relationships figure's trace data. Right, the same three models for stocks against the generator's centred curve: the linear model is a straight line, the two tree models bend upward below about 220 million bbl but stay well under the generator at the lowest stocks.](../images/ch74_compare_relationships.png)
 
-Chapter 68 asks the same cross-model question with py_sensitivity directly, across single fits, workflow sets and per-hub groups.
+Chapter 141 asks the same cross-model question with py_sensitivity directly, across single fits, workflow sets and per-hub groups.
 
 > **Note:** `compare_relationships()` sets `width=1400` and a height of 400 pixels per row of panels, then applies the theme. Don't call `.show()` in a script; write it with `fig.write_html()` when you want a file.
 
@@ -524,7 +524,7 @@ print(type(pdf_or_html).__name__, "|", [str(w.message)[:60] for w in caught if "
 str | ['PDF variable reports need WeasyPrint and its Pango libraries']
 ```
 
-The PDF path needs WeasyPrint, the same dependency as `generate_pdf_report()`. It isn't installed here, so `output="pdf"` warns and returns the HTML document as a `str`, the same policy as `generate_pdf_report()`, which warns and writes HTML instead (Chapter 75). The return type tells you which format arrived.
+The PDF path needs WeasyPrint, the same dependency as `generate_pdf_report()`. It isn't installed here, so `output="pdf"` warns and returns the HTML document as a `str`, the same policy as `generate_pdf_report()`, which warns and writes HTML instead (Chapter 156). The return type tells you which format arrived.
 
 With WeasyPrint installed, `output="pdf"` returns the PDF as `bytes`; you write them to a file yourself. If WeasyPrint imports but writing the PDF raises `OSError` (the usual sign of missing Pango libraries), the same warning and HTML fallback apply.
 

@@ -1,12 +1,12 @@
-# Chapter 70: Stacking with out-of-fold predictions
+# Chapter 150: Stacking with out-of-fold predictions
 
-Chapter 20 averaged 3 pump-price models with equal weights. A stack lets the data pick the weights instead. It fits a small regression whose inputs are the 3 models' predictions and whose target is the real retail price.
+Chapter 149 averaged 3 pump-price models with equal weights. A stack lets the data pick the weights instead. It fits a small regression whose inputs are the 3 models' predictions and whose target is the real retail price.
 
 That only works if the predictions it learns from were made on weeks each model never saw. Feed it in-sample predictions and it'll hand most of the weight to whichever model memorised the training set best, which on this data is the boosted trees.
 
 If you act on the result, here's the short version. Build the stack from out-of-fold predictions (the saved predictions now carry the outcome), give every member a fitted model with exactly the same name, and check the held-out error before you trust the weights.
 
-On this data the stack puts a weight of 0.58 on the boosted model and scores 9.081 cents/gal on the held-out year, against 8.214 for the boosted model alone. Chapter 71 takes that result apart.
+On this data the stack puts a weight of 0.58 on the boosted model and scores 9.081 cents/gal on the held-out year, against 8.214 for the boosted model alone. Chapter 151 takes that result apart.
 
 If you build the model, the rest of the chapter goes through `stacks()`, `add_candidates()`, `blend_predictions()` and `BlendedStack`, writes the meta-learner down as an equation, runs every guard the library has on the scenario, and shows how a `tune_grid()` result stacks and why a `WorkflowSet` result needs splitting first.
 
@@ -76,13 +76,13 @@ max    414.0   85.4   255.7
 
 Think of a stack as a second model sitting on top of the first 3. Its rows are weeks, its columns are the members' predictions for that week, and its target is what retail actually did.
 
-The trap is the source of those predictions. Ask the boosted model to predict the weeks it trained on and it'll be close to perfect (its training RMSE is under 2 cents in Chapter 27). A meta-learner fed those numbers learns "trust boost" from a score boost earned by remembering.
+The trap is the source of those predictions. Ask the boosted model to predict the weeks it trained on and it'll be close to perfect (its training RMSE is under 2 cents in Chapter 152). A meta-learner fed those numbers learns "trust boost" from a score boost earned by remembering.
 
 So each prediction in the stack's training table has to come from a copy of the model that never saw that week. With 5 folds, every training week sits in exactly 1 assessment set, and the model fitted on the other 4 folds predicts it. Those are **out-of-fold** predictions, and 5 folds give 208 of them per model.
 
 ## Out-of-fold predictions and where the truth comes from
 
-`fit_resamples()` with `save_pred` keeps every fold's predictions (Chapter 10 covers resampling itself). Run it once per member on the same `folds` and keep one frame per model:
+`fit_resamples()` with `save_pred` keeps every fold's predictions (Chapter 18 covers resampling itself). Run it once per member on the same `folds` and keep one frame per model:
 
 ```python
 from py_tune import fit_resamples
@@ -247,7 +247,7 @@ data term 22.808 penalty term 0.0106
 
 Plain least squares gives an intercept of -20.012 and weights 0.319, 0.166 and 0.579, which match the default stack to 3 decimals in the weights and to 0.006 cents in the intercept. Turning the penalty down to 0.0001 and the sign constraint off lands on the least-squares answer, because every weight was positive anyway: the constraint never bound.
 
-The last line puts numbers on "tiny". At the default fit, the squared-error half of the objective is 22.808 and the penalty half is 0.0106, so the penalty barely moves anything. Chapter 71 sweeps it from 0.0001 to 100 and watches the weights and the held-out error move.
+The last line puts numbers on "tiny". At the default fit, the squared-error half of the objective is 22.808 and the penalty half is 0.0106, so the penalty barely moves anything. Chapter 151 sweeps it from 0.0001 to 100 and watches the weights and the held-out error move.
 
 > **Note:** `blend_predictions()` also accepts a `metric` argument. The meta-learner never reads it: the fit is the `ElasticNet` objective above whatever you pass, so the library now raises a `UserWarning` when you set it, and the docstring says the argument is not used.
 
@@ -286,9 +286,9 @@ forest 11.585
 boost 8.214
 ```
 
-The output is a frame with a single `.pred` column and no date, so join it back to `test` by position. There's no `type=` or `alpha=` argument: a `BlendedStack` gives point predictions only, and Chapter 71 uses `SimpleEnsemble` for intervals.
+The output is a frame with a single `.pred` column and no date, so join it back to `test` by position. There's no `type=` or `alpha=` argument: a `BlendedStack` gives point predictions only, and Chapter 151 uses `SimpleEnsemble` for intervals.
 
-On the held-out year the stack scores 9.081 cents/gal. That's better than linear and forest and worse than boost alone at 8.214. The stack's own in-sample scorecard says the opposite, and Chapter 71 is about which one to believe.
+On the held-out year the stack scores 9.081 cents/gal. That's better than linear and forest and worse than boost alone at 8.214. The stack's own in-sample scorecard says the opposite, and Chapter 151 is about which one to believe.
 
 ![Line chart over the 52 held-out weeks of actual retail price and the predictions of the linear model, forest, boost and the stack. All series follow the seasonal path; the two spikes in May and June are underpredicted by every model, with boost closest.](../images/ch70_heldout_predictions.png)
 
@@ -363,7 +363,7 @@ ValueError: No candidates added. Use add_candidates() first.
 
 The `add_candidates()` docstring says it takes results from `workflow_set.fit_resamples()` or `tune_grid()`. Both produce predictions for several members in one frame. A `tune_grid()` result stacks as it is. A `WorkflowSet` result still needs splitting, and the library now warns you when you don't.
 
-Start with the `WorkflowSet` from Chapter 15. It crosses the formula with the 3 specs and runs them on the same folds:
+Start with the `WorkflowSet` from Chapter 24. It crosses the formula with the 3 specs and runs them on the same folds:
 
 ```python
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -419,7 +419,7 @@ print(ws_stack.blend_predictions().get_model_weights())
 
 Same folds, same models, same weights as `blended`, to the last digit. The `WorkflowSet` saves you writing the 3 `fit_resamples()` calls; it doesn't save you splitting the result. To predict with this stack, pass `fitted_models={wid: fit}` keyed by the `wflow_id` strings, since those are now the member names.
 
-A `tune_grid()` result (Chapter 13) needs no splitting, because each configuration has its own `.config`. Tune the boosted model's depth over 3 values (with 100 trees, to keep the run short):
+A `tune_grid()` result (Chapter 21) needs no splitting, because each configuration has its own `.config`. Tune the boosted model's depth over 3 values (with 100 trees, to keep the run short):
 
 ```python
 from py_tune import tune, tune_grid
@@ -490,7 +490,7 @@ The 4 slices grow from 104 weeks of training to 182, and each predicts the next 
 
 The weights move a lot. Forest climbs from 0.166 to 0.452 and linear drops from 0.319 to 0.156, because on later weeks predicted from the past, linear does worst (9.722) and forest closes on boost. The held-out RMSE is 9.334, a little worse than the shuffled-fold stack's 9.081, and still worse than boost alone.
 
-So which weights are right? The time-ordered ones answer the question you'll face in production (predict next season from the past) on fewer rows; the shuffled ones use every week but let each fold model peek at later weeks. With 104 rows and 4 slices, I'd treat the gap between the 2 weight vectors as the uncertainty in the weights, and Chapter 71 asks whether the stack is worth keeping at all.
+So which weights are right? The time-ordered ones answer the question you'll face in production (predict next season from the past) on fewer rows; the shuffled ones use every week but let each fold model peek at later weeks. With 104 rows and 4 slices, I'd treat the gap between the 2 weight vectors as the uncertainty in the weights, and Chapter 151 asks whether the stack is worth keeping at all.
 
 The in-sample route is the trap this chapter opened with, so run it once. Build the candidates from each fitted model's predictions on `train` instead of from the folds, and blend them the same way:
 

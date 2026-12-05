@@ -223,10 +223,11 @@ print(list(breaks.columns))
 
 ## A stacked panel is scored inside each series
 
-`half_life_by_target` on one series is one row per target month. Stack a second series in `group` and the frame gains a `group` column, one AR(1) per `(group, target_period)`. The first series' half-life does not move. `convergence_by_quantile`, `test_cointegration` and the other one-number tests raise `ConfigurationError` and name the groups. Chapter 131 prints the Brent and WTI pair.
+`half_life_by_target` on one series is one row per target month. Stack a second series in `group` and the frame gains a `group` column, one AR(1) per `(group, target_period)`. The first series' half-life does not move. `convergence_by_quantile`, `test_cointegration` and the other one-number tests raise `ConfigurationError` and name the groups. Chapter 148 prints the Brent and WTI pair.
 
 ## Where to go next
 
 - The chapter on Bayesian convergence and panel operations covers the posterior in depth, including regime splits and how the estimate tightens as cohorts settle.
 - `py_signals.analysis` holds the convergence, timing and validation functions, and `py_signals.assessment` holds the signal assessor used in recipe 9.
+- Chapters 104 to 109 are a tutorial block: three tables to a panel (193), the tidymodels bridge on the dashboard sample tables (194), evaluating a signal with IC, hit rate, inference and trades (195), exploring a panel (196), the dashboard Signals tab (197) and a study checklist (198).
 - Every number in this guide comes from synthetic inputs. Replace the helpers with your own aligned inputs before drawing any conclusion.

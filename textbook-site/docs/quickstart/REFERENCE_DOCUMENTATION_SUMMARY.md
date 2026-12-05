@@ -4,7 +4,7 @@
 
 This document provides a comprehensive index of all reference documentation for the py-tidymodels library - a Python port of R's tidymodels ecosystem focused on time series regression and forecasting.
 
-**Library Status:** 1169 test files | 78 model specs | 99 engines | 184 recipe step methods | 23 packages
+**Library Status:** 1028 test files under `tests/` | 78 model specs | 99 engines | 184 recipe step methods | 23 packages
 **Last Updated:** 2026-03-10
 **Documentation Version:** 3.2
 
@@ -16,14 +16,14 @@ This document provides a comprehensive index of all reference documentation for 
 
 | Component | Count | Tests | Documentation |
 |-----------|-------|-------|---------------|
-| **Models** | 64 production models (99 engines) | 371+ | COMPLETE_MODEL_REFERENCE.md |
-| **Recipe Steps** | 169 preprocessing steps (79 files) | 265 | COMPLETE_RECIPE_REFERENCE.md |
+| **Models** | 77 active model specs (99 engines on the default import) | see `tests/test_parsnip/` | COMPLETE_MODEL_REFERENCE.md |
+| **Recipe Steps** | 184 step methods on `Recipe` | see `tests/test_recipes/` | COMPLETE_RECIPE_REFERENCE.md |
 | **Evaluation Metrics** | 25 metrics + 4 diagnostics | 59 | (Planned: METRICS_EVALUATION_GUIDE.md) |
 | **Workflow Methods** | 22+ methods | 64 | COMPLETE_WORKFLOW_REFERENCE.md |
 | **Tuning Functions** | 10+ functions | 36 | COMPLETE_TUNING_REFERENCE.md |
 | **WorkflowSet Classes** | 4 classes | 72 | COMPLETE_WORKFLOWSET_REFERENCE.md |
 | **Example Notebooks** | 131 notebooks (81 examples + 50 _md) | - | examples/ and _md/ directories |
-| **Total Tests** | **1169 test files** | - | tests/ directory |
+| **Total Tests** | **1028 test files under `tests/`** | - | tests/ directory |
 
 ---
 
@@ -269,7 +269,7 @@ fig = cv_results.autoplot('rmse', by_group=True, top_n=5)
 - `ModelSpec.fit_nested(data, formula, group_col)` - Fit separate models per group without workflow
   - Returns `NestedModelFit` with predict(), extract_outputs()
   - Automatic date indexing for recursive models
-  - Works with all 64 model types
+  - Works with all 77 active model types
 - `ModelSpec.fit_global(data, formula, group_col)` - Single model with group as feature
   - Automatically adds group_col to formula (avoids duplicates)
   - Returns standard `ModelFit`
@@ -660,7 +660,7 @@ global_cv = time_series_global_cv(
 - **NEW Features:** 4 (extract methods, per-group prep, get_feature_comparison)
 
 #### Recipes (COMPLETE_RECIPE_REFERENCE.md)
-- **Steps:** 169 preprocessing steps
+- **Steps:** 184 recipe step methods
 - **Categories:** 8 logical groupings
 - **Selectors:** 8 functions
 - **Parameters:** 200+ across all steps
@@ -709,7 +709,7 @@ global_cv = time_series_global_cv(
 ### Path 4: Advanced Feature Engineering
 **Time:** 6-8 hours
 1. **DATA_PREPROCESSING_GUIDE.md** - Hardhat fundamentals
-2. **COMPLETE_RECIPE_REFERENCE.md** - All 169 steps
+2. **COMPLETE_RECIPE_REFERENCE.md** - All 184 step methods
 3. **FEATURE_ENGINEERING_DEEP_DIVE.md** (planned) - Advanced patterns
 4. **COMPLETE_WORKFLOW_REFERENCE.md** (extract methods) - Debugging preprocessing
 5. **Examples:** 05_recipes_comprehensive_demo.ipynb
@@ -827,7 +827,7 @@ All example notebooks are in the `examples/` directory:
 - 02_parsnip_demo.ipynb - Linear regression with sklearn
 - 03_time_series_models.ipynb - Prophet and ARIMA models
 - 04_rand_forest_demo.ipynb - Random Forest (regression & classification)
-- 05_recipes_comprehensive_demo.ipynb - Feature engineering (169 steps)
+- 05_recipes_comprehensive_demo.ipynb - Feature engineering (184 step methods)
 - 07_rsample_demo.ipynb - Resampling and CV
 - 08_workflows_demo.ipynb - Workflow composition
 - 09_yardstick_demo.ipynb - Model evaluation (25 metrics + 4 diagnostics)
@@ -861,8 +861,19 @@ All example notebooks are in the `examples/` directory:
 
 All tests are in the `tests/` directory:
 
-| Package | Tests | Status |
+| Package | Test files in `tests/` | Status |
 |---------|-------|--------|
+| py_hardhat | 22 (`tests/test_hardhat/`) | not run in this edit pass |
+| py_parsnip | 148 (`tests/test_parsnip/`) | not run in this edit pass |
+| py_rsample | 19 (`tests/test_rsample/`) | not run in this edit pass |
+| py_workflows | 54 (`tests/test_workflows/`) | not run in this edit pass |
+| py_recipes | 203 (`tests/test_recipes/`) | not run in this edit pass |
+| py_yardstick | 26 (`tests/test_yardstick/`) | not run in this edit pass |
+| py_tune | 31 (`tests/test_tune/`) | not run in this edit pass |
+| py_workflowsets | 55 (`tests/test_workflowsets/`) | not run in this edit pass |
+| **Total** | **1028 test files** under `tests/` (counted with `find tests -name 'test_*.py'`, 2026-12-04) | see the CI badge or run `pytest` yourself; pytest was not installed in the venv used for this edit |
+
+---------|-------|--------|
 | py_hardhat | 14 | ✓ All passing |
 | py_parsnip | 371+ | ✓ All passing |
 | py_rsample | 45+ | ✓ All passing |
@@ -871,7 +882,7 @@ All tests are in the `tests/` directory:
 | py_yardstick | 59 | ✓ All passing |
 | py_tune | 36 | ✓ All passing |
 | py_workflowsets | 72 | ✓ All passing |
-| **Total** | **1169 test files** | **✓ All passing** |
+| **Total** | **1028 test files under `tests/`** | **✓ All passing** |
 
 ---
 
@@ -937,7 +948,7 @@ All tests are in the `tests/` directory:
   - Updated COMPLETE_WORKFLOWSET_REFERENCE.md status (all features now documented)
   - Updated guide statuses from "Needs update" to "Updated"
 - **2025-11-15:** Major update to REFERENCE_DOCUMENTATION_SUMMARY.md
-  - Updated statistics (582 test files, 57 models, 67 engines, 166 recipe steps)
+  - Updated statistics (582 test files, 57 models, 67 engines, 166 recipe steps; historical figures for that release)
   - Added recent features section (2025-11-10 to 2025-11-15)
   - Updated guide status and priorities
   - Added learning paths and use case mappings

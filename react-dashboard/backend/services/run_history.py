@@ -28,7 +28,8 @@ logger = logging.getLogger(__name__)
 INDEX_DIR_NAME = "_run_index"
 # Bumped when the stored entry changes meaning, so older entries are rebuilt.
 # 2: a file that is not a run result is recorded as such and no longer listed.
-SUMMARY_VERSION = 2
+# 3: the summary carries the data file name the run recorded (data_file_name).
+SUMMARY_VERSION = 3
 
 # The metric a run is summarised on when its file does not record one (runs
 # saved before the primary metric was written to the result metadata).
@@ -160,11 +161,15 @@ def summarise_results(results: Dict[str, Any], primary_metric: Optional[str]) ->
 
     status = results.get("status")
     data_file = metadata.get("data_file")
+    data_file_name = metadata.get("data_file_name")
     return {
         # A result file is written only once a run has produced results; files
         # saved before the status was recorded are therefore completed runs.
         "status": str(status) if isinstance(status, str) and status else "completed",
         "data_file": str(data_file) if isinstance(data_file, str) and data_file else None,
+        "data_file_name": (
+            data_file_name if isinstance(data_file_name, str) and data_file_name else None
+        ),
         "models": model_types,
         "n_models": len(model_ids),
         "primary_metric": primary,

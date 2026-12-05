@@ -3,6 +3,7 @@ import type { ForecastInputs, ForecastResult } from '../../../types';
 import {
   coverageLabel,
   forecastCsv,
+  forecastOverlapNote,
   forecastTableRows,
   frequencyLabel,
   futureInputsSentence,
@@ -11,6 +12,7 @@ import {
   holdLastBlockedReason,
   holdLastRows,
   isMissingPredictorsError,
+  recordedThrough,
   templateCsv,
 } from '../forecastPanelHelpers';
 
@@ -186,5 +188,66 @@ describe('exports keep formula-like text as text', () => {
     expect(csv).toContain("'@SUM(A1)");
     expect(forecastCsv(RESULT)).toContain('-10');
     expect(forecastCsv(RESULT)).not.toContain("'-10");
+  });
+});
+
+describe('a forecast that starts at the end of the training split', () => {
+  const recorded: ForecastInputs = {
+    ...INPUTS,
+    predictors: ['brent', 'dubai'],
+    last_values: { brent: 78.86, dubai: 77.02 },
+    observed_end: '2018-11-01',
+    recorded_values: {
+      '2018-10-01': { brent: 80.5, dubai: 79.1 },
+      '2018-11-01': { brent: 65.2, dubai: 64.4 },
+    },
+  };
+
+  it('says which forecast dates the data already has, and where the fit ended', () => {
+    const note = forecastOverlapNote(
+      ['1958-08-01T00:00:00', '1958-09-01T00:00:00', '1958-10-01T00:00:00'],
+      '1958-07-01',
+      '1960-12-01',
+    );
+    expect(note).toContain('fitted on data ending 1958-07-01');
+    expect(note).toContain('from 1958-08-01 to 1958-10-01 already have observed values');
+    expect(note).toContain('the data runs to 1960-12-01');
+    expect(note).toContain('choose a longer horizon to forecast past 1960-12-01');
+  });
+
+  it('names the dates that go beyond the data when the horizon reaches past it', () => {
+    const note = forecastOverlapNote(['2018-10-01', '2018-11-01', '2018-12-01'], '2018-09-01', '2018-11-01');
+    expect(note).toContain('from 2018-10-01 to 2018-11-01 already have observed values');
+    expect(note).toContain('Only the dates after 2018-11-01 go beyond the data.');
+  });
+
+  it('says nothing when the forecast starts after the observed data', () => {
+    expect(forecastOverlapNote(['2019-01-01'], '2018-12-01', '2018-12-01')).toBeNull();
+    expect(forecastOverlapNote(['2019-01-01'], '2018-12-01', null)).toBeNull();
+  });
+
+  it('uses the values the file records, then holds the last recorded value', () => {
+    expect(holdLastRows(recorded)).toEqual([
+      { date: '2018-10-01', brent: 80.5, dubai: 79.1 },
+      { date: '2018-11-01', brent: 65.2, dubai: 64.4 },
+      { date: '2018-12-01', brent: 65.2, dubai: 64.4 },
+    ]);
+    expect(recordedThrough(recorded)).toBe('2018-11-01');
+    expect(heldScenarioNote(recorded.last_date, recordedThrough(recorded))).toContain(
+      'records through 2018-11-01, then is held at its last recorded value',
+    );
+  });
+
+  it('fills the recorded values into the template and leaves the rest empty', () => {
+    expect(templateCsv(recorded)).toBe(
+      'date,brent,dubai\n2018-10-01,80.5,79.1\n2018-11-01,65.2,64.4\n2018-12-01,,',
+    );
+  });
+
+  it('can hold a predictor with no fitted last value once the file records one', () => {
+    const late = { ...recorded, last_values: { brent: null, dubai: 77.02 } };
+    expect(holdLastBlockedReason(late)).toBeNull();
+    const unknown = { ...recorded, recorded_values: {}, last_values: { brent: null, dubai: 1 } };
+    expect(holdLastBlockedReason(unknown)).toContain('brent');
   });
 });

@@ -1,6 +1,6 @@
 # Point-in-time backtests
 
-`py_backtest` scores a model on what had been published by a vintage date. Chapter 28 builds the split. Chapter 93 is the fill policy. Chapter 131 runs the audit next to a signal and a decision. This page is the two checks that are easy to skip: the fold audit, and a horizon that appears only once.
+`py_backtest` scores a model on what had been published by a vintage date. Chapter 52 builds the split. Chapter 56 is the fill policy. Chapter 148 runs the audit next to a signal and a decision. This page is the two checks that are easy to skip: the fold audit, and a horizon that appears only once.
 
 ## Audit one fold
 
@@ -37,7 +37,7 @@ train_as_of_on_or_before_vintage True
 
 A missing group column on a panel raises `ValueError` and names `group_col`. The spelling `group_col="regoin"` raises `group_col column(s) ['regoin'] not found in data`.
 
-`validate_vintage_data` raises when an as-of timestamp is missing or earlier than the observation. Signals use a different rule: a vintage on a later calendar day raises `VintageIntegrityError`. The skills hook `pit_leak` refuses a predictor whose `revision_date` is after `as_of`. Those three checks stay separate. Chapter 131 prints the audit. It does not collapse the three rules into one.
+`validate_vintage_data` raises when an as-of timestamp is missing or earlier than the observation. Signals use a different rule: a vintage on a later calendar day raises `VintageIntegrityError`. The skills hook `pit_leak` refuses a predictor whose `revision_date` is after `as_of`. Those three checks stay separate. Chapter 148 prints the audit. It does not collapse the three rules into one.
 
 ## One prediction, one vintage
 
@@ -77,3 +77,12 @@ wflow_id relative_horizon metric  value
       wf         1M ahead   rmse    0.5
 True
 ```
+
+## More depth
+
+- [Chapter 53](../chapters/140-vintage-data-and-vintagecv-folds.md): every `VintageCV` argument and the fold windows it produces
+- [Chapter 54](../chapters/141-running-backtests-and-reading-results.md): `fit_backtests`, `fit_backtests_grouped` and the result frames
+- [Chapter 55](../chapters/142-judging-a-backtest.md): Diebold-Mariano, drift, revisions, `importance_over_vintages`
+- [Chapter 57](../chapters/143-point-in-time-policies-and-sensitivity.md): the four `future_predictors` policies, `known_in_advance`, sensitivity on kept fits
+
+In the React dashboard the Data tab's As-of date card and the Backtest tab run this workflow; the Backtest tab's Future predictors select offers `persistence`, `first_release` and `unavailable`.

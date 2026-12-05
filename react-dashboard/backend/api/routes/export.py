@@ -15,6 +15,7 @@ import pickle
 
 import joblib
 from datetime import datetime
+from html import escape as _html_escape
 
 from config import settings
 from api.validation import validate_safe_id, validate_path_within_directory
@@ -69,7 +70,7 @@ class DashboardSnapshotRequest(BaseModel):
     title: str = Field(default="Dashboard Snapshot", description="Report title")
     group: Optional[str] = Field(
         default=None,
-        description="When set, the snapshot keeps only outputs for this group.",
+        description="When set, the snapshot keeps only this group's outputs and metrics.",
     )
     theme: str = Field(
         default="dark",
@@ -173,6 +174,62 @@ def _safe_float(value: Any, default: float = 0.0) -> float:
     return f
 
 
+_SPLIT_PREFERENCE = ("test", "cv", "train")
+
+
+def _metric_table(results: Dict[str, Any]) -> tuple:
+    """Pivot the run's long stats rows into one entry per model and group.
+
+    Returns ``(entries, split)``. ``entries`` maps a label (the model id, plus
+    `` · <group>`` on a grouped run) to ``{"model_id", "model_type", "group",
+    "metrics"}``. A grouped run keeps every group's row: keying by model alone
+    let the last group's values stand unlabelled as the model's. Only one
+    split is shown (test, else cv, else train), so train and test values of
+    the same metric never overwrite each other; ``split`` names it, ``None``
+    when the rows carry no split.
+    """
+    rows = [
+        stat
+        for stat in (results.get("stats") or results.get("model_stats") or [])
+        # A wide summary row (test_rmse, test_mae, ...) has no metric name.
+        if isinstance(stat, dict) and isinstance(stat.get("metric"), str)
+        and stat.get("metric") != "formula"
+    ]
+    splits = {stat.get("split") for stat in rows}
+    split = next((s for s in _SPLIT_PREFERENCE if s in splits), None)
+    if split is not None:
+        rows = [stat for stat in rows if stat.get("split") == split]
+
+    entries: Dict[str, Dict[str, Any]] = {}
+    for stat in rows:
+        value = stat.get("value")
+        if value is None:
+            value = stat.get("mean")
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            continue
+        model_id = stat.get("model_id") or stat.get("wflow_id") or "unknown"
+        group = stat.get("group")
+        if group is not None and pd.isna(group):
+            group = None
+        label = model_id if group is None else f"{model_id} · {group}"
+        entry = entries.setdefault(
+            label,
+            {
+                "model_id": model_id,
+                "model_type": stat.get("model", "unknown"),
+                "group": group,
+                "metrics": {},
+            },
+        )
+        entry["metrics"][stat["metric"]] = value
+    return entries, split
+
+
+def _split_caption(split: Optional[str]) -> str:
+    """Words naming the rows a metric table was read from."""
+    return f"{split} rows" if split else "all rows"
+
+
 def _coefficients_are_numeric(coef_df: pd.DataFrame) -> bool:
     """Return True when a term/estimate coefficient frame has usable numeric estimates.
 
@@ -271,35 +328,15 @@ def _generate_pdf_report(results: Dict[str, Any], request: ReportRequest) -> Dic
 
     # Performance metrics section
     if "metrics" in request.include_sections:
-        stats = results.get("stats", [])
-        model_stats = results.get("model_stats", [])
-
-        # Aggregate metrics by model
-        metrics_by_model = {}
-        for stat in (stats or model_stats):
-            model_id = stat.get("model_id") or stat.get("wflow_id", "unknown")
-            metric = stat.get("metric", "unknown")
-            if not isinstance(metric, str):
-                # A wide summary row (test_rmse, test_mae, ...) has no metric name.
-                continue
-            value = stat.get("value") or stat.get("mean", 0)
-
-            if model_id not in metrics_by_model:
-                metrics_by_model[model_id] = {
-                    "model_id": model_id,
-                    "model_type": stat.get("model", "unknown"),
-                    "metrics": {}
-                }
-
-            if metric != "formula":
-                metrics_by_model[model_id]["metrics"][metric] = value
+        metrics_by_model, split = _metric_table(results)
 
         report_data["sections"].append({
             "type": "metrics",
             "title": "Performance Metrics",
             "content": {
                 "models": list(metrics_by_model.values()),
-                "description": "Model performance across key metrics"
+                "split": split,
+                "description": f"Model performance across key metrics ({_split_caption(split)})",
             }
         })
 
@@ -418,41 +455,24 @@ def _generate_pptx_report(results: Dict[str, Any], request: ReportRequest) -> Di
 
     # Performance metrics slide
     if "metrics" in request.include_sections:
-        stats = results.get("stats", [])
-        model_stats = results.get("model_stats", [])
-
-        # Group metrics by model
-        metrics_by_model = {}
-        for stat in (stats or model_stats):
-            model_id = stat.get("model_id") or stat.get("wflow_id", "unknown")
-            metric = stat.get("metric", "unknown")
-            if not isinstance(metric, str):
-                # A wide summary row (test_rmse, test_mae, ...) has no metric name.
-                continue
-            value = stat.get("value") or stat.get("mean", 0)
-
-            if model_id not in metrics_by_model:
-                metrics_by_model[model_id] = {}
-
-            if metric != "formula":
-                metrics_by_model[model_id][metric] = value
+        entries, split = _metric_table(results)
 
         # Create table data
         table_data = []
-        if metrics_by_model:
+        if entries:
             # Header row with all unique metrics
             all_metrics = set()
-            for metrics in metrics_by_model.values():
-                all_metrics.update(metrics.keys())
+            for entry in entries.values():
+                all_metrics.update(entry["metrics"].keys())
 
             header = ["Model"] + sorted(all_metrics)
             table_data.append(header)
 
             # Data rows
-            for model_id, metrics in metrics_by_model.items():
-                row = [model_id]
+            for label, entry in entries.items():
+                row = [label]
                 for metric in sorted(all_metrics):
-                    value = metrics.get(metric, "")
+                    value = entry["metrics"].get(metric, "")
                     if isinstance(value, (int, float)):
                         row.append(f"{value:.4f}")
                     else:
@@ -461,7 +481,7 @@ def _generate_pptx_report(results: Dict[str, Any], request: ReportRequest) -> Di
 
         slides.append({
             "type": "table",
-            "title": "Performance Metrics",
+            "title": f"Performance Metrics ({_split_caption(split)})",
             "table_data": table_data
         })
 
@@ -726,33 +746,12 @@ def _generate_html_report(results: Dict[str, Any], request: ReportRequest) -> st
 
     # Performance metrics section
     if "metrics" in request.include_sections:
-        stats = results.get("stats", [])
-        model_stats = results.get("model_stats", [])
-
-        # Aggregate metrics by model
-        metrics_by_model = {}
-        for stat in (stats or model_stats):
-            model_id = stat.get("model_id") or stat.get("wflow_id", "unknown")
-            metric = stat.get("metric", "unknown")
-            if not isinstance(metric, str):
-                # A wide summary row (test_rmse, test_mae, ...) has no metric name.
-                continue
-            value = stat.get("value") or stat.get("mean", 0)
-
-            if model_id not in metrics_by_model:
-                metrics_by_model[model_id] = {
-                    "model_id": model_id,
-                    "model_type": stat.get("model", "unknown"),
-                    "metrics": {}
-                }
-
-            if metric != "formula":
-                metrics_by_model[model_id]["metrics"][metric] = value
+        metrics_by_model, split = _metric_table(results)
 
         if metrics_by_model:
-            html_parts.append("""
+            html_parts.append(f"""
     <div class="section">
-        <h2>Performance Metrics</h2>
+        <h2>Performance Metrics ({_split_caption(split)})</h2>
         <table>
             <thead>
                 <tr>
@@ -766,7 +765,7 @@ def _generate_html_report(results: Dict[str, Any], request: ReportRequest) -> st
                 all_metrics.update(model_data["metrics"].keys())
 
             for metric in sorted(all_metrics):
-                html_parts.append(f"                    <th>{metric}</th>\n")
+                html_parts.append(f"                    <th>{_html_escape(str(metric))}</th>\n")
 
             html_parts.append("""
                 </tr>
@@ -777,15 +776,15 @@ def _generate_html_report(results: Dict[str, Any], request: ReportRequest) -> st
             for model_id, model_data in metrics_by_model.items():
                 html_parts.append(f"""
                 <tr>
-                    <td><code>{model_id}</code></td>
-                    <td>{model_data['model_type']}</td>
+                    <td><code>{_html_escape(str(model_id))}</code></td>
+                    <td>{_html_escape(str(model_data['model_type']))}</td>
 """)
                 for metric in sorted(all_metrics):
                     value = model_data["metrics"].get(metric, "")
                     if isinstance(value, (int, float)):
                         html_parts.append(f"                    <td>{value:.6f}</td>\n")
                     else:
-                        html_parts.append(f"                    <td>{value}</td>\n")
+                        html_parts.append(f"                    <td>{_html_escape(str(value))}</td>\n")
                 html_parts.append("                </tr>\n")
 
             html_parts.append("""
@@ -1250,20 +1249,9 @@ def _create_comparison_chart(
     if not model_stats and not stats:
         raise HTTPException(status_code=400, detail="No stats available for comparison chart")
 
-    # Aggregate metrics by model
-    metrics_by_model = {}
-    for stat in (model_stats or stats):
-        model_id = stat.get("model_id") or stat.get("wflow_id", "unknown")
-        metric = stat.get("metric", "unknown")
-        if not isinstance(metric, str):
-            # A wide summary row (test_rmse, test_mae, ...) has no metric name.
-            continue
-        value = stat.get("value") or stat.get("mean", 0)
-
-        if model_id not in metrics_by_model:
-            metrics_by_model[model_id] = {}
-        if metric not in ("formula",) and isinstance(value, (int, float)):
-            metrics_by_model[model_id][metric] = value
+    # One entry per model and group, read from one split.
+    entries, split = _metric_table(results)
+    metrics_by_model = {label: entry["metrics"] for label, entry in entries.items()}
 
     if not metrics_by_model:
         raise HTTPException(status_code=400, detail="No numeric metrics for comparison chart")
@@ -1281,7 +1269,7 @@ def _create_comparison_chart(
 
     fig = go.Figure()
     for i, metric in enumerate(display_metrics):
-        values = [metrics_by_model[mid].get(metric, 0) for mid in model_ids]
+        values = [metrics_by_model[mid].get(metric) for mid in model_ids]
         fig.add_trace(go.Bar(
             name=metric.upper(),
             x=model_ids, y=values,
@@ -1290,7 +1278,7 @@ def _create_comparison_chart(
 
     _apply_export_theme(
         fig,
-        title="Model Comparison",
+        title=f"Model Comparison ({_split_caption(split)})",
         width=width,
         height=height,
         theme=t,
@@ -1320,20 +1308,9 @@ def _create_metrics_summary_chart(
     if not model_stats and not stats:
         raise HTTPException(status_code=400, detail="No stats available for metrics summary")
 
-    # Build metrics matrix
-    metrics_by_model = {}
-    for stat in (model_stats or stats):
-        model_id = stat.get("model_id") or stat.get("wflow_id", "unknown")
-        metric = stat.get("metric", "unknown")
-        if not isinstance(metric, str):
-            # A wide summary row (test_rmse, test_mae, ...) has no metric name.
-            continue
-        value = stat.get("value") or stat.get("mean", 0)
-
-        if model_id not in metrics_by_model:
-            metrics_by_model[model_id] = {}
-        if metric not in ("formula",) and isinstance(value, (int, float)):
-            metrics_by_model[model_id][metric] = value
+    # One entry per model and group, read from one split.
+    entries, split = _metric_table(results)
+    metrics_by_model = {label: entry["metrics"] for label, entry in entries.items()}
 
     if not metrics_by_model:
         raise HTTPException(status_code=400, detail="No numeric metrics for summary")
@@ -1365,7 +1342,7 @@ def _create_metrics_summary_chart(
 
     _apply_export_theme(
         fig,
-        title="Metrics Summary",
+        title=f"Metrics Summary ({_split_caption(split)})",
         width=width,
         height=height,
         theme=t,
@@ -1507,19 +1484,9 @@ def _create_metrics_table_chart(
     if not model_stats and not stats:
         raise HTTPException(status_code=400, detail="No stats available for metrics table")
 
-    metrics_by_model = {}
-    for stat in (model_stats or stats):
-        model_id = stat.get("model_id") or stat.get("wflow_id", "unknown")
-        metric = stat.get("metric", "unknown")
-        if not isinstance(metric, str):
-            # A wide summary row (test_rmse, test_mae, ...) has no metric name.
-            continue
-        value = stat.get("value") or stat.get("mean", 0)
-
-        if model_id not in metrics_by_model:
-            metrics_by_model[model_id] = {}
-        if metric != "formula" and isinstance(value, (int, float)):
-            metrics_by_model[model_id][metric] = value
+    # One entry per model and group, read from one split.
+    entries, split = _metric_table(results)
+    metrics_by_model = {label: entry["metrics"] for label, entry in entries.items()}
 
     if not metrics_by_model:
         raise HTTPException(status_code=400, detail="No numeric metrics for table")
@@ -1561,7 +1528,7 @@ def _create_metrics_table_chart(
 
     _apply_export_theme(
         fig,
-        title="Metrics Summary",
+        title=f"Metrics Summary ({_split_caption(split)})",
         width=width,
         height=max(height, 100 + len(model_ids) * 30),
         theme=t,
@@ -1761,7 +1728,6 @@ def _generate_dashboard_snapshot(
     model_stats = results.get("model_stats", [])
     outputs = results.get("outputs", [])
     coefficients = results.get("coefficients", [])
-    stats_data = results.get("stats", [])
 
     unique_models = set()
     for stat in model_stats:
@@ -1786,44 +1752,44 @@ def _generate_dashboard_snapshot(
         </div>""")
     html_parts.append("</div>")
 
-    # Model metrics table
-    metrics_by_model = {}
-    for stat in (model_stats or stats_data):
-        model_id = stat.get("model_id") or stat.get("wflow_id", "unknown")
-        metric = stat.get("metric", "unknown")
-        if not isinstance(metric, str):
-            # A wide summary row (test_rmse, test_mae, ...) has no metric name.
-            continue
-        value = stat.get("value") or stat.get("mean", 0)
+    # Model metrics table: one row per model and group (a nested run's groups
+    # are separate series), all read from one split.
+    entries, split = _metric_table(results)
+    has_groups = any(entry["group"] is not None for entry in entries.values())
 
-        if model_id not in metrics_by_model:
-            metrics_by_model[model_id] = {
-                "model": stat.get("model", "unknown"),
-            }
-        if metric != "formula" and isinstance(value, (int, float)):
-            metrics_by_model[model_id][metric] = value
-
-    if metrics_by_model:
+    if entries:
         all_metrics = set()
-        for m in metrics_by_model.values():
-            all_metrics.update(k for k in m.keys() if k != "model")
+        for entry in entries.values():
+            all_metrics.update(entry["metrics"].keys())
         sorted_metrics = sorted(all_metrics)
 
-        html_parts.append('<div class="section"><h2>Model Performance</h2>')
+        html_parts.append(
+            f'<div class="section"><h2>Model Performance ({_split_caption(split)})</h2>'
+        )
         html_parts.append('<div class="model-table-wrapper"><table>')
         html_parts.append("<thead><tr><th>Model ID</th><th>Type</th>")
+        if has_groups:
+            html_parts.append("<th>Group</th>")
+        # Labels come from the data (group values) and the run config (model ids),
+        # so they are escaped before they enter the HTML.
         for metric in sorted_metrics:
-            html_parts.append(f"<th>{metric.upper()}</th>")
+            html_parts.append(f"<th>{_html_escape(str(metric).upper())}</th>")
         html_parts.append("</tr></thead><tbody>")
 
-        for model_id, m_data in metrics_by_model.items():
-            html_parts.append(f'<tr><td>{model_id}</td><td>{m_data.get("model", "")}</td>')
+        for entry in entries.values():
+            html_parts.append(
+                f"<tr><td>{_html_escape(str(entry['model_id']))}</td>"
+                f"<td>{_html_escape(str(entry['model_type']))}</td>"
+            )
+            if has_groups:
+                group = entry["group"]
+                html_parts.append(f'<td>{"" if group is None else _html_escape(str(group))}</td>')
             for metric in sorted_metrics:
-                val = m_data.get(metric, "")
+                val = entry["metrics"].get(metric, "")
                 if isinstance(val, (int, float)):
                     html_parts.append(f"<td>{val:.4f}</td>")
                 else:
-                    html_parts.append(f"<td>{val}</td>")
+                    html_parts.append(f"<td>{_html_escape(str(val))}</td>")
             html_parts.append("</tr>")
         html_parts.append("</tbody></table></div></div>")
 
@@ -2229,13 +2195,17 @@ def export_dashboard_snapshot(request: DashboardSnapshotRequest) -> Response:
         # Load workflow results
         results = _load_results(request.job_id)
         if request.group:
-            outputs = results.get("outputs") or []
+            # A group's snapshot is that group's rows only: outputs and the
+            # metric tables read from stats/model_stats alike.
             results = {
                 **results,
-                "outputs": [
-                    row for row in outputs
-                    if str(row.get("group")) == request.group
-                ],
+                **{
+                    key: [
+                        row for row in (results.get(key) or [])
+                        if str(row.get("group")) == request.group
+                    ]
+                    for key in ("outputs", "stats", "model_stats")
+                },
             }
 
         # Generate the snapshot HTML

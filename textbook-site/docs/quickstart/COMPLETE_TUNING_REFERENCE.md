@@ -2,7 +2,7 @@
 
 **py-tidymodels Hyperparameter Optimization Guide**
 
-*Last Updated: 2026-03-16 | Library Version: v1.1.0 — 1169 test files, 78 model specs, 99 engines, 184 recipe step methods*
+*Last Updated: 2026-12-04 | Library Version: v1.1.0 — 1028 test files under `tests/`, 78 model specs, 99 engines, 184 recipe step methods*
 
 ---
 
@@ -2515,16 +2515,17 @@ ts_folds = time_series_cv(
     data,
     date_column='date',
     initial='2 years',
-    assess='3 months',
-    seed=42  # Future feature
-)
+    assess='3 months'
+)  # time_series_cv has no seed argument: the split is deterministic
 
 # Model-level randomness
 spec = rand_forest(trees=500).set_mode('regression')
 wf = workflow().add_formula("y ~ .").add_model(spec)
 
-# Set seed in model fit (via engine-specific args)
-spec = rand_forest(trees=500, seed=42).set_mode('regression')
+# rand_forest() takes mtry/trees/min_n/engine only, so it has no seed argument.
+# The sklearn engine defaults random_state to 42 and lets a user override it
+# (py_parsnip/engines/sklearn_rand_forest.py: model_args.setdefault("random_state", 42)).
+spec = rand_forest(trees=500).set_mode('regression')
 ```
 
 ---
@@ -3339,7 +3340,7 @@ results = tune_grid(wf, ts_folds, grid=grid)
 - [COMPLETE_MODEL_REFERENCE.md](./COMPLETE_MODEL_REFERENCE.md) - 78 model spec files, many support hyperparameter tuning
 - [COMPLETE_WORKFLOW_REFERENCE.md](./COMPLETE_WORKFLOW_REFERENCE.md) - Workflow composition for tuning pipelines
 - [COMPLETE_WORKFLOWSET_REFERENCE.md](./COMPLETE_WORKFLOWSET_REFERENCE.md) - Multi-model comparison framework
-- [COMPLETE_RECIPE_REFERENCE.md](./COMPLETE_RECIPE_REFERENCE.md) - 169 preprocessing steps (some tunable)
+- [COMPLETE_RECIPE_REFERENCE.md](./COMPLETE_RECIPE_REFERENCE.md) - 184 recipe step methods (some tunable)
 
 **Advanced Topics:**
 - [COMPLETE_PANEL_GROUPED_GUIDE.md](./COMPLETE_PANEL_GROUPED_GUIDE.md) - Tuning with grouped/panel data
@@ -3357,7 +3358,7 @@ results = tune_grid(wf, ts_folds, grid=grid)
 ## Summary Statistics
 
 **Library Coverage:**
-- 1169 test files (36 tuning tests, all passing)
+- 1028 test files under `tests/` (31 under `tests/test_tune/`)
 - 77 active model specs and 99 engines (most support hyperparameter tuning)
 - 8 tuning methods (grid, random, resamples, racing ANOVA, racing BT, simulated annealing, Bayesian, genetic)
 - 3 control objects (RaceControl, SimAnnealControl, BayesControl)

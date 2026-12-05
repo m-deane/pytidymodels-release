@@ -12,7 +12,7 @@
 
 1. [Overview](#overview)
 2. [Why Resampling Matters](#why-resampling-matters)
-3. [Train/Test Splits](#traintestsplits)
+3. [Train/Test Splits](#traintest-splits)
 4. [Cross-Validation Fundamentals](#cross-validation-fundamentals)
 5. [Standard Cross-Validation](#standard-cross-validation)
 6. [Time Series Cross-Validation](#time-series-cross-validation)
@@ -504,33 +504,25 @@ results = wf_set.fit_global_resamples(
 - **Nested CV:** Different splits per group (for per-group models)
 - **Global CV:** Same splits for all groups (for global models)
 
-### Performance Tip: pre_prep_recipes for Small CV Folds
+### Performance Tip: `pre_prep_recipes` in `fit_nested_resamples`
 
-When CV folds are small, prepping recipes per fold can fail or produce unstable results (e.g., PCA with fewer samples than components). Use `pre_prep_recipes=False` to prep the recipe once on the full training data before splitting into folds:
+`WorkflowSet.fit_nested_resamples(resamples, group_col, metrics=None, n_jobs=None, flatten_folds=False, pre_prep_recipes=False, ...)` takes `pre_prep_recipes` (checked with `inspect.signature` against the installed library). When it is `True`, each fold's recipe is prepped up front in the parent process, on that fold's own training rows with its `FoldContext` (nothing is shared across folds, so there is no later-fold leakage); the workers then skip prep. It only affects workflows with `Recipe` preprocessors and takes effect only with `flatten_folds=True`. The default is `False`.
 
-```python title="Illustrative: NameError. NameError: name 'wf_set' is not defined"
-# For WorkflowSet with small CV folds
+```python title="Not executed: needs a fitted WorkflowSet and per-group resamples (wf_set, cv_folds)"
 results = wf_set.fit_nested_resamples(
     resamples=cv_folds,
     group_col='store_id',
     metrics=metric_set(rmse, mae),
-    pre_prep_recipes=False  # Prep recipe once, not per fold
-)
-
-# Same for global resamples
-results = wf_set.fit_global_resamples(
-    data=train_data,
-    resamples=cv_folds,
-    group_col='store_id',
-    metrics=metric_set(rmse, mae),
-    pre_prep_recipes=False
+    flatten_folds=True,
+    pre_prep_recipes=True,   # prep each fold's recipe once, in the parent process
 )
 ```
 
-**When to use `pre_prep_recipes=False`:**
-- Small CV folds with insufficient data for recipe prep
-- Recipes with data-hungry steps (PCA, imputation)
-- When you want faster execution (prep once vs. per fold)
+`fit_global_resamples(data, resamples, group_col, metrics=None, n_jobs=None, verbose=False, show_progress=False, suppress_warnings=False)` has no `pre_prep_recipes` argument.
+
+**When to use `pre_prep_recipes=True`:**
+- Many workers fitting the same recipe on the same fold (prep happens once per fold, not once per worker task)
+- Recipes whose prep is expensive relative to the model fit
 
 ---
 

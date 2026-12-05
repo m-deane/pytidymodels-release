@@ -174,25 +174,55 @@ def _date_to_index(
     date = pd.Timestamp(date)
     date_series = data[date_column]
 
+    # Positions, not index labels: the data is in date order (checked by the
+    # caller), so with repeated dates (a stacked panel) "before" must be the
+    # LAST row of the boundary date and "after" the FIRST one, or one date
+    # would straddle the cut. Labels may also repeat or be out of order.
     if position == "nearest":
         # Find nearest date
-        idx = (date_series - date).abs().idxmin()
+        return int(np.argmin((date_series - date).abs().to_numpy()))
     elif position == "before":
         # Find last date <= target
-        mask = date_series <= date
+        mask = (date_series <= date).to_numpy()
         if not mask.any():
             raise ValueError(f"No dates on or before {date}")
-        idx = date_series[mask].idxmax()
+        return int(np.flatnonzero(mask)[-1])
     elif position == "after":
         # Find first date >= target
-        mask = date_series >= date
+        mask = (date_series >= date).to_numpy()
         if not mask.any():
             raise ValueError(f"No dates on or after {date}")
-        idx = date_series[mask].idxmin()
+        return int(np.flatnonzero(mask)[0])
     else:
         raise ValueError(f"Unknown position: {position}. Use 'nearest', 'before', or 'after'")
 
-    return data.index.get_loc(idx)
+
+def _snap_to_date_boundary(dates: np.ndarray, train_size: int) -> int:
+    """Move a row-count cut so that no date has rows on both sides.
+
+    ``dates`` is in ascending order. On a stacked panel several rows share a
+    date; cutting at row ``train_size`` could put some series' rows for that
+    date in training and the others in testing. The cut moves to the nearer
+    boundary of that date (earlier on a tie), or to the other boundary when
+    the nearer one would leave the training or the testing set empty.
+    Unique dates leave ``train_size`` unchanged.
+    """
+    n = len(dates)
+    if not 0 < train_size < n or dates[train_size - 1] != dates[train_size]:
+        return train_size
+    boundary = dates[train_size]
+    lower = int(np.searchsorted(dates, boundary, side="left"))
+    upper = int(np.searchsorted(dates, boundary, side="right"))
+    candidates = sorted(
+        (c for c in (lower, upper) if 0 < c < n),
+        key=lambda c: (abs(c - train_size), c),
+    )
+    if not candidates:
+        raise ValueError(
+            "Every row has the same date, so a time split cannot put any date in "
+            "the testing set."
+        )
+    return candidates[0]
 
 
 def initial_time_split(
@@ -218,7 +248,10 @@ def initial_time_split(
     Args:
         data: DataFrame to split
         prop: Proportion for training (e.g., 0.75 for 75% train). If None,
-              defaults to 0.75 (75% train / 25% test)
+              defaults to 0.75 (75% train / 25% test). With a date_column
+              whose dates repeat (a stacked panel), the cut moves to the
+              nearer date boundary so every row of one date falls on the
+              same side; the stored prop stays the requested one.
         lag: Gap between train and test (forecast horizon). Applies in both
              modes: in Mode 1 it offsets the test start from train_size; in
              Mode 2 it is the minimum required gap between train_end and
@@ -378,6 +411,14 @@ def initial_time_split(
         # Mode 1's gap semantics).
         if test_start_idx is None:
             test_start_idx = train_end_idx + 1 + lag_rows
+            dates = data[date_column].to_numpy()
+            if lag_rows > 0 and 0 < test_start_idx < n:
+                # As in Mode 1: a lag ending inside a date moves the test start
+                # past that date, so no date is split between gap and test.
+                if dates[test_start_idx] == dates[test_start_idx - 1]:
+                    test_start_idx = int(
+                        np.searchsorted(dates, dates[test_start_idx], side="right")
+                    )
         elif lag_rows > 0:
             # test_start was given explicitly alongside a non-zero lag: don't
             # silently ignore the requested gap -- validate it instead.
@@ -417,6 +458,8 @@ def initial_time_split(
 
         # Calculate split point
         train_size = int(n * prop)
+        if date_column is not None and date_column in data.columns:
+            train_size = _snap_to_date_boundary(data[date_column].to_numpy(), train_size)
 
         if train_size < 1:
             raise ValueError(f"Training size is {train_size}, need at least 1 row")
@@ -431,8 +474,14 @@ def initial_time_split(
         # Training: rows 0 to train_size-1
         # Gap: rows train_size to train_size+lag_rows-1 (excluded from both)
         # Testing: rows train_size+lag_rows to end
+        test_start = train_size + lag_rows
+        if lag_rows > 0 and date_column is not None and date_column in data.columns:
+            # Keep every row of the first test date in the test set (or the gap).
+            dates = data[date_column].to_numpy()
+            if 0 < test_start < n and dates[test_start] == dates[test_start - 1]:
+                test_start = int(np.searchsorted(dates, dates[test_start], side="right"))
         in_id = np.arange(train_size)
-        out_id = np.arange(train_size + lag_rows, n)
+        out_id = np.arange(test_start, n)
 
         if len(out_id) == 0:
             raise ValueError("No rows left for testing after applying lag")

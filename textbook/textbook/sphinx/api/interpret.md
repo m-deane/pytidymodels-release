@@ -125,4 +125,4 @@ num_ensemble_members(fit, feature_names: 'Optional[Sequence[str]]' = None) -> 'i
 
 ## December 2026
 
-`explain` and `explain_plot` are methods on the fit (`fit.explain`, `fit.explain_plot`). They are not package exports. `partial_effects(fit, feature=None, grid_resolution=50, *, engine="native")` is the average-prediction curve. `engine="sensitivity"` returns the centred curve (`method="pdp_sensitivity"`). Chapter 130 runs both.
+`explain` and `explain_plot` are methods on the fit (`fit.explain`, `fit.explain_plot`). They are not package exports. `partial_effects(fit, feature=None, grid_resolution=50, *, engine="native")` is the average-prediction curve. `engine="sensitivity"` returns the centred curve (`method="pdp_sensitivity"`). Chapter 62 runs both.

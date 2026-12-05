@@ -1,6 +1,6 @@
 """Per-group fitted workflow."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 import warnings
 
@@ -34,6 +34,10 @@ class NestedWorkflowFit:
                       (None if per_group_prep=False)
         group_train_data: Dict mapping group values to original training data
                          (for date extraction in extract_outputs)
+        notices: Groups that were skipped, failed, fitted through the pooled
+                 fallback, or appear in ``evaluate()``'s test data with no fit.
+                 Each entry is ``{"kind", "group", "message"}``; the same text
+                 is also raised as a warning.
 
     Examples:
         >>> # Standard nested fit (shared preprocessing)
@@ -68,6 +72,7 @@ class NestedWorkflowFit:
     group_fits: dict  # {group_value: WorkflowFit}
     group_recipes: Optional[dict]  # {group_value: PreparedRecipe} or None
     group_train_data: dict  # {group_value: DataFrame} - original training data with dates
+    notices: List[Dict[str, Any]] = field(default_factory=list)
 
     @property
     def group_names(self) -> list[str]:
@@ -239,7 +244,29 @@ class NestedWorkflowFit:
                 group_data_no_group, outcome_col, inplace=True
             )
 
+        self._note_unfitted_test_groups(test_data)
         return self
+
+    def _note_unfitted_test_groups(self, test_data: pd.DataFrame) -> None:
+        """Warn about, and record, test groups that have no fitted model.
+
+        A group whose rows all fall after the train/test cut never reaches
+        ``fit_nested``, so nothing else names it; it would drop out of the
+        evaluated outputs without a word.
+        """
+        if getattr(self, "notices", None) is None:
+            self.notices = []
+        noted = {n.get("group") for n in self.notices if n.get("group") is not None}
+        counts = test_data[self.group_col].value_counts(dropna=True)
+        for group, n_test in counts.items():
+            if group in self.group_fits or group in noted:
+                continue
+            msg = (
+                f"Group '{group}' has {int(n_test)} test rows but no fitted model: it had "
+                f"no rows in the training data, so it was not fitted or scored."
+            )
+            warnings.warn(msg, UserWarning, stacklevel=3)
+            self.notices.append({"kind": "no_training_rows", "group": group, "message": msg})
 
     def get_feature_comparison(self) -> pd.DataFrame:
         """

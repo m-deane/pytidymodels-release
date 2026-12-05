@@ -19,6 +19,7 @@ from .economic_constraints import attach_sign_columns
 from .forecast_args import (
     ForecastHistoryGapError,
     arrange_forecast_index,
+    infer_forecast_frequency,
     attach_kept_columns,
     prepend_actuals,
     resolve_conf_level,
@@ -531,14 +532,21 @@ class WorkflowFit:
 
         # Infer frequency from the training dates resolved above.
         freq = None
+        exact_freq = None
         if training_dates is not None and len(training_dates) > 1:
             try:
-                freq = pd.infer_freq(training_dates)
+                exact_freq = pd.infer_freq(training_dates)
             except (ValueError, TypeError):
-                freq = None
-            # M-W4: pd.infer_freq returns None for irregular or DST-affected
-            # series. Warn so callers know the date index will silently fall
-            # back to an integer sequence rather than actual calendar dates.
+                exact_freq = None
+            freq = exact_freq
+            # pd.infer_freq finds nothing on trading days with holidays. One
+            # series (unique dates) falls back to business days or its common
+            # step (infer_forecast_frequency); a stacked panel does not.
+            if freq is None and pd.Series(training_dates).is_unique:
+                freq = infer_forecast_frequency(training_dates)
+            # M-W4: irregular or DST-affected series still have no frequency.
+            # Warn so callers know the date index will silently fall back to
+            # an integer sequence rather than actual calendar dates.
             if freq is None:
                 warnings.warn(
                     "forecast(): could not infer a frequency from training dates "
@@ -615,7 +623,9 @@ class WorkflowFit:
         ):
             future_df[outcome_col] = float("nan")
         if has_date_col:
-            self._check_rows_follow_history(future_df, freq)
+            # Supplied rows are checked only against an exact frequency: a
+            # fallback one (business days) cannot know the holidays they skip.
+            self._check_rows_follow_history(future_df, exact_freq)
 
         lag_auto = supplied_rows_lag_outcome or (
             auto_horizon
@@ -623,7 +633,8 @@ class WorkflowFit:
             and isinstance(self.pre, PreparedRecipe)
             and self._recipe_has_lag_steps(self.pre)
         )
-        self._preserve_horizon_rows = auto_horizon or supplied_rows_lag_outcome
+        preserve_rows = auto_horizon or supplied_rows_lag_outcome
+        self._preserve_horizon_rows = preserve_rows
         try:
             if lag_auto:
                 predictions = self._forecast_lag_recipe_recursive(future_df, outcome_col)
@@ -631,6 +642,16 @@ class WorkflowFit:
                 predictions = self.predict(future_df)
         finally:
             self._preserve_horizon_rows = False
+
+        # Intervals are built on the frame the point forecast used. On the
+        # recursive lag path that is the horizon with each predicted outcome
+        # filled in, so the outcome's lag features exist for every row (a
+        # NaN-outcome frame loses every row to step_naomit and the interval
+        # call gets an empty frame).
+        interval_df = future_df
+        if lag_auto and ".pred" in predictions.columns and len(predictions) == len(future_df):
+            interval_df = future_df.copy()
+            interval_df[outcome_col] = predictions[".pred"].to_numpy(dtype=float)
 
         # Add date column to result
         result = predictions.copy()
@@ -664,52 +685,57 @@ class WorkflowFit:
         # Add prediction intervals if requested (conf_level already validated above)
         if conf_level is not None:
             alpha = 1.0 - conf_level
-            if conf_method == "conformal_split":
-                conf_preds = self.conformal_predict(future_df, alpha=alpha, method="split")
-                if ".pred_lower" in conf_preds.columns:
-                    result[".pred_lower"] = conf_preds[".pred_lower"].values
-                if ".pred_upper" in conf_preds.columns:
-                    result[".pred_upper"] = conf_preds[".pred_upper"].values
-            elif conf_method == "conformal_default":
-                native_ci = self.predict(future_df, type="conf_int")
-                if ".pred_lower" in native_ci.columns and ".pred_upper" in native_ci.columns:
-                    result[".pred_lower"] = native_ci[".pred_lower"].values
-                    result[".pred_upper"] = native_ci[".pred_upper"].values
-            else:
-                try:
-                    conf_preds = self.conformal_predict(future_df, alpha=alpha)
+            self._preserve_horizon_rows = preserve_rows
+            try:
+                if conf_method == "conformal_split":
+                    conf_preds = self.conformal_predict(interval_df, alpha=alpha, method="split")
                     if ".pred_lower" in conf_preds.columns:
                         result[".pred_lower"] = conf_preds[".pred_lower"].values
                     if ".pred_upper" in conf_preds.columns:
                         result[".pred_upper"] = conf_preds[".pred_upper"].values
-                except NotImplementedError as e:
-                    # F-014: only the genuinely-unsupported case is caught.
-                    # conformal_predict() raises NotImplementedError when the model
-                    # (e.g. raw-path / time-series engines) does not support
-                    # conformal prediction. Real bugs (NameError, AttributeError,
-                    # TypeError) and invalid-argument / not-fitted errors
-                    # (ValueError, RuntimeError) propagate so they are not masked.
-                    # For raw-path (time series) models, fall back to native
-                    # prediction intervals via predict(type='conf_int')
-                    _got_native_ci = False
-                    if hasattr(self.fit, "fit_data") and isinstance(self.fit.fit_data, dict):
-                        try:
-                            native_ci = self.predict(future_df, type="conf_int")
-                            if (
-                                ".pred_lower" in native_ci.columns
-                                and ".pred_upper" in native_ci.columns
-                            ):
-                                result[".pred_lower"] = native_ci[".pred_lower"].values
-                                result[".pred_upper"] = native_ci[".pred_upper"].values
-                                _got_native_ci = True
-                        except Exception:
-                            pass  # truly no intervals available
-                    if not _got_native_ci:
-                        warnings.warn(
-                            f"Prediction intervals failed: {e}. "
-                            f"Returning point forecasts only.",
-                            stacklevel=2,
-                        )
+                elif conf_method == "conformal_default":
+                    native_ci = self.predict(interval_df, type="conf_int")
+                    if ".pred_lower" in native_ci.columns and ".pred_upper" in native_ci.columns:
+                        result[".pred_lower"] = native_ci[".pred_lower"].values
+                        result[".pred_upper"] = native_ci[".pred_upper"].values
+                else:
+                    try:
+                        conf_preds = self.conformal_predict(interval_df, alpha=alpha)
+                        if ".pred_lower" in conf_preds.columns:
+                            result[".pred_lower"] = conf_preds[".pred_lower"].values
+                        if ".pred_upper" in conf_preds.columns:
+                            result[".pred_upper"] = conf_preds[".pred_upper"].values
+                    except NotImplementedError as e:
+                        # F-014: only the genuinely-unsupported case is caught.
+                        # conformal_predict() raises NotImplementedError when the model
+                        # (e.g. raw-path / time-series engines) does not support
+                        # conformal prediction. Real bugs (NameError, AttributeError,
+                        # TypeError) and invalid-argument / not-fitted errors
+                        # (ValueError, RuntimeError) propagate so they are not masked.
+                        # For raw-path (time series) models, fall back to native
+                        # prediction intervals via predict(type='conf_int')
+                        _got_native_ci = False
+                        if hasattr(self.fit, "fit_data") and isinstance(self.fit.fit_data, dict):
+                            try:
+                                native_ci = self.predict(interval_df, type="conf_int")
+                                if (
+                                    ".pred_lower" in native_ci.columns
+                                    and ".pred_upper" in native_ci.columns
+                                ):
+                                    result[".pred_lower"] = native_ci[".pred_lower"].values
+                                    result[".pred_upper"] = native_ci[".pred_upper"].values
+                                    _got_native_ci = True
+                            except Exception:
+                                pass  # truly no intervals available
+                        if not _got_native_ci:
+                            warnings.warn(
+                                f"Prediction intervals failed: {e}. "
+                                f"Returning point forecasts only.",
+                                stacklevel=2,
+                            )
+
+            finally:
+                self._preserve_horizon_rows = False
 
         result = apply_postprocessor(result, self.post)
         if keep_data:

@@ -54,7 +54,11 @@ from services.catalog_params import (  # noqa: E402
     coerce_model_params,
 )
 from services.date_window import apply_date_window  # noqa: E402
-from services.as_of import apply_as_of, exclude_vintage_from_roles  # noqa: E402
+from services.as_of import (  # noqa: E402
+    apply_as_of,
+    exclude_vintage_from_roles,
+    repeated_dates_without_as_of,
+)
 from services.csv_dates import parse_date_like_columns  # noqa: E402
 from services.executor.recipe_build import create_recipe
 from services.executor.result_serialize import serialize_execution_results
@@ -1469,6 +1473,20 @@ class WorkflowExecutor:
                 predictors.append("treatment")
             roles["predictors"] = predictors
 
+    def _warn_repeated_dates_without_as_of(self) -> None:
+        """Add a run warning when repeated dates are fitted with no as-of snapshot."""
+        if self._as_of_meta is not None:
+            return
+        roles = self.config.get("column_roles") or {}
+        message = repeated_dates_without_as_of(
+            self.data,
+            roles.get("date"),
+            roles.get("group"),
+            list(roles.get("exclude") or []),
+        )
+        if message:
+            self._add_run_warning(message)
+
     def _apply_as_of(self) -> None:
         """Keep the latest vintage known at the configured as-of date.
 
@@ -1931,6 +1949,13 @@ class WorkflowExecutor:
         # ENGINE_EXTRA_ARGS — these are read from spec.args by the engine).
         if extra_args:
             model = model.set_args(**extra_args)
+
+        # MCMC engines draw from the run's seed, so the same config gives the
+        # same posterior (the engines read ``random_seed`` from spec.args).
+        if str(engine).startswith("pymc") and model.args.get("random_seed") is None:
+            run_seed = (self.config.get("execution") or {}).get("random_seed", 42)
+            if run_seed is not None:
+                model = model.set_args(random_seed=int(run_seed))
 
         # Propagate date column to model spec so TS engines can find it
         date_col = self.config.get("column_roles", {}).get("date")
@@ -2397,6 +2422,20 @@ class WorkflowExecutor:
             return self.data
         return self.data.sort_values(date_column, kind="mergesort")
 
+    def _in_file_order(self, frame: pd.DataFrame) -> pd.DataFrame:
+        """``frame``'s rows in the order they have in ``self.data``.
+
+        A time split runs on the date-sorted copy, which interleaves a panel
+        stored series by series. Putting each side back in file order keeps
+        the series blocks a recipe without ``group_by`` relies on. Returns
+        ``frame`` unchanged when ``self.data``'s index has repeated labels.
+        """
+        if not self.data.index.is_unique or not frame.index.isin(self.data.index).all():
+            return frame
+        position = pd.Series(np.arange(len(self.data)), index=self.data.index)
+        order = np.argsort(position.loc[frame.index].to_numpy(), kind="mergesort")
+        return frame.iloc[order]
+
     def _create_cv_splits(self, data: Optional[pd.DataFrame] = None):
         """Create cross-validation splits from config.
 
@@ -2440,7 +2479,7 @@ class WorkflowExecutor:
                 )
                 return vfold_cv(self.data, v=5, seed=seed, target=target_col, **drop_na_kw)
             return time_series_cv(
-                self.data,
+                self._sorted_by_date(date_column),
                 date_column=date_column,
                 initial=cv_config.get("initial", 100),
                 assess=cv_config.get("assess", 30),
@@ -2477,7 +2516,7 @@ class WorkflowExecutor:
                 )
                 return vfold_cv(self.data, v=5, seed=seed, target=target_col, **drop_na_kw)
             return time_series_cv(
-                self.data,
+                self._sorted_by_date(date_column),
                 date_column=date_column,
                 initial=cv_config.get("initial", 100),
                 assess=cv_config.get("assess", 30),
@@ -2499,7 +2538,7 @@ class WorkflowExecutor:
             )
             if date_column:
                 split_kwargs["date_column"] = date_column
-            return initial_time_split(self.data, **split_kwargs)
+            return initial_time_split(self._sorted_by_date(date_column), **split_kwargs)
         elif cv_type == "global_cv":
             date_column = self._resolve_date_column()
             group_column = self.config.get("column_roles", {}).get("group")
@@ -2529,7 +2568,7 @@ class WorkflowExecutor:
                 # Fall back to regular time series CV if no group column
                 logger.warning("global_cv requires a group column; falling back to time_series_cv")
                 return time_series_cv(
-                    self.data,
+                    self._sorted_by_date(date_column),
                     date_column=date_column,
                     initial=cv_config.get("initial", 100),
                     assess=cv_config.get("assess", 30),
@@ -2808,6 +2847,10 @@ class WorkflowExecutor:
 
         for group in groups:
             group_data = data[data[group_col] == group]
+            if date_column and date_column in group_data.columns:
+                # The walk-forward resamplers need date order; a series can be
+                # stored out of order (e.g. a vintage file ordered by as-of date).
+                group_data = group_data.sort_values(date_column, kind="mergesort")
 
             if len(group_data) < 20:
                 # Skip groups with too little data
@@ -3049,6 +3092,7 @@ class WorkflowExecutor:
             # Absent as_of leaves the loaded rows unchanged.
             self._apply_as_of()
             self._apply_date_window()
+            self._warn_repeated_dates_without_as_of()
 
             # Storage for fitted workflow objects (standard path) so that
             # _persist_fitted_object() can access them after execute() returns.
@@ -3177,15 +3221,25 @@ class WorkflowExecutor:
 
             # Create models
             models = []
+            model_failures = []
             for model_config in models_config:
                 try:
                     model = self._create_model(model_config)
                     models.append((model_config["name"], model))
                 except Exception as e:
                     logger.warning(f"Failed to create model {model_config.get('name')}: {e}")
+                    name = model_config.get("name") or model_config.get("model_type", "unknown")
+                    model_failures.append(f"{name}: {e}")
+                    workflow_errors.append(
+                        {"wflow_id": name, "error": f"Model creation failed: {e}"}
+                    )
 
             if not models:
-                raise ValueError("No valid models could be created")
+                raise ValueError(
+                    "No valid models could be created. " + "; ".join(model_failures)
+                    if model_failures
+                    else "No valid models could be created"
+                )
 
             self.on_progress(20, "Creating recipes...")
 
@@ -3540,10 +3594,14 @@ def execute_workflow_sync(
     )
 
     results = executor.execute()
-    executor.save_results(results, job_id)
 
-    # Persist the fitted workflow object via joblib for forecast/generate endpoint
-    _persist_fitted_object(executor, results, results_dir, job_id)
+    # Persist the fitted workflow objects via joblib for the forecast, What-If,
+    # SHAP and PDP routes. A fit that could not be saved is recorded in the
+    # results (a run warning and metadata) before they are written, so those
+    # routes can name the cause instead of guessing.
+    save_failures = _persist_fitted_object(executor, results, results_dir, job_id)
+    _record_fit_save_failures(results, save_failures)
+    executor.save_results(results, job_id)
 
     # Persist test data for PDP/ALE/What-If endpoints
     _persist_test_data(executor, results_dir, job_id)
@@ -3551,12 +3609,30 @@ def execute_workflow_sync(
     return results
 
 
+def _dump_failure(obj: Any) -> Optional[str]:
+    """Why ``obj`` cannot be written with joblib, or None when it can."""
+    import io
+
+    import joblib
+
+    try:
+        joblib.dump(obj, io.BytesIO())
+    except Exception as exc:  # noqa: BLE001 - any pickling error means "cannot save"
+        return f"{type(exc).__name__}: {exc}"
+    return None
+
+
+def _fit_model_type(wf_fit: Any) -> Optional[str]:
+    spec = getattr(getattr(wf_fit, "fit", None), "spec", None)
+    return getattr(spec, "model_type", None)
+
+
 def _persist_fitted_object(
     executor: WorkflowExecutor,
     results: Dict[str, Any],
     results_dir: Path,
     job_id: str,
-) -> None:
+) -> List[Dict[str, Any]]:
     """
     Persist the fitted workflow/workflowset object using joblib.dump so that the
     /forecast/generate, /whatif, /interpret, and /results/pdp endpoints can reload
@@ -3564,48 +3640,155 @@ def _persist_fitted_object(
 
     Supports standard-path, global-path, and nested-path fitted workflows.
     Nested-path workflows are stored as "{wf_id}__{group}" keys.
+
+    A fit that cannot be pickled does not cost the others theirs: the file is
+    written without it. Returns one ``{"key", "wflow_id", "model_type",
+    "error"}`` record per fit left out (empty when everything was saved).
     """
-    try:
-        import joblib
+    import joblib
 
-        fitted_wfs = getattr(executor, "_fitted_workflows", {})
-        if not fitted_wfs:
-            logger.info(
-                f"Fitted object persistence skipped for {job_id}: " "no fitted workflows collected."
-            )
-            return
-
-        pkl_path = results_dir / f"{job_id}_fitted.pkl"
-        try:
-            joblib.dump(fitted_wfs, pkl_path)
-        except Exception:
-            # A failed dump leaves a truncated file that later loads raise
-            # EOFError on; remove it so readers see "no fitted workflow".
-            pkl_path.unlink(missing_ok=True)
-            raise
-        keys_preview = list(fitted_wfs.keys())[:10]
-        suffix = f" ... and {len(fitted_wfs) - 10} more" if len(fitted_wfs) > 10 else ""
+    failures: List[Dict[str, Any]] = []
+    fitted_wfs = getattr(executor, "_fitted_workflows", {}) or {}
+    if not fitted_wfs:
         logger.info(
-            f"Persisted {len(fitted_wfs)} fitted workflow(s) to {pkl_path} "
-            f"({keys_preview}{suffix})."
+            f"Fitted object persistence skipped for {job_id}: " "no fitted workflows collected."
         )
+        return failures
 
-        nested_fits = getattr(executor, "_nested_fits", None) or {}
-        if nested_fits:
-            from services.fit_store import dump_nested_fits
+    nested_fits = getattr(executor, "_nested_fits", None) or {}
 
+    def _wflow_of(key: str) -> str:
+        for wf_id in nested_fits:
+            if key.startswith(f"{wf_id}__"):
+                return wf_id
+        return key
+
+    pkl_path = results_dir / f"{job_id}_fitted.pkl"
+    to_save = dict(fitted_wfs)
+    try:
+        joblib.dump(to_save, pkl_path)
+    except Exception as exc:  # noqa: BLE001
+        # A failed dump leaves a truncated file that later loads raise
+        # EOFError on; remove it, then save every fit that can be saved.
+        pkl_path.unlink(missing_ok=True)
+        logger.warning(f"Could not persist every fitted workflow for {job_id}: {exc}")
+        for key, wf_fit in fitted_wfs.items():
+            reason = _dump_failure(wf_fit)
+            if reason is not None:
+                to_save.pop(key)
+                failures.append(
+                    {
+                        "key": key,
+                        "wflow_id": _wflow_of(key),
+                        "model_type": _fit_model_type(wf_fit),
+                        "error": reason,
+                    }
+                )
+        if not failures:
+            # Each fit saves alone but not together (for example a disk
+            # error): nothing is kept, and every fit is reported.
+            failures = [
+                {
+                    "key": key,
+                    "wflow_id": _wflow_of(key),
+                    "model_type": _fit_model_type(wf_fit),
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+                for key, wf_fit in fitted_wfs.items()
+            ]
+            to_save = {}
+        if to_save:
+            try:
+                joblib.dump(to_save, pkl_path)
+            except Exception as exc2:  # noqa: BLE001
+                pkl_path.unlink(missing_ok=True)
+                logger.warning(f"Could not persist fitted object for {job_id}: {exc2}")
+                failures.extend(
+                    {
+                        "key": key,
+                        "wflow_id": _wflow_of(key),
+                        "model_type": _fit_model_type(wf_fit),
+                        "error": f"{type(exc2).__name__}: {exc2}",
+                    }
+                    for key, wf_fit in to_save.items()
+                )
+                to_save = {}
+    if not to_save:
+        return failures
+
+    keys_preview = list(to_save.keys())[:10]
+    suffix = f" ... and {len(to_save) - 10} more" if len(to_save) > 10 else ""
+    logger.info(
+        f"Persisted {len(to_save)} fitted workflow(s) to {pkl_path} " f"({keys_preview}{suffix})."
+    )
+
+    if nested_fits:
+        from services.fit_store import dump_nested_fits
+
+        failed_wfs = {f["wflow_id"] for f in failures}
+        kept_nested = {k: v for k, v in nested_fits.items() if k not in failed_wfs}
+        if kept_nested:
             nested_path = results_dir / f"{job_id}_nested.pkl"
-            # Per-group fits already in _fitted.pkl are stored once, as
-            # references the loaders resolve (services/fit_store.py).
-            n_refs = dump_nested_fits(nested_fits, fitted_wfs, nested_path)
-            logger.info(
-                f"Persisted {len(nested_fits)} NestedWorkflowFit object(s) to {nested_path} "
-                f"({n_refs} per-group fit(s) stored as references into {pkl_path.name})"
-            )
+            try:
+                # Per-group fits already in _fitted.pkl are stored once, as
+                # references the loaders resolve (services/fit_store.py).
+                n_refs = dump_nested_fits(kept_nested, to_save, nested_path)
+                logger.info(
+                    f"Persisted {len(kept_nested)} NestedWorkflowFit object(s) to "
+                    f"{nested_path} ({n_refs} per-group fit(s) stored as references "
+                    f"into {pkl_path.name})"
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(f"Could not persist nested fits for {job_id}: {exc}")
+                failures.extend(
+                    {
+                        "key": wf_id,
+                        "wflow_id": wf_id,
+                        "model_type": None,
+                        "error": f"{type(exc).__name__}: {exc}",
+                    }
+                    for wf_id in kept_nested
+                )
+    return failures
 
-    except Exception as e:
-        logger.warning(f"Could not persist fitted object for {job_id}: {e}")
-        traceback.print_exc()
+
+def _record_fit_save_failures(results: Dict[str, Any], failures: List[Dict[str, Any]]) -> None:
+    """Put the fits the run could not save into the results, before they are written.
+
+    One run warning per workflow in ``workflow_errors`` and the full list in
+    ``metadata["fit_save_failures"]`` (read by the SHAP and Forecast routes).
+    """
+    if not failures:
+        return
+    from services.fit_store import SAVE_FAILURES_KEY
+
+    metadata = results.setdefault("metadata", {})
+    metadata[SAVE_FAILURES_KEY] = list(failures)
+    errors = results.get("workflow_errors")
+    if not isinstance(errors, list):
+        errors = []
+        results["workflow_errors"] = errors
+    by_wf: Dict[str, List[Dict[str, Any]]] = {}
+    for failure in failures:
+        by_wf.setdefault(failure["wflow_id"], []).append(failure)
+    for wf_id, items in by_wf.items():
+        model = next((f["model_type"] for f in items if f.get("model_type")), None)
+        what = f"The fitted {model} model" if model else "The fitted model"
+        if len(items) > 1:
+            what += f" ({len(items)} saved fits)"
+        errors.append(
+            {
+                "wflow_id": wf_id,
+                "error": (
+                    f"{what} could not be saved ({items[0]['error']}), so SHAP, partial "
+                    "dependence, Forecast and What-If cannot use it after the run. "
+                    "The run's metrics and outputs are unaffected."
+                ),
+                "kind": "warning",
+            }
+        )
+    if results.get("status") == "completed":
+        results["status"] = "completed_with_errors"
 
 
 def _persist_test_data(

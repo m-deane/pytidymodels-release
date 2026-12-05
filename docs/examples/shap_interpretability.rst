@@ -199,11 +199,12 @@ Compare feature importance across models:
        shap_values = explain(fit, test)
        results[name] = shap_values
 
-   # Compare average absolute SHAP values
+   # fit.explain() returns a long frame (observation_id, variable, shap_value,
+   # abs_shap, ...), so average abs_shap per variable
    for name, shap_vals in results.items():
-       mean_abs = np.abs(shap_vals).mean(axis=0)
+       mean_abs = shap_vals.groupby('variable')['abs_shap'].mean()
        print(f"\n{name}:")
-       print(pd.Series(mean_abs, index=test.columns[:-1]).sort_values(ascending=False))
+       print(mean_abs.sort_values(ascending=False))
 
 Explainer Selection
 -------------------

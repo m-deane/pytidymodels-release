@@ -1,4 +1,4 @@
-# Chapter 20: Ensembles of models
+# Chapter 149: Ensembles of models
 
 ![Part XIII opener: different instruments combining into one chord of light that opens into a storybook of charts, with a night owl reading.](../images/art/art-part13-ensembles-storytelling.jpg)
 
@@ -33,7 +33,7 @@ Retail gasoline (cents/gal) is modelled weekly over 260 weeks from 5 inputs: Bre
 - **Demand does nothing.** It moves with the season, and the generator gives it no effect on price.
 - **Brent's slope is 2.38** cents/gal per $/bbl, so any model's Brent effect can be checked against the truth.
 
-The first 208 weeks are `train` and the last 52 weeks are `test`. Brent in the test year runs from 60.2 to 76.0 $/bbl against 61.0 to 85.4 in training, so only 1 week dips just below the range the trees learned. `folds` and `wf_set` aren't used in this chapter; Chapter 70 needs them, and the block is the same in every chapter of the Part.
+The first 208 weeks are `train` and the last 52 weeks are `test`. Brent in the test year runs from 60.2 to 76.0 $/bbl against 61.0 to 85.4 in training, so only 1 week dips just below the range the trees learned. `folds` and `wf_set` aren't used in this chapter; Chapter 150 needs them, and the block is the same in every chapter of the Part.
 
 ```python
 import numpy as np, pandas as pd
@@ -149,7 +149,7 @@ On the held-out year the residuals correlate between 0.76 and 0.89. The 3 models
 
 The training residuals tell a different story: correlations of 0.34 to 0.53, which look like a diverse set of models. They aren't.
 
-A forest and a boosted model fit their own training rows closely, so their in-sample residuals are small and mostly noise, and noise doesn't correlate. Check diversity on rows the models never saw. The same trap comes back in Chapter 70, where the stack learns its weights from out-of-fold predictions for this reason.
+A forest and a boosted model fit their own training rows closely, so their in-sample residuals are small and mostly noise, and noise doesn't correlate. Check diversity on rows the models never saw. The same trap comes back in Chapter 150, where the stack learns its weights from out-of-fold predictions for this reason.
 
 ### Worked example 3: where they all go wrong
 
@@ -181,7 +181,7 @@ Here are the 3 sets of residuals across the test year, with the 9 tight weeks sh
 
 That's the shape of a problem averaging can't fix. Mixing 3 forecasts that are all too low gives a forecast that is still too low. The boosted model bends furthest toward the premium, so anything that dilutes it with the other 2 gives some of that back.
 
-> **Note:** You rarely know the generator. In real work you'd find the tight weeks the way the next chapters do: sort the residuals, plot them against each input, and ask which region the large misses share. Chapter 72 draws the premium as an effect curve, and Chapter 73 tests the residuals formally.
+> **Note:** You rarely know the generator. In real work you'd find the tight weeks the way the next chapters do: sort the residuals, plot them against each input, and ask which region the large misses share. Chapter 153 draws the premium as an effect curve, and Chapter 154 tests the residuals formally.
 
 ## Averaging with SimpleEnsemble
 
@@ -355,7 +355,7 @@ When the raw weights already sum to 1, `scale_loadings=False` gives the same pre
 
 Keep the default unless you have a reason you can write down.
 
-> **Coming from R?** `SimpleEnsemble` follows `modeltime.ensemble`: `type="mean"` and `type="median"` match `ensemble_average(type = )`, and `weights` with `scale_loadings` match `ensemble_weighted(loadings, scale_loadings)`. The learned-weight stack in Chapter 70 follows the `stacks` package: `stacks()`, `add_candidates()` and `blend_predictions()` keep their R names.
+> **Coming from R?** `SimpleEnsemble` follows `modeltime.ensemble`: `type="mean"` and `type="median"` match `ensemble_average(type = )`, and `weights` with `scale_loadings` match `ensemble_weighted(loadings, scale_loadings)`. The learned-weight stack in Chapter 150 follows the `stacks` package: `stacks()`, `add_candidates()` and `blend_predictions()` keep their R names.
 
 ## Scoring on the held-out year
 
@@ -416,9 +416,9 @@ boost weight 1.00  rmse  8.214
 
 The curve falls all the way to boost alone. On this year, the best weighted average is no average at all.
 
-But a weight picked by looking at the test year has used the test year, and its 8.21 is no longer a fair estimate of next year's error. Weights have to be learned from data the members didn't train on and that you won't score on. Out-of-fold predictions are the standard source, and Chapter 70 builds a stack from them.
+But a weight picked by looking at the test year has used the test year, and its 8.21 is no longer a fair estimate of next year's error. Weights have to be learned from data the members didn't train on and that you won't score on. Out-of-fold predictions are the standard source, and Chapter 150 builds a stack from them.
 
-> **Tip:** Choosing members by their test score has the same problem. If you drop the linear model because it scored worst here, you've tuned the ensemble on the test year. Decide membership with resampling (Chapter 11 compares models that way) and keep the test year for the final check.
+> **Tip:** Choosing members by their test score has the same problem. If you drop the linear model because it scored worst here, you've tuned the ensemble on the test year. Decide membership with resampling (Chapter 19 compares models that way) and keep the test year for the final check.
 
 ## When an equal-weight average is the baseline to beat
 
@@ -432,11 +432,11 @@ None of this makes averaging a bad idea. The equal-weight mean is the right star
 
 Forecasting research has found the same thing many times: a plain average of forecasts often beats weights estimated from a short history. Stock and Watson (2004) named this the forecast combination puzzle, and Smith and Wallis (2009) traced it to the estimation error in the weights, which can cost more than the weights gain.
 
-So report the equal-weight mean alongside any cleverer scheme. If a learned stack can't beat it on held-out data, ship the mean or the best single model. On this scenario the best single model wins on rmse, and Chapter 71 shows the learned stack doesn't change that, though the stack edges ahead on mae.
+So report the equal-weight mean alongside any cleverer scheme. If a learned stack can't beat it on held-out data, ship the mean or the best single model. On this scenario the best single model wins on rmse, and Chapter 151 shows the learned stack doesn't change that, though the stack edges ahead on mae.
 
-> **py-tidymodels Extra:** `SimpleEnsemble` also forecasts, draws intervals and refits. `predict(new_data, type="pred_int", alpha=0.1)` adds `.pred_lower` and `.pred_upper` from a split-conformal quantile of residuals, `calibrate(data)` returns a new ensemble with held-out residuals stored for that quantile (without it the band uses in-sample training residuals, and `predict()` warns that it under-covers), `forecast(h=, new_data=)` combines each member's `forecast()`, and `refit(data)` refits every member and returns a new ensemble (`refit(data, recalibrate=holdout)` calibrates the refit members too). A `BlendedStack` has `predict(new_data, type="pred_int")` as well. Chapter 71 runs all of these on this scenario and measures interval coverage.
+> **py-tidymodels Extra:** `SimpleEnsemble` also forecasts, draws intervals and refits. `predict(new_data, type="pred_int", alpha=0.1)` adds `.pred_lower` and `.pred_upper` from a split-conformal quantile of residuals, `calibrate(data)` returns a new ensemble with held-out residuals stored for that quantile (without it the band uses in-sample training residuals, and `predict()` warns that it under-covers), `forecast(h=, new_data=)` combines each member's `forecast()`, and `refit(data)` refits every member and returns a new ensemble (`refit(data, recalibrate=holdout)` calibrates the refit members too). A `BlendedStack` has `predict(new_data, type="pred_int")` as well. Chapter 151 runs all of these on this scenario and measures interval coverage.
 
-Averaging is one way to combine models. Residual boosting is another: Chapters 38 and 43 fit a second model to the first model's errors, so the members work in sequence rather than side by side.
+Averaging is one way to combine models. Residual boosting is another: Chapters 33 and 32 fit a second model to the first model's errors, so the members work in sequence rather than side by side.
 
 ## Where this Part goes
 
@@ -455,7 +455,7 @@ Every chapter rebuilds the same scenario with the same first block, so any of th
 | 74 | Comparing models with StorySet and variable reports | Do 3 models agree on the drivers, on held-out data or only in-sample? |
 | 75 | Reports and narrative safety | What goes into the HTML, PDF and PPTX reports, and how does a correlation get relabelled as a lever? |
 
-The chapters cross-link to Part XII where `py_story` calls `py_sensitivity` underneath (Chapters 34 and 63), and to Chapter 45 for intervals.
+The chapters cross-link to Part XII where `py_story` calls `py_sensitivity` underneath (Chapters 134 and 136), and to Chapter 30 for intervals.
 
 ## Refit the members that survived
 
@@ -490,11 +490,11 @@ The first two predictions are `[1.005, 3.0025]`. `add_candidates` warns when the
 - `SimpleEnsemble(models=fits)` gives each member 1/3 and scores 10.170; `type="median"` scores 11.050 and refuses `weights`, but `get_model_weights()` still reports 1/3 each.
 - `weights={"linear": 1, "forest": 1, "boost": 2}` normalises to 0.25/0.25/0.50 and scores 9.505. On mae it beats boost (5.242 against 5.441), so the winner depends on the metric. With `scale_loadings=False` the same weights multiply the forecast by 4.
 - The ensemble's mean squared error is the average member's minus the ambiguity: 120.357 minus 16.925 is 103.431. It beats the best member only when that spread is wide.
-- Weights and members picked from the test year spend the test year. Learn them from out-of-fold predictions (Chapter 70).
+- Weights and members picked from the test year spend the test year. Learn them from out-of-fold predictions (Chapter 150).
 
 ## Ensemble cookbook
 
-Compare candidates with a `WorkflowSet` and resampling ([Chapter 11](11-comparing-models-with-resampling.md)), then stack the out-of-fold predictions with `BlendedStack` ([Chapter 70](70-stacking-out-of-fold.md)) or average them with `SimpleEnsemble`.
+Compare candidates with a `WorkflowSet` and resampling ([Chapter 19](11-comparing-models-with-resampling.md)), then stack the out-of-fold predictions with `BlendedStack` ([Chapter 150](70-stacking-out-of-fold.md)) or average them with `SimpleEnsemble`.
 
 ## Exercises
 

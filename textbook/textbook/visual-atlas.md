@@ -34,7 +34,7 @@ Read it left to right:
 6. **Forecast** — `forecast(horizon=…)` and conformal / Bayesian intervals.
 7. **Proof** — `metric_set`, `rank_results`, `desirability`, `pareto`.
 
-Chapters 7, 8, 12–15, 21, and 32 walk those beats in prose. This figure is the
+Chapters 8, 9, 20–24, 35, and 32 walk those beats in prose. This figure is the
 map.
 
 ---
@@ -105,7 +105,7 @@ Full file-level credits live in [CHAPTER_ASSETS.md](CHAPTER_ASSETS.md).
 | Select playbook | Cheap→expensive ladder + Hub templates | 47 |
 | Agentic | Four loops + human gate | 48 |
 
-Chapters 34–41 had **no** figures before Wave C. That was the likelihood
+Chapters 31, 33, 43, 50, 134, 157, 181 and 182 had **no** figures before Wave C. That was the likelihood
 that moved the first posterior: add teaching diagrams there first, then refresh the
 sparse middle chapters (20, 23, 32) and the foundation pipeline (7, 8).
 
@@ -207,7 +207,7 @@ Cool-gray hairlines (`#D0D5DD` / `#B0B8C0`), soft gray arrows (`#95A5A6`),
 
 ## Wave G1 — operator gate and Hub first session
 
-Chapter 42 covers approval gates (the `OperatorSession` figures below are retired; the code was removed). Chapter 30 §30.13 is the Hub first-session lesson (What-If, Monitoring, SQL ingest, Server EDA). Figures are original matplotlib / SVG — not product screenshots.
+Chapter 88 covers approval gates (the `OperatorSession` figures below are retired; the code was removed). Chapter 82 §30.13 is the Hub first-session lesson (What-If, Monitoring, SQL ingest, Server EDA). Figures are original matplotlib / SVG — not product screenshots.
 
 | Beat | Figure | Chapter |
 |------|--------|---------|
@@ -222,7 +222,7 @@ Chapter 42 covers approval gates (the `OperatorSession` figures below are retire
 
 ## Wave G4 — named variants and forecast ops
 
-Chapter 15 now screens named `DatasetVariant` stacks via `WorkflowSet.from_variants`. Chapter 21 walks `detect_anomalies`, `predict_nowcast`, and direct multi-horizon helpers (library / MCP only).
+Chapter 24 now screens named `DatasetVariant` stacks via `WorkflowSet.from_variants`. Chapter 35 walks `detect_anomalies`, `predict_nowcast`, and direct multi-horizon helpers (library / MCP only).
 
 | Beat | Figure | Chapter |
 |------|--------|---------|

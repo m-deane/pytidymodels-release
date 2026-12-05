@@ -1,5 +1,7 @@
 # Causal Feature Selection
 
+**See also:** textbook Chapter 74 runs all fourteen time-series and causal selectors on one series.
+
 py-tidymodels provides causal discovery-based feature selection methods specifically designed for time series data. Unlike supervised methods that measure predictive association, causal methods identify features that have genuine causal influence on the outcome.
 
 ## Overview

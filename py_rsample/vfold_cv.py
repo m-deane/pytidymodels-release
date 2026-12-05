@@ -11,6 +11,7 @@ import numpy as np
 from dataclasses import dataclass
 
 from py_rsample.split import RSplit, Split
+from py_rsample.validation_split import _strata_labels
 from py_rsample.initial_split import (
     _DROP_NA_UNSET,
     _filter_nan_target,
@@ -60,6 +61,8 @@ def vfold_cv(
     seed: Optional[int] = None,
     target: Optional[str] = None,
     drop_na_target: bool = _DROP_NA_UNSET,
+    breaks: int = 4,
+    pool: float = 0.1,
 ) -> VFoldCV:
     """
     Create V-fold cross-validation splits.
@@ -71,14 +74,23 @@ def vfold_cv(
         data: DataFrame to split
         v: Number of folds (default: 10)
         repeats: Number of times to repeat the v-fold partitioning (default: 1)
-        strata: Optional column name for stratified sampling
+        strata: Optional column name for stratified sampling. As in R's
+            ``rsample::make_strata``, a numeric column with more than 5
+            distinct values is binned into ``breaks`` quantile bins, and strata
+            holding less than ``pool`` of the rows are pooled into the largest
+            stratum. Missing strata values form their own stratum.
         seed: Random seed for reproducibility
         target: Optional target column name. If provided and drop_na_target=True,
             rows with NaN in this column are removed before creating folds.
         drop_na_target: If True (default), drop rows with NaN target. Set False to keep them.
+        breaks: Number of quantile bins for a numeric ``strata`` column (default 4).
+        pool: Strata smaller than this proportion of rows are pooled (default 0.1).
 
     Returns:
         VFoldCV object containing all splits
+
+    Raises:
+        ValueError: if a stratified assignment would leave a fold empty.
 
     Examples:
         >>> # Basic 5-fold CV
@@ -112,8 +124,12 @@ def vfold_cv(
     splits = []
 
     # Warn about imbalanced strata
+    strata_labels = None
     if strata is not None:
-        strata_counts = data[strata].value_counts()
+        if strata not in data.columns:
+            raise ValueError(f"Strata column '{strata}' not found in data")
+        strata_labels = _strata_labels(data, strata, breaks, pool)
+        strata_counts = strata_labels.value_counts()
         small_strata = strata_counts[strata_counts < v]
         if len(small_strata) > 0:
             warnings.warn(
@@ -129,7 +145,9 @@ def vfold_cv(
     for repeat in range(repeats):
         if strata is not None:
             # Stratified sampling
-            fold_assignments = _stratified_fold_assignment(data, strata, v, rng)
+            fold_assignments = _stratified_fold_assignment(
+                data, strata, v, rng, labels=strata_labels
+            )
         else:
             # Random assignment to folds
             indices = np.arange(n)
@@ -164,7 +182,13 @@ def vfold_cv(
             rsplit = RSplit(
                 split_obj,
                 rsplit_class="vfold_split",
-                split_args={"v": v, "repeats": repeats, "strata": strata, "breaks": 4, "pool": 0.1},
+                split_args={
+                    "v": v,
+                    "repeats": repeats,
+                    "strata": strata,
+                    "breaks": breaks,
+                    "pool": pool,
+                },
             )
             splits.append(rsplit)
 
@@ -265,7 +289,11 @@ def group_vfold_cv(
 
 
 def _stratified_fold_assignment(
-    data: pd.DataFrame, strata_col: str, v: int, rng: np.random.Generator = None
+    data: pd.DataFrame,
+    strata_col: str,
+    v: int,
+    rng: np.random.Generator = None,
+    labels: Optional[pd.Series] = None,
 ) -> List[np.ndarray]:
     """
     Create stratified fold assignments.
@@ -277,6 +305,9 @@ def _stratified_fold_assignment(
         strata_col: Column name to stratify by
         v: Number of folds
         rng: Local random number generator instance
+        labels: Optional precomputed stratum label per row (positional); when
+            omitted the raw column values are used, with missing values as
+            their own stratum.
 
     Returns:
         List of arrays, one per fold, containing row indices
@@ -287,8 +318,11 @@ def _stratified_fold_assignment(
     if rng is None:
         rng = np.random.default_rng()
 
-    # Get stratification variable
-    strata = data[strata_col]
+    # Get stratification variable (binned/pooled labels when supplied)
+    if labels is None:
+        raw = pd.Series(data[strata_col].astype("object").to_numpy())
+        labels = raw.where(raw.notna(), other="__NA__")
+    strata = pd.Series(np.asarray(labels, dtype=object))
 
     # Initialize fold assignments
     fold_lists = [[] for _ in range(v)]
@@ -300,6 +334,11 @@ def _stratified_fold_assignment(
     # (datetime index, filtered/shuffled rows) — IndexError or silently wrong
     # rows. This mirrors the safe np.where(...) pattern in group_vfold_cv.
     strata_values = strata.values
+    # Round-robin continues across strata: each stratum starts at the fold
+    # after the one the previous stratum ended on. Restarting at fold 0 for
+    # every stratum left later folds empty whenever strata were smaller than v
+    # (e.g. 100 continuous values, v=5 -> test sizes [100, 0, 0, 0, 0]).
+    offset = 0
     for stratum_value in strata.unique():
         # Get positional indices for this stratum
         stratum_indices = np.where(strata_values == stratum_value)[0]
@@ -307,10 +346,16 @@ def _stratified_fold_assignment(
         # Shuffle within stratum
         rng.shuffle(stratum_indices)
 
-        # Assign to folds in round-robin fashion
         for i, idx in enumerate(stratum_indices):
-            fold_idx = i % v
-            fold_lists[fold_idx].append(idx)
+            fold_lists[(offset + i) % v].append(idx)
+        offset = (offset + len(stratum_indices)) % v
+
+    empty = [i + 1 for i, fold_list in enumerate(fold_lists) if not fold_list]
+    if empty:
+        raise ValueError(
+            f"Stratified v-fold CV on '{strata_col}' would leave fold(s) {empty} empty "
+            f"({len(strata_values)} rows, v={v}). Use fewer folds or coarser strata."
+        )
 
     # Convert to arrays and shuffle each fold
     fold_arrays = []

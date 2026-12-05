@@ -71,4 +71,4 @@ search(tree, "tree_milp")
 
 ## December 2026
 
-`decision_stability` lives in `py_optimize.decision_stability`. `to_frame`, `result_summary` and `decision_note` live in `py_optimize.result_access`. They are not on `py_optimize.__all__`. `to_frame` adds `delta`. `result_summary` adds `baseline_inputs`. `decision_note` is one paragraph. Chapter 131 runs them.
+`decision_stability` lives in `py_optimize.decision_stability`. `to_frame`, `result_summary` and `decision_note` live in `py_optimize.result_access`. They are not on `py_optimize.__all__`. `to_frame` adds `delta`. `result_summary` adds `baseline_inputs`. `decision_note` is one paragraph. Chapter 148 runs them.

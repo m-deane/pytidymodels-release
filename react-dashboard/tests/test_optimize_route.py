@@ -82,3 +82,39 @@ def test_optimize_rejects_an_outcome_decision_variable(client):
         )
     assert response.status_code == 400
     assert "outcome" in response.json()["detail"].lower()
+
+
+def _outcome_lag_fit():
+    rows = 40
+    frame = pd.DataFrame(
+        {
+            "date": pd.date_range("2020-01-01", periods=rows, freq="D"),
+            "x": [float(i % 7) for i in range(rows)],
+            "y": [float(i) + (i % 7) for i in range(rows)],
+        }
+    )
+    from py_recipes import recipe
+
+    rec = recipe(frame, "y ~ x").step_lag(["y"], lags=[1]).step_naomit()
+    return workflow().add_recipe(rec).add_model(linear_reg()).fit(frame)
+
+
+def test_optimize_refuses_a_recipe_built_on_outcome_lags_and_says_why(client):
+    """One baseline row cannot supply the outcome history a lag recipe needs."""
+    fit = _outcome_lag_fit()
+    with patch("api.routes.optimize._load_fitted_workflows", return_value={"wf": fit}):
+        response = client.post(
+            "/api/optimize",
+            json={
+                "workflow_id": "job-1",
+                "model_id": "wf",
+                "baseline": {"x": 3.0},
+                "decision_vars": {"x": {"low": 0, "high": 6}},
+                "objective": "maximize",
+                "seed": 1,
+            },
+        )
+    assert response.status_code == 400
+    detail = response.json()["detail"]
+    assert "builds features from the outcome 'y'" in detail
+    assert "predict() failed" not in detail

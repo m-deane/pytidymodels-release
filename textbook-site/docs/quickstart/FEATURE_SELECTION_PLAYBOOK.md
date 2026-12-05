@@ -1,9 +1,11 @@
 # Feature Selection Playbook
 
-**Audience:** Analysts choosing a `step_select_*` / `step_vif` / `step_boruta` family in a notebook or Spatial Hub Build  
-**Deep dive:** [Chapter 47](../chapters/47-feature-selection-playbook.md) · catalog [Chapter 25](../chapters/25-advanced-feature-selection.md) · GA [Chapter 33](../chapters/33-genetic-algorithm-feature-selection.md)
+**All 78 steps:** [Chapter 69](../chapters/150-feature-selection-deep-dive-catalogue.md) lists every selection step with an executed example.
 
-Feature selection is a **recipe step**: `prep()` on train learns a column mask; `bake()` applies it. It is not PCA (Chapter 16) and not formula search (Chapters 14 / 48).
+**Audience:** Analysts choosing a `step_select_*` / `step_vif` / `step_boruta` family in a notebook or Spatial Hub Build  
+**Deep dive:** [Chapter 68](../chapters/47-feature-selection-playbook.md) · catalog [Chapter 77](../chapters/25-advanced-feature-selection.md) · GA [Chapter 78](../chapters/33-genetic-algorithm-feature-selection.md)
+
+Feature selection is a **recipe step**: `prep()` on train learns a column mask; `bake()` applies it. It is not PCA (Chapter 12) and not formula search (Chapters 22 / 89).
 
 ![Style A: cheap filter → screen → GA search → bake survivors.](../images/style-a/sa_ch47_select_ladder.png)
 

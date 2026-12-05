@@ -1,6 +1,6 @@
-# Chapter 130: Two partial-effect curves and a signed SHAP value
+# Chapter 62: Two partial-effect curves and a signed SHAP value
 
-Chapter 18 walks through `explain` and `explain_plot`. This page is the two results that page does not show: a partial-effect curve with a choice of scale, and a yes/no model whose SHAP values keep their sign.
+Chapter 58 walks through `explain` and `explain_plot`. This page is the two results that page does not show: a partial-effect curve with a choice of scale, and a yes/no model whose SHAP values keep their sign.
 
 ## Learning objectives
 
@@ -92,11 +92,15 @@ x2 0.082 0.153 positive
 -8.475 1.7763568394002505e-15
 ```
 
+![Two scatter panels of SHAP value against feature value for the decision tree: x1 has negative SHAP at low values and positive SHAP at high values, while x2 stays within about 0.4 of zero.](../images/ch130_tree_signed_shap.png)
+
+*Synthetic classification data, seed 1, 60 rows, `decision_tree(tree_depth=3)`. Each point is one row; the dashed line is zero.*
+
 `ShapEngine.explain` is a static method. `fit.explain(df)` is the same call on a `ModelFit`.
 
 ## A raw-path fit refuses the native curve
 
-`naive_reg` trains through `fit_raw`. `partial_effects(fit)` raises `NotImplementedError`, names `model_type='naive_reg'`, and tells you that `partial_effects(fit, engine='sensitivity')` delegates to the sensitivity PDP engine. The same refusal is what `explain` raises, without that extra sentence. Chapter 69 quotes the `explain` wording. This block is the `partial_effects` wording, cut to the first line.
+`naive_reg` trains through `fit_raw`. `partial_effects(fit)` raises `NotImplementedError`, names `model_type='naive_reg'`, and tells you that `partial_effects(fit, engine='sensitivity')` delegates to the sensitivity PDP engine. The same refusal is what `explain` raises, without that extra sentence. Chapter 142 quotes the `explain` wording. This block is the `partial_effects` wording, cut to the first line.
 
 ```python
 import pandas as pd
@@ -118,4 +122,6 @@ except NotImplementedError as err:
 partial_effects() is not supported for raw-path time-series engines (model_type='naive_reg'). The forge() preprocessing contract required by SHAP does not apply to TS engines that use fit_raw / predict_raw internally.
 ```
 
-A short guide with the same two calls is [Interpret a fitted model](../quickstart/INTERPRET_QUICKSTART.md). Sensitivity curves, which are the centred ones, are [Chapter 63](63-sensitivity-effect-curves.md).
+A short guide with the same two calls is [Interpret a fitted model](../quickstart/INTERPRET_QUICKSTART.md). Sensitivity curves, which are the centred ones, are [Chapter 136](63-sensitivity-effect-curves.md).
+
+For how to read the shape of a curve numerically, see [Chapter 60](145-reading-the-shape-of-a-relationship.md); for signs of effects and where each sign definition fails, see [Chapter 61](146-interactions-and-signs.md). The dashboard draws PDP, ICE and ALE curves in the Relationships view of its Explain page ([Chapter 65](148-dashboard-explain-tab.md)).

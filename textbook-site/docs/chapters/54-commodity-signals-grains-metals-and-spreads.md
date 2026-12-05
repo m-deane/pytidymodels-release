@@ -1,10 +1,10 @@
-# Chapter 54: Commodity Signals: Corn, Copper and the PSV-TTF Spread
+# Chapter 97: Commodity Signals: Corn, Copper and the PSV-TTF Spread
 
-Chapter 53 ran the signal pipeline on a refinery crack spread and on natural gas. This chapter runs the same pipeline on three other synthetic panels, and each one stresses a different part of the method. The corn panel has weekly observations, a growing-season volatility pattern and a fraction of cohorts whose divergence widens instead of closing. The copper panel has a price level in the thousands of dollars, so its divergence is measured in dollars per tonne and its scale differs from everything else in the chapter. The PSV-TTF spread is a difference between two gas hubs, which can be close to zero and can be negative, and it carries a crisis-shaped episode in its data.
+Chapter 96 ran the signal pipeline on a refinery crack spread and on natural gas. This chapter runs the same pipeline on three other synthetic panels, and each one stresses a different part of the method. The corn panel has weekly observations, a growing-season volatility pattern and a fraction of cohorts whose divergence widens instead of closing. The copper panel has a price level in the thousands of dollars, so its divergence is measured in dollars per tonne and its scale differs from everything else in the chapter. The PSV-TTF spread is a difference between two gas hubs, which can be close to zero and can be negative, and it carries a crisis-shaped episode in its data.
 
 The data are **synthetic**. Each panel is generated in code from a seeded random number generator, and each generator follows the layout of the matching notebook (notebooks 15, 16 and 17). The data illustrate the method. They are not market prices, the crisis shape is a stylised curve and not a record of any real episode, and no result here is a finding about a real market.
 
-Each code block in this chapter can be run on its own. The helper `build_panel()` is defined again here, so the chapter does not depend on chapter 53.
+Each code block in this chapter can be run on its own. The helper `build_panel()` is defined again here, so the chapter does not depend on chapter 96.
 
 ## Learning Objectives
 
@@ -130,7 +130,7 @@ Figure: the corn convergence table. The spread of the gap shrinks steadily towar
 
 All 46 corn cohorts are complete, because the weekly observations run through the settlement month of every delivery period. The compression rates are small: 0.061 at M+3 and 0.091 at M+4, and the directional consistency sits close to 50 per cent at most horizons. The table is consistent with the generator, which closes the divergence only partly and adds a 15 per cent chance of widening at each observation.
 
-The verdict is `INVALID`, with the `predictive_power` test failing, and the report says `NO_SIGNAL`. Those are the same two outcomes as chapter 53. Two different commodities with different structures both produce no signal here, which is the expected result for panels with no built-in link. The useful thing to check is whether the pipeline reports that without fuss.
+The verdict is `INVALID`, with the `predictive_power` test failing, and the report says `NO_SIGNAL`. Those are the same two outcomes as chapter 96. Two different commodities with different structures both produce no signal here, which is the expected result for panels with no built-in link. The useful thing to check is whether the pipeline reports that without fuss.
 
 ## Copper: scale, z-scores and expected convergence
 
@@ -212,10 +212,10 @@ print(f"expected convergence at M+4: {expected_convergence(cu_panel, entry_horiz
 
 ```text
 M+4 rows with a z-score: 55
-          observation_date  divergence  divergence_zscore
-2024-07-01 23:59:59.999999      466.75               1.74
-2024-08-01 23:59:59.999999      189.50               0.93
-2024-09-01 23:59:59.999999     -132.51              -0.37
+             observation_date  divergence  divergence_zscore
+2024-07-01 23:59:59.999999999      466.75               1.74
+2024-08-01 23:59:59.999999999      189.50               0.93
+2024-09-01 23:59:59.999999999     -132.51              -0.37
 expected convergence at M+4: 176.1 $/t
 ```
 
@@ -338,13 +338,13 @@ print(pd.DataFrame(verdicts).to_string(index=False))
 psv_ttf    54/60          M+6   marginal                           none WEAK_SIGNAL
 ```
 
-Every panel's timing analysis picks M+6, the longest horizon. That is the same pattern as chapter 53, and it is a reminder that the timing measure rewards the horizon with the largest divergence to close, not necessarily the one with the most reliable signal. The validation results differ. Corn and copper fail the `predictive_power` test, and copper also fails cointegration. The PSV-TTF spread is `MARGINAL`, with no failed tests, and its report reads `WEAK_SIGNAL`. A `MARGINAL` validation is still not a tradeable signal, and the report is the more cautious of the two readings.
+Every panel's timing analysis picks M+6, the longest horizon. That is the same pattern as chapter 96, and it is a reminder that the timing measure rewards the horizon with the largest divergence to close, not necessarily the one with the most reliable signal. The validation results differ. Corn and copper fail the `predictive_power` test, and copper also fails cointegration. The PSV-TTF spread is `MARGINAL`, with no failed tests, and its report reads `WEAK_SIGNAL`. A `MARGINAL` validation is still not a tradeable signal, and the report is the more cautious of the two readings.
 
 A table like this is a useful review step when several commodities share a desk. It puts the same checks next to each other, so a panel that passes one test and fails another stands out. It also keeps the cohort counts in view. A panel with 46 complete cohorts and one with 63 do not carry the same weight, and the table makes that difference visible rather than leaving it in a footnote.
 
 ## Live assessment and point-in-time replay
 
-The last block makes a live call for the PSV-TTF panel, using the same method as chapter 53, and then replays the panel at a historical date. The replay is the test that matters for a backtest, because it shows what the panel contained on that day and nothing after it.
+The last block makes a live call for the PSV-TTF panel, using the same method as chapter 96, and then replays the panel at a historical date. The replay is the test that matters for a backtest, because it shows what the panel contained on that day and nothing after it.
 
 ```python
 psv_latest = psv_panel.to_dataframe()["observation_date"].max()
@@ -362,10 +362,10 @@ print(f"replay at 2022-09-01: {replay.n_rows} rows, latest observation {replay.d
 
 ```text
 2024-12 no_trade short none low
-          observation_date recommendation strength
-2022-11-01 23:59:59.999999       no_trade moderate
-2022-12-01 23:59:59.999999       no_trade moderate
-2023-01-01 23:59:59.999999       no_trade     none
+             observation_date recommendation strength
+2022-11-01 23:59:59.999999999       no_trade moderate
+2022-12-01 23:59:59.999999999       no_trade moderate
+2023-01-01 23:59:59.999999999       no_trade     none
 replay at 2022-09-01: 203 rows, latest observation 2022-08-01
 ```
 

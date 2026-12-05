@@ -218,8 +218,8 @@ export function ResultsTable() {
   if (!runResult && rawResult) {
     return (
       <div className="rounded-lg border border-dashed border-[var(--border-primary)] p-6 text-center text-sm text-[var(--text-muted)]">
-        No group was run. Every picked group has fewer usable rows than the minimum; see the skipped
-        groups below.
+        No group was run. Every picked group was skipped; the list above gives each group&apos;s
+        reason.
       </div>
     );
   }

@@ -3,7 +3,7 @@
 ## py-tidymodels Recipe Steps Comprehensive Reference
 
 **Generated:** 2025-01-13 | **Updated:** 2026-03-16
-**Library Version:** py-tidymodels v1.1.0 | 1169 test files, 78 model spec files, 99 engines on the default import, 184 recipe step methods
+**Library Version:** py-tidymodels v1.1.0 | 1028 test files under `tests/`, 78 model spec files, 99 engines on the default import, 184 recipe step methods
 **Purpose:** Comprehensive guide for configuring time series feature engineering and selection pipelines
 
 ---
@@ -1424,10 +1424,10 @@ financial_pipeline = {
 multi_asset_pipeline = {
     # Per-asset features
     "asset_fe": [
-        [StepLag(columns=['close'], lags=[1, 2, 5], by='asset_id'),
-         StepPctChange(columns=['close'], periods=1, by='asset_id'),
+        [StepLag(columns=['close'], lags=[1, 2, 5], group_by='asset_id'),
+         StepPctChange(columns=['close'], periods=1, group_by='asset_id'),
          StepRolling(columns=['close', 'volume'], window=[5, 20],
-                     stats=["mean", "std"], closed='left', by='asset_id')]
+                     stats=["mean", "std"], closed='left', group_by='asset_id')]
     ],
 
     # Cross-asset features

@@ -134,6 +134,9 @@ def _fit_workflow(
     NestedWorkflowFit = workflow_mod.NestedWorkflowFit
     pd = workflow_mod.pd
     warnings = workflow_mod.warnings
+    undersized_group_messages = importlib.import_module(
+        "py_workflows.workflow_spec"
+    ).undersized_group_messages
 
     if self.spec is None:
         raise ValueError("Workflow must have a model specification")
@@ -215,6 +218,10 @@ def _fit_workflow(
     if effective_n_jobs > 1:
         check_windows_compatibility(verbose=verbose and n_jobs is not None)
 
+    # Skip, pooled-fallback and failure notices, kept on the result as data:
+    # warnings raised in loky workers or captured from another thread are lost.
+    notices = []
+
     # Every group under the threshold has no larger series to pool against.
     # Skipping them all raises "fitted 0 of N". Prep each group on its own
     # rows instead. Mixed panels (at least one group large enough) keep the
@@ -225,13 +232,15 @@ def _fit_workflow(
         and all(len(gdf) < min_group_size for _, gdf in group_data_list)
     ):
         smallest = min(len(gdf) for _, gdf in group_data_list)
-        warnings.warn(
+        all_below_msg = (
             f"Every group is below min_group_size={min_group_size} "
             f"(smallest has {smallest} rows). Each group will be prepped "
             f"on its own rows. No pooled recipe is used, so other groups' "
-            f"rows do not enter preprocessing.",
-            UserWarning,
-            stacklevel=4,
+            f"rows do not enter preprocessing."
+        )
+        warnings.warn(all_below_msg, UserWarning, stacklevel=4)
+        notices.append(
+            {"kind": "all_below_min_group_size", "group": None, "message": all_below_msg}
         )
         min_group_size = smallest
 
@@ -268,16 +277,42 @@ def _fit_workflow(
     skipped = []
     deferred_groups = []
 
+    group_sizes = {key: len(frame) for key, frame in group_data_list}
+    skip_prefix = "__skip_undersized__:"
+
     def _record_group(group, group_fit, group_recipe, g_train_data, error_msg, allow_defer):
         if error_msg:
-            if str(error_msg).startswith("__skip_undersized__:"):
+            if str(error_msg).startswith(skip_prefix):
                 skipped.append(group)
+                notices.append(
+                    {
+                        "kind": "skipped_undersized",
+                        "group": group,
+                        "message": str(error_msg)[len(skip_prefix) :],
+                    }
+                )
                 return
             if allow_defer and str(error_msg).startswith("__deferred_global_prep__:"):
                 deferred_groups.append(group)
                 return
             errors.append(error_msg)
+            notices.append(
+                {
+                    "kind": "group_failure",
+                    "group": group,
+                    "message": f"Group '{group}' failed to fit and was left out: {error_msg}",
+                }
+            )
             return
+        n_rows = group_sizes.get(group)
+        if per_group_prep and n_rows is not None and n_rows < min_group_size:
+            notices.append(
+                {
+                    "kind": "pooled_fallback",
+                    "group": group,
+                    "message": undersized_group_messages(group, n_rows, min_group_size)[1],
+                }
+            )
         group_fits[group] = group_fit
         if per_group_prep and group_recipe is not None:
             group_recipes[group] = group_recipe
@@ -347,6 +382,7 @@ def _fit_workflow(
         group_fits=group_fits,
         group_recipes=group_recipes,
         group_train_data=group_train_data,
+        notices=notices,
     )
 
 

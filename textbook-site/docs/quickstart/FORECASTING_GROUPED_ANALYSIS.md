@@ -2,7 +2,7 @@
 
 **py-tidymodels Panel Time Series Modeling**
 
-*Last Updated: 2026-03-16 | Library Version: v1.1.0 — 1169 test files, 78 model specs, 99 engines, 184 recipe step methods*
+*Last Updated: 2026-12-04 | Library Version: v1.1.0 — 1028 test files under `tests/`, 78 model specs, 99 engines, 184 recipe step methods*
 
 Complete guide for forecasting panel/grouped time series data with per-group models, WorkflowSet comparison, and CV-based model selection.
 
@@ -1487,7 +1487,7 @@ baseline_pred = new_group_data['sales'].mean()  # Use mean from test period
 ## Summary Statistics
 
 **Library Coverage:**
-- ✅ 1169 test files
+- ✅ 1028 test files under `tests/`
 - ✅ 77 active model specs and 99 engines (all support grouped modeling)
 - ✅ 2 grouped modeling APIs (ModelSpec and Workflow)
 - ✅ 2 CV approaches (nested and global)

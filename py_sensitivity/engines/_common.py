@@ -267,21 +267,51 @@ def adapted_predict(est: Any, X: Any) -> np.ndarray:
     return np.asarray(getattr(preds, "values", preds)).ravel()
 
 
+def _is_classifier(est: Any) -> bool:
+    """
+    Return True when ``est`` is a classifier.
+
+    Uses the estimator's declared type first (``_estimator_type`` and sklearn's
+    :func:`~sklearn.base.is_classifier`, which CatBoost, XGBoost and LightGBM
+    wrappers honour), then a non-empty ``classes_`` attribute. A bare
+    ``hasattr(est, "classes_")`` is wrong: ``CatBoostRegressor`` exposes
+    ``classes_ == []``, which made PFI score a regressor by accuracy and fail
+    with "continuous is not supported".
+    """
+    declared = getattr(est, "_estimator_type", None)
+    if isinstance(declared, str):
+        return declared == "classifier"
+    try:
+        from sklearn.base import is_classifier
+
+        if is_classifier(est):
+            return True
+    except Exception:  # non-sklearn objects (statsmodels results) may not support tags
+        pass
+    classes = getattr(est, "classes_", None)
+    if classes is None:
+        return False
+    try:
+        return len(classes) > 0
+    except TypeError:
+        return False
+
+
 def adapted_score(est: Any, X: Any, y: Any) -> float:
     """
     Higher-is-better score that works for sklearn and statsmodels estimators.
 
     Regressors are scored by R^2 computed from predictions (statsmodels results
     objects have no ``.score``; :func:`adapted_predict` handles the constant
-    alignment). Classifiers, detected by a ``classes_`` attribute or a
-    non-numeric outcome, are scored by accuracy, since R^2 is undefined for
-    class labels.
+    alignment). Classifiers, detected by :func:`_is_classifier` (declared
+    estimator type, else a non-empty ``classes_``) or a non-numeric outcome,
+    are scored by accuracy, since R^2 is undefined for class labels.
     """
     from sklearn.metrics import accuracy_score, r2_score
 
     y_pred = adapted_predict(est, X)
     y_true = np.asarray(getattr(y, "values", y)).ravel()
-    if hasattr(est, "classes_") or not np.issubdtype(y_true.dtype, np.number):
+    if _is_classifier(est) or not np.issubdtype(y_true.dtype, np.number):
         return float(accuracy_score(y_true, y_pred))
     return float(r2_score(y_true, y_pred))
 

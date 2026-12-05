@@ -4,7 +4,7 @@
 
 On 80 rows (seed 2026) a threshold class `x1 + 0.5 * x2 > 0`, fit with `C5_rules(trees=3, min_n=4)`, had training accuracy 1.0 and 19 rules. A kinked regression of `x1`, fit with `rule_fit(trees=15, tree_depth=2, engine="xrf")` after `set_mode("regression")`, had training RMSE 0.186.
 
-`cubist_rules` is the model-tree spec. Fitting it needs the `cubist` extra. The constructor is on the [classification and rule models](../models/classification_models.md) page. Chapter 81 is the longer rule-model chapter.
+`cubist_rules` is the model-tree spec. Fitting it needs the `cubist` extra. The constructor is on the [classification and rule models](../models/classification_models.md) page. Chapter 63 is the longer rule-model chapter.
 
 ![The C5 fit kept 19 rules. Training accuracy on this threshold problem is 1.0.](../../images/ex_ws7_rule_models.png)
 

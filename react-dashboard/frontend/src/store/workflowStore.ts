@@ -398,6 +398,12 @@ export interface WorkflowState {
   dataConfig: DataConfig;
   setDataConfig: (config: Partial<DataConfig>) => void;
   setColumnRole: (column: string, role: ColumnRole['role']) => void;
+  /**
+   * Apply a whole role list at once (a saved dataset's stored roles): the
+   * date/outcome/group scalars, the vintage column of the as-of snapshot and
+   * the recipe formulas' outcome, as setColumnRole does one column at a time.
+   */
+  applyColumnRoles: (roles: ColumnRole[], config?: Partial<DataConfig>) => void;
   toggleGroupExclusion: (group: string) => void;
 
   // Column Role Presets
@@ -668,6 +674,35 @@ const defaultExecutionStatus: ExecutionStatus = {
 // Store Implementation
 // ============================================
 
+/** Every recipe formula with its left-hand side (old outcome or placeholder) set to `outcome`. */
+function withOutcome(recipes: RecipeConfig[], outcome: string): RecipeConfig[] {
+  return recipes.map((recipe) => ({
+    ...recipe,
+    formula: recipe.formula.replace(/^\S+\s*~/, `${outcome} ~`),
+  }));
+}
+
+/**
+ * Keep the walk-forward default in step with date availability, so tabular /
+ * no-date uploads are not blocked by cvEnabled:true (DASH-NODATE). `dateSet`
+ * says a date role was just assigned.
+ */
+function splitForDate(
+  split: TimeSeriesSplitConfig,
+  nextDate: string | null,
+  dateSet: boolean,
+): TimeSeriesSplitConfig {
+  if (!nextDate && split.cvEnabled) {
+    return { ...split, cvEnabled: false, splitType: 'random' };
+  }
+  if (dateSet && nextDate && !split.cvEnabled && split.splitType === 'random') {
+    // Restoring a date on a freshly auto-disabled tabular config brings
+    // back the time-series defaults.
+    return { ...split, cvEnabled: true, splitType: 'time' };
+  }
+  return split;
+}
+
 /** Mint an id not in `taken`, derived from `base` (`base-2`, `base-3`, ...). */
 function uniqueId(taken: Set<string>, base: string): string {
   let n = 2;
@@ -835,47 +870,44 @@ const workflowStateCreator: StateCreator<WorkflowState> =
           };
 
           // If outcome column is set, update recipe formulas to use actual column name
-          let updatedRecipes = state.recipes;
-          if (role === 'outcome' && column) {
-            updatedRecipes = state.recipes.map((recipe) => {
-              // Replace any LHS (old outcome or placeholder) with new outcome column
-              const newFormula = recipe.formula.replace(/^\S+\s*~/, `${column} ~`);
-              return { ...recipe, formula: newFormula };
-            });
-          }
-
-          // Sync walk-forward default with date availability so tabular /
-          // no-date uploads are not blocked by cvEnabled:true (DASH-NODATE).
-          let timeSeriesSplitConfig = state.timeSeriesSplitConfig;
-          const nextDate =
-            updates.dateColumn !== undefined
-              ? updates.dateColumn
-              : state.dataConfig.dateColumn;
-          if (!nextDate && state.timeSeriesSplitConfig.cvEnabled) {
-            timeSeriesSplitConfig = {
-              ...state.timeSeriesSplitConfig,
-              cvEnabled: false,
-              splitType: 'random',
-            };
-          } else if (
-            role === 'date' &&
-            nextDate &&
-            !state.timeSeriesSplitConfig.cvEnabled &&
-            state.timeSeriesSplitConfig.splitType === 'random'
-          ) {
-            // Restoring a date on a freshly auto-disabled tabular config brings
-            // back the time-series defaults.
-            timeSeriesSplitConfig = {
-              ...state.timeSeriesSplitConfig,
-              cvEnabled: true,
-              splitType: 'time',
-            };
-          }
+          const updatedRecipes =
+            role === 'outcome' && column ? withOutcome(state.recipes, column) : state.recipes;
 
           return {
             dataConfig: { ...state.dataConfig, ...updates },
             recipes: updatedRecipes,
-            timeSeriesSplitConfig,
+            timeSeriesSplitConfig: splitForDate(
+              state.timeSeriesSplitConfig,
+              updates.dateColumn ?? null,
+              role === 'date',
+            ),
+          };
+        }),
+
+      applyColumnRoles: (roles, config = {}) =>
+        set((state) => {
+          const columnRoles = roles.map((entry) => ({ column: entry.column, role: entry.role }));
+          const find = (role: ColumnRole['role']) =>
+            columnRoles.find((entry) => entry.role === role)?.column ?? null;
+          const outcomeColumn = find('outcome');
+          const dateColumn = find('date');
+          const asOf = { ...EMPTY_AS_OF, ...state.dataConfig.asOf, ...config.asOf };
+          return {
+            dataConfig: {
+              ...state.dataConfig,
+              ...config,
+              columnRoles,
+              dateColumn,
+              outcomeColumn,
+              groupColumn: find('group'),
+              asOf: { ...asOf, vintageColumn: find('vintage') },
+            },
+            recipes: outcomeColumn ? withOutcome(state.recipes, outcomeColumn) : state.recipes,
+            timeSeriesSplitConfig: splitForDate(
+              state.timeSeriesSplitConfig,
+              dateColumn,
+              dateColumn !== null,
+            ),
           };
         }),
 

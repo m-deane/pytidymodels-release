@@ -1,4 +1,4 @@
-# Chapter 15: Screening Many Models
+# Chapter 24: Screening Many Models
 
 ## Learning Objectives
 
@@ -6,7 +6,7 @@
 - Generate formula combinations programmatically with `generate_formula_combinations()`
 - Use positional mode for structured variable exploration
 - Generate recipe grids with `generate_recipe_grid()` for step-option combinations
-- Name business feature subsets with `DatasetVariant` and cross them via `WorkflowSet.from_variants`
+- Name business feature subsets with `DatasetVariant` and cross them with models through `WorkflowSet.from_cross`
 - Start a screening from `list_templates()` and `workflowset_from_template()`
 - Organize and interpret results from large-scale model screening
 
@@ -16,13 +16,26 @@ In practice, you rarely know in advance which combination of features, preproces
 
 py-tidymodels provides tools for systematic screening:
 - `WorkflowSet.from_cross()` creates all preprocessor-model combinations
-- `WorkflowSet.from_variants()` crosses named `DatasetVariant` feature subsets with models
+- `DatasetVariant` names a feature subset; its columns become a formula that `from_cross` crosses with models
 - `generate_formula_combinations()` generates all possible predictor subsets
 - `generate_recipe_grid()` generates recipe variants from step options
 - `fit_resamples()` evaluates everything on the same CV folds
 - `list_templates()` and `workflowset_from_template()` start from a curated comparison set
 
 ![WorkflowSet.from_cross builds every preprocessor × model pair (here 3 × 3 = 9 workflows) and evaluates them on one shared resample. generate_formula_combinations() and generate_recipe_grid() feed the left column.](../images/ch15_workflowset_cross.png)
+
+```mermaid
+flowchart LR
+    A["Outcome and predictors"] --> B["generate_formula_combinations"]
+    A --> C["generate_recipe_grid"]
+    A --> D["DatasetVariant with make_selector"]
+    B --> E["WorkflowSet.from_cross"]
+    C --> E
+    D --> E
+    M["Candidate models"] --> E
+    E --> F["fit_resamples on shared folds"]
+    F --> G["rank_results, desirability, pareto"]
+```
 
 ## Generating Formula Combinations
 
@@ -31,6 +44,33 @@ The `generate_formula_combinations()` function in py-workflowsets creates formul
 ### Combination Mode
 
 Generate all subsets of a predictor list:
+
+The snippets in this chapter run in order on one synthetic daily sales table: 200 rows with price, promotion, temperature, day-of-week and two macro columns, and `sales` built from the first four plus noise (seed 42). Replace `data` with your own frame to reuse them.
+
+```python
+import numpy as np
+import pandas as pd
+
+pd.set_option("display.width", 140)
+pd.set_option("display.max_columns", 30)
+rng = np.random.default_rng(42)
+n = 200
+data = pd.DataFrame({
+    "date": pd.date_range("2023-01-01", periods=n, freq="D"),
+    "price": rng.normal(10, 2, n),
+    "promotion": rng.integers(0, 2, n).astype(float),
+    "temperature": rng.normal(15, 6, n),
+    "day_of_week": np.arange(n) % 7 * 1.0,
+    "macro_cpi": rng.normal(100, 3, n),
+    "macro_gdp": rng.normal(50, 5, n),
+})
+data["price_lag1"] = data["price"].shift(1).bfill()
+data["promo_flag"] = data["promotion"]
+data["sales"] = (
+    50 - 2.0 * data["price"] + 6.0 * data["promotion"] + 0.4 * data["temperature"]
+    + 0.3 * data["day_of_week"] + rng.normal(0, 3, n)
+)
+```
 
 ```python
 from py_workflowsets.formula_generator import generate_formula_combinations
@@ -44,12 +84,7 @@ formulas = generate_formula_combinations(
 print(formulas)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['sales ~ price',
- 'sales ~ promotion',
- 'sales ~ temperature',
- 'sales ~ price + promotion',
- 'sales ~ price + temperature',
- 'sales ~ promotion + temperature']</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['sales ~ price', 'sales ~ promotion', 'sales ~ temperature', 'sales ~ price + promotion', 'sales ~ price + temperature', 'sales ~ promotion + temperature']</div>
 
 Control the subset size with `min_predictors` and `max_predictors`:
 
@@ -171,17 +206,17 @@ print(ranked.head(10))
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Generated 11 formulas
 Created 33 workflows
-   rank                    wflow_id metric       mean   std_err
-0     1  formula_11_xgb              rmse  18234.560   432.12
-1     2  formula_11_rf               rmse  18567.890   478.34
-2     3  formula_10_xgb              rmse  18789.120   445.67
-3     4  formula_10_rf               rmse  19012.340   489.12
-4     5  formula_9_xgb               rmse  19234.560   456.78
-5     6  formula_11_lr               rmse  20123.450   512.34
-6     7  formula_9_rf                rmse  19567.890   501.23
-7     8  formula_10_lr               rmse  20345.670   523.45
-8     9  formula_8_xgb               rmse  19876.540   467.89
-9    10  formula_8_rf                rmse  20012.340   498.56</div>
+    rank        wflow_id preprocessor        model  mae_mean  rmse_mean  mae_n  rmse_n   mae_std  rmse_std
+3      1   formula_11_lr      formula   linear_reg  2.224263   2.886857    5.0     5.0  0.119344  0.258597
+24     2    formula_7_lr      formula   linear_reg  2.229268   2.890029    5.0     5.0  0.095065  0.215138
+25     3    formula_7_rf      formula  rand_forest  2.560805   3.279773    5.0     5.0  0.318103  0.467414
+4      4   formula_11_rf      formula  rand_forest  2.682644   3.417641    5.0     5.0  0.397567  0.611649
+6      5    formula_1_lr      formula   linear_reg  2.850218   3.547266    5.0     5.0  0.355226  0.555410
+27     6    formula_8_lr      formula   linear_reg  2.857708   3.566093    5.0     5.0  0.366030  0.561401
+26     7   formula_7_xgb      formula   boost_tree  2.947387   3.691690    5.0     5.0  0.250287  0.390942
+28     8    formula_8_rf      formula  rand_forest  3.010373   3.752790    5.0     5.0  0.410813  0.706938
+5      9  formula_11_xgb      formula   boost_tree  2.994934   3.791633    5.0     5.0  0.113878  0.194408
+7     10    formula_1_rf      formula  rand_forest  3.049005   3.793983    5.0     5.0  0.294698  0.470404</div>
 
 ## Curated templates
 
@@ -233,11 +268,11 @@ The `rank_results()` output will use these descriptive IDs, making it clear whic
 
 `generate_formula_combinations()` enumerates *every* subset in a size window. That is the right tool when you do not yet know which predictors matter. It is the wrong tool when the subsets are already business objects --- "price stack", "macro stack", "everything except the date".
 
-`DatasetVariant` is a frozen handle for one named subset. `WorkflowSet.from_variants` turns each variant's `.columns(data)` into a formula `outcome ~ col1 + col2 + ...` and then crosses those formulas with `models` --- the same Cartesian product as `from_cross`, but the left-hand IDs are *your* names.
+`DatasetVariant` is a frozen handle for one named subset. Turn each variant's `.columns(data)` into a formula `outcome ~ col1 + col2 + ...` and cross those formulas with `models` through `from_cross` --- the same Cartesian product as before, but the left-hand IDs are *your* names. The library has no dedicated constructor for this, so the snippet below builds the named formula dict itself.
 
-![Style A: from_cross enumerates every formula × model; from_variants names DatasetVariant stacks (price_only / macro / all) and crosses them the same way.](../images/style-a/sa_ch15_from_variants.png)
+![Style A: from_cross enumerates every formula × model; named DatasetVariant stacks (price_only / macro / all) are turned into formulas and crossed the same way.](../images/style-a/sa_ch15_from_variants.png)
 
-![from_cross enumerates every formula × model; from_variants crosses named DatasetVariant subsets (price_only / macro / all) with the same models. Both yield a 3 × 2 = 6 WorkflowSet. Empty predictors raise ValueError.](../images/ch15_from_variants_vs_cross.png)
+![from_cross enumerates every formula × model; named DatasetVariant subsets (price_only / macro / all) become formulas and are crossed with the same models. Both yield a 3 × 2 = 6 WorkflowSet.](../images/ch15_from_variants_vs_cross.png)
 
 ```python title="Three named variants × two models"
 from py_recipes import DatasetVariant, make_selector
@@ -266,29 +301,34 @@ variants = [
     ),
 ]
 
-# Sanity-check before the sweep — empty selectors are silent until from_variants
+# Sanity-check before the sweep — an empty selector returns [] without a warning
+named_formulas = {}
 for v in variants:
-    print(v.name, v.columns(data))
+    cols = [c for c in v.columns(data) if c != "sales"]
+    print(v.name, cols)
+    if not cols:
+        raise ValueError(f"DatasetVariant {v.name!r} resolved to no predictors")
+    named_formulas[v.name] = "sales ~ " + " + ".join(cols)
 
 models = {"lr": linear_reg(), "rf": rand_forest(trees=100)}
-wf_set = WorkflowSet.from_variants(data, variants, models, outcome="sales")
+wf_set = WorkflowSet.from_cross(preproc=named_formulas, models=models)
 print(list(wf_set.workflows))
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">price_only ['price', 'price_lag1']
 macro ['macro_cpi', 'macro_gdp']
-all ['price', 'price_lag1', 'macro_cpi', 'macro_gdp', 'promo_flag']
+all ['price', 'promotion', 'temperature', 'day_of_week', 'macro_cpi', 'macro_gdp', 'price_lag1', 'promo_flag']
 ['price_only_lr', 'price_only_rf', 'macro_lr', 'macro_rf', 'all_lr', 'all_rf']</div>
 
-The constructor is positional: `from_variants(data, variants, models, outcome)`. Each workflow ID is `{variant.name}_{model_name}`. `stack=` and `split=` are metadata only --- they do not change the formula.
+Each workflow ID is `{variant.name}_{model_name}`, because `preproc=` takes a dict whose keys become the IDs. `stack=` and `split=` are metadata only --- they do not change the formula.
 
-`selector=None` means "every column on `data`". `from_variants` then drops `outcome` from the RHS, so a bare `DatasetVariant("all", None)` against a frame that also has `date` writes `sales ~ date + price + ...`. Datetime columns are usually dropped later at mold time, but the formula string still lists them. Prefer an explicit `make_selector("exclude", columns=["date", "sales"])` for the "all predictors" variant.
+`selector=None` means "every column on `data`". The snippet drops `outcome` from the right-hand side itself, so a bare `DatasetVariant("all", None)` against a frame that also has `date` writes `sales ~ date + price + ...`. Datetime columns are usually dropped later at mold time, but the formula string still lists them. Prefer an explicit `make_selector("exclude", columns=["date", "sales"])` for the "all predictors" variant.
 
-> **Warning:** A `make_selector` that matches nothing returns `[]` with no warning. `DatasetVariant.columns()` and `.apply()` stay silent too --- Chapter 37 works that pitfall. `from_variants` is stricter: if a variant has no predictors after dropping `outcome`, it raises `ValueError: DatasetVariant 'name' resolved to no predictors`. Check `variant.columns(data)` before the sweep, especially when `patterns=` comes from a config file (`ignore_case=False` by default).
+> **Warning:** A `make_selector` that matches nothing returns `[]` with no warning. `DatasetVariant.columns()` and `.apply()` stay silent too --- Chapter 157 works that pitfall. The loop above is stricter: if a variant has no predictors after dropping `outcome`, it raises `ValueError: DatasetVariant 'name' resolved to no predictors`. Check `variant.columns(data)` before the sweep, especially when `patterns=` comes from a config file (`ignore_case=False` by default).
 
-`from_variants` currently builds a named formula list and delegates to `from_cross`. You may see a `FutureWarning` about the older `preproc=` argument. The constructor raises it internally; you never pass that argument yourself.
+`preproc=` is the only `from_cross` argument that keeps dict keys as workflow IDs for formulas, so the call may emit a `DeprecationWarning` pointing to `formulas=`. `formulas=` takes the same strings but numbers the workflows `formula_1`, `formula_2`, ...; use it when readable IDs don't matter.
 
-This helper is **library-only**. Spatial Hub / Studio has no `from_variants` button; sweep variants in Python or MCP.
+`DatasetVariant` is **library-only**. Spatial Hub / Studio has no variants button; sweep variants in Python or MCP.
 
 When to pick which constructor:
 
@@ -296,9 +336,9 @@ When to pick which constructor:
 |-----------|-----|
 | A list of formula strings or recipes, and you want every pair | `WorkflowSet.from_cross(formulas=..., models=...)` |
 | Size-bounded *all subsets* of a predictor list | `generate_formula_combinations()` then `from_cross` |
-| Named business stacks (price / macro / all) | `DatasetVariant` + `WorkflowSet.from_variants` |
+| Named business stacks (price / macro / all) | `DatasetVariant`, then a dict of formulas into `WorkflowSet.from_cross(preproc=...)` |
 
-After `from_variants`, evaluation is unchanged: `fit_resamples` on one shared resample, then `rank_results`.
+After the sweep set is built, evaluation is unchanged: `fit_resamples` on one shared resample, then `rank_results`.
 
 ## Interpreting Screening Results
 
@@ -315,12 +355,12 @@ metrics = results.collect_metrics()
 # You can group by model type or formula to see aggregate trends
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   rank              wflow_id metric       mean   std_err
-0     1      full_xgb_deep   rmse  18012.340   421.56
-1     2   weather_xgb_deep   rmse  18234.560   435.78
-2     3      full_rf_500     rmse  18456.780   448.91
-3     4   weather_rf_500     rmse  18789.120   467.23
-4     5      full_xgb_shallow rmse  18901.340   472.45</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">    rank       wflow_id preprocessor        model  mae_mean  rmse_mean  mae_n  rmse_n   mae_std  rmse_std
+3      1  formula_11_lr      formula   linear_reg  2.224263   2.886857    5.0     5.0  0.119344  0.258597
+24     2   formula_7_lr      formula   linear_reg  2.229268   2.890029    5.0     5.0  0.095065  0.215138
+25     3   formula_7_rf      formula  rand_forest  2.560805   3.279773    5.0     5.0  0.318103  0.467414
+4      4  formula_11_rf      formula  rand_forest  2.682644   3.417641    5.0     5.0  0.397567  0.611649
+6      5   formula_1_lr      formula   linear_reg  2.850218   3.547266    5.0     5.0  0.355226  0.555410</div>
 
 ![Top 20 formula-model combinations sorted by RMSE with confidence intervals, color-coded by model type](../images/ch15_top_results.png)
 
@@ -336,9 +376,10 @@ For very large screenings:
 - **Parallel execution**: Use `n_jobs=-1` to exploit all CPU cores
 - **Suppress warnings**: Use `suppress_warnings=True` to reduce output noise
 - **Progress tracking**: Use `show_progress=True` for a progress bar
-- **Nested per-group screening**: `WorkflowSet.fit_nested()` with a single workflow passes `n_jobs` to that workflow's per-group fit. With several workflows, `n_jobs` drives the outer pool and each per-group fit stays sequential (`py_workflowsets/workflowset.py:2146`). Chapter 24 covers nested fits.
+- **Nested per-group screening**: `WorkflowSet.fit_nested()` with a single workflow passes `n_jobs` to that workflow's per-group fit. With several workflows, `n_jobs` drives the outer pool and each per-group fit stays sequential (`py_workflowsets/workflowset.py:2146`). Chapter 44 covers nested fits.
 
 ```python
+my_metrics = metric_set(rmse, mae)
 results = wf_set.fit_resamples(
     folds,
     metrics=my_metrics,
@@ -356,7 +397,7 @@ results = wf_set.fit_resamples(
 two methods on the results object rank on all of them at once, from whatever
 `collect_metrics()` produced.
 
-The examples use the four-workflow refinery screen from Chapter 9
+The examples use the four-workflow refinery screen from Chapter 13
 (`{full, wti} × {lm, dt}` on `time_series_cv`, scored with `rmse` and `mae`).
 
 `desirability()` maps each metric onto an **absolute** 0-1 ramp between a
@@ -375,11 +416,13 @@ ranked = results.desirability(
 ranked[["rank", "wflow_id", "desirability", "d_rmse", "d_mae"]]
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   rank wflow_id  desirability    d_rmse     d_mae
-0     1  full_lm      0.768898  0.789091  0.723768
-1     2   wti_lm      0.728824  0.754941  0.671344
-2     3   wti_dt      0.700222  0.700435  0.699725
-3     4  full_dt      0.681519  0.691475  0.658841</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">metric  rank       wflow_id  desirability    d_rmse     d_mae
+0          1         all_lr      0.770281  0.766363  0.779503
+1          2         all_rf      0.650952  0.648475  0.656769
+2          3  price_only_lr      0.302261  0.306092  0.293507
+3          4  price_only_rf      0.235060  0.237840  0.228700
+4          5       macro_lr      0.075456  0.079504  0.066794
+5          6       macro_rf      0.000000  0.000000  0.007816</div>
 
 `pareto()` does not collapse the metrics at all. It returns each workflow's
 NSGA-II front, where `pareto_rank = 0` means no other workflow is at least as
@@ -389,11 +432,13 @@ good on every metric and strictly better on one:
 results.pareto({"rmse": "minimize", "mae": "minimize"})[["wflow_id", "pareto_rank", "rmse", "mae"]]
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  wflow_id  pareto_rank      rmse       mae
-0  full_lm            0  2.843638  2.466812
-1   wti_lm            1  2.980235  2.650295
-2   wti_dt            1  3.198258  2.550962
-3  full_dt            2  3.234099  2.694055</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">metric       wflow_id  pareto_rank      rmse       mae
+0              all_lr            0  2.934549  2.271738
+1              all_rf            1  3.406101  2.701310
+2       price_only_lr            2  4.775630  3.972727
+3       price_only_rf            3  5.048640  4.199549
+4            macro_lr            4  5.681984  4.766222
+5            macro_rf            5  6.040261  4.972646</div>
 
 `wti_dt` has worse RMSE than `wti_lm` but better MAE, so neither dominates the
 other and both sit on front 1. Pass `return_all=False` to keep only front 0.
@@ -401,7 +446,7 @@ other and both sit on front 1. Pass `return_all=False` to keep only front 0.
 Both methods rank on resample **means**. The fold-to-fold spread
 (`rank_results()`'s `rmse_std`) is about 0.5 here, larger than the 0.14 gap
 between the top two workflows. A rank-1 workflow inside that spread is
-only a candidate. Chapter 9 shows how to test the gap directly with
+only a candidate. Chapter 13 shows how to test the gap directly with
 `dm_test()`.
 
 ## Summary
@@ -411,7 +456,7 @@ Systematic model screening replaces ad hoc experimentation with structured compa
 1. `generate_formula_combinations()` generates predictor subsets (combination mode) or structured variable exploration (positional mode)
 2. `generate_recipe_grid()` creates recipe variants from step options
 3. `WorkflowSet.from_cross()` combines all preprocessors with all models
-4. `DatasetVariant` + `WorkflowSet.from_variants()` screens *named* feature stacks (price / macro / all) without enumerating every subset
+4. `DatasetVariant` plus a dict of formulas screens *named* feature stacks (price / macro / all) without enumerating every subset
 5. `fit_resamples()` evaluates everything on the same CV folds
 6. `rank_results()` and `collect_metrics()` identify the winning combinations; `desirability()` and `pareto()` rank on several metrics at once
 7. `list_templates()` and `workflowset_from_template()` start from `core_tabular` or `hybrid_ts` when the comparison set is already chosen
@@ -430,4 +475,4 @@ The cost is computational --- screening 100 workflows across 5 folds means 500 m
 
 5. **Feature Importance via Screening**: From a screening of single-predictor formulas (`min_predictors=1, max_predictors=1`), rank predictors by the RMSE they achieve. Compare this ranking to coefficients from a full model. Do they agree?
 
-6. **Named variants vs formula explosion**: Build three `DatasetVariant`s (`price_only`, `macro`, `all`) with `make_selector` and cross them with two models via `WorkflowSet.from_variants`. How many workflows result? Now generate the same predictor list with `generate_formula_combinations(min_predictors=1)`. Which IDs stay readable? What happens if you typo `patterns="Price"` without `ignore_case=True`?
+6. **Named variants vs formula explosion**: Build three `DatasetVariant`s (`price_only`, `macro`, `all`) with `make_selector` and cross them with two models via `WorkflowSet.from_cross(preproc=...)`. How many workflows result? Now generate the same predictor list with `generate_formula_combinations(min_predictors=1)`. Which IDs stay readable? What happens if you typo `patterns="Price"` without `ignore_case=True`?

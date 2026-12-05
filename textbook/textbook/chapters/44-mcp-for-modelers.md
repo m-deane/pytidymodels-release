@@ -1,12 +1,12 @@
-# Chapter 44: Driving the Stack from an MCP Host
+# Chapter 85: Driving the Stack from an MCP Host
 
-Chapter 37 opens `py_mcp` with “no home chapter anywhere”. This chapter is that home: how a Model Context Protocol host drives the same 8-layer stack this book teaches in Python, without the host executing your recipe code itself.
+Chapter 157 opens `py_mcp` with “no home chapter anywhere”. This chapter is that home: how a Model Context Protocol host drives the same 8-layer stack this book teaches in Python, without the host executing your recipe code itself.
 
 The operator manual stays in [MCP_SERVER_GUIDE.md](../quickstart/MCP_SERVER_GUIDE.md). Recount after a module lands, and do not copy a number from memory.
 
 ## Learning Objectives
 
-- Install `fastmcp` and start `py_mcp.create_server()` (STDIO or HTTP)
+- Install the `[mcp]` extra (`fastmcp>=3.0.0,<4.1`) and start `py_mcp.create_server()` (STDIO or HTTP)
 - Run the stateful chain `load_dataset` → `profile_for_modeling` → `build_and_fit_workflow` → `evaluate_model`
 - Discover catalogs and guides via `models://catalog`, `steps://catalog`, `guide://leakage` (and the other resources)
 - Audit a resampling scheme for leakage with `plan_resamples` before fitting anything
@@ -16,7 +16,7 @@ The operator manual stays in [MCP_SERVER_GUIDE.md](../quickstart/MCP_SERVER_GUID
 
 ## What `py_mcp` is (and is not)
 
-`py_mcp.create_server()` returns the configured `fastmcp.FastMCP` instance (`py_mcp/server.py`). Tools are thin wrappers around the public APIs in Chapters 6–41. The server adds **typed discovery**, **session registries**, and **rate limiting**, and it is no second modeling library.
+`py_mcp.create_server()` returns the configured `fastmcp.FastMCP` instance (`py_mcp/server.py`). Tools are thin wrappers around the public APIs in Chapters 6–50. The server adds **typed discovery**, **session registries**, and **rate limiting**, and it is no second modeling library.
 
 It is not a `Workflow`, not an LLM client, and not a fourth `extract_outputs()` frame. Claude Desktop / Claude Code (or any MCP host) is the client; `python -m py_mcp` is the server.
 
@@ -33,11 +33,11 @@ python -m py_mcp
 python -m py_mcp --transport http --host 0.0.0.0 --port 8001
 ```
 
-Install extras: `pip install fastmcp` (and the rest of py-tidymodels). Claude Desktop config is in the QuickStart.
+Install the extra, not the pieces: `pip install -e ".[mcp]"`. It pins `fastmcp>=3.0.0,<4.1` (the server refuses a version outside that range at import) and includes `tabulate`; without `tabulate` tool responses fall back to plain text tables (Chapter 87). Claude Desktop config is in the QuickStart.
 
 ## Verified counts (this tree)
 
-`py_mcp/server.py` imports **20** tool modules, each isolated in its own `try/except` so a missing optional dep does not take the server down. Decorator counts on this checkout:
+`py_mcp/server.py` imports **20** tool modules, each isolated in its own `try/except` so a missing optional dep does not take the server down. Counts on this checkout, from the running server (`await mcp.list_tools()`). 112 of the 114 are `@mcp.tool` decorators under `py_mcp/tools/`; `optimize_inputs` and `list_optimize_engines` are registered by a `mcp.tool()(...)` call in `optimize.py`, which is why a decorator grep gives 112 (Chapter 86):
 
 | Module | Tools | Role |
 |--------|------:|------|
@@ -61,7 +61,7 @@ Install extras: `pip install fastmcp` (and the rest of py-tidymodels). Claude De
 | `lineage` | 3 | `snapshot_registered_dataset`, `list_dataset_snapshots`, `load_dataset_snapshot` |
 | `signals` | 1 | `run_signal_workflow` |
 | `readers` | 5 | `tidy_model`, `glance_model`, `augment_model`, `multi_predict_model`, `forecast_table_model` |
-| **Total** | **114** | 114 tools across 20 modules, plus 7 catalog resources, 4 guide resources (`guide://usage`, `guide://leakage`, `guide://methods`, `guide://coverage`), `health://status`, and 10 `@mcp.prompt()` templates |
+| **Total** | **114** | 114 tools across 20 modules, plus 13 resources (7 catalogs, 4 guides `guide://usage`, `guide://leakage`, `guide://methods`, `guide://coverage`, `health://status` and the `ui://py-tidymodels/tidy-model` app), and 10 `@mcp.prompt()` templates |
 
 ![Four groups: Discover 35 tools, Tune 40, Analysis 8 (interpretation is 2 of those), Plan 31. The four groups sum to 114 tools across 20 modules.](../images/sw11_mcp_tool_groups.png)
 
@@ -71,7 +71,7 @@ Install extras: `pip install fastmcp` (and the rest of py-tidymodels). Claude De
 
 After you add a tool, run `await mcp.list_tools()`. That list is the source of truth, and this table follows it. `tests/test_mcp/test_annotations_and_counts.py` fails when the documented count drifts from the live server.
 
-`optimize_inputs` still counts as one tool. Pass `new_data` (a JSON list of row objects) or `horizon` greater than 1 and the tool searches a path with `optimize_path` instead of one baseline row. `reduce` is `"sum"`, `"mean"`, or `"last"`. `scorer` is `"predict"` or `"forecast"`. The library calls are [Chapter 50](50-prescriptive-optimisation.md#a-path-of-decisions).
+`optimize_inputs` still counts as one tool. Pass `new_data` (a JSON list of row objects) or `horizon` greater than 1 and the tool searches a path with `optimize_path` instead of one baseline row. `reduce` is `"sum"`, `"mean"`, or `"last"`. `scorer` is `"predict"` or `"forecast"`. The library calls are [Chapter 110](50-prescriptive-optimisation.md#a-path-of-decisions).
 
 <!-- wave-e-example -->
 ```python
@@ -157,11 +157,11 @@ async def main():
 asyncio.run(main())
 ```
 
-IDs are **not** `ds_` / `mdl_` prefixes. A load named `"sales"` comes back as something like `` `sales_90e5_113401` ``; a sklearn linear fit is `` `linear_reg_sklearn_…` ``. Parse the backticked id from the tool's markdown (Chapter 37's executed pattern).
+IDs are **not** `ds_` / `mdl_` prefixes. A load named `"sales"` comes back as something like `` `sales_90e5_113401` ``; a sklearn linear fit is `` `linear_reg_sklearn_…` ``. Parse the backticked id from the tool's markdown (Chapter 157's executed pattern).
 
 `profile_for_modeling` is the most important data tool: it returns detected type (`time_series` / `panel` / `cross_sectional`), NaN counts, recommended models, suggested recipe steps, and a CV strategy. Skip it and the host will guess `vfold_cv` on a dated series.
 
-> **Warning:** `build_and_fit_workflow(..., test_prop=0.2)` reports held-out metrics. `evaluate_model(model_id, dataset_id)` on the **same** `dataset_id` scores the full frame (mostly in-sample). Chapter 37 observed `r_squared` flipping from negative OOS to a rosy in-sample number. For a real generalization check, load a second CSV as its own `dataset_id`.
+> **Warning:** `build_and_fit_workflow(..., test_prop=0.2)` reports held-out metrics. `evaluate_model(model_id, dataset_id)` on the **same** `dataset_id` scores the full frame (mostly in-sample). Chapter 157 observed `r_squared` flipping from negative OOS to a rosy in-sample number. For a real generalization check, load a second CSV as its own `dataset_id`.
 
 **Quantile models.** `build_and_fit_workflow` and `add_model` accept `mode` and `quantile_levels` as explicit fields, or inside `model_params`. `mode="quantile regression"` fits a quantile model. `quantile_levels` takes a comma-separated string of probabilities strictly between 0 and 1. The MCP parameter is typed `str`, so a JSON list is not a valid argument there. The Python helper `parse_quantile_levels` (`py_parsnip/quantile_mode.py`) also accepts a list. The mode works with `quantile_reg` on `engine="sklearn"` and with `boost_tree` on `engine="lightgbm"`, `"xgboost"` or `"catboost"`. Passing `quantile_levels` without the quantile mode raises `ValueError`. The handling lives in `py_mcp/tools/model_params.py` (`build_model_spec`), which applies both fields through `ModelSpec.set_mode` and never as factory arguments. `build_model_spec` removes `mode` and `quantile_levels` from `model_params` before it calls the model factory (`model_params.py:30-31`).
 
@@ -170,7 +170,10 @@ IDs are **not** `ds_` / `mdl_` prefixes. A load named `"sales"` comes back as so
 A model scored on a leaky split looks better than it is. `plan_resamples` builds any rsample scheme and audits it in one call; nothing is stored.
 
 ```python title="Audit a time series CV plan (continuing the chain above)"
-async def plan(client, ds_id):
+import json
+
+
+async def plan(client, ds_id, lag="0"):
     out = await client.call_tool(
         "plan_resamples",
         {
@@ -180,14 +183,34 @@ async def plan(client, ds_id):
             "initial": "30",      # first 30 rows train
             "assess": "7",        # next 7 rows test
             "skip": "7",
-            "lag": "0",           # no gap between train and test...
-            "target_horizon": 7,  # ...but the label spans 7 rows
+            "lag": lag,           # rows left between train and test
+            "target_horizon": 7,  # the label spans 7 rows
         },
     )
     return out.content[0].text
-# audit.ok is true (no leakage), but audit.findings holds an `insufficient_gap`
-# warning: with lag=0 a 7-row label overlaps the test window. Set lag=7 and re-run.
+
+
+async def compare_lags():
+    async with Client(mcp) as client:
+        loaded = await client.call_tool(
+            "load_dataset",
+            {"csv_data": csv_data, "name": "sales", "date_columns": ["date"]},
+        )
+        ds_id = _extract_id(loaded.content[0].text, "sales")
+        for lag in ("0", "7"):
+            audit = json.loads(await plan(client, ds_id, lag))["audit"]
+            print("lag", lag, audit["counts"], [(f["fold"], f["code"]) for f in audit["findings"]])
+
+
+asyncio.run(compare_lags())
 ```
+
+```text
+lag 0 {'error': 0, 'warning': 2, 'info': 0} [('Slice001', 'insufficient_gap'), ('Slice002', 'insufficient_gap')]
+lag 7 {'error': 0, 'warning': 0, 'info': 0} []
+```
+
+`audit.ok` is true in both runs because it counts errors only. With `lag="0"` each of the two folds carries an `insufficient_gap` warning: a 7-row label overlaps the test window. Setting `lag="7"` removes both warnings.
 
 The audit (`py_rsample.audit_resamples`) reports `train_test_overlap`, `test_not_after_train`, `unsorted_dates`, `insufficient_gap`, `non_monotonic_folds` and `group_leakage`. Fix every `error` before fitting; treat a warning as a likely mistake. `vfold_cv` on a dated series is reported as `random_folds_on_time_series`, because shuffled folds put future rows in training.
 
@@ -196,6 +219,15 @@ The audit (`py_rsample.audit_resamples`) reports `train_test_overlap`, `test_not
 ## A causal question, with the assumptions on the table
 
 `estimate_treatment_effect` returns an average treatment effect with a standard error and interval (`method="aipw"`), or a meta-learner estimate. It first runs `check_causal_assumptions` and **refuses to run** when that finds errors (a non-0/1 treatment, the outcome listed as a covariate, missing values, non-numeric covariates).
+
+```mermaid
+flowchart LR
+    A["estimate_treatment_effect"] --> B["check_causal_assumptions runs first"]
+    B --> C{"any error finding?"}
+    C -->|"yes"| D["Refuse and report the findings"]
+    C -->|"no"| E["Estimate: aipw or a meta-learner"]
+    E --> F["Estimate, interval and untestable note"]
+```
 
 ```python title="Check, then estimate"
 # check_causal_assumptions(dataset_id, outcome="y", treatment="treated", covariates=["x1", "x2"])
@@ -228,21 +260,21 @@ Three tools append machine-readable facts to their markdown so an agent can quot
 #                      date_col, as_of_col, initial="365 days", assess="90 days")
 ```
 
-That is Chapter 28's `VintageCV`; `advanced.run_backtest` (rolling-origin `fit_resamples`) is a different tool.
+That is Chapter 52's `VintageCV`; `advanced.run_backtest` (rolling-origin `fit_resamples`) is a different tool.
 
 > **Note:** earlier editions of this chapter described `run_agent_tick`, `register_schedule` and registry-free EDA helpers (`profile_panel_data`, `detect_event_flags`). Those tools are not in `py_mcp` on this checkout, so nothing here starts a scheduler. If you need a recurring check, schedule a call to a tool that exists (for example `run_vintage_backtest`) from your own cron.
 
 ## What this chapter does not add
 
 - The argument table: QuickStart.
-- An in-process scheduler: the agentic map is [Chapter 48](48-agentic-workflows.md); this chapter does not start a daemon.
+- An in-process scheduler: the agentic map is [Chapter 89](48-agentic-workflows.md); this chapter does not start a daemon.
 - Model-card or drift tools (`py_mlflow` has only `log_workflow_to_mlflow` over MCP) and any `py_signals` tool.
-- Approval gates (MCP tool annotations; `OperatorSession` is retired): Chapter 42.
+- Approval gates (MCP tool annotations; `OperatorSession` is retired): Chapter 88.
 
 ## Exercises
 
 1. Start the server and call `list_models` then `get_model_info` for `ets_boost`. Does the catalog mention `hybrid_ets_xgboost`?
 2. Drive the four-call chain above on a tiny CSV. Confirm the backticked `linear_reg_…` id from `build_and_fit_workflow` is accepted by `evaluate_model`.
 3. Call `plan_resamples` with `scheme="time_series_cv"`, `lag="0"` and `target_horizon=7` on your CSV. Which finding code appears, and which argument fixes it?
-4. Read `models://catalog` (or `list_models`) and name one model Chapter 21 never fits (`lm_gam` or `dynamic_reg`).
+4. Read `models://catalog` (or `list_models`) and name one model Chapter 35 never fits (`lm_gam` or `dynamic_reg`).
 5. Read `guide://coverage`. Name one package the MCP server does not expose, then check your answer with `await mcp.list_tools()`.

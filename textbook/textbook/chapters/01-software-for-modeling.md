@@ -103,12 +103,20 @@ Data → py-rsample (split) → py-recipes (features) → py-parsnip (model)
 In code, this looks like:
 
 ```python title="The pit-of-success path: split, recipe, workflow, metrics"
+import pandas as pd
 from py_rsample.initial_split import initial_time_split
 from py_recipes.recipe import recipe
 from py_recipes.selectors import all_numeric_predictors
 from py_parsnip.models.linear_reg import linear_reg
 from py_workflows.workflow import workflow
-from py_yardstick.metrics import rmse, mae, metric_set
+
+# Daily German gas demand, weather as predictors (the dataset used from Chapter 2)
+gas = pd.read_csv("_md/__data/european_gas_demand_weather_data.csv", parse_dates=["date"])
+data = (
+    gas[gas["country"] == "Germany"]
+    .sort_values("date")
+    .reset_index(drop=True)[["date", "gas_demand", "temperature", "wind_speed"]]
+)
 
 # 1. Split data
 split = initial_time_split(data, prop=0.8, date_column="date")
@@ -117,7 +125,7 @@ test = split.testing()
 
 # 2. Define preprocessing
 rec = (
-    recipe(train, "sale_price ~ .")
+    recipe(train, "gas_demand ~ .")
     .step_normalize(all_numeric_predictors())
 )
 
@@ -130,10 +138,19 @@ wf = workflow().add_recipe(rec).add_model(model)
 # 5. Fit
 fit = wf.fit(train)
 
-# 6. Evaluate
-metrics = metric_set(rmse, mae)
-results = fit.evaluate(test, metrics=metrics)
+# 6. Evaluate: score the held-out rows, then read the stats table
+fit = fit.evaluate(test, inplace=True)
+outputs, coefficients, stats = fit.extract_outputs()
+print(stats[stats["split"] == "test"][["metric", "value"]].round(2).to_string(index=False))
 ```
+
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   metric     value
+     rmse 13990.55
+      mae 11008.93
+     mape    30.94
+    smape    30.27
+r_squared     0.32
+      mda    54.30</div>
 
 Each line uses exactly one package. The packages communicate through standard interfaces: DataFrames in, DataFrames out.
 
