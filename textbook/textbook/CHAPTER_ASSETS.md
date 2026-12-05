@@ -21,24 +21,24 @@ Output: `images/style-a/`.
 | File | Chapter / page | Why it exists |
 |------|----------------|---------------|
 | `images/style-a/sa_ch06_modelspec.png` | Ch. 6, Model ref | Frozen `ModelSpec` → engine → `ModelFit` |
-| `images/style-a/sa_ch07_workflow_bundle.png` | Ch. 7, Getting Started, Workflow ref | Workflow = recipe + spec |
-| `images/style-a/sa_ch08_prep_bake.png` | Ch. 8, Data preprocessing | prep learns / bake applies |
-| `images/style-a/sa_ch08_ts_step_order.png` | Ch. 8, TS recipe config | lag → rolling → Fourier → `naomit` |
-| `images/style-a/sa_ch09_metric_set.png` | Ch. 9, Getting Started | `metric_set` → `metric` / `value` |
-| `images/style-a/sa_ch10_holdout_cv_nested.png` | Ch. 10, Resampling | Holdout vs CV vs nested seal |
-| `images/style-a/sa_ch11_workflowset_cross.png` | Ch. 11 | `from_cross` Cartesian product |
-| `images/style-a/sa_ch12_tune_path.png` | Ch. 12, Tuning ref | `tune()` → resample → `select_best` |
-| `images/style-a/sa_ch14_iterative_search.png` | Ch. 14, Iterative search | WorkflowSet + IterationState loop |
-| `images/style-a/sa_ch15_from_variants.png` | Ch. 15, WorkflowSet ref | `from_cross` vs named `DatasetVariant` |
-| `images/style-a/sa_ch19_point_vs_conformal.png` | Ch. 19 | Point vs conformal width |
-| `images/style-a/sa_ch20_parallel_vs_sequential.png` | Ch. 20 | Bagging vs boosting |
-| `images/style-a/sa_ch21_dual_path.png` | Ch. 21, Forecasting | mold/forge vs `fit_raw` |
-| `images/style-a/sa_ch24_skip_vs_pool.png` | Ch. 24, Panel guide | Skip undersized groups vs leaky pool |
-| `images/style-a/sa_ch26_predict_vs_cause.png` | Ch. 26, Storytelling | Predict vs intervene |
-| `images/style-a/sa_ch29_monitor_loop.png` | Ch. 29, MLflow | fit → flavor → registry → monitor |
-| `images/style-a/sa_ch35_selector.png` | Ch. 35, Recipe ref | Outcome-excluded default + fallback |
+| `images/style-a/sa_ch07_workflow_bundle.png` | Ch. 8, Getting Started, Workflow ref | Workflow = recipe + spec |
+| `images/style-a/sa_ch08_prep_bake.png` | Ch. 9, Data preprocessing | prep learns / bake applies |
+| `images/style-a/sa_ch08_ts_step_order.png` | Ch. 9, TS recipe config | lag → rolling → Fourier → `naomit` |
+| `images/style-a/sa_ch09_metric_set.png` | Ch. 13, Getting Started | `metric_set` → `metric` / `value` |
+| `images/style-a/sa_ch10_holdout_cv_nested.png` | Ch. 18, Resampling | Holdout vs CV vs nested seal |
+| `images/style-a/sa_ch11_workflowset_cross.png` | Ch. 19 | `from_cross` Cartesian product |
+| `images/style-a/sa_ch12_tune_path.png` | Ch. 20, Tuning ref | `tune()` → resample → `select_best` |
+| `images/style-a/sa_ch14_iterative_search.png` | Ch. 22, Iterative search | WorkflowSet + IterationState loop |
+| `images/style-a/sa_ch15_from_variants.png` | Ch. 24, WorkflowSet ref | `from_cross` vs named `DatasetVariant` |
+| `images/style-a/sa_ch19_point_vs_conformal.png` | Ch. 29 | Point vs conformal width |
+| `images/style-a/sa_ch20_parallel_vs_sequential.png` | Ch. 149 | Bagging vs boosting |
+| `images/style-a/sa_ch21_dual_path.png` | Ch. 35, Forecasting | mold/forge vs `fit_raw` |
+| `images/style-a/sa_ch24_skip_vs_pool.png` | Ch. 44, Panel guide | Skip undersized groups vs leaky pool |
+| `images/style-a/sa_ch26_predict_vs_cause.png` | Ch. 67, Storytelling | Predict vs intervene |
+| `images/style-a/sa_ch29_monitor_loop.png` | Ch. 84, MLflow | fit → flavor → registry → monitor |
+| `images/style-a/sa_ch35_selector.png` | Ch. 181, Recipe ref | Outcome-excluded default + fallback |
 | `images/style-a/sa_ch42_approve_gate.png` | none (retired) | Depicts the removed `OperatorSession` approve gate; no chapter uses it. Delete or regenerate |
-| `images/style-a/sa_ch45_quantile_vs_wrap.png` | Ch. 45, Getting Started conformal | Quantile model vs conformal wrap |
+| `images/style-a/sa_ch45_quantile_vs_wrap.png` | Ch. 30, Getting Started conformal | Quantile model vs conformal wrap |
 
 ## Original diagrams — Wave G5 Style A (feature selection + agentic + sparse chapters)
 
@@ -49,43 +49,43 @@ Regenerate with `python textbook/scripts/generate_g5_subject_figures.py`.
 | `images/style-a/sa_ch01_eight_layers.png` | Ch. 1 | Acyclic stack, not a left-to-right pipeline |
 | `images/style-a/sa_ch03_mold_forge.png` | Ch. 3 | `mold` trains / `forge(new_data, blueprint)` predicts |
 | `images/style-a/sa_ch05_spend_data.png` | Ch. 5 | Train / CV / sealed test |
-| `images/style-a/sa_ch13_grid_vs_random.png` | Ch. 13 | Lattice vs `tune_random(size=)` |
-| `images/style-a/sa_ch16_reduce_vs_select.png` | Ch. 16, 47 | Keep named columns vs invent PCs |
-| `images/style-a/sa_ch22_prior_posterior.png` | Ch. 22 | Prior → MCMC → `rhat_ok` |
-| `images/style-a/sa_ch23_reconcile_flow.png` | Ch. 23 | `HierarchySpec(levels=)` then MinTrace |
-| `images/style-a/sa_ch25_select_ladder.png` | Ch. 25 | Cheap filter → screen → GA → bake |
-| `images/style-a/sa_ch25_when_filter.png` | Ch. 25 | Filter / wrapper / causal / evolve |
-| `images/style-a/sa_ch25_select_in_workflow.png` | Ch. 25, 47 | Prep learns the mask; never prep(test) |
-| `images/style-a/sa_ch27_story_arc.png` | Ch. 27 | `ModelStory` narrates `split='test'` |
-| `images/style-a/sa_ch28_vintage.png` | Ch. 28 | Train as-of, score a later revision |
-| `images/style-a/sa_ch31_regime.png` | Ch. 31 | Detect regime, then engineer |
-| `images/style-a/sa_ch32_njobs_cap.png` | Ch. 32 | OOM cap when groups explode |
-| `images/style-a/sa_ch33_ga_loop.png` | Ch. 33 | Evolve feature masks, not `tune_genetic` |
-| `images/style-a/sa_ch34_sensitivity_when.png` | Ch. 34 | PFI / PDP / What-If |
-| `images/style-a/sa_ch36_tabular_vs_raw.png` | Ch. 36 | mold/forge vs `fit_raw` |
-| `images/style-a/sa_ch37_import_up.png` | Ch. 37 | Imports point up the stack |
-| `images/style-a/sa_ch38_desire_vs_pareto.png` | Ch. 38 | One score vs a non-dominated front |
-| `images/style-a/sa_ch39_hampel.png` | Ch. 39 | Trailing MAD despike |
-| `images/style-a/sa_ch40_when_special.png` | Ch. 40 | Croston / TBATS / VARMAX |
-| `images/style-a/sa_ch43_stage_stack.png` | Ch. 43 | Stage-1 then remainder |
-| `images/style-a/sa_ch44_mcp_chain.png` | Ch. 44, 48 | Host load (`profile_panel`) → fit (`build_and_fit`) → evaluate (`evaluate_model`). Regenerated by `textbook/scripts/generate_ch44_ch48_figures.py` |
-| `images/style-a/sa_ch46_class_mode.png` | Ch. 46 | Mode → predict type → `f_meas` |
-| `images/style-a/sa_ch47_select_ladder.png` | Ch. 47, playbook QS | Same ladder as ch 25, playbook home |
-| `images/style-a/sa_ch47_studio_templates.png` | Ch. 47, playbook QS | Hub Filtering / Screening / Genetic |
-| `images/style-a/sa_ch47_ga_vs_rl.png` | Ch. 47 | Uniform bit-flip vs learned mutation |
-| `images/style-a/sa_ch47_when_to_use.png` | Ch. 47, playbook QS | Match the question to the step |
-| `images/style-a/sa_ch47_regularize.png` | Ch. 47 | L1/SGL vs VIF |
-| `images/style-a/sa_ch48_four_layers.png` | Ch. 48, agentic QS | Search (`iterative_search`) → host (102 MCP tools) → scheduled check (your cron / CI). Regenerated by `textbook/scripts/generate_ch44_ch48_figures.py` |
-| `images/style-a/sa_ch48_human_gate.png` | Ch. 48 | Proposal → approve → run (or 409) |
-| `images/style-a/sa_ch48_agent_tick.png` | Ch. 48 | One check: residuals → threshold (n_sigmas x MAD) → alert; you own cron. Regenerated by `textbook/scripts/generate_ch44_ch48_figures.py` |
-| `images/style-a/sa_ch48_studio_loop.png` | Ch. 48, agentic QS | Build → Formula Search → Operator → Run |
-| `images/style-a/sa_ch48_oneshot_vs_loop.png` | Ch. 48 | `fit()` vs `iterative_search` |
+| `images/style-a/sa_ch13_grid_vs_random.png` | Ch. 21 | Lattice vs `tune_random(size=)` |
+| `images/style-a/sa_ch16_reduce_vs_select.png` | Ch. 12, 68 | Keep named columns vs invent PCs |
+| `images/style-a/sa_ch22_prior_posterior.png` | Ch. 48 | Prior → MCMC → `rhat_ok` |
+| `images/style-a/sa_ch23_reconcile_flow.png` | Ch. 45 | `HierarchySpec(levels=)` then MinTrace |
+| `images/style-a/sa_ch25_select_ladder.png` | Ch. 77 | Cheap filter → screen → GA → bake |
+| `images/style-a/sa_ch25_when_filter.png` | Ch. 77 | Filter / wrapper / causal / evolve |
+| `images/style-a/sa_ch25_select_in_workflow.png` | Ch. 77, 68 | Prep learns the mask; never prep(test) |
+| `images/style-a/sa_ch27_story_arc.png` | Ch. 152 | `ModelStory` narrates `split='test'` |
+| `images/style-a/sa_ch28_vintage.png` | Ch. 52 | Train as-of, score a later revision |
+| `images/style-a/sa_ch31_regime.png` | Ch. 46 | Detect regime, then engineer |
+| `images/style-a/sa_ch32_njobs_cap.png` | Ch. 81 | OOM cap when groups explode |
+| `images/style-a/sa_ch33_ga_loop.png` | Ch. 78 | Evolve feature masks, not `tune_genetic` |
+| `images/style-a/sa_ch34_sensitivity_when.png` | Ch. 134 | PFI / PDP / What-If |
+| `images/style-a/sa_ch36_tabular_vs_raw.png` | Ch. 182 | mold/forge vs `fit_raw` |
+| `images/style-a/sa_ch37_import_up.png` | Ch. 157 | Imports point up the stack |
+| `images/style-a/sa_ch38_desire_vs_pareto.png` | Ch. 33 | One score vs a non-dominated front |
+| `images/style-a/sa_ch39_hampel.png` | Ch. 31 | Trailing MAD despike |
+| `images/style-a/sa_ch40_when_special.png` | Ch. 43 | Croston / TBATS / VARMAX |
+| `images/style-a/sa_ch43_stage_stack.png` | Ch. 32 | Stage-1 then remainder |
+| `images/style-a/sa_ch44_mcp_chain.png` | Ch. 85, 89 | Host load (`profile_panel`) → fit (`build_and_fit`) → evaluate (`evaluate_model`). Regenerated by `textbook/scripts/generate_ch44_ch48_figures.py` |
+| `images/style-a/sa_ch46_class_mode.png` | Ch. 7 | Mode → predict type → `f_meas` |
+| `images/style-a/sa_ch47_select_ladder.png` | Ch. 68, playbook QS | Same ladder as ch 77, playbook home |
+| `images/style-a/sa_ch47_studio_templates.png` | Ch. 68, playbook QS | Hub Filtering / Screening / Genetic |
+| `images/style-a/sa_ch47_ga_vs_rl.png` | Ch. 68 | Uniform bit-flip vs learned mutation |
+| `images/style-a/sa_ch47_when_to_use.png` | Ch. 68, playbook QS | Match the question to the step |
+| `images/style-a/sa_ch47_regularize.png` | Ch. 68 | L1/SGL vs VIF |
+| `images/style-a/sa_ch48_four_layers.png` | Ch. 89, agentic QS | Search (`iterative_search`) → host (102 MCP tools) → scheduled check (your cron / CI). Regenerated by `textbook/scripts/generate_ch44_ch48_figures.py` |
+| `images/style-a/sa_ch48_human_gate.png` | Ch. 89 | Proposal → approve → run (or 409) |
+| `images/style-a/sa_ch48_agent_tick.png` | Ch. 89 | One check: residuals → threshold (n_sigmas x MAD) → alert; you own cron. Regenerated by `textbook/scripts/generate_ch44_ch48_figures.py` |
+| `images/style-a/sa_ch48_studio_loop.png` | Ch. 89, agentic QS | Build → Formula Search → Operator → Run |
+| `images/style-a/sa_ch48_oneshot_vs_loop.png` | Ch. 89 | `fit()` vs `iterative_search` |
 | `images/style-a/sa_ch02_pandas_chain.png` | Ch. 2 | DataFrame → chain → recipe |
 | `images/style-a/sa_ch04_ames_roles.png` | Ch. 4 | Sale_Price vs named predictors |
-| `images/style-a/sa_ch17_encode_kinds.png` | Ch. 17 | Dummy vs target / WoE |
-| `images/style-a/sa_ch18_explain_path.png` | Ch. 18 | explain() then explain_plot |
-| `images/style-a/sa_ch30_hub_run.png` | Ch. 30 | Data → Build → Run |
-| `images/style-a/sa_ch41_walk_vs_update.png` | Ch. 41 | DLM walk vs pymc update() |
+| `images/style-a/sa_ch17_encode_kinds.png` | Ch. 10 | Dummy vs target / WoE |
+| `images/style-a/sa_ch18_explain_path.png` | Ch. 58 | explain() then explain_plot |
+| `images/style-a/sa_ch30_hub_run.png` | Ch. 82 | Data → Build → Run |
+| `images/style-a/sa_ch41_walk_vs_update.png` | Ch. 50 | DLM walk vs pymc update() |
 
 ---
 
@@ -112,20 +112,20 @@ and shows the title in the code-window header.
 
 | File | Chapter / page | Why it exists |
 |------|----------------|---------------|
-| `images/visual_pipeline_carousel.png` | Home, Visual Atlas, Ch. 7 | Maps the vault 7-beat carousel arc onto Recipe → Workflow → Tune → Forecast |
+| `images/visual_pipeline_carousel.png` | Home, Visual Atlas, Ch. 8 | Maps the vault 7-beat carousel arc onto Recipe → Workflow → Tune → Forecast |
 | `images/visual_hierarchy_rules.png` | Visual Atlas | One-idea / left-to-right / color-as-role / caption-first rules used in this wave |
-| `images/ch08_prep_bake_cycle.png` | Ch. 8 | Prep on train, bake everywhere — the leak-prevention contract |
-| `images/ch20_stacking_flow.png` | Ch. 20 | OOF predictions → stacked matrix → elastic-net blend (PNG twin of the mermaid) |
-| `images/ch23_reconciliation_methods.png` | Ch. 23 | BottomUp / TopDown / MinTrace / OptimalCombination at a glance |
-| `images/ch32_production_lifecycle.png` | Ch. 32 | `n_jobs` → NaN-aware splits → grids → conformal → Blueprint |
-| `images/ch34_sensitivity_methods.png` | Ch. 34 | Nine `method=` values on one dispatcher (chapter had zero figures) |
-| `images/ch35_recipe_categories.png` | Ch. 35 | Twelve real step categories for 166 methods (chapter had zero figures) |
-| `images/ch36_model_categories.png` | Ch. 36 | Catalog map for 57 specs / 67 engines (chapter had zero figures) |
-| `images/ch37_eight_layer_stack.png` | Ch. 37 | Acyclic layer graph: Layer N may import 1..N-1 (chapter had zero figures) |
-| `images/ch38_residual_boosting.png` | Ch. 38 | Nested residuals → `fit_residuals()` → desirability / Pareto (chapter had zero figures) |
-| `images/ch39_panel_guards.png` | Ch. 39 | Hampel / sign-run / LOCF plus the three interval metrics (chapter had zero figures) |
-| `images/ch40_special_ts_models.png` | Ch. 40 | `window_reg` / Croston / TBATS / VARMAX / `rule_fit` decision cards (chapter had zero figures) |
-| `images/ch41_dlm_walk_and_update.png` | Ch. 41 | `linear_reg` vs walking `dynamic_reg` vs `ModelFit.update()` (chapter had zero figures) |
+| `images/ch08_prep_bake_cycle.png` | Ch. 9 | Prep on train, bake everywhere — the leak-prevention contract |
+| `images/ch20_stacking_flow.png` | Ch. 149 | OOF predictions → stacked matrix → elastic-net blend (PNG twin of the mermaid) |
+| `images/ch23_reconciliation_methods.png` | Ch. 45 | BottomUp / TopDown / MinTrace / OptimalCombination at a glance |
+| `images/ch32_production_lifecycle.png` | Ch. 81 | `n_jobs` → NaN-aware splits → grids → conformal → Blueprint |
+| `images/ch34_sensitivity_methods.png` | Ch. 134 | Nine `method=` values on one dispatcher (chapter had zero figures) |
+| `images/ch35_recipe_categories.png` | Ch. 181 | Twelve real step categories for 166 methods (chapter had zero figures) |
+| `images/ch36_model_categories.png` | Ch. 182 | Catalog map for 57 specs / 67 engines (chapter had zero figures) |
+| `images/ch37_eight_layer_stack.png` | Ch. 157 | Acyclic layer graph: Layer N may import 1..N-1 (chapter had zero figures) |
+| `images/ch38_residual_boosting.png` | Ch. 33 | Nested residuals → `fit_residuals()` → desirability / Pareto (chapter had zero figures) |
+| `images/ch39_panel_guards.png` | Ch. 31 | Hampel / sign-run / LOCF plus the three interval metrics (chapter had zero figures) |
+| `images/ch40_special_ts_models.png` | Ch. 43 | `window_reg` / Croston / TBATS / VARMAX / `rule_fit` decision cards (chapter had zero figures) |
+| `images/ch41_dlm_walk_and_update.png` | Ch. 50 | `linear_reg` vs walking `dynamic_reg` vs `ModelFit.update()` (chapter had zero figures) |
 
 ---
 
@@ -135,9 +135,9 @@ Subject-matter gaps #6–#8: residual-correction family, MCP home, quantile vs c
 
 | File | Chapter / page | Why it exists |
 |------|----------------|---------------|
-| `images/ch43_residual_boost_stack.png` | Ch. 43 | Stage-1 + residual stage-2 for `lm_boost` / `ets_boost` / `stl_boost` / `gam_boost` / `lm_gam` |
-| `images/ch44_mcp_tool_map.png` | Ch. 44 | Regenerated 2026-10-28 by `textbook-site/scripts/generate_ch44_tool_map.py` (module list and counts computed from `py_mcp`): 18 modules / 102 tools; re-embedded after the counts table |
-| `images/ch45_quantile_vs_conformal.png` | Ch. 45 | Decision tree: wrap-any-model conformal vs model-side quantiles |
+| `images/ch43_residual_boost_stack.png` | Ch. 32 | Stage-1 + residual stage-2 for `lm_boost` / `ets_boost` / `stl_boost` / `gam_boost` / `lm_gam` |
+| `images/ch44_mcp_tool_map.png` | Ch. 85 | Regenerated 2026-10-28 by `textbook-site/scripts/generate_ch44_tool_map.py` (module list and counts computed from `py_mcp`): 18 modules / 102 tools; re-embedded after the counts table |
+| `images/ch45_quantile_vs_conformal.png` | Ch. 30 | Decision tree: wrap-any-model conformal vs model-side quantiles |
 
 ---
 
@@ -150,28 +150,28 @@ without a figure beside it (early + middle + late — not only 34–41).
 |------|----------------|---------------|
 | `images/ch01_pit_of_success.png` | Ch. 1 | Easy-to-leak sklearn path vs Workflow pit of success |
 | `images/ch06_modelspec_contract.png` | Ch. 6 | Frozen `ModelSpec` → engine → mode → `ModelFit` |
-| `images/ch09_metric_set.png` | Ch. 9 | `metric_set()` contract: `metric` / `value` columns |
-| `images/ch12_tune_placeholder.png` | Ch. 12 | `tune()` hole → grid → resample → `select_best` |
-| `images/ch13_grid_regular_vs_random.png` | Ch. 13 | Same 25-point budget: lattice vs random draws |
-| `images/ch15_workflowset_cross.png` | Ch. 15 | `from_cross` Cartesian product (3 × 3 = 9) |
-| `images/ch17_encoding_methods.png` | Ch. 17 | dummy / other / novel / integer at a glance |
-| `images/ch19_conformal_methods.png` | Ch. 19 | Five `method=` values; coverage vs width |
-| `images/ch21_dual_path.png` | Ch. 21 | mold/forge vs `fit_raw` (PNG twin of the mermaid) |
-| `images/ch24_nested_skip.png` | Ch. 24 | Skip undersized groups vs pooled-recipe leak |
-| `images/ch29_mlflow_loop.png` | Ch. 29 | fit → flavor → registry → card → monitor |
-| `images/ch34_pfi_tornado.png` | Ch. 34 | PFI bars + tornado swing (teaching plot) |
-| `images/ch35_selector_policy.png` | Ch. 35 | Outcome-excluded selectors + univariate fallback |
-| `images/ch36_dual_path_catalog.png` | Ch. 36 | Catalog split: tabular vs raw-path TS |
-| `images/ch38_desirability_ramp.png` | Ch. 38 | Relative `rank_results` vs absolute desirability |
-| `images/ch39_winkler.png` | Ch. 39 | Width + miss penalty (teaching plot) |
-| `images/ch40_intermittent.png` | Ch. 40 | Sparse demand vs Croston-style level |
-| `images/ch41_coef_walk.png` | Ch. 41 | Drifting β vs one OLS snapshot |
+| `images/ch09_metric_set.png` | Ch. 13 | `metric_set()` contract: `metric` / `value` columns |
+| `images/ch12_tune_placeholder.png` | Ch. 20 | `tune()` hole → grid → resample → `select_best` |
+| `images/ch13_grid_regular_vs_random.png` | Ch. 21 | Same 25-point budget: lattice vs random draws |
+| `images/ch15_workflowset_cross.png` | Ch. 24 | `from_cross` Cartesian product (3 × 3 = 9) |
+| `images/ch17_encoding_methods.png` | Ch. 10 | dummy / other / novel / integer at a glance |
+| `images/ch19_conformal_methods.png` | Ch. 29 | Five `method=` values; coverage vs width |
+| `images/ch21_dual_path.png` | Ch. 35 | mold/forge vs `fit_raw` (PNG twin of the mermaid) |
+| `images/ch24_nested_skip.png` | Ch. 44 | Skip undersized groups vs pooled-recipe leak |
+| `images/ch29_mlflow_loop.png` | Ch. 84 | fit → flavor → registry → card → monitor |
+| `images/ch34_pfi_tornado.png` | Ch. 134 | PFI bars + tornado swing (teaching plot) |
+| `images/ch35_selector_policy.png` | Ch. 181 | Outcome-excluded selectors + univariate fallback |
+| `images/ch36_dual_path_catalog.png` | Ch. 182 | Catalog split: tabular vs raw-path TS |
+| `images/ch38_desirability_ramp.png` | Ch. 33 | Relative `rank_results` vs absolute desirability |
+| `images/ch39_winkler.png` | Ch. 31 | Width + miss penalty (teaching plot) |
+| `images/ch40_intermittent.png` | Ch. 43 | Sparse demand vs Croston-style level |
+| `images/ch41_coef_walk.png` | Ch. 50 | Drifting β vs one OLS snapshot |
 
 ---
 
 ## Original diagrams — Wave G1 (4 PNG + 4 SVG)
 
-Spatial Hub first session (ch 30 §30.13); the ch 42 operator-session figures are retired. Same Wave C / #184 palette. **Not** invented Studio screenshots. Each stem has a `.png` and `.svg` twin.
+Spatial Hub first session (ch 82 §30.13); the ch 88 operator-session figures are retired. Same Wave C / #184 palette. **Not** invented Studio screenshots. Each stem has a `.png` and `.svg` twin.
 
 Regenerate with `python textbook/scripts/generate_g1_operator_hub_figures.py`.
 
@@ -179,8 +179,8 @@ Regenerate with `python textbook/scripts/generate_g1_operator_hub_figures.py`.
 |------|----------------|---------------|
 | `images/ch42_propose_approve_run.png` (+ `.svg`) | none (retired) | Depicts the removed Proposal / `run_block_reason` flow; no chapter uses it |
 | `images/ch42_session_vs_search.png` (+ `.svg`) | none (retired) | Contrasts `IterationState` with the removed `OperatorSession`; no chapter uses it |
-| `images/ch30_hub_station_map.png` (+ `.svg`) | Ch. 30 §30.13 | Four Hub bands / 13 stations (chapter twin of the QS map) |
-| `images/ch30_hub_first_session.png` (+ `.svg`) | Ch. 30 §30.13 | Data → Explore → Run → What-If → Monitoring |
+| `images/ch30_hub_station_map.png` (+ `.svg`) | Ch. 82 §30.13 | Four Hub bands / 13 stations (chapter twin of the QS map) |
+| `images/ch30_hub_first_session.png` (+ `.svg`) | Ch. 82 §30.13 | Data → Explore → Run → What-If → Monitoring |
 
 ---
 
@@ -190,10 +190,10 @@ P1 subject-matter gaps: named feature-subset screening and forecast-operator wal
 
 | File | Chapter / page | Why it exists |
 |------|----------------|---------------|
-| `images/ch15_from_variants_vs_cross.png` | Ch. 15 | `from_cross` enumerates formulas; `from_variants` names `DatasetVariant` stacks |
-| `images/ch21_forecast_ops.png` | Ch. 21 | Three library-only ops: anomalies / nowcast / direct multi-horizon |
-| `images/ch21_anomaly_nowcast.png` | Ch. 21 | MAD-z residual flags vs nowcast (`as_of`) vs `forecast(horizon=)` |
-| `images/ch21_multi_horizon.png` | Ch. 21 | Recursive `forecast(horizon=)` vs `fit_direct_multi_horizon` |
+| `images/ch15_from_variants_vs_cross.png` | Ch. 24 | `from_cross` enumerates formulas; `from_variants` names `DatasetVariant` stacks |
+| `images/ch21_forecast_ops.png` | Ch. 35 | Three library-only ops: anomalies / nowcast / direct multi-horizon |
+| `images/ch21_anomaly_nowcast.png` | Ch. 35 | MAD-z residual flags vs nowcast (`as_of`) vs `forecast(horizon=)` |
+| `images/ch21_multi_horizon.png` | Ch. 35 | Recursive `forecast(horizon=)` vs `fit_direct_multi_horizon` |
 
 MkDocs twin copies (kebab-case) live under `textbook-site/docs/assets/images/concepts/`.
 
@@ -205,9 +205,9 @@ Subject-matter gap fill: classification workflow, eighth tune method, supervised
 
 | File | Chapter / page | Why it exists |
 |------|----------------|---------------|
-| `images/ch46_classification_pipeline.png` | Ch. 46 (after Ch. 9) | Split → recipe → `set_mode("classification")` → `type=` → live yardstick names (`f_meas` / `roc_auc`) |
-| `images/ch14_genetic_tune_loop.png` | Ch. 14 | `tune_genetic` population loop; not the Chapter 33 feature-selection GA |
-| `images/ch17_supervised_encoding.png` | Ch. 17 | Unsupervised four vs `step_target_encode` / `step_woe` / `step_quantile_encode` |
+| `images/ch46_classification_pipeline.png` | Ch. 7 (after Ch. 13) | Split → recipe → `set_mode("classification")` → `type=` → live yardstick names (`f_meas` / `roc_auc`) |
+| `images/ch14_genetic_tune_loop.png` | Ch. 22 | `tune_genetic` population loop; not the Chapter 78 feature-selection GA |
+| `images/ch17_supervised_encoding.png` | Ch. 10 | Unsupervised four vs `step_target_encode` / `step_woe` / `step_quantile_encode` |
 
 ---
 
@@ -273,7 +273,7 @@ Unused vault shots (marketing heroes, calendars, niche-pickers, reels) were
 
 | Chapter | Change |
 |---------|--------|
-| Style A coverage | Ch. 6 / 8 / 9 / 15 / 21 / 24 / 26 / 29 / 35 / 45 + matching QuickStarts (2026-09-17 denser pass) |
+| Style A coverage | Ch. 6 / 9 / 13 / 24 / 35 / 44 / 67 / 84 / 181 / 30 + matching QuickStarts (2026-09-17 denser pass) |
 | Home (`index.md`) | Pipeline carousel after the opening |
 | 7 Workflow | Pipeline carousel under the lifecycle figure |
 | 8 Recipes | Prep/bake cycle figure |
@@ -293,7 +293,7 @@ Unused vault shots (marketing heroes, calendars, niche-pickers, reels) were
 | 1 Pit of success | Easy-to-leak vs Workflow figure + titled fence |
 | 6 ModelSpec | Frozen-spec contract figure + titled fence |
 | 8 Recipes | Titled opening fence (prep/bake figure already Wave C) |
-| 9 Metrics | `metric_set` contract figure + live names (`f_meas` / `roc_auc` / `bal_accuracy`); pointer to Ch. 46 |
+| 9 Metrics | `metric_set` contract figure + live names (`f_meas` / `roc_auc` / `bal_accuracy`); pointer to Ch. 7 |
 | 12 Tuning | `tune()` placeholder flow + titled fence |
 | 13 Grid search | Regular vs random scatter + titled fence |
 | 14 Iterative search | `tune_genetic` as eighth official method + loop figure |
@@ -301,7 +301,7 @@ Unused vault shots (marketing heroes, calendars, niche-pickers, reels) were
 | 15 Variants | `from_variants` / `DatasetVariant` vs `from_cross` (Wave G4) |
 | 21 Forecast ops | Anomaly / nowcast / multi-horizon walkthrough (Wave G4) |
 | 17 Encoding | Unsupervised four + supervised trio comparison (Gap Note removed) |
-| 46 Classification | New teaching path after Ch. 9 (Wave G2; ch 42 is approval gates; ch 43–45 remain G3) |
+| 46 Classification | New teaching path after Ch. 13 (Wave G2; ch 88 is approval gates; ch 30, 32, 85 remain G3) |
 | 19 Conformal | Five-method cards + titled fence |
 | 21 Forecasting | Dual-path PNG twin + titled fence |
 | 24 Nested | Skip vs pooled-fallback figure + titled fence |
@@ -337,7 +337,7 @@ carousel layouts and visual hierarchy only. Original diagrams are original
 matplotlib figures in this repository (emerald / Material teal palette,
 matching existing mermaid exports).
 
-## Data figures for chapters 50-89 (2026-11-08)
+## Data figures for chapters 110-124 (2026-11-08)
 
 Matplotlib figures drawn from each chapter's seeded data and real library output (no invented numbers). Regenerate with the script for the group; output goes to `images/` as `ch<NN>_*.png`.
 
@@ -355,7 +355,7 @@ Matplotlib figures drawn from each chapter's seeded data and real library output
 | `textbook/scripts/generate_ch88_pipeline_spreads_figures.py` | 88 |
 | `textbook/scripts/generate_ch89_gas_storage_figures.py` | 89 |
 
-## Data figures added 2026-11-08 (chapters 34, 50-93 follow-up)
+## Data figures added 2026-11-08 (chapters 134, 110-56 follow-up)
 
 One row per PNG in `images/`. Each figure was drawn from code run against the chapter's seeded data and real library output; the generator scripts were run from the session scratch directories and are not kept in `textbook/scripts/`.
 
@@ -470,9 +470,9 @@ One row per PNG in `images/`. Each figure was drawn from code run against the ch
 | 82 | `images/ch82_nested_design.png` | A grid of 12 colour strips over the 160 data rows. Each outer fold has one strip, with analysis rows in blue and assessment rows in orange, followed by three inner strips. The inner strips leave the outer assessment rows in grey and split only the rest. | Outer and inner fold membership per row for the 3x3 nested design |
 | 71 | `images/ch71_rmse_by_quarter.png` | Grouped bars of held-out RMSE by quarter for boost, the stack and the equal-weight mean, plus a group for the year without the 2024-06-17 week. The second quarter is far higher than the others, at 13.3, 15.3 and 18.1. | Held-out RMSE by quarter and without the spike week for boost, stack and mean |
 
-## Data figures for chapters 42, 49 and 95-105 (2026-11-15)
+## Data figures for chapters 88, 34 and 16-186 (2026-11-15)
 
-One row per PNG in `images/`. Regenerate all 15 with `python textbook/scripts/generate_ch42_ch49_ch95_ch105_figures.py`. The script executes each chapter's own python blocks and plots the objects they leave behind, so the figures follow the chapter code. Chapter 42 has no modelling code and its figure reads `py_mcp.annotations`. Chapter 104 runs only its `py_causal` block, because the MLflow blocks need the optional `mlflow` package. Chapter 105's figure shows values at HEAD, while the chapter's printed output is from the pinned commit.
+One row per PNG in `images/`. Regenerate all 15 with `python textbook/scripts/generate_ch42_ch49_ch95_ch105_figures.py`. The script executes each chapter's own python blocks and plots the objects they leave behind, so the figures follow the chapter code. Chapter 88 has no modelling code and its figure reads `py_mcp.annotations`. Chapter 83 runs only its `py_causal` block, because the MLflow blocks need the optional `mlflow` package. Chapter 186's figure shows values at HEAD, while the chapter's printed output is from the pinned commit.
 
 | Chapter | PNG | Alt text | Description |
 |---------|-----|----------|-------------|

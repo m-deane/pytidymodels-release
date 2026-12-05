@@ -48,4 +48,4 @@ feature  feature_value  effect
    temp            0.1   0.468
 ```
 
-Price leads both tables. The tornado effects are symmetric because the model is linear: +10% and -10% move the prediction by the same amount with opposite sign. The PFI gap (2.147 against 0.274) is a drop in R squared, and the tornado gap is in sales units. The user guide is [Sensitivity Analysis](../user_guide/sensitivity.md). The gasoil walk-through is chapters 34 and 63 to 69, then 112 to 117.
+Price leads both tables. The tornado effects are symmetric because the model is linear: +10% and -10% move the prediction by the same amount with opposite sign. The PFI gap (2.147 against 0.274) is a drop in R squared, and the tornado gap is in sales units. The user guide is [Sensitivity Analysis](../user_guide/sensitivity.md). The gasoil walk-through is chapters 134 and 136 to 142, then 112 to 117.

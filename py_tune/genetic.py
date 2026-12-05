@@ -669,6 +669,12 @@ class _FastFitnessEvaluator:
                 "Fast RawFitnessEvaluator path requires a model spec on the "
                 "workflow. Call add_model(...) or disable use_raw_evaluator."
             )
+        if getattr(spec, "mode", None) == "classification":
+            raise ValueError(
+                "Fast RawFitnessEvaluator path supports regression only; "
+                f"{spec.model_type} is in classification mode. Set "
+                "use_raw_evaluator=False to score it through tune_grid."
+            )
         factories = RawFitnessEvaluator._get_estimator_factories()
         key = (spec.model_type, spec.engine)
         if key not in factories:

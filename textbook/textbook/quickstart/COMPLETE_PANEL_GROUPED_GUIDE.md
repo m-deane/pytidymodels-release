@@ -2,7 +2,7 @@
 
 **py-tidymodels Panel Data Modeling Guide**
 
-*Last Updated: 2026-03-16 | Library Version: v1.1.0 — 1169 test files, 78 model specs, 99 engines, 184 recipe step methods*
+*Last Updated: 2026-12-04 | Library Version: v1.1.0 — 1028 test files under `tests/`, 78 model specs, 99 engines, 184 recipe step methods*
 
 ## Table of Contents
 1. [Overview](#overview)
@@ -19,7 +19,7 @@
 12. [Data Preparation](#data-preparation)
 13. [Model Integration](#model-integration)
 14. [Outputs and Analysis](#outputs-and-analysis)
-15. [Complete Examples](#complete-examples)
+15. [Complete Examples](#complete-workflow-examples)
 16. [Decision Framework](#decision-framework)
 17. [Best Practices](#best-practices)
 18. [Common Patterns](#common-patterns)
@@ -155,7 +155,7 @@ ModelSpec.fit_nested(
 **Advantages:**
 - ✅ **Simplest API**: 2 lines instead of 3 (no workflow creation)
 - ✅ **Formula-only**: Perfect when you don't need recipes
-- ✅ **All models supported**: Works with all 64 model types
+- ✅ **All models supported**: Works with all 77 active model types
 - ✅ **Same output format**: Three-DataFrame pattern with group column
 
 **Example with Recursive Forecasting:**
@@ -1167,8 +1167,12 @@ time_series_nested_cv(
     date_column: str,
     initial: str,
     assess: str,
-    skip: str = '0 days',
-    cumulative: bool = True
+    skip = 0,
+    cumulative: bool = True,
+    lag = 0,
+    slice_limit: int = None,
+    target: Optional[str] = None,
+    drop_na_target = <sentinel>
 ) -> Dict[str, TimeSeriesCV]
 ```
 
@@ -1178,8 +1182,12 @@ time_series_nested_cv(
 - `date_column`: Column containing dates
 - `initial`: Initial training period (e.g., '18 months', '2 years')
 - `assess`: Assessment period for each fold (e.g., '3 months', '1 year')
-- `skip`: Period to skip between folds (default: '0 days')
+- `skip`: Gap between consecutive folds (default 0; a string such as `'2 months'` is accepted)
 - `cumulative`: If True, training window expands; if False, rolling window
+- `lag`: Gap between train and test (forecast horizon), default 0
+- `slice_limit`: Maximum number of folds per group (default None = all folds)
+- `target`: Optional target column; when given and `drop_na_target` is true, rows with a NaN target are removed per group before the splits are made
+- `drop_na_target`: True by default (drop rows with a NaN target); pass False to keep them. In the signature above `<sentinel>` stands for the library's internal default object, which is not a user value
 
 **Returns:**
 - Dict mapping each group name to its own `TimeSeriesCV` object
@@ -1251,8 +1259,12 @@ time_series_global_cv(
     date_column: str,
     initial: str,
     assess: str,
-    skip: str = '0 days',
-    cumulative: bool = True
+    skip = 0,
+    cumulative: bool = True,
+    lag = 0,
+    slice_limit: int = None,
+    target: Optional[str] = None,
+    drop_na_target = <sentinel>
 ) -> Dict[str, TimeSeriesCV]
 ```
 
@@ -3601,8 +3613,8 @@ test_rmse = stats[
 
 ## Teaching walkthroughs (2026-09)
 
-- Textbook **Chapter 38** + `_md/45-nested-residuals-and-ranking.ipynb` — `get_group_residuals()`, `fit_residuals()`, skip-by-default `min_group_size`, `desirability()` / `pareto()`
-- Textbook **Chapter 39** + `_md/46-panel-guards-and-interval-metrics.ipynb` — `step_hampel`, `step_cumcount_sign`, `step_impute_locf`, `RSplit.describe()`, interval metrics
+- Textbook **Chapter 33** + `_md/45-nested-residuals-and-ranking.ipynb` — `get_group_residuals()`, `fit_residuals()`, skip-by-default `min_group_size`, `desirability()` / `pareto()`
+- Textbook **Chapter 31** + `_md/46-panel-guards-and-interval-metrics.ipynb` — `step_hampel`, `step_cumcount_sign`, `step_impute_locf`, `RSplit.describe()`, interval metrics
 - Formula-only `fit_nested` does **not** apply `min_group_size` skip (no recipe). Add a recipe to see the skip.
 
 ## Related Guides
@@ -3611,7 +3623,7 @@ test_rmse = stats[
 - [COMPLETE_MODEL_REFERENCE.md](./COMPLETE_MODEL_REFERENCE.md) - 78 model spec files with grouped modeling examples
 - [COMPLETE_WORKFLOW_REFERENCE.md](./COMPLETE_WORKFLOW_REFERENCE.md) - Workflow composition, per-group preprocessing
 - [COMPLETE_WORKFLOWSET_REFERENCE.md](./COMPLETE_WORKFLOWSET_REFERENCE.md) - Multi-model comparison framework
-- [COMPLETE_RECIPE_REFERENCE.md](./COMPLETE_RECIPE_REFERENCE.md) - 169 preprocessing steps for feature engineering
+- [COMPLETE_RECIPE_REFERENCE.md](./COMPLETE_RECIPE_REFERENCE.md) - 184 recipe step methods for feature engineering
 
 **Advanced Topics:**
 - [FORECASTING_GROUPED_ANALYSIS.md](./FORECASTING_GROUPED_ANALYSIS.md) - Grouped time series forecasting workflows
@@ -3630,7 +3642,7 @@ test_rmse = stats[
 ## Summary Statistics
 
 **Library Coverage:**
-- ✅ 1169 test files (64 workflow tests including 13 panel model tests)
+- ✅ 1028 test files under `tests/` (54 under `tests/test_workflows/`)
 - ✅ 77 active model specs and 99 engines (all support grouped modeling)
 - ✅ 184 recipe step methods (with per-group preparation support)
 - ✅ 2 grouped modeling APIs (ModelSpec and Workflow)

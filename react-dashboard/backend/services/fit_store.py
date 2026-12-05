@@ -110,3 +110,33 @@ def load_nested_fits(nested_path: Path, fitted_path: Optional[Path] = None) -> A
                 resolved[group] = value
         nested.group_fits = resolved
     return nested_fits
+
+
+# Result-metadata key listing the fits the run could not save to
+# ``{job}_fitted.pkl``: ``[{"key", "wflow_id", "error"}]``.
+SAVE_FAILURES_KEY = "fit_save_failures"
+
+
+def fit_save_failure(results: Any, wf_id: str, group: Optional[str] = None) -> Optional[str]:
+    """Why the run could not save the fit of ``wf_id`` (and ``group``), or None.
+
+    Reads the failures the executor records in the result metadata. A nested
+    model's per-group fit is stored under ``"{wf_id}__{group}"``; with no group
+    any of that workflow's saved keys counts.
+    """
+    if not isinstance(results, dict):
+        return None
+    failures = (results.get("metadata") or {}).get(SAVE_FAILURES_KEY) or []
+    wanted = {wf_id, f"{wf_id}__{group}"} if group else {wf_id}
+    for failure in failures:
+        if not isinstance(failure, dict):
+            continue
+        key = str(failure.get("key", ""))
+        if key in wanted or (not group and failure.get("wflow_id") == wf_id):
+            model = failure.get("model_type") or "this"
+            return (
+                f"The fitted {model} model could not be saved when the run finished "
+                f"({failure.get('error') or 'unknown error'}), so it cannot be used "
+                "after the run."
+            )
+    return None

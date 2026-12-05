@@ -2,7 +2,7 @@
 
 
 **Last Updated:** 2026-09-16
-**Status:** Production Ready (1169 test files, 23 packages)
+**Status:** Production Ready (1028 test files under `tests/`, 23 packages)
 **Audience:** Beginners to py-tidymodels
 **Estimated Reading Time:** 20 minutes
 
@@ -42,7 +42,7 @@ py-tidymodels is a Python port of R's tidymodels ecosystem, providing a unified,
 ![Setup, first model, recipe, then Spatial Hub at /. Classic /workflow/* is opt-in — not the first page after npm run dev.](../images/quickstart/qs_setup_to_hub.png)
 
 **Key Statistics:**
-- 1169 test files across 23 packages
+- 1028 test files under `tests/` across 23 packages
 - 78 model spec files (77 active, plus deprecated sarimax_reg) and 99 engines on the default import
 - 184 recipe step methods
 - 25 evaluation metrics + 4 diagnostic tests
@@ -330,16 +330,16 @@ predictions = fit.predict(test)
 
 ### Example 4: Prophet Forecasting
 
-```python title="Prophet with a date column"
+```python title="Not executed: needs the optional prophet package (not installed in the verifying environment)"
+import numpy as np
 import pandas as pd
 from py_parsnip import prophet_reg
 
 # Time series data
-data = pd.DataFrame({
-    'date': pd.date_range('2020-01-01', periods=100, freq='D'),
-    'temperature': [...],  # 100 values
-    'sales': [...]         # 100 values
-})
+rng = np.random.default_rng(0)
+data = pd.DataFrame({'date': pd.date_range('2020-01-01', periods=100, freq='D')})
+data['temperature'] = 15 + 5 * np.sin(np.arange(100) / 7) + rng.normal(size=100)
+data['sales'] = 200 + 3 * data['temperature'] + rng.normal(size=100)
 
 # Split data
 train = data.iloc[:80]
@@ -391,31 +391,54 @@ forecast = fit.predict(test, type='conf_int')
 
 ### Example 6: Time Series Cross-Validation
 
-```python title="time_series_cv uses initial and assess, not v"
+```python
+import numpy as np
+import pandas as pd
 from py_rsample import time_series_cv
 from py_yardstick import metric_set, rmse, mae
+from py_tune import fit_resamples
+from py_workflows import workflow
+from py_parsnip import linear_reg
 
-# Create time-based folds
+# Synthetic daily series with one predictor
+rng = np.random.default_rng(0)
+n = 100
+data = pd.DataFrame({"date": pd.date_range("2020-01-01", periods=n, freq="D")})
+data["temperature"] = 15 + 5 * np.sin(np.arange(n) / 7) + rng.normal(size=n)
+data["sales"] = 200 + 3 * data["temperature"] + rng.normal(size=n)
+train = data.iloc[:80]
+
+# Create time-based folds (initial= and assess=, not v=)
 folds = time_series_cv(
     train,
     date_column='date',
-    initial='60 days',
+    initial='40 days',
     assess='10 days',
     skip='5 days',
     cumulative=False
 )
 
 # Evaluate across folds
-from py_tune import fit_resamples
 results = fit_resamples(
-    workflow().add_formula('sales ~ .').add_model(prophet_reg()),
+    workflow().add_formula('sales ~ temperature').add_model(linear_reg()),
     resamples=folds,
     metrics=metric_set(rmse, mae)
 )
 
 # View results
-metrics = results.collect_metrics()
-print(metrics)
+print(results.collect_metrics())
+```
+
+Output (run in this session):
+
+```text
+  metric     value .resample     .config
+0   rmse  0.790813    Fold01  config_001
+1    mae  0.598012    Fold01  config_001
+2   rmse  1.161658    Fold02  config_001
+3    mae  0.891855    Fold02  config_001
+4   rmse  1.123929    Fold03  config_001
+5    mae  0.850383    Fold03  config_001
 ```
 
 ---
@@ -426,16 +449,30 @@ Recipes define preprocessing pipelines:
 
 ### Example 7: Basic Recipe
 
-```python title="Recipe defaults exclude the outcome"
-from py_recipes import recipe
+```python
+import numpy as np
+import pandas as pd
+from py_recipes import recipe, all_nominal_predictors
 from py_workflows import workflow
 from py_parsnip import linear_reg
 
+# Small synthetic table with one missing value and one categorical predictor
+rng = np.random.default_rng(1)
+n = 60
+df = pd.DataFrame({
+    "x1": rng.normal(size=n),
+    "x2": rng.normal(size=n),
+    "cat": rng.choice(["a", "b", "c"], n),
+})
+df.loc[3, "x1"] = np.nan
+df["sales"] = 3 + 2 * df["x1"].fillna(0) + rng.normal(size=n)
+train, test = df.iloc[:48], df.iloc[48:]
+
 # Define preprocessing steps
 rec = (recipe()
-    .step_impute_median()      # Fill missing with median
-    .step_normalize()          # Normalize to mean=0, sd=1
-    .step_dummy())             # One-hot encode categoricals
+    .step_impute_median()                      # Fill missing with median
+    .step_normalize()                          # Normalize to mean=0, sd=1
+    .step_dummy(all_nominal_predictors()))     # One-hot encode categoricals
 
 # Combine with model
 wf = workflow().add_recipe(rec).add_model(linear_reg())
@@ -445,7 +482,19 @@ fit = wf.fit(train)
 
 # Predict (preprocessing applied automatically!)
 predictions = fit.predict(test)
+print(predictions.head(3))
 ```
+
+Output (run in this session):
+
+```text
+       .pred
+48  0.452967
+49  0.360453
+50  1.144350
+```
+
+`step_dummy` has a required `columns` argument (`step_dummy(columns, one_hot=True, contrasts='treatment')`, checked with `inspect.signature`); calling `.step_dummy()` with no argument raises `TypeError`.
 
 ### Example 8: Advanced Recipe
 
@@ -485,7 +534,7 @@ wf = workflow().add_recipe(rec).add_model(linear_reg())
 fit = wf.fit(train)
 ```
 
-**169 preprocessing steps available!** See COMPLETE_RECIPE_REFERENCE.md for full list.
+**184 recipe step methods available!** See COMPLETE_RECIPE_REFERENCE.md for full list.
 
 ---
 
@@ -1106,7 +1155,7 @@ See **[REACT_DASHBOARD_GUIDE.md](https://github.com/m-deane/py-tidymodels2/blob/
 
 - **REFERENCE_DOCUMENTATION_SUMMARY.md** - Index of all guides
 - **COMPLETE_MODEL_REFERENCE.md** - 78 model spec files documented
-- **COMPLETE_RECIPE_REFERENCE.md** - All 169 preprocessing steps
+- **COMPLETE_RECIPE_REFERENCE.md** - All 184 recipe step methods
 - **TROUBLESHOOTING_GUIDE.md** - Common issues and solutions
 - **REACT_DASHBOARD_GUIDE.md** (root `quickstart/`) - Spatial Hub (default `/`) walkthrough; classic `/workflow/*` is secondary
 - **REACT_DASHBOARD_STUDIO.md** - Textbook companion (library parity, API map, HF deploy); Hub default matches the root guide
@@ -1151,7 +1200,7 @@ You've learned:
 ✓ **Core Concepts** - ModelSpec, formulas, workflows, three-DataFrame outputs
 ✓ **Basic Workflows** - Linear regression, random forest, gradient boosting
 ✓ **Time Series** - Prophet, ARIMA, time-based CV
-✓ **Feature Engineering** - Recipe pipelines with 169 steps
+✓ **Feature Engineering** - Recipe pipelines with 184 step methods
 ✓ **Evaluation** - Train/test splits, cross-validation, custom metrics
 ✓ **Tuning** - Grid search for hyperparameters
 ✓ **Common Mistakes** - 7 pitfalls to avoid
@@ -1163,7 +1212,7 @@ You've learned:
 
 **Library Statistics:**
 - **Models:** 77 active model specs and 99 engines on the default import
-- **Tests:** 1169 test files across 23 packages
+- **Tests:** 1028 test files under `tests/` across 23 packages
 - **Recipe Steps:** 184 recipe step methods
 - **Metrics:** 25 evaluation metrics + 4 diagnostic tests (regression, classification, probabilistic)
 - **Packages:** 20 integrated packages (core, hardhat, parsnip, rsample, workflows, recipes, yardstick, tune, workflowsets, bayes, interpret, backtest, mlflow, visualize, stacks, story, reconcile, causal, sensitivity, mcp)

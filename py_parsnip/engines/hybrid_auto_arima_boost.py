@@ -122,7 +122,9 @@ class HybridAutoARIMABoostEngine(TimeSeriesEngine):
 
         # Parse formula to get outcome and exogenous variables
         outcome_name, exog_vars = _parse_ts_formula(formula, inferred_date_col)
-        exog_vars = _expand_dot_notation(exog_vars, data, outcome_name, inferred_date_col)
+        exog_vars = _expand_dot_notation(
+            exog_vars, data, outcome_name, inferred_date_col, numeric_only=True
+        )
 
         if outcome_name not in data.columns:
             raise ValueError(f"Outcome '{outcome_name}' not found in data")
@@ -181,7 +183,7 @@ class HybridAutoARIMABoostEngine(TimeSeriesEngine):
             warnings.simplefilter("ignore")
             arima_model = auto_arima(
                 y,
-                exogenous=exog,
+                X=exog,
                 seasonal=seasonal,
                 m=seasonal_period if seasonal else 1,
                 start_p=start_p,
@@ -207,7 +209,7 @@ class HybridAutoARIMABoostEngine(TimeSeriesEngine):
         selected_seasonal_order = arima_model.seasonal_order
 
         # Get ARIMA fitted values and residuals (convert to numpy to prevent DatetimeIndex propagation)
-        arima_fitted = np.asarray(arima_model.predict_in_sample(exogenous=exog))
+        arima_fitted = np.asarray(arima_model.predict_in_sample(X=exog))
         actuals = y.values if isinstance(y, pd.Series) else np.asarray(y)
         arima_residuals = actuals - arima_fitted
 
@@ -398,7 +400,7 @@ class HybridAutoARIMABoostEngine(TimeSeriesEngine):
 
             # pmdarima returns forecast + conf_int together
             arima_forecast, conf_int_arr = arima_model.predict(
-                n_periods=n_periods, exogenous=exog, return_conf_int=True, alpha=ci_alpha
+                n_periods=n_periods, X=exog, return_conf_int=True, alpha=ci_alpha
             )
             arima_mean = np.asarray(arima_forecast)
             arima_lower = conf_int_arr[:, 0]
@@ -419,7 +421,7 @@ class HybridAutoARIMABoostEngine(TimeSeriesEngine):
             return result
 
         # type == "numeric"
-        arima_forecast = arima_model.predict(n_periods=n_periods, exogenous=exog)
+        arima_forecast = arima_model.predict(n_periods=n_periods, X=exog)
         xgb_forecast = xgb_model.predict(X_boost)
 
         final_forecast = np.asarray(arima_forecast) + xgb_forecast
@@ -521,7 +523,7 @@ class HybridAutoARIMABoostEngine(TimeSeriesEngine):
                     if not missing:
                         exog_test = test_data[exog_vars].values
                         test_arima_fitted = np.asarray(
-                            arima_model.predict(n_periods=n_periods, exogenous=exog_test)
+                            arima_model.predict(n_periods=n_periods, X=exog_test)
                         )
                 else:
                     test_arima_fitted = np.asarray(arima_model.predict(n_periods=n_periods))

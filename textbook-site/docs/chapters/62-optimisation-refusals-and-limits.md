@@ -1,4 +1,4 @@
-# Chapter 62: Refusals, extrapolation and what an optimum means
+# Chapter 119: Refusals, extrapolation and what an optimum means
 
 The last 7 chapters showed what `optimize_inputs` can do. This one is about what it won't do, what it does without complaint when it shouldn't, and what its answer means once you have it.
 
@@ -240,7 +240,7 @@ differential_evolution+polish 23.281 False
 2 2026-03-01       240.0
 ```
 
-The search picks the top of the range in every month. `converged` is `False` here because the search path ran out of budget, as Chapter 58 describes. This is a search over a forecast, so compare the plan with your baseline path before you act on it. For a one-row what-if on a forecast, set the lever the way you plan to run it and call `forecast()` or `predict()` on that horizon. For a row-level lever search, fit a regression workflow on the same columns, as the rest of this Part does.
+The search picks the top of the range in every month. `converged` is `False` here because the search path ran out of budget, as Chapter 113 describes. This is a search over a forecast, so compare the plan with your baseline path before you act on it. For a one-row what-if on a forecast, set the lever the way you plan to run it and call `forecast()` or `predict()` on that horizon. For a row-level lever search, fit a regression workflow on the same columns, as the rest of this Part does.
 
 > **Note:** The refusal list in the source covers `prophet_reg`, `exp_smoothing`, the hybrid boosts, `recursive_reg`, `window_reg`, `dynamic_reg` and the other forecasting specs, 31 model types in all. A `linear_reg` with a lag recipe is not on it, which is why `lag_fit` above was accepted for throughput.
 
@@ -295,7 +295,7 @@ differential_evolution+polish {'throughput': 225.719} 21.521
 
 The linear fit goes to the new corner and promises 7.191 $/bbl over baseline. The only hint in the result is the second line printed above: a warning that the bounds reach past the training range of 170.222 to 239.957. It's easy to miss in a batch, so the rest of this section shows how to check the range yourself.
 
-The quadratic fit from Chapter 58 stays at 225.7, because its curve already turns down inside the training range. Here's what the 2 fits say along the way:
+The quadratic fit from Chapter 113 stays at 225.7, because its curve already turns down inside the training range. Here's what the 2 fits say along the way:
 
 ```python
 grid = pd.DataFrame([{**baseline, "throughput": t} for t in (200.0, 240.0, 280.0, 320.0)])
@@ -360,7 +360,7 @@ Light share is flagged too: the data never went below 0.203, and a bound of 0.10
 
 Each lever can sit inside its own range while the combination is rare.
 
-Chapter 57's slate recommendation ran heavy share near 0.50 with throughput at 240. Count the training rows anywhere near that corner:
+Chapter 112's slate recommendation ran heavy share near 0.50 with throughput at 240. Count the training rows anywhere near that corner:
 
 ```python
 d = refinery_data
@@ -390,7 +390,7 @@ That might be fine. The data in this chapter can't confirm it.
 
 The figure below shows both checks. The left panel places each search bound on the scale of the training range, and the right panel marks the 5 rows near the slate corner.
 
-![Left: horizontal bars for throughput, heavy_share and light_share showing the search bounds against the training range; throughput reaches 1.148 of the span beyond the data, light_share 0.522 and heavy_share 0.000. Right: scatter of heavy crude share against throughput with the 5 corner rows in red and the Chapter 57 answer at 240 kb/d and 0.50 marked by a star.](../images/ch62_range_and_corner.png)
+![Left: horizontal bars for throughput, heavy_share and light_share showing the search bounds against the training range; throughput reaches 1.148 of the span beyond the data, light_share 0.522 and heavy_share 0.000. Right: scatter of heavy crude share against throughput with the 5 corner rows in red and the Chapter 112 answer at 240 kb/d and 0.50 marked by a star.](../images/ch62_range_and_corner.png)
 
 > **Tip:** Put `range_report` in front of every search and print the corner count for the recommended row. Both checks take milliseconds; a plant trial at a combination the model never saw does not.
 
@@ -398,7 +398,7 @@ The figure below shows both checks. The left panel places each search bound on t
 
 The last limit applies even inside the range. `optimize_inputs` finds the row with the best **predicted** outcome. The plan assumes that if you set the lever to that value, margin moves the way the fit says. That's a causal claim, and a fit built to predict doesn't make it.
 
-Chapter 59 built `short_fit`, which leaves out the crack spread. Search heavy share alone on it and on the full fit:
+Chapter 116 built `short_fit`, which leaves out the crack spread. Search heavy share alone on it and on the full fit:
 
 ```python
 short_fit = (workflow()
@@ -482,20 +482,20 @@ Here's what a responsible optimiser run needs before anyone acts on it:
 | Lever is something the refiner sets | the 3 refusals above | outcome, outcome lags, forecast fits |
 | Lever has an effect in the fit | coefficient table, `improvement` of 0.0 | unused or misspelt levers |
 | Bounds inside the data | `range_report`, corner counts | extrapolation, rare combinations |
-| Direction matches the physics | `expected_signs`, `sign_check` (Chapter 59) | confounded slopes |
+| Direction matches the physics | `expected_signs`, `sign_check` (Chapter 116) | confounded slopes |
 | Context columns are in the model | your own causal argument | slopes that proxy for the market |
 
 The last row has no function. It's a conversation between the modeller and whoever knows the plant.
 
 ## Where to go next
 
-That closes Part XI. Chapter 50 set up the decision problem on one lever, Chapters 56 and 57 added integer and categorical inputs and plant limits, Chapter 58 compared the exact solvers with search, Chapter 59 checked directions with expected signs, Chapter 60 ran the search per refinery, and Chapter 61 traded margin against sulphur. This chapter marked the edges.
+That closes Part XI. Chapter 110 set up the decision problem on one lever, Chapters 111 and 112 added integer and categorical inputs and plant limits, Chapter 113 compared the exact solvers with search, Chapter 116 checked directions with expected signs, Chapter 117 ran the search per refinery, and Chapter 118 traded margin against sulphur. This chapter marked the edges.
 
-Every answer in the Part is a point: one row, one predicted margin. Chapter 34, Sensitivity Analysis, asks how the prediction responds across each input's range, with partial dependence, ICE curves and tornado charts.
+Every answer in the Part is a point: one row, one predicted margin. Chapter 134, Sensitivity Analysis, asks how the prediction responds across each input's range, with partial dependence, ICE curves and tornado charts.
 
-Run it on the fit before you search it. A curve that bends inside the range tells you the linear corner is suspect, and one that's flat tells you the lever won't pay.
+Run it on the fit before you search it. Chapter 130 does that on the bundled `refinery_margins` file (correlation, support and `fit.sensitivity`), and Chapter 131 turns this chapter's checks into an audit you run on every answer. A curve that bends inside the range tells you the linear corner is suspect, and one that's flat tells you the lever won't pay.
 
-And once a plan is running, Chapter 49, Evaluating a Forecast by the Decision It Drives, shows how to score a model by what its decisions cost. That's the check on whether the optimum held up.
+And once a plan is running, Chapter 34, Evaluating a Forecast by the Decision It Drives, shows how to score a model by what its decisions cost. That's the check on whether the optimum held up.
 
 ## Summary
 
@@ -511,5 +511,5 @@ And once a plan is running, Chapter 49, Evaluating a Forecast by the Decision It
 2. Fit `lag_rec` with `step_lag(["margin"], lags=[1, 2])` and check whether `margin_lag_2` is refused. Then build last month's margin yourself in pandas as a column called `last_margin`, fit `margin ~ throughput + crack + last_margin` and search `last_margin`. Does the guard catch it now, and what does that tell you about guards that work by name?
 3. Fit `exp_smoothing()` on the north series and call `optimize_inputs` on it. Then run a what-if the supported way: build 2 future frames with throughput at 200 and 240 and compare forecasts from a regression workflow on `throughput + crack`.
 4. Extend `range_report` to integer levers and to lists of levels, flagging any level that doesn't appear in the training data. Test it with `{"unit_mode": ["max_gasoline", "max_jet"]}`.
-5. Write a `corner_count(data, row, widths)` function that counts training rows within a given distance of the recommended row on each lever and context column. Run it on the slate recommendation from Chapter 57 with crack at 18 and at 13.
+5. Write a `corner_count(data, row, widths)` function that counts training rows within a given distance of the recommended row on each lever and context column. Run it on the slate recommendation from Chapter 112 with crack at 18 and at 13.
 6. Refit `short_fit` with `diff` added but `crack` still left out, and repeat the causal comparison. Then add `crack` back. At each step, compare the search's recommendation with `true_margin` and say which column made the difference.

@@ -175,12 +175,18 @@ print(tr_rand["country"].value_counts(normalize=True).head(3).round(4).to_dict()
 print(te_rand["country"].value_counts(normalize=True).head(3).round(4).to_dict())
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">{'France': 0.0417, 'Hungary': 0.0417, 'Luxembourg': 0.0417}
-{'Sweden': 0.0417, 'Denmark': 0.0417, 'Spain': 0.0417}</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">{'France': 0.0417, 'Italy': 0.0417, 'Germany': 0.0417}
+{'Sweden': 0.0417, 'Finland': 0.0417, 'Latvia': 0.0417}</div>
 
 For temporal data, stratification is rarely appropriate because it would violate chronological ordering.
 
 > **Coming from R?** R's `rsample::initial_split(strata=)` provides built-in stratification. This is a gap in the current py-tidymodels implementation.
+
+Where one split holds out a single window, resampling repeats the hold-out. The two resampling schemes below behave very differently on a time series. `time_series_cv` always assesses on days after the ones it fits on, and the analysis window grows. `vfold_cv` shuffles the rows, so every fold fits on days that come after some of the days it scores:
+
+![Two panels of fold layouts over 1,461 rows in time order. Left, four rolling-origin folds where the blue analysis rows grow and the amber assessment rows always follow them. Right, five vfold_cv folds where amber assessment rows are scattered through the whole span.](../images/ch05_resampling_fold_layout.png)
+
+*Fold layouts drawn from the splits that `time_series_cv(initial="730 days", assess="90 days", skip="120 days")` and `vfold_cv(v=5, seed=42)` return, on Germany's first four years of gas demand.*
 
 ## Validation Sets
 
@@ -213,7 +219,7 @@ Validation: 804 rows (20%)
 Testing:    804 rows (20%)</div>
 
 
-In practice, cross-validation (Chapter 10) is usually preferred over a single validation set because it uses data more efficiently. But explicit validation sets are useful when:
+In practice, cross-validation (Chapter 18) is usually preferred over a single validation set because it uses data more efficiently. But explicit validation sets are useful when:
 
 - The dataset is very large and cross-validation is computationally expensive
 - You need a fixed development set for rapid iteration
@@ -232,10 +238,10 @@ A predictor that is derived from or is a proxy for the target:
 ```python
 # WRONG: a rescaled copy of the target is not a predictor, it is the target
 leaky = de.assign(demand_ratio=de["gas_demand"] / de["gas_demand"].mean())
-print(leaky[["gas_demand", "demand_ratio"]].corr().iloc[0, 1])   # a perfect "predictor" of the target
+print(round(leaky[["gas_demand", "demand_ratio"]].corr().iloc[0, 1], 6))   # a perfect "predictor" of the target
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">1.0000000000000036</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">1.0</div>
 
 ### Temporal Leakage
 
@@ -345,7 +351,7 @@ Practical guidelines for test set discipline:
 
 1. **Split before anything else.** The very first operation on your data should be the train/test split.
 2. **Lock the test set away.** Do not compute summary statistics on the test set. Do not visualize it. Do not use it to decide whether to log-transform the target.
-3. **Use cross-validation for development.** All model selection, hyperparameter tuning, and feature engineering decisions should be made using the training set alone, typically via cross-validation (Chapter 10).
+3. **Use cross-validation for development.** All model selection, hyperparameter tuning, and feature engineering decisions should be made using the training set alone, typically via cross-validation (Chapter 18).
 4. **Evaluate once at the end.** When you have finalized your model, evaluate it on the test set and report those metrics.
 
 This discipline is harder than it sounds. The temptation to "just check" the test set is constant. But every check degrades the unbiasedness of your final estimate.
@@ -418,7 +424,7 @@ random_split = initial_validation_split(frame, prop=(0.6, 0.2), seed=1)
 print(len(random_split.training()), len(random_split.validation()), len(random_split.testing()))
 ```
 
-That prints `12 4 4`, then `1 [12, 13, 14, 15]`, then `12 4 4`. The assessment rows of the rset are the validation rows, and the test rows play no part. [Chapter 13](13-grid-search.md#last-fit) uses the same split with `last_fit(..., add_validation_set=True)`.
+That prints `12 4 4`, then `1 [12, 13, 14, 15]`, then `12 4 4`. The assessment rows of the rset are the validation rows, and the test rows play no part. [Chapter 21](13-grid-search.md#last-fit) uses the same split with `last_fit(..., add_validation_set=True)`.
 
 ## Summary
 

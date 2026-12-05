@@ -373,5 +373,49 @@ class TestPipelineIntegration:
         assert "group" in result.columns
 
 
+# ---------------------------------------------------------------------------
+# All coefficients zero: no selection, never an arbitrary one
+# ---------------------------------------------------------------------------
+
+
+class TestAllCoefficientsZero:
+    """A fit that zeroes every coefficient ranks no column above another.
+
+    SelectFromModel's "mean" threshold over an all-zero |coef| vector is 0, so
+    every column used to pass silently, looking like a real selection.
+    """
+
+    @staticmethod
+    def _noise():
+        rng = np.random.default_rng(7)
+        n = 120
+        df = pd.DataFrame(rng.normal(size=(n, 4)), columns=["a", "b", "c", "d"])
+        df["target"] = rng.normal(size=n)
+        return df
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [{}, {"threshold": "median"}, {"top_n": 2}],
+        ids=["mean", "median", "top_n"],
+    )
+    def test_all_zero_warns_and_keeps_every_candidate(self, kwargs):
+        df = self._noise()
+        step = StepSelectLasso(outcome="target", alpha=1e6, **kwargs)
+        with pytest.warns(UserWarning, match="every Lasso coefficient is zero"):
+            prepared = step.prep(df)
+        assert np.all(prepared._fitted_model.coef_ == 0)
+        assert prepared.selected_features_ == ["a", "b", "c", "d"]
+        assert list(prepared.bake(df).columns) == ["a", "b", "c", "d", "target"]
+
+    def test_a_non_zero_fit_does_not_warn(self, synth_data):
+        import warnings
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            prepared = StepSelectLasso(outcome="target", alpha=0.1).prep(synth_data)
+        assert {"x0", "x1", "x2"} <= set(prepared.selected_features_)
+        assert len(prepared.selected_features_) < 10
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

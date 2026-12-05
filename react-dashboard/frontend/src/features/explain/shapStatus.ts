@@ -53,7 +53,7 @@ const FALLBACK_BODY: Record<Exclude<ShapState, 'ready'>, string> = {
     'SHAP values were not computed when this run was made. Computing them now can take a minute or two.',
   unavailable: 'Use Relationships or the Importance view instead.',
   unsupported: 'Use Relationships or the Importance view instead.',
-  missing: 'Run the workflow again with SHAP turned on.',
+  missing: 'This run did not keep the fitted model. Run the workflow again to keep it.',
 };
 
 /** The view's single empty state; null when the model has SHAP values. */

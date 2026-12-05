@@ -1,6 +1,6 @@
-# Chapter 41: Time-Varying Regression and Sequential Bayes Update
+# Chapter 50: Time-Varying Regression and Sequential Bayes Update
 
-Chapter 22 teaches `linear_reg(engine="pymc")` and `check_convergence()`. Chapter 36 catalogs `dynamic_reg`. This chapter is the teaching walkthrough that was missing: a time-varying linear model (a DLM) whose *coefficients walk*, and the four engines that can `update()` a posterior without refitting the whole history.
+Chapter 48 teaches `linear_reg(engine="pymc")` and `check_convergence()`. Chapter 182 catalogs `dynamic_reg`. This chapter is the teaching walkthrough that was missing: a time-varying linear model (a DLM) whose *coefficients walk*, and the four engines that can `update()` a posterior without refitting the whole history.
 
 Companion notebook: `_md/48-dynamic-reg-and-online-bayes.ipynb`. Requires `[bayes]` (`pymc<5.26`). MCMC is slow; the snippets use tiny `draws`/`tune`.
 
@@ -49,8 +49,17 @@ fit = workflow().add_formula("y ~ x1").add_model(spec).fit(dlm)
 beta = np.asarray(fit.fit.fit_data["coef_trace"]["beta_x1"])
 print(len(beta), float(beta[2]), float(beta[-1]))
 _, coefs, stats = fit.extract_outputs()
-print(coefs)   # LAST timestep only (term / estimate / std_error / lower_ci / upper_ci)
+print(coefs[["term", "estimate", "std_error", "lower_ci", "upper_ci"]].round(3))  # LAST timestep only
 ```
+
+```text
+36 1.8074187547860496 0.7992596425727754
+        term  estimate  std_error  lower_ci  upper_ci
+0  Intercept    -0.067      0.093    -0.246     0.120
+1         x1     0.799      0.220     0.435     1.229
+```
+
+The trace has one value per time step: 1.81 at the third step (true value 1.78) and 0.80 at the last (true value 0.40). The last-step interval, 0.44 to 1.23, does not cover the true 0.40. That is what a 60-draw, one-chain demo gives you; the walk is followed, with a lag and a wide band.
 
 Forecasting beyond the training window **holds the last state constant**. Uncertainty still grows (accumulated random-walk variance). A formula with exogenous `x1` needs `new_data` on `predict()` / `forecast()`, the same contract as ARIMAX.
 
@@ -62,6 +71,16 @@ future = pd.DataFrame({
 print(fit.predict(future).head())
 ```
 
+```text
+      .pred
+0 -0.067144
+1  0.332486
+2 -0.466774
+3  0.092708
+```
+
+The four forecasts are the held last state applied to each future `x1`: intercept -0.067 plus 0.799 times `x1`.
+
 Production fits need larger `draws`/`tune`/`chains` than this demo. Always call:
 
 ```python
@@ -69,6 +88,12 @@ from py_bayes.diagnostics import check_convergence
 diag = check_convergence(fit.fit)   # ModelFit, not the idata blob
 print(diag["rhat_ok"], diag["ess_ok"], diag["divergences_ok"])
 ```
+
+```text
+False False True
+```
+
+R-hat and ESS fail, as expected for 60 draws on one chain; there are no divergences.
 
 One chain cannot compute a reliable Rhat. The tiny demo will warn; that is expected.
 
@@ -116,9 +141,17 @@ print(fit.explain(dlm))
 # NotImplementedError: SHAP ... raw-path time-series engines (model_type='dynamic_reg')
 ```
 
-Use `fit.sensitivity(method="pfi")` (Chapter 34) on raw-path TS fits; `explain()` / `explain_plot()` do not apply there.
+Use `fit.sensitivity(method="pfi")` (Chapter 134) on raw-path TS fits; `explain()` / `explain_plot()` do not apply there.
 
 Set `RUN_DYNAMIC_REG=0` in the companion notebook to skip the DLM cell.
+
+## Executed re-run and the dashboard
+
+Chapter 51 re-runs `dynamic_reg` and sequential updating with printed output. Two findings change how to read this chapter. First, `dynamic_reg` is hard to sample: a 2-chain, 300-draw fit on the `preem` file gave `max_rhat` 1.75 and a bulk ESS near 3, a 4-chain, 800-draw run on the raw scale still gave `max_rhat` 1.84, and z-scoring the data brought it to 1.28 (still not converged), so treat coefficient paths as a demonstration of the mechanics unless diagnostics pass. Second, `update()` on the first 40 `preem` rows versus a full refit gave slopes of 2.54 (updated) and 3.04 (refit) against 3.46 before the update; an update is an approximation to the refit, not a replacement. The hierarchical engine's update accepts a brand-new group.
+
+**Dashboard.** `dynamic_reg` is in the model catalogue, and Model Details shows its coefficient table (screenshot `../images/dash/dash_details_dynamic_reg_coefficients.png`). The catalogue notes that a `dynamic_reg` run cannot be forecast from the Forecast tab because the PyMC workflow cannot be pickled, and the MCMC knobs (`draws`, `chains`, `tune`, `target_accept`) are routed through the executor, not `dynamic_reg()` arguments.
+
+![dynamic_reg coefficients in Model Details](../images/dash/dash_details_dynamic_reg_coefficients.png)
 
 ## Exercises
 

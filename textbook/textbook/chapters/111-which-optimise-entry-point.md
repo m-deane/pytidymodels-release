@@ -1,8 +1,8 @@
-# Chapter 111: Which entry point to call
+# Chapter 127: Which entry point to call
 
 Five public callables do the searching. `optimize_inputs` is one row. `optimize_path` is a horizon. `optimize_desirability` is a composite of several fits. `optimize_shared` is one budget across the groups of a nested fit. `opt_spec(...).fit()` picks one of those four from what you stored on the spec. The matrix below is the one in the `py_optimize` docstring. A cell names the argument that opens the feature, or says the call raises `ValueError`.
 
-Chapter 62 is the longer list of what a search refuses and what a predicted optimum does not mean. The rows here are the clashes between entry points.
+Chapter 119 is the longer list of what a search refuses and what a predicted optimum does not mean. The rows here are the clashes between entry points.
 
 The optimisation quickstart, once it is in the book, is `../quickstart/OPTIMISATION_QUICKSTART.md`.
 
@@ -23,7 +23,7 @@ The optimisation quickstart, once it is in the book, is `../quickstart/OPTIMISAT
 
 `opt_spec` returns a frozen `OptSpec`. `set_objective("desirability")` calls `optimize_desirability`. `add_constraint(..., shared=True)` calls `optimize_shared`. `new_data=` calls `optimize_path`. Otherwise `fit()` calls `optimize_inputs`. A shared constraint together with desirability is refused at `fit()`.
 
-`set_args` carries `group`, `fixed`, `expected_signs`, `reduce`, `weights`, `scorer`, `roll_forward`, `history`, `quantile`, `alpha` and `conf_level`. Chapter 109 is what happens when the route does not take the name.
+`set_args` carries `group`, `fixed`, `expected_signs`, `reduce`, `weights`, `scorer`, `roll_forward`, `history`, `quantile`, `alpha` and `conf_level`. Chapter 126 is what happens when the route does not take the name.
 
 ## Three specs, three routes
 
@@ -55,13 +55,13 @@ desire = (opt_spec(fit, baseline=base, decision_vars=bounds)
           .fit())
 print("scalar", scalar.method, scalar.best_path is None, round(float(scalar.predicted), 4))
 print("path", path.method, path.best_path is not None, list(path.path_table().columns))
-print("desire", round(float(desire.predicted), 4), desire.responses)
+print("desire", round(float(desire.predicted), 4), {k: round(float(v), 4) for k, v in desire.responses.items()})
 ```
 
 ```text
 scalar linprog True 11.0
 path linprog True ['.step', 'x', '.pred']
-desire 0.7071 {'high': 6.000000517696326, 'near': 6.000000517696326}
+desire 0.7071 {'high': 6.0, 'near': 6.0}
 ```
 
 `best_path is None` is the scalar route. A path result has a `path_table`. Desirability fills `responses` with one reduced value per name.
@@ -72,7 +72,7 @@ Figure: start from the object you already have. A baseline row, a future frame, 
 
 ## A shared budget
 
-Two stores, one cap on the sum of `spend`. `predicted` on the result is NaN. `by_group` has each store's own prediction. Chapter 84 works this on the refinery panel. The block here is the smallest frame that still fits (`min_group_size=30`).
+Two stores, one cap on the sum of `spend`. `predicted` on the result is NaN. `by_group` has each store's own prediction. Chapter 121 works this on the refinery panel. The block here is the smallest frame that still fits (`min_group_size=30`).
 
 ```python
 import warnings
@@ -109,14 +109,14 @@ spend sum 12.0
 
 The spend sum has to sit at or under 12. Store A has the steeper slope, so the split should give A more of the budget than B. If you need a fairness rule on top of that split, it is not in this result. `optimize_shared` maximises the unweighted mean and records that mean in `history`.
 
-Forecast scoring and `roll_forward` are Chapter 84. Pass them with `set_args(scorer="forecast")` or `set_args(roll_forward=True)` on a spec that has `new_data`.
+Forecast scoring and `roll_forward` are Chapter 121. Pass them with `set_args(scorer="forecast")` or `set_args(roll_forward=True)` on a spec that has `new_data`.
 
 ## Summary
 
 - One baseline row is `optimize_inputs`. A future frame is `optimize_path`. Several responses are `optimize_desirability`. One nested budget is `optimize_shared`.
 - `opt_spec(...).fit()` uses that same order: desirability, then a shared constraint, then `new_data`, then `optimize_inputs`.
 - A shared result's top line is NaN. Read `by_group`.
-- Chapter 62 is where to go when the call runs and you still should not treat the point as a causal decision.
+- Chapter 119 is where to go when the call runs and you still should not treat the point as a causal decision.
 
 ## Exercises
 

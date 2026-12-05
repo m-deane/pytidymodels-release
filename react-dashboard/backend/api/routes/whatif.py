@@ -455,6 +455,19 @@ def _pooled_group_column(
     return None
 
 
+def _per_group_refusal(fitted_wfs: dict, base_wf_id: str) -> HTTPException:
+    """422 for a model fitted once per group when no group was chosen."""
+    groups = sorted(_list_groups(fitted_wfs, base_wf_id))
+    shown = ", ".join(groups[:5]) + (", ..." if len(groups) > 5 else "")
+    return HTTPException(
+        status_code=422,
+        detail=(
+            f"Model '{base_wf_id}' was fitted once per group, so there is no pooled "
+            f"model to score. Choose a group ({shown})."
+        ),
+    )
+
+
 def _select_workflow(
     fitted_wfs: dict,
     model_id: Optional[str] = None,
@@ -475,10 +488,17 @@ def _select_workflow(
     own, so the pooled fit is returned under its plain key and the caller
     narrows the rows to the group.
 
+    A model fitted once per group (a nested run) has no pooled model: the
+    executor also keeps its first group's fit under the plain key, and
+    scoring every group with that fit is wrong. With no ``group_val`` such a
+    model is refused with a 422 asking for a group.
+
     Returns (wflow_id, workflow_fit) tuple where wflow_id is the actual key
     used (composite for grouped fits).
     """
     model_id = _persisted_model_id(fitted_wfs, model_id)
+    if group_val is None and model_id and _list_groups(fitted_wfs, model_id):
+        raise _per_group_refusal(fitted_wfs, model_id)
 
     # If model_id already encodes a group, honour it directly.
     if model_id and model_id in fitted_wfs and group_val is None:
@@ -514,12 +534,10 @@ def _select_workflow(
         # Plain key lookup.
         if model_id in fitted_wfs:
             return model_id, fitted_wfs[model_id]
-        # The user may have passed a base wf_id for a grouped fit (only
-        # composite keys exist on disk). Fall back to that fit's first group.
-        groups = _list_groups(fitted_wfs, base_wf_id)
-        if groups:
-            composite = f"{base_wf_id}{_GROUP_KEY_SEP}{groups[0]}"
-            return composite, fitted_wfs[composite]
+        # A per-group model named without a stored group: ask for a group
+        # rather than score with whichever group's fit comes first.
+        if _list_groups(fitted_wfs, base_wf_id):
+            raise _per_group_refusal(fitted_wfs, base_wf_id)
         available = list(fitted_wfs.keys())
         raise HTTPException(
             status_code=404,
@@ -1287,6 +1305,9 @@ def get_features(
     std, percentiles for numeric; categories and distribution for categorical),
     plus the outcome column and date column if detected.
 
+    A nested workflow asked for without group_val is described by its first
+    group (sorted), named in the response's group_val: it has no pooled fit.
+
     When group_val is provided for a nested/grouped workflow, the per-group fit
     persisted on disk is selected directly, so feature statistics (ranges,
     medians, distributions) come from that group's own training data. If only a
@@ -1310,6 +1331,12 @@ def get_features(
             if fallback is not None:
                 return fallback
         raise
+    if group_val is None and model_id:
+        # A model fitted once per group has no pooled feature statistics: its
+        # first group (sorted) is described, and named in ``group_val``.
+        per_group = sorted(_list_groups(fitted_wfs, _persisted_model_id(fitted_wfs, model_id)))
+        if per_group:
+            group_val = per_group[0]
     wf_id, wf_fit = _select_workflow(fitted_wfs, model_id, group_val=group_val)
     base_wf_id, resolved_group = _split_composite_key(wf_id)
     available_groups = _list_groups(fitted_wfs, base_wf_id)

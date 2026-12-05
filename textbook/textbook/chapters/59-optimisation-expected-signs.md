@@ -1,4 +1,4 @@
-# Chapter 59: Expected signs and sign checks
+# Chapter 116: Expected signs and sign checks
 
 A refinery engineer can tell you, before any data arrive, which way margin should move when you run more heavy crude through a unit built for it. Heavy crude is cheaper per barrel, and the coker turns the bottom of the barrel into products worth selling. So more heavy crude should mean more margin, all else held equal.
 
@@ -185,7 +185,7 @@ No test on the short fit alone catches this. The p-value is tiny, and r_squared 
 
 ## Reading sign_check
 
-Give both fits the same problem: 4 levers, the shared slate budget from Chapter 57 (heavy plus light at most 0.70), and the signs from the table above.
+Give both fits the same problem: 4 levers, the shared slate budget from Chapter 112 (heavy plus light at most 0.70), and the signs from the table above.
 
 ```python
 signs = {"heavy_share": 1, "light_share": 1, "throughput": 1, "cargoes": -1}
@@ -223,7 +223,7 @@ The `sign_check` frame has one row per signed decision variable:
 
 Heavy share was expected to raise margin and the recommendation lowers it, so `contradicts` is `True`. That's the flag the planner needs. It says: this plan cuts the crude your engineers say makes money, and the model is the only reason given.
 
-Also notice the warnings list is empty. In Chapters 50 to 58, runs without signs carried the warning "No expected signs were provided". Once you pass signs, that reminder goes away.
+Also notice the warnings list is empty. In Chapters 110 to 113, runs without signs carried the warning "No expected signs were provided". Once you pass signs, that reminder goes away.
 
 > **Warning:** A flag never changes the answer. `best_inputs` is still the confounded recommendation, `converged` is still `True`, and nothing in `warnings` mentions the contradiction. You have to read `sign_check` yourself, or write a check into your pipeline that fails when `sign_check["contradicts"].any()` is true.
 
@@ -300,7 +300,7 @@ The first flag means fix the model. The second means the plan is a trade-off you
 
 ## One lever: the sign is checked first
 
-Chapter 58 listed the rules `method="auto"` walks. Step 1 is the monotone bound, and it only runs when you give signs. Its conditions, from `monotone_assignment` in `py_optimize/signs.py`: exactly one free decision variable, it's continuous, there are no constraints, the objective is maximize or minimize, and the declared sign is nonzero.
+Chapter 113 listed the rules `method="auto"` walks. Step 1 is the monotone bound, and it only runs when you give signs. Its conditions, from `monotone_assignment` in `py_optimize/signs.py`: exactly one free decision variable, it's continuous, there are no constraints, the objective is maximize or minimize, and the declared sign is nonzero.
 
 When all of that holds, the library probes the fit at the lower bound, the midpoint and the upper bound. If the predictions move the way the sign says, maximize with `+1` takes the upper bound; maximize with `-1` takes the lower bound (and the reverse for minimize). Two predictions are made, one at the baseline and one at the chosen bound, so you get `predicted` and `improvement`. If any step of the probe runs against the sign, the shortcut steps aside and the search runs.
 
@@ -371,7 +371,7 @@ full 10.2982
 short -4.4547
 ```
 
-For a linear fit this is the coefficient again, which makes it a fair check: if the sign of this number and the declared sign differ, the library declines the shortcut for you, so the same check is worth running before you write the sign down. An average slope across the bounds can hide a turn in the middle of the range; Chapter 34 sweeps one input across its range with partial dependence and ICE curves, which shows whether the response keeps one direction all the way.
+For a linear fit this is the coefficient again, which makes it a fair check: if the sign of this number and the declared sign differ, the library declines the shortcut for you, so the same check is worth running before you write the sign down. An average slope across the bounds can hide a turn in the middle of the range; Chapter 134 sweeps one input across its range with partial dependence and ICE curves, which shows whether the response keeps one direction all the way.
 
 > **py-tidymodels Extra:** The shortcut exists for models where the direction is known and the fit is noisy or flat, such as a tree that hasn't split on the lever. There it saves a search. On a well-specified linear fit it gives the same answer the exact solver would. The probe covers the danger case in this section, a confident fit whose slope is wrong, by falling back to the search.
 
@@ -488,7 +488,7 @@ for bad in ({"heavy_share": 2}, [("heavy_share", 1)], {"heavy_share": "up"}):
 
 ```text
 ValueError expected sign for 'heavy_share' must be +1, -1, or 0, got 2
-TypeError expected_signs must be a dict of column name to +1, -1, or 0, got list
+ValueError expected_signs must be a dict of column name to +1, -1, or 0, got list
 ValueError expected sign for 'heavy_share' must be +1, -1, or 0, got 'up'
 ```
 
@@ -516,13 +516,13 @@ Both names were skipped and the table is empty. The shortcut didn't fire (no sig
 - `add_expected_signs` stores signs on the workflow; the fitted coefficient table gains `expected_sign` and `sign_consistent`, and `optimize_inputs` reads `fit.expected_signs` when no explicit map is passed. An explicit map replaces the stored one.
 - Signs for columns that aren't decision variables are skipped. A name that isn't a lever, baseline or fixed column gets a warning, and so does a sign map that covers no lever.
 
-Chapter 60 runs the same problems on a nested fit, one model per refinery, and shows what `group=` does to `best_inputs`, `sign_check` and the rest of the result.
+Chapter 117 runs the same problems on a nested fit, one model per refinery, and shows what `group=` does to `best_inputs`, `sign_check` and the rest of the result.
 
 ## Exercises
 
 1. Add `crack` back to `short_formula` but leave `diff` out. Is heavy share's slope positive again? Use the omitted-variable formula with only the `diff` term to predict the new slope before you fit it.
 2. Run the 4-lever slate problem on `margin_fit` with `light_share` declared `0`. Confirm the flag disappears and the recommendation is unchanged. When would you prefer this to keeping the `+1`?
-3. Fit `margin ~ ... + I(throughput**2)` (the `quad_fit` of Chapter 58) and search `throughput` alone with `expected_signs={"throughput": 1}`. Which method runs, and how does its answer compare with the search answer from Chapter 58? What does that say about a `+1` sign on a lever with an interior peak?
+3. Fit `margin ~ ... + I(throughput**2)` (the `quad_fit` of Chapter 113) and search `throughput` alone with `expected_signs={"throughput": 1}`. Which method runs, and how does its answer compare with the search answer from Chapter 113? What does that say about a `+1` sign on a lever with an interior peak?
 4. Write a guard function that takes a fit, a baseline and a one-lever `decision_vars` dict, computes `fitted_slope` across the bounds, and raises if its sign differs from the fit's stored expected sign. Test it on `signed_fit` and on a copy of the workflow fitted with the full formula.
 5. Raise the slate budget `ub` in steps from 0.60 to 0.95 on `margin_fit`. At which budget does the light share flag go away? Explain the threshold from the bounds of the 2 shares.
 6. Build a check that compares the set of decision variables with the keys of `expected_signs` and lists any declared lever that has no row in `sign_check`. Run it on the misspelt example above.

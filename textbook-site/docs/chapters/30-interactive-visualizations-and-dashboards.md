@@ -1,4 +1,4 @@
-# Chapter 30: Interactive Visualizations and Dashboards
+# Chapter 82: Interactive Visualizations and Dashboards
 
 ## Learning Objectives
 
@@ -17,7 +17,7 @@ A model is only as useful as the story its outputs tell. Raw metric tables can c
 
 ## 30.1 The Plotting API at a Glance
 
-`py_visualize.__all__` exports 19 public names: 17 plotting functions plus `create_dashboard()`/`run_dashboard()` for the optional Dash system (Section 30.11). This chapter demonstrates 15 of the 17 plotting functions in depth; the remaining two, `plot_panel_eda()` and `plot_panel_acf()`, get their own worked treatment in Chapter 37 alongside the closely related `plot_series_with_events()` below --- all three take the same long-format panel `DataFrame` (`date_col`/`value_col`/`group_col`-style arguments) as input, and `plot_series_with_events()` lives in the same `py_visualize.panel` module as the other two.
+`py_visualize.__all__` exports 19 public names: 17 plotting functions plus `create_dashboard()`/`run_dashboard()` for the optional Dash system (Section 30.11). This chapter demonstrates 15 of the 17 plotting functions in depth; the remaining two, `plot_panel_eda()` and `plot_panel_acf()`, get their own worked treatment in Chapter 157 alongside the closely related `plot_series_with_events()` below --- all three take the same long-format panel `DataFrame` (`date_col`/`value_col`/`group_col`-style arguments) as input, and `plot_series_with_events()` lives in the same `py_visualize.panel` module as the other two.
 
 | Function | Purpose |
 |----------|---------|
@@ -36,6 +36,22 @@ A model is only as useful as the story its outputs tell. Raw metric tables can c
 | `plot_lag_coverage()` | Non-missing coverage per lagged/rolling engineered feature |
 | `plot_series_with_events()` | Single series with holiday/event markers overlaid |
 | `plot_cv_splits()` | Faceted train/test view of a `py_rsample` CV fold structure |
+
+```mermaid
+flowchart TD
+    Q["What do you want to check?"] --> A["Raw data and features"]
+    Q --> B["One fitted model"]
+    Q --> C["Several models"]
+    Q --> D["The CV or tuning set-up"]
+    A --> A1["plot_correlation, plot_correlation_pairs"]
+    A --> A2["plot_decomposition, plot_series_with_events"]
+    A --> A3["plot_lag_coverage"]
+    B --> B1["plot_forecast, plot_forecast_components"]
+    B --> B2["plot_residuals, plot_quantile_scatter"]
+    B --> B3["plot_acf, plot_pacf"]
+    C --> C1["plot_forecast_multi, plot_model_comparison"]
+    D --> D1["plot_cv_splits, plot_tune_results"]
+```
 
 All functions return a `plotly.graph_objects.Figure` that can be displayed inline in Jupyter, saved as HTML, or embedded in a Dash application.
 
@@ -396,7 +412,7 @@ fit = wf.fit(train_data)
 try:
     fig_test = plot_residuals(fit, split="test")
 except ValueError as exc:
-    print(type(exc).__name__)
+    print(f"{type(exc).__name__}: {exc}")
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">ValueError: No test-split data found in fit outputs. Call fit.evaluate(test_data) before using split='test'.</div>
@@ -448,12 +464,12 @@ tune_results = _TuneView()
 
 fit = fit.evaluate(test_data)
 
-fig_train = plot_residuals(fit, split="train", plot_type="hist")   # 160 in-sample points
-fig_test = plot_residuals(fit, split="test", plot_type="hist")     # 40 out-of-sample points
-fig_all = plot_residuals(fit, split="all", plot_type="hist")       # 200 points, both splits
+fig_train = plot_residuals(fit, split="train", plot_type="hist")   # 48 in-sample points
+fig_test = plot_residuals(fit, split="test", plot_type="hist")     # 10 out-of-sample points
+fig_all = plot_residuals(fit, split="all", plot_type="hist")       # 58 points, both splits
 ```
 
-On a 160-row train / 40-row test split, the three histogram panels' point counts confirm exactly this partition: 160, 40, and 200 residuals respectively --- `split="all"` is a strict concatenation with no re-sample or re-fit.
+On a 48-row train / 10-row test split, the three histogram panels' point counts confirm exactly this partition: 48, 10, and 58 residuals respectively --- `split="all"` is a strict concatenation with no re-sample or re-fit.
 
 ### ACF and PACF Plots
 
@@ -651,17 +667,20 @@ fit = wf.fit(train_data)
 
 outputs, _, _ = fit.extract_outputs()
 fig = plot_quantile_scatter(outputs, x_col="fitted", y_col="residuals", n_quantiles=4)
-print(type(fig).__name__)
+print("title:", fig.layout.title.text)
+print("n_traces:", len(fig.data))
+for trace in fig.data:
+    print(f"  trace: {trace.name}  n_points: {len(trace.x)}")
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">title: fitted vs residuals by 4-Quantile Group
 n_traces: 4
- trace: Q1 (0-25%)   n_points: 40
- trace: Q2 (25-50%)  n_points: 40
- trace: Q3 (50-75%)  n_points: 40
- trace: Q4 (75-100%) n_points: 40</div>
+  trace: Q1 (0-25%)  n_points: 12
+  trace: Q2 (25-50%)  n_points: 12
+  trace: Q3 (50-75%)  n_points: 12
+  trace: Q4 (75-100%)  n_points: 12</div>
 
-Each quantile group is an even split of the 160-row training set (40 points apiece) coloured on a blue-to-red HSL ramp from `Q1` to the highest quantile, with the legend title set to `"<y_col> quantile"`. Clicking a legend entry isolates that band --- a fast way to confirm, for example, that the residual spread in the top quantile of fitted values is visibly wider than in the bottom quantile, which a single unstratified scatter plot would blur together.
+Each quantile group is an even split of the 48-row training set (12 points apiece) coloured on a blue-to-red HSL ramp from `Q1` to the highest quantile, with the legend title set to `"<y_col> quantile"`. Clicking a legend entry isolates that band --- a fast way to confirm, for example, that the residual spread in the top quantile of fitted values is visibly wider than in the bottom quantile, which a single unstratified scatter plot would blur together.
 
 Passing the fit directly works the same way and is the more common call pattern:
 
@@ -1237,23 +1256,26 @@ rec = (
 baked = rec.prep(train_data).bake(train_data)
 
 fig = plot_lag_coverage(baked)          # plot_type="bar" (default)
-print(type(fig).__name__)
+print("baked columns:", list(baked.columns))
+print("title:", fig.layout.title.text)
+for col, label in zip(fig.data[0].y, fig.data[0].text):
+    print(f"{col:22s}{label} coverage  ({int(baked[col].isna().sum())} NaN rows)")
 
 fig_heatmap = plot_lag_coverage(baked, plot_type="heatmap")  # row-by-row missingness
 ```
 
-On a 60-row synthetic series, `step_lag(lags=[1, 7, 14])` plus a 7-period rolling mean produces:
+On a 48-row synthetic series, `step_lag(lags=[1, 7, 14])` plus a 7-period rolling mean produces:
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">baked columns: ['date', 'sales', 'sales_lag_1', 'sales_lag_7', 'sales_lag_14', 'sales_rolling_7_mean']
-title: Feature Coverage (60 rows)
-sales_lag_1            98.3% coverage  (1 NaN row)
-sales_lag_7            88.3% coverage  (7 NaN rows)
-sales_rolling_7_mean   88.3% coverage  (7 NaN rows)
-sales_lag_14           76.7% coverage  (14 NaN rows)</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">baked columns: ['date', 'temperature', 'sales', 'sales_lag_1', 'sales_lag_7', 'sales_lag_14', 'sales_rolling_7_mean']
+title: Feature Coverage (48 rows)
+sales_lag_14          70.8% coverage  (14 NaN rows)
+sales_lag_7           85.4% coverage  (7 NaN rows)
+sales_rolling_7_mean  85.4% coverage  (7 NaN rows)
+sales_lag_1           97.9% coverage  (1 NaN rows)</div>
 
 `plot_type="bar"` renders a horizontal bar per feature sorted by coverage; `plot_type="heatmap"` instead draws a features x row-index grid so you can see *where* the warm-up NaNs fall (always the first N rows, confirming the steps are leak-safe and causal rather than randomly missing). If `columns` is omitted, the function auto-detects "every numeric column that has at least one missing value" --- which means the original, non-lagged `sales` column (zero NaNs) is correctly excluded from the chart even though it's numeric.
 
-> **py-tidymodels Extra:** Run `plot_lag_coverage()` right after `rec.prep(data).bake(data)` and before `step_naomit()` (or any row-dropping step) to decide how many lags/rolling windows you can actually afford --- three lag features with a 14-row warm-up on a 60-row series already costs almost a quarter of the training data.
+> **py-tidymodels Extra:** Run `plot_lag_coverage()` right after `rec.prep(data).bake(data)` and before `step_naomit()` (or any row-dropping step) to decide how many lags/rolling windows you can actually afford --- a 14-row lag warm-up on a 48-row series already costs about 30 percent of the rows.
 
 ### Event/Holiday Overlays on a Single Series
 
@@ -1313,16 +1335,19 @@ fig = plot_series_with_events(
     df, date_col="date", value_col="sales",
     event_columns=["holiday", "promo"],
 )
-print(type(fig).__name__)
+print("n_traces:", len(fig.data))
+for trace in fig.data:
+    print(f"  trace: {trace.name}  n_points: {len(trace.x)}")
+print("title:", fig.layout.title.text)
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">n_traces: 3
- trace: sales lines n_points: 90
- trace: holiday markers n_points: 3
- trace: promo markers n_points: 5
+  trace: sales  n_points: 48
+  trace: holiday  n_points: 3
+  trace: promo  n_points: 5
 title: sales with Event Overlay</div>
 
-On a 90-day synthetic sales series with 3 holiday rows and 5 promo rows, the function produces exactly 3 traces: the continuous `sales` line, plus one diamond-marker trace per event column, positioned at the dates flagged `True` in that column. This is the single-series complement to `plot_lag_coverage()` and `plot_panel_eda()`/`plot_panel_acf()` (Chapter 37): where those two summarize many series or many features at once, `plot_series_with_events()` zooms into one series to explain a specific spike or dip visually, without cross-referencing a separate events table by hand.
+On a 48-day synthetic sales series with 3 holiday rows and 5 promo rows, the function produces exactly 3 traces: the continuous `sales` line, plus one diamond-marker trace per event column, positioned at the dates flagged `True` in that column. This is the single-series complement to `plot_lag_coverage()` and `plot_panel_eda()`/`plot_panel_acf()` (Chapter 157): where those two summarize many series or many features at once, `plot_series_with_events()` zooms into one series to explain a specific spike or dip visually, without cross-referencing a separate events table by hand.
 
 Key parameters:
 
@@ -1382,18 +1407,21 @@ from py_visualize import plot_cv_splits
 cv = time_series_cv(train_data, date_column="date", initial="20 days",
                      assess="7 days", slice_limit=3)
 fig = plot_cv_splits(cv, target_col="sales")
-print(type(fig).__name__)
+print("title:", fig.layout.title.text)
+print("n_traces:", len(fig.data), "  (one Train + one Test trace per fold)")
+print("subplot titles:")
+for ann in fig.layout.annotations:
+    print(" ", ann.text)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">title: Cross-Validation Fold Structure (4 folds)
-n_traces: 8   (one Train + one Test trace per fold)
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">title: Cross-Validation Fold Structure (3 folds)
+n_traces: 6   (one Train + one Test trace per fold)
 subplot titles:
- Slice001 — train=180, test=30
- Slice002 — train=210, test=30
- Slice003 — train=240, test=30
- Slice004 — train=270, test=30</div>
+  Slice001 — train=20, test=7
+  Slice002 — train=27, test=7
+  Slice003 — train=34, test=7</div>
 
-Each fold gets its own subplot row, drawn as a line + markers series against calendar time, with a dashed vertical boundary line marking the first test-set date --- the training window growing 30 days per slice is immediately visible from the panel titles. When a datetime column is *not* available (for example, `vfold_cv()` on non-time-indexed tabular data), `plot_cv_splits()` falls back to the split's original row positions on the x-axis and draws unconnected markers instead of a connected line, since fold membership in k-fold CV need not be contiguous:
+Each fold gets its own subplot row, drawn as a line + markers series against calendar time, with a dashed vertical boundary line marking the first test-set date --- the training window growing 7 days per slice is immediately visible from the panel titles. When a datetime column is *not* available (for example, `vfold_cv()` on non-time-indexed tabular data), `plot_cv_splits()` falls back to the split's original row positions on the x-axis and draws unconnected markers instead of a connected line, since fold membership in k-fold CV need not be contiguous:
 
 ```python
 # standalone setup so this block runs alone
@@ -1444,7 +1472,11 @@ folds = vfold_cv(tabular_data, v=5)
 fig = plot_cv_splits(folds, target_col="sales")   # markers only, no boundary line
 ```
 
-> **py-tidymodels Extra:** Pair `plot_cv_splits()` with the CV setup step in Chapter 10 --- calling it immediately after `time_series_cv()` and before `fit_resamples()`/`tune_grid()` catches misconfigured `initial=`/`assess=` windows (e.g. a test window that's too short, or folds that don't actually advance) before you spend compute fitting every fold.
+![Two panels of train and test row positions per fold. time_series_cv shows three folds whose training window grows and whose test window always lies later. vfold_cv shows five folds whose test rows are scattered across the whole series.](../images/ch30_cv_fold_layout.png)
+
+*Fold layout of time_series_cv and vfold_cv on a synthetic 140-day series, drawn from the RSplit indices (matplotlib, not plot_cv_splits).*
+
+> **py-tidymodels Extra:** Pair `plot_cv_splits()` with the CV setup step in Chapter 18 --- calling it immediately after `time_series_cv()` and before `fit_resamples()`/`tune_grid()` catches misconfigured `initial=`/`assess=` windows (e.g. a test window that's too short, or folds that don't actually advance) before you spend compute fitting every fold.
 
 ## 30.9 Hyperparameter Tuning Visualization
 
@@ -1604,11 +1636,13 @@ fig = apply_theme(fig, "corporate", custom_colors={"primary": "#e74c3c"})
 colors = get_theme_colors("emerald_dark")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">emerald_dark: Dark green palette with high contrast
-corporate: Professional blue palette on white
-academic: Clean, minimal styling
-minimal: Simple, distraction-free
-dark: Dark background with bright colors</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">corporate: Professional business reports
+academic: Publication-ready styling
+minimal: Clean, distraction-free design
+dark: Dark background for presentations
+emerald_dark: Dark emerald theme for dashboards
+light: Dashboard light preset (slate paper, emerald accent)
+bp: Neutral placeholder pending confirmation. Derived from the light preset. Not a brand palette.</div>
 
 > **py-tidymodels Extra:** The theming system in `py_visualize/themes.py` is the function this chapter imports, and `py_story.visualizations.themes.apply_theme` is that same function. `py_visualize.dash.components.plots.apply_theme` only distinguishes `"light"` from every other string, and it has no `custom_colors` argument. On one three-point scatter, `apply_theme(fig, "corporate")` sets the paper to `#f8f9fa`. The dash helper sets the paper to `#1e293b` for `"corporate"`. Passing `custom_colors` to the dash helper raises `TypeError`.
 
@@ -1828,7 +1862,7 @@ On Model Details, a coefficient that breaks a sign declared before the fit raise
 
 The Forecast station sends horizon (modeltime `h`) and, when a coverage is chosen, optional `conf_interval`.
 
-What-If **Fold stability** runs `importance_over_resamples` on held-out resample windows and shows the mean, the SD and the mean rank. That is the same permutation-importance family as [Chapter 34](34-sensitivity-analysis.md), scored on assessment rows.
+What-If **Fold stability** runs `importance_over_resamples` on held-out resample windows and shows the mean, the SD and the mean rank. That is the same permutation-importance family as [Chapter 134](34-sensitivity-analysis.md), scored on assessment rows.
 
 ### Prediction profiler
 

@@ -16,7 +16,7 @@ The file `_md/__data/european_gas_demand_weather_data.csv` holds daily natural-g
 
 - A **continuous target** (`gas_demand`) with strong seasonality and a slow upward drift
 - **Physical drivers** (`temperature`, `wind_speed`) whose relationship to the target is real but not linear
-- **Many series** of differing size, which makes grouped modeling (Chapter 24) a genuine question rather than a toy
+- **Many series** of differing size, which makes grouped modeling (Chapter 44) a genuine question rather than a toy
 - **Dates that matter**: the right way to split, resample and engineer features is always by time
 
 ```python
@@ -56,7 +56,7 @@ Denmark        2013-01-01 2024-01-01    4018       6059.0
 Estonia        2013-01-01 2024-01-01    4018       6190.0
 Finland        2013-01-01 2024-01-01    4018       6370.0</div>
 
-Most chapters from here to Chapter 8 work on a single series, Germany, because it is the largest and the easiest to reason about. Chapter 8 returns to the full panel for one experiment.
+Most chapters from here to Chapter 9 work on a single series, Germany, because it is the largest and the easiest to reason about. Chapter 9 returns to the full panel for one experiment.
 
 ```python
 de = gas[gas["country"] == "Germany"].sort_values("date").reset_index(drop=True)
@@ -70,6 +70,10 @@ The step between consecutive dates is one day everywhere: no gaps, so lags and r
 > **Coming from R?** Tidy Modeling with R uses the Ames housing data as its running example. This textbook uses a time-ordered panel instead, because the library's job is forecasting. Ames is still worth a look as a contrast; see the last section of this chapter.
 
 ## The Target: Gas Demand
+
+![Germany's daily gas demand from 2013 to 2024 as a thin blue line with a 30-day rolling mean in amber; the last 20 percent of days, the chronological test window, is shaded.](../images/ch04_germany_demand_series.png)
+
+*Germany's daily gas demand in the bundled CSV, with the window `initial_time_split(prop=0.8)` holds out for testing.*
 
 The target is `gas_demand`, daily demand in the file's units:
 
@@ -112,6 +116,10 @@ de.groupby("month")["gas_demand"].mean().round(0)
 11    30956.0
 12    40132.0</div>
 
+![Box plot of Germany's daily gas demand for each calendar month, high in winter and lowest in August and September.](../images/ch04_demand_by_month.png)
+
+*Daily gas demand by calendar month, Germany, 2013 to 2024 (bundled CSV).*
+
 ### Is a log transform justified?
 
 For a right-skewed positive target such as house prices, the log is a routine choice. Here the question is empirical:
@@ -125,7 +133,11 @@ print(f"Log skewness:  {de['log_demand'].skew():.2f}")
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Raw skewness:  0.43
 Log skewness:  -0.35</div>
 
-Look at which way the skew moved. The raw series is only mildly skewed, and logging it swings the distribution toward a long left tail, because summer troughs get stretched. A transform of the target is a modeling decision with a cost, and you must back-transform forecasts, and the back-transformed mean is biased. Chapter 8 measures exactly what the transform does to forecast error under time-ordered resampling.
+Look at which way the skew moved. The raw series is only mildly skewed, and logging it swings the distribution toward a long left tail, because summer troughs get stretched. A transform of the target is a modeling decision with a cost, and you must back-transform forecasts, and the back-transformed mean is biased. Chapter 9 measures exactly what the transform does to forecast error under time-ordered resampling.
+
+![Two histograms of Germany's daily gas demand: the raw series on the left and its natural log on the right, with skewness in each title.](../images/ch04_demand_distribution.png)
+
+*Germany's daily gas demand, raw and logged (bundled CSV, 4,018 days).*
 
 ## Key Predictors: Weather
 
@@ -165,7 +177,11 @@ temperature
 (20, 25]     20497.0    333
 (25, 40]     17265.0     35</div>
 
-Mean demand falls steeply from the coldest bin to the 15-20 degree bin, then flattens. Chapter 8 builds features that respect that shape.
+Mean demand falls steeply from the coldest bin to the 15-20 degree bin, then flattens. Chapter 9 builds features that respect that shape.
+
+![Scatter of daily gas demand against temperature for Germany with the mean of each temperature bin drawn as an amber line that falls and then flattens.](../images/ch04_demand_vs_temperature.png)
+
+*Germany, daily gas demand against temperature; the amber line joins the bin means from the table above.*
 
 The same relationship holds in every country, with different levels and slopes:
 
@@ -220,7 +236,7 @@ country        0
 dtype: int64
 zero or negative demand: 0</div>
 
-The file is complete, so missing-value handling is a skill we practise on deliberately damaged copies (Chapter 2 and Chapter 8). Outliers are another matter. A rolling-median screen flags days that sit far from their neighbours:
+The file is complete, so missing-value handling is a skill we practise on deliberately damaged copies (Chapter 2 and Chapter 9). Outliers are another matter. A rolling-median screen flags days that sit far from their neighbours:
 
 ```python
 med = de["gas_demand"].rolling(15, center=True, min_periods=8).median()
@@ -238,7 +254,7 @@ de.loc[flag, ["date", "gas_demand", "temperature"]].head(5)
 370 2014-01-06  54468.268785          5.5
 489 2014-05-05  57478.066052          9.8</div>
 
-A flagged day is not automatically an error: a cold snap is real demand. Flag it, look at it, and then decide. Whatever you decide, a step that caps or removes outliers in the *outcome* belongs to a modeling pipeline and has to be evaluated like one; see Chapter 8.
+A flagged day is not automatically an error: a cold snap is real demand. Flag it, look at it, and then decide. Whatever you decide, a step that caps or removes outliers in the *outcome* belongs to a modeling pipeline and has to be evaluated like one; see Chapter 9.
 
 ## Exploratory Relationships
 
@@ -253,7 +269,11 @@ for lag in (1, 7, 365):
 autocorrelation at lag   7: 0.757
 autocorrelation at lag 365: 0.754</div>
 
-The lag-1 autocorrelation is high, and Chapter 8 will show why that number is much less useful than it looks when you need to forecast more than one day ahead.
+The lag-1 autocorrelation is high, and Chapter 9 will show why that number is much less useful than it looks when you need to forecast more than one day ahead.
+
+![Horizontal bars of the correlation between temperature and gas demand for each country, all negative, with Germany highlighted.](../images/ch04_country_temperature_correlation.png)
+
+*Correlation of daily temperature with daily gas demand, one bar per country (bundled CSV).*
 
 ### Correlation between countries
 
@@ -296,11 +316,13 @@ except Exception as exc:
     print("Ames not downloaded (offline or unavailable):", type(exc).__name__)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Ames not downloaded (offline or unavailable): PermissionError</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">(1460, 81)</div>
+
+Offline, the `except` branch runs instead and prints `Ames not downloaded (offline or unavailable): <ExceptionName>`, and the rest of the chapter carries on with the gas data.
 
 ## Preparing for Modeling
 
-A practical starting point for the gas example is a recipe on Germany's training days. The split and recipe machinery are covered in Chapters 5 and 8; this just shows the shape.
+A practical starting point for the gas example is a recipe on Germany's training days. The split and recipe machinery are covered in Chapters 5 and 9; this just shows the shape.
 
 ```python
 from py_recipes.recipe import recipe

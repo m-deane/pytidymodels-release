@@ -2,7 +2,7 @@
 
 Small, runnable searches. Each block fits a penalised linear model on 40 rows.
 Raise the grid, the fold count, and the iteration caps for a real problem.
-[Chapter 94](../../chapters/94-tuning-controls-and-selection-steps.md) covers
+[Chapter 23](../../chapters/94-tuning-controls-and-selection-steps.md) covers
 selection rules. The quickstart
 [Complete Tuning Reference](../../quickstart/COMPLETE_TUNING_REFERENCE.md)
 is the longer catalogue.

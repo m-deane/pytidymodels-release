@@ -1,6 +1,6 @@
-# Chapter 56: Integer, categorical and fixed inputs
+# Chapter 111: Integer, categorical and fixed inputs
 
-Chapter 50 searched one lever, crude-unit throughput, which can sit anywhere between 170 and 240 kb/d. Most refinery levers aren't that tidy.
+Chapter 110 searched one lever, crude-unit throughput, which can sit anywhere between 170 and 240 kb/d. Most refinery levers aren't that tidy.
 
 A trader buys 2 spot cargoes or 3, and a cargo of 2.7 doesn't exist. The conversion unit runs in max-gasoline mode or max-distillate mode, with nothing in between. And some columns aren't levers at all: the crack spread is whatever the market says it is this month.
 
@@ -102,7 +102,7 @@ predicted 20.351 | baseline 19.994 | improvement 0.358 | milp, 2 evals
 
 Both forms drop to the floor of 2 cargoes and gain 0.358 $/bbl. That's 3 cargoes times the fitted slope, which is about 0.119.
 
-The `method` reads `milp`: a mixed-integer linear program solved the problem exactly. Chapter 58 covers why and when that solver runs. The warning about expected signs belongs to Chapter 59; you can ignore it for now.
+The `method` reads `milp`: a mixed-integer linear program solved the problem exactly. Chapter 113 covers why and when that solver runs. The warning about expected signs belongs to Chapter 116; you can ignore it for now.
 
 The dict form earns its keep when the spec is built in code, say from a config file, or when you want the names on the page. It also accepts `"lb"` and `"ub"` in place of `"low"` and `"high"`.
 
@@ -212,7 +212,7 @@ predicted 23.652 | baseline 19.994 | improvement 3.659 | milp, 2 evals
 1     1  23.652385       240.0        2  max_distillate
 ```
 
-Run the crude unit flat out, buy the fewest cargoes, and switch to distillate. The gain of 3.659 $/bbl is the sum of the three single-lever gains you'd get from this fit (2.397 for throughput from Chapter 50, plus 0.358 and 0.904 from above). It adds up because the formula has no interaction terms, so each lever's effect doesn't depend on the others.
+Run the crude unit flat out, buy the fewest cargoes, and switch to distillate. The gain of 3.659 $/bbl is the sum of the three single-lever gains you'd get from this fit (2.397 for throughput from Chapter 110, plus 0.358 and 0.904 from above). It adds up because the formula has no interaction terms, so each lever's effect doesn't depend on the others.
 
 The figure below stacks the three single-lever gains onto the baseline.
 
@@ -220,7 +220,7 @@ The figure below stacks the three single-lever gains onto the baseline.
 
 The history has 2 rows because the exact solver goes straight to the answer. Row 0 is always the baseline, projected onto the levers. More on "projected" below.
 
-> **Warning:** The 240 kb/d answer is a corner of the box you drew. This linear fit can't see that the margin in the generator peaks near 225 kb/d. Chapter 58 fits the curve and gets a different answer; Chapter 62 covers what happens when the box runs past the training data.
+> **Warning:** The 240 kb/d answer is a corner of the box you drew. This linear fit can't see that the margin in the generator peaks near 225 kb/d. Chapter 113 fits the curve and gets a different answer; Chapter 119 covers what happens when the box runs past the training data.
 
 ## Holding columns with fixed
 
@@ -466,7 +466,7 @@ Required base columns missing from new_data: {'crack'}. Available columns: ['dif
 
 The outer message says what to do. The chained `__cause__` says which column. Compare that with the max-jet case: a broken baseline stops the run, while a broken candidate row is logged and skipped.
 
-> **py-tidymodels Extra:** `fixed` columns also count as known columns for linear constraints, so a constraint can name a column you've pinned with `fixed`. Chapter 57 builds those constraints.
+> **py-tidymodels Extra:** `fixed` columns also count as known columns for linear constraints, so a constraint can name a column you've pinned with `fixed`. Chapter 112 builds those constraints.
 
 ## Summary
 
@@ -478,7 +478,7 @@ The outer message says what to do. The chained `__cause__` says which column. Co
 - `improvement` is measured from the baseline after it's projected onto the levers. A baseline outside the bounds or levels can report 0.0 even when the move is worth something, and a warning names the lever that was moved.
 - A level the fit never saw is logged as an infeasible `NaN` row, with a warning that carries the `predict()` error. Look at `history` too.
 
-Chapter 57 adds constraints that tie levers together: a crude slate that has to sum to a budget, and a coker that can only take so much heavy crude.
+Chapter 112 adds constraints that tie levers together: a crude slate that has to sum to a budget, and a coker that can only take so much heavy crude.
 
 ## Exercises
 

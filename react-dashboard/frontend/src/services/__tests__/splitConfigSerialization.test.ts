@@ -458,3 +458,14 @@ describe('convertToAPIConfig — postprocessor', () => {
     });
   });
 });
+
+describe('convertToAPIConfig — data file name', () => {
+  it('sends the file name so a run on an unsaved upload can name its file', () => {
+    const api = convertToAPIConfig({ ...makeConfig(), fileName: 'jodi_crude_5.csv' });
+    expect(api.data_file_name).toBe('jodi_crude_5.csv');
+  });
+
+  it('leaves the field out when the name is not known', () => {
+    expect('data_file_name' in convertToAPIConfig(makeConfig())).toBe(false);
+  });
+});

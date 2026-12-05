@@ -1,6 +1,6 @@
-# Chapter 57: Linear and callable constraints
+# Chapter 112: Linear and callable constraints
 
-Chapter 56 gave each lever its own range. Throughput sits between 170 and 240 kb/d, heavy share between 5% and 55% of crude intake, and the search can pick any mix inside those boxes.
+Chapter 111 gave each lever its own range. Throughput sits between 170 and 240 kb/d, heavy share between 5% and 55% of crude intake, and the search can pick any mix inside those boxes.
 
 Real plants don't work in boxes. The crude tanks hold a fixed total, so more heavy crude means less of something else. The coker downstream can take only so many barrels of heavy residue a day, and that limit depends on 2 levers at once: how much crude you run and how heavy it is.
 
@@ -23,6 +23,21 @@ If you're the planner, here's what changes.
 Without constraints, the search answers "what would the model like?". With them, it answers "what would the model like, among the plans the plant can run?". The second answer is usually a smaller improvement, and it's the only one worth taking to the morning meeting.
 
 You hand constraints to `optimize_inputs` through one argument, `constraints=`. It takes a single constraint or a list of them, and every one in the list has to hold.
+
+```mermaid
+flowchart TD
+    A["constraints= list"] --> B{"Entry type"}
+    B -->|"dict with coef, lb, ub"| C["Linear constraint"]
+    B -->|"g(row) <= 0"| D["Callable constraint"]
+    C --> E{"linear_reg fit, affine prediction?"}
+    E -->|"yes"| F["Exact linprog or milp"]
+    E -->|"no"| G["Search with penalty"]
+    D --> G
+    F --> H["history logs violation per row"]
+    G --> H
+```
+
+*Linear dicts keep the exact solver available. A callable always sends the problem to search.*
 
 The data are the shared refinery scenario for this Part. They're **synthetic**: generated in code from a seeded random number generator so the method can be shown end to end. No number in this chapter describes a real refinery or a real market.
 
@@ -129,7 +144,7 @@ and the search solves
 
 $$\max_x \; \hat{y}(x) \quad \text{s.t.} \quad x_h + x_\ell \le 0.70, \quad 0.05 \le x_h \le 0.55, \quad 0.20 \le x_\ell \le 0.40, \quad 170 \le x_t \le 240.$$
 
-`method` reads `linprog` because the library measured the slopes with `predict()`, found them constant, and passed the problem to SciPy's `linprog`. `n_evals` is 2 because it counts the rows logged to `history`, one at the baseline and one at the answer; the slope probes aren't logged. Chapter 58 covers how that check works.
+`method` reads `linprog` because the library measured the slopes with `predict()`, found them constant, and passed the problem to SciPy's `linprog`. `n_evals` is 2 because it counts the rows logged to `history`, one at the baseline and one at the answer; the slope probes aren't logged. Chapter 113 covers how that check works.
 
 ### Negative weights and floors
 
@@ -371,7 +386,7 @@ row = stuck.best_inputs
 print("returned row violation:", round(row["heavy_share"] + row["light_share"] - 0.10, 4))
 print("smallest violation in history:", round(stuck.history["violation"].min(), 4))
 least = stuck.history.loc[stuck.history["violation"].idxmin()]
-print(least[["violation", "predicted", "heavy_share", "light_share"]].round(3).to_dict())
+print(least[["violation", "predicted", "heavy_share", "light_share"]].astype(float).round(3).to_dict())
 ```
 
 ```text
@@ -450,7 +465,7 @@ Callables get no such check. The library can't inspect a function before calling
 - The baseline is checked against constraints. A baseline that breaks a new limit gives a negative `improvement` and a warning that says so.
 - When nothing is feasible, the warning is reliable and the returned row is the least violating one. Its `violation` shows how far the limit is from reachable.
 
-Chapter 58 opens up the choice between `linprog`, `milp` and the evolutionary search, and shows why the coker run left the exact path.
+Chapter 113 opens up the choice between `linprog`, `milp` and the evolutionary search, and shows why the coker run left the exact path.
 
 ## Exercises
 

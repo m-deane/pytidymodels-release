@@ -91,6 +91,110 @@ def run_vintage_backtest(
     return dataframe_to_markdown(pd.DataFrame(rows), title="Vintage backtest folds")
 
 
+def _dm_test_rows(fit, model_id: str, group: Optional[str]):
+    """Scored test-split rows of one fit: ``key`` columns plus ``actual`` and ``pred``.
+
+    Only ``split == "test"`` rows with a finite actual and prediction are kept;
+    training rows never enter the test (their in-sample errors would favour the
+    model that overfits). Returns ``(frame, group_used)``.
+    """
+    import numpy as np
+    import pandas as pd
+
+    outputs, _, _ = fit.extract_outputs()
+    if "split" not in outputs.columns:
+        raise MCPToolError(
+            f"Model '{model_id}' has no split column in extract_outputs()",
+            "Diebold-Mariano needs test-split predictions",
+        )
+    test = outputs[outputs["split"] == "test"]
+    if "actuals" in test.columns and "fitted" in test.columns:
+        actual = pd.to_numeric(test["actuals"], errors="coerce")
+        pred = pd.to_numeric(test["fitted"], errors="coerce")
+    elif "residuals" in test.columns:
+        # No actual/fitted pair: carry the residual as the error with actual 0.
+        actual = pd.to_numeric(test["residuals"], errors="coerce")
+        pred = pd.Series(0.0, index=test.index)
+    else:
+        raise MCPToolError(f"Model '{model_id}' exposes no actuals/fitted or residuals")
+    keep = np.isfinite(actual.to_numpy(dtype=float)) & np.isfinite(pred.to_numpy(dtype=float))
+    frame = pd.DataFrame(
+        {
+            "date": test["date"].to_numpy() if "date" in test.columns else None,
+            "group": (
+                test["group"].astype(str).to_numpy() if "group" in test.columns else "global"
+            ),
+            "actual": actual.to_numpy(dtype=float),
+            "pred": pred.to_numpy(dtype=float),
+        }
+    )[keep].reset_index(drop=True)
+    if frame.empty:
+        raise MCPToolError(
+            f"Model '{model_id}' has no test-split predictions",
+            "Diebold-Mariano is run on held-out rows only, never on training residuals",
+            "Fit with a test split (build_and_fit_workflow does) or call evaluate_model first",
+        )
+    groups = sorted(frame["group"].unique())
+    if group is None:
+        if len(groups) > 1:
+            raise MCPToolError(
+                "This fit has one model per group; choose a group",
+                f"The test is run within one group and never pools them. Groups: {groups}",
+            )
+        group = groups[0]
+    elif str(group) not in groups:
+        raise MCPToolError(
+            f"Group '{group}' has no test predictions for model '{model_id}'",
+            f"Groups with test rows: {groups}",
+        )
+    return frame[frame["group"] == str(group)].reset_index(drop=True), str(group)
+
+
+def _dm_pair(a, b, model_id_a: str, model_id_b: str):
+    """Pair two models' test rows on date (row order only when no unique dates)."""
+    import numpy as np
+    import pandas as pd
+
+    dated = a["date"].notna().all() and b["date"].notna().all()
+    if dated and not a["date"].duplicated().any() and not b["date"].duplicated().any():
+        only_a = set(a["date"]) - set(b["date"])
+        only_b = set(b["date"]) - set(a["date"])
+        if only_a or only_b:
+            raise MCPToolError(
+                "The two models were scored on different test rows",
+                f"{model_id_a}: {len(a)} predictions, {model_id_b}: {len(b)}; "
+                f"{len(only_a) + len(only_b)} dates are not shared",
+                "Compare models evaluated on the same test window",
+            )
+        merged = a.merge(b, on="date", suffixes=("_a", "_b"))
+        order = pd.to_datetime(merged["date"], errors="coerce")
+        if order.notna().all():
+            merged = merged.assign(_order=order).sort_values("_order", kind="stable")
+        paired_on = "date"
+    else:
+        if len(a) != len(b):
+            raise MCPToolError(
+                "The two models were scored on different test rows",
+                f"{model_id_a}: {len(a)} predictions, {model_id_b}: {len(b)}, and the rows "
+                "have no unique date to pair them on",
+            )
+        merged = pd.DataFrame(
+            {
+                "actual_a": a["actual"].to_numpy(),
+                "pred_a": a["pred"].to_numpy(),
+                "actual_b": b["actual"].to_numpy(),
+                "pred_b": b["pred"].to_numpy(),
+            }
+        )
+        paired_on = "row order"
+    if not np.allclose(merged["actual_a"], merged["actual_b"], rtol=1e-9, atol=1e-12):
+        raise MCPToolError(
+            "The two models were scored against different actual values on the test rows",
+            "Different rows or a different outcome; their errors cannot be paired",
+        )
+    return merged.reset_index(drop=True), paired_on
+
+
 @mcp.tool()
 @handle_tool_error
 def compare_models_diebold_mariano(
@@ -100,16 +204,25 @@ def compare_models_diebold_mariano(
     metric: str = "rmse",
     alpha: float = 0.05,
     h: int = 1,
+    group: Optional[str] = None,
 ) -> str:
-    """Diebold-Mariano test on two fitted models' extract_outputs residuals.
+    """Diebold-Mariano test on two fitted models' test-split errors.
+
+    Only ``split == "test"`` rows of ``extract_outputs()`` are used; training
+    residuals never enter the test. The two models' rows are paired on
+    ``date`` (row order only when the rows carry no unique date) within one
+    group: a nested fit needs ``group`` unless it has a single group, and
+    groups are never pooled. A fit with no test rows, rows that cannot be
+    paired, or fewer than ``max(8, 2h)`` pairs is refused.
 
     The statistic is ``py_yardstick.forecast_eval.dm_test`` (Newey-West variance
     and the Harvey-Leybourne-Newbold correction). ``rmse`` and ``mse`` use
     squared loss. ``mae`` uses absolute loss. ``h`` is the forecast horizon
     and defaults to 1. The largest accepted horizon is 24, so the
-    Newey-West loop stays small. Residuals are paired in row order, so the
-    two models need the same number of rows.
+    Newey-West loop stays small.
     """
+    import numpy as np
+
     loss_for = {"rmse": "squared", "mse": "squared", "mae": "absolute"}
     if metric not in loss_for:
         raise MCPToolError(f"Unknown metric '{metric}'", "Use rmse, mse, or mae")
@@ -120,18 +233,24 @@ def compare_models_diebold_mariano(
 
     fit_a = ctx.lifespan_context.models.get(model_id_a)
     fit_b = ctx.lifespan_context.models.get(model_id_b)
-    out_a, _, _ = fit_a.extract_outputs()
-    out_b, _, _ = fit_b.extract_outputs()
-    if "residuals" not in out_a.columns or "residuals" not in out_b.columns:
-        raise MCPToolError("Both models must expose residuals in extract_outputs()")
-    if len(out_a) != len(out_b):
+    rows_a, group_used = _dm_test_rows(fit_a, model_id_a, group)
+    rows_b, _ = _dm_test_rows(fit_b, model_id_b, group_used if group is None else group)
+    merged, paired_on = _dm_pair(rows_a, rows_b, model_id_a, model_id_b)
+    n_pairs = len(merged)
+    needed = max(8, 2 * h)
+    if n_pairs < needed:
         raise MCPToolError(
-            "The two models do not have the same number of residual rows",
-            f"{model_id_a} has {len(out_a)} rows and {model_id_b} has {len(out_b)}",
-            "Compare models fitted and scored on the same rows",
+            "Not enough paired test rows for Diebold-Mariano",
+            f"h={h} needs at least {needed} paired test predictions; this pair has {n_pairs}",
+            "Use a longer test window or a smaller h",
         )
-    e1 = out_a["residuals"].astype(float).to_numpy()
-    e2 = out_b["residuals"].astype(float).to_numpy()
+    e1 = (merged["actual_a"] - merged["pred_a"]).to_numpy(dtype=float)
+    e2 = (merged["actual_b"] - merged["pred_b"]).to_numpy(dtype=float)
+    if np.array_equal(e1, e2):
+        raise MCPToolError(
+            f"The two models made identical predictions on all {n_pairs} test rows",
+            "There is no difference to test",
+        )
     try:
         table = dm_test(e1, e2, h=h, loss=loss_for[metric], hln=True)
     except ValueError as exc:
@@ -141,13 +260,17 @@ def compare_models_diebold_mariano(
     p = float(values["p_value"])
     n_used = int(values["n"])
     mean_d = float(values["mean_loss_diff"])
-    if n_used < 8 or not math.isfinite(p):
-        raise MCPToolError("Not enough paired residuals for Diebold-Mariano")
+    if not (math.isfinite(stat) and math.isfinite(p)):
+        raise MCPToolError(
+            "Diebold-Mariano could not be computed",
+            f"The variance of the loss differential over {n_used} test rows is not positive",
+        )
     winner = model_id_a if mean_d < 0 else model_id_b
     sig = "significant" if p < alpha else "not significant"
     return (
-        f"Diebold-Mariano ({loss_for[metric]} loss, h={h}, HLN)\n"
-        f"- n={n_used}  DM={stat:.4f}  p={p:.6f} ({sig} at alpha={alpha})\n"
+        f"Diebold-Mariano ({loss_for[metric]} loss, h={h}, HLN) on test-split rows\n"
+        f"- n={n_used} test pairs (paired on {paired_on}, group={group_used})  "
+        f"DM={stat:.4f}  p={p:.6f} ({sig} at alpha={alpha})\n"
         f"- mean loss differential (A-B)={mean_d:.6f}; lower loss: {winner}"
     )
 

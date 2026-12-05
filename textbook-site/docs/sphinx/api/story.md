@@ -245,7 +245,7 @@ story = ModelStory(
 ## See Also
 
 * [storytelling](../user_guide/storytelling.md) - User guide for model storytelling
-* [Chapter 27 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/27-story-model-storytelling.ipynb) - Textbook chapter with worked example
+* [Chapter 152 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/27-story-model-storytelling.ipynb) - Textbook chapter with worked example
 
 ## Checked example
 

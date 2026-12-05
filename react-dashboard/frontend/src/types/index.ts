@@ -573,6 +573,10 @@ export interface ForecastResult {
   origin?: string | null;
   /** Name of the column the model forecasts, when the server knows it. */
   outcome?: string | null;
+  /** Last date of the data the model was fitted on; the forecast starts after it. */
+  fitted_end?: string | null;
+  /** Last date with an observed outcome for this model and group (train and test rows). */
+  observed_end?: string | null;
 }
 
 /** What a forecast from one fitted model needs beyond a horizon. */
@@ -589,6 +593,10 @@ export interface ForecastInputs {
   last_date?: string | null;
   /** Each predictor's last observed value in the fitted data. */
   last_values: Record<string, unknown>;
+  /** Last date with an observed outcome; later than last_date when rows were held back for testing. */
+  observed_end?: string | null;
+  /** Predictor values the held-back test rows record on future dates, keyed by date. */
+  recorded_values?: Record<string, Record<string, unknown>>;
 }
 
 export interface ForecastFrequency {

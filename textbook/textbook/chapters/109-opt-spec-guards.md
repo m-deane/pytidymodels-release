@@ -1,6 +1,6 @@
-# Chapter 109: Guards on the opt_spec grammar
+# Chapter 126: Guards on the opt_spec grammar
 
-`OptSpec` is frozen. Each verb returns a new spec, and the spec keeps its own copies of the baseline, the levers and the constraints. `fit()` picks one entry point and checks that `set_args` only passed names that entry point accepts. Chapter 99 is the happy path. This page is the refusals.
+`OptSpec` is frozen. Each verb returns a new spec, and the spec keeps its own copies of the baseline, the levers and the constraints. `fit()` picks one entry point and checks that `set_args` only passed names that entry point accepts. Chapter 125 is the happy path. This page is the refusals.
 
 ## Learning Objectives
 
@@ -96,7 +96,7 @@ reduce: optimize_inputs does not take 'reduce' (set with set_args). This spec ro
 shared: a shared constraint cannot be combined with set_objective('desirability'): optimize_desirability has no shared budget. Drop add_constraint(..., shared=True) or use another objective.
 ```
 
-The shared-constraint message names both sides of the clash: drop `shared=True`, or pick another objective. Desirability has no shared budget. Chapter 61 is the composite. Chapter 84 is `optimize_shared` on a nested fit.
+The shared-constraint message names both sides of the clash: drop `shared=True`, or pick another objective. Desirability has no shared budget. Chapter 118 is the composite. Chapter 121 is `optimize_shared` on a nested fit.
 
 ![fit() checks desirability, then a shared constraint, then new_data, and otherwise calls optimize_inputs. A shared constraint together with desirability stops.](../images/ch109_fit_routes.png)
 

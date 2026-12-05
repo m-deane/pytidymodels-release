@@ -6,7 +6,7 @@
 
 The two bands in the figure answer different questions. The quantile band is a fitted percentile of `y` given `x`. The conformal band is a residual interval around a linear fit, aimed at coverage `1 - alpha`.
 
-Chapter 45 is the longer comparison. The conformal guide is [Conformal prediction](../user_guide/conformal.md).
+Chapter 30 is the longer comparison. The conformal guide is [Conformal prediction](../user_guide/conformal.md).
 
 ![Test points with a boosting quantile band and a wider split-conformal band around a linear fit.](../../images/ex_ws7_quantile_vs_conformal.png)
 

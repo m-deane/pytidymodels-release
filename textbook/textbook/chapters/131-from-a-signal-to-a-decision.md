@@ -1,4 +1,4 @@
-# Chapter 131: From a signal to a decision
+# Chapter 148: From a signal to a decision
 
 A half-life, a vintage fold, a horizon search and a decision note answer different questions. This page runs a small version of each, with the call that the December 2026 packages actually take. Each block stands alone, so you can run one of them without the others.
 
@@ -67,13 +67,13 @@ brent       2024-06 24   0.459834
 Panel has 2 groups ['brent', 'wti']; filter to one series before convergence_by_quantile(). Stacked groups would mix series.
 ```
 
-Chapter 78's single-series call is unchanged. The stacked fit is this one.
+Chapter 101's single-series call is unchanged. The stacked fit is this one.
 
 ## Check the fold before the RMSE
 
 `audit_point_in_time(cv[0])` returns `check`, `ok`, `n`, `n_bad`, `detail`. With `outcome_col` set, the five checks on this two-group fold are `ok`. Leave `outcome_col` unset and `outcome_col_set` is False: `testing()` will not overlay the realized value.
 
-A misspelled group column fails as `group_col column(s) ['regoin'] not found in data`. Chapter 93 used to print `group_by column(s)`.
+A misspelled group column fails as `group_col column(s) ['regoin'] not found in data`. Chapter 56 used to print `group_by column(s)`.
 
 ```python
 import numpy as np
@@ -249,7 +249,7 @@ context  shock variable  chosen  shocked  delta
       z   -0.2        x     3.0      3.4    0.4
       z    0.2        x     3.0      2.6   -0.4
 0.6
-y 40 linear_reg 2.0
+y 40 linear_reg 1.0000000000000002
 ```
 
 `to_frame(...).round(4)` shows recommended `x` as 3.0 and delta as 2.0. The note keeps the unrounded score, 4.999987576068747.
@@ -258,4 +258,4 @@ y 40 linear_reg 2.0
 
 Figure: the four questions on this page. Sensitivity sits inside `decision_stability`, which scores the chosen row before it re-solves.
 
-Chapter 50 reads `tidy` and `glance`. Chapter 93 is the fill policy. Chapter 75 is the HTML report and the number guard.
+Chapter 110 reads `tidy` and `glance`. Chapter 56 is the fill policy. Chapter 156 is the HTML report and the number guard.

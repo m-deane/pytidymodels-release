@@ -60,6 +60,23 @@ def check_causal_assumptions(
     )
 
 
+def _run_meta_learner_ate(data, outcome, treatment, covariates, method):
+    """Meta-learner ATE with its bootstrap CI.
+
+    Module-level (picklable) so ``run_with_timeout`` can execute it in a
+    worker process.
+    """
+    from py_causal import estimate_ate
+
+    est = estimate_ate(data, outcome, treatment, covariates, method=method)
+    return {
+        "method": method,
+        "ate": float(est.ate),
+        "ci_95": [float(est.ate_ci[0]), float(est.ate_ci[1])],
+        "n_used": int(len(data)),
+    }
+
+
 @mcp.tool(output_schema=None)
 @handle_tool_error
 def estimate_treatment_effect(
@@ -79,7 +96,7 @@ def estimate_treatment_effect(
     ``check_causal_assumptions``; an estimate with ``assumptions.ok == false`` is
     not trustworthy and is refused (fix the errors first).
     """
-    from py_causal import aipw_ate, check_causal_assumptions as _check, estimate_ate
+    from py_causal import aipw_ate, check_causal_assumptions as _check
 
     if method not in METHODS:
         raise MCPToolError(
@@ -109,12 +126,30 @@ def estimate_treatment_effect(
             "n_trimmed": int(est.n_trimmed),
         }
     else:
-        est = estimate_ate(data, outcome, treatment, covs, method=method)
-        result = {
-            "method": method,
-            "ate": float(est.ate),
-            "ci_95": [float(est.ate_ci[0]), float(est.ate_ci[1])],
-            "n_used": int(len(data)),
-        }
+        # The meta-learner CI is a bootstrap that refits the learner on every
+        # resample (hundreds of fits), so it runs in the killable worker bounded
+        # by COMPUTATION_TIMEOUT_SECONDS, like the tuning tools.
+        from py_mcp.progress import mcp_progress
+        from py_mcp.timeouts import current_timeout_seconds, run_with_timeout
+
+        on_progress, heartbeat = mcp_progress(ctx, "estimate_treatment_effect")
+        on_progress(
+            0.0,
+            current_timeout_seconds() or None,
+            f"estimate_treatment_effect: fitting {method} with bootstrap CI",
+        )
+        result = run_with_timeout(
+            _run_meta_learner_ate,
+            dict(
+                data=data,
+                outcome=outcome,
+                treatment=treatment,
+                covariates=covs,
+                method=method,
+            ),
+            tool_name="estimate_treatment_effect",
+            on_progress=on_progress,
+            heartbeat=heartbeat,
+        )
     result["assumptions"] = checks
     return json.dumps(result, indent=2, default=float)

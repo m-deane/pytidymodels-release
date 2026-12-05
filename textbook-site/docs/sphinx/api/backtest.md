@@ -186,7 +186,7 @@ Use `VintageCV` when your data has multiple versions of the same observation (da
 ## See Also
 
 * [backtesting](../user_guide/backtesting.md) - User guide for vintage data backtesting
-* [Chapter 29 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/29-backtest-vintage-cv.ipynb) - Textbook chapter with worked example
+* [Chapter 84 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/29-backtest-vintage-cv.ipynb) - Textbook chapter with worked example
 
 ## Checked example
 

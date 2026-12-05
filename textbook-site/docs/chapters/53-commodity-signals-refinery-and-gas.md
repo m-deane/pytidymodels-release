@@ -1,8 +1,8 @@
-# Chapter 53: Commodity Signals: Refinery Margins and Natural Gas
+# Chapter 96: Commodity Signals: Refinery Margins and Natural Gas
 
-Chapters 49 and 50 treated a forecast as something to cost or to search over. Commodity signals ask a different question. A fundamental model produces a fair value for a future delivery period, such as the crack spread for July delivery. The forward market quotes a price for the same period. The gap between the two is the *divergence*. The working question is whether that gap closes as settlement approaches, and whether it closes often enough to act on.
+Chapters 34 and 110 treated a forecast as something to cost or to search over. Commodity signals ask a different question. A fundamental model produces a fair value for a future delivery period, such as the crack spread for July delivery. The forward market quotes a price for the same period. The gap between the two is the *divergence*. The working question is whether that gap closes as settlement approaches, and whether it closes often enough to act on.
 
-This chapter applies the signal pipeline from the `py_signals` package to two synthetic panels. The first is a refinery crack spread, the margin a refinery earns from the difference between the value of its refined products and the cost of its crude input. The second is a Henry Hub style natural gas price. Chapter 54 applies the same pipeline to corn, copper and a power spread, so this chapter does not repeat every step in the same detail.
+This chapter applies the signal pipeline from the `py_signals` package to two synthetic panels. The first is a refinery crack spread, the margin a refinery earns from the difference between the value of its refined products and the cost of its crude input. The second is a Henry Hub style natural gas price. Chapter 97 applies the same pipeline to corn, copper and a power spread, so this chapter does not repeat every step in the same detail.
 
 The data in both chapters are **synthetic**. They are generated in code from a seeded random number generator, and they exist to show the method. They are not market observations, they are not real prices, and no result in this chapter is a finding about any real market.
 
@@ -153,7 +153,7 @@ as_of('2023-06-01'): 140 rows, latest observation 2023-05-01
 original panel unchanged: 294 rows
 ```
 
-The `as_of()` cut is the point-in-time discipline in one call. Nothing dated after the cut is visible in the snapshot. Chapter 50 relied on the same idea when it refused to refit a model on future rows.
+The `as_of()` cut is the point-in-time discipline in one call. Nothing dated after the cut is visible in the snapshot. Chapter 110 relied on the same idea when it refused to refit a model on future rows.
 
 ## Cohorts and the settlement gate
 
@@ -404,10 +404,10 @@ print(evolution[["observation_date", "recommendation", "strength", "current_dive
 ```text
 2025-06 no_trade short weak low
 current divergence -1.08, z -1.08
-          observation_date recommendation strength  current_divergence
-2024-04-01 23:59:59.999999       no_trade     none                0.70
-2024-05-01 23:59:59.999999       no_trade     none               -0.48
-2024-06-01 23:59:59.999999       no_trade     none                0.29
+             observation_date recommendation strength  current_divergence
+2024-04-01 23:59:59.999999999       no_trade     none                0.70
+2024-05-01 23:59:59.999999999       no_trade     none               -0.48
+2024-06-01 23:59:59.999999999       no_trade     none                0.29
 ```
 
 The live call is `no_trade`, with a weak short direction and low confidence. The recommendation is the one the validation supports. `assess_signal_evolution()` shows the same call through time for a fixed delivery period, so a trader can see whether a signal is strengthening or flickering before acting on it.

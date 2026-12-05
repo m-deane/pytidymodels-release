@@ -2,7 +2,7 @@
 
 A shop sets a price and a promotion. Demand is given. The fitted model is quadratic in promotion, so the response has a peak, and a linear constraint keeps promotion at or below `2 * price - 4`. `opt_spec` states that search. `fit()` calls `predict`. It does not refit.
 
-Chapter 99 is the verb reference: [Building an optimisation step by step with opt_spec](../../chapters/99-the-opt-spec-verb-api.md). Chapter 106 is why this page names `slsqp` instead of leaving the engine on `auto`.
+Chapter 125 is the verb reference: [Building an optimisation step by step with opt_spec](../../chapters/99-the-opt-spec-verb-api.md). Chapter 115 is why this page names `slsqp` instead of leaving the engine on `auto`.
 
 ```python
 import numpy as np
@@ -54,4 +54,6 @@ slsqp 102.104
 
 `auto` cannot use a linear program here, because `I(promo**2)` bends the prediction. It searches, logs 179 evaluations, and stops 0.017 below the `slsqp` prediction with `converged` False. Same seed, different engine, and the local solver is the one that reports success.
 
-`set_engine` replaces the engine fields. The second call does not keep `max_evals=40` from the first. Chapter 109 is the rest of those guards. `path_table()` would raise on this result: there is no horizon.
+`set_engine` replaces the engine fields. The second call does not keep `max_evals=40` from the first. Chapter 126 is the rest of those guards. `path_table()` would raise on this result: there is no horizon.
+
+The same calls on the bundled `refinery_margins` file, plus a checklist for judging an answer (outcome range, inputs on a bound, expected signs, a second model), are in textbook chapters 129 to 133.

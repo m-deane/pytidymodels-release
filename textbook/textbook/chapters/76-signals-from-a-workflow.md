@@ -1,6 +1,6 @@
-# Chapter 76: Signals from a workflow
+# Chapter 99: Signals from a workflow
 
-Chapters 51 to 55 took the fair values as given. Someone handed you a table and you compared it with the forward curve. This chapter builds that table yourself, from a model you fit, and then asks whether the gap between the model and the market tended to close.
+Chapters 94 to 98 took the fair values as given. Someone handed you a table and you compared it with the forward curve. This chapter builds that table yourself, from a model you fit, and then asks whether the gap between the model and the market tended to close.
 
 The hard part is timing. A fair value for July 2019 is only usable in a backtest if the model that produced it saw nothing published after the day you say it was made. The bridge in `py_signals.tidymodels` refits your workflow at every forecast date on only what was public by then, and it refuses to continue if any input comes from later.
 
@@ -21,9 +21,9 @@ If you build the model, the rest of the chapter goes through the arguments of `s
 
 The data are **synthetic**: generated in code from a seeded random number generator, so every number below can be rerun. They aren't market prices, and nothing in them is a finding about coal.
 
-The scenario is thermal coal in USD per tonne. `drivers` holds 84 monthly rows with `stocks`, `demand` and a monthly `price`, and each row has a `publication_date` that's 15 days after month end. `fwd_df` holds weekly forward prices for target months M+0 to M+6, `fair_df` holds a house fair value for the same keys (chapters 77 and 78 use it), and `settle_df` holds the 78 monthly settlements. This chapter fits a workflow on `drivers`.
+The scenario is thermal coal in USD per tonne. `drivers` holds 84 monthly rows with `stocks`, `demand` and a monthly `price`, and each row has a `publication_date` that's 15 days after month end. `fwd_df` holds weekly forward prices for target months M+0 to M+6, `fair_df` holds a house fair value for the same keys (chapters 100 and 101 use it), and `settle_df` holds the 78 monthly settlements. This chapter fits a workflow on `drivers`.
 
-The library behind Part X is `py_signals`, the same package chapters 51 to 55 use. The bridge module `py_signals.tidymodels` is the part that connects it to py-tidymodels.
+The library behind Part X is `py_signals`, the same package chapters 94 to 98 use. The bridge module `py_signals.tidymodels` is the part that connects it to py-tidymodels.
 
 ```python
 import warnings
@@ -83,6 +83,18 @@ For each forecast date `v` in a list of vintages, `signals_from_workflow` does 6
 4. Stamps each prediction with a `data_vintage`: the newest `publication_date` in either frame.
 5. Checks that no `publication_date` is later than `v`.
 6. Lines the fair values up with the forward curve and settlements, assesses the latest signal, and scores the panel.
+
+```mermaid
+flowchart TD
+    V["vintage v"] --> FF["frames_for(v)"]
+    FF --> FIT["refit workflow on fit frame"]
+    FIT --> PR["predict the predict frame"]
+    PR --> ST["stamp data_vintage"]
+    ST --> G{"publication_date <= v?"}
+    G -- "no" --> X["refuse: look-ahead"]
+    G -- "yes" --> AL["align with forwards and settlements"]
+    AL --> OUT["assess and score"]
+```
 
 The return value is a `SignalResult` with 3 fields: `panel` (a `DivergencePanel`), `assessment` (an `AssessmentResult`, or `None`) and `metrics` (a small table).
 
@@ -236,11 +248,11 @@ AssessmentResult(2024-07 M+1 no_trade/low conv_prob=0.21)
 
 The call refit 60 times and returned a panel with 420 rows: 60 dates times 7 target months. Look at the first 3 rows. Every target month has the same fair value of 109.43, because the predict frame is the same for every horizon. The `data_vintage` is 15 June 2019: that's the `publication_date` of the newest row either frame held, even though the forecast date is 5 July.
 
-The `divergence` column is the fair value minus the forward. At M+1 on that first date it's -15.3 USD/t, so the model thought coal was cheap relative to the forward. Chapter 51 covers how the panel is built and what the other columns mean.
+The `divergence` column is the fair value minus the forward. At M+1 on that first date it's -15.3 USD/t, so the model thought coal was cheap relative to the forward. Chapter 94 covers how the panel is built and what the other columns mean.
 
 The `metrics` table scores horizon 1 unless you pass `horizons`, as the options section does. Its `group` column reads `all` because this panel has no group column; a panel with one gets a row per group. A signal IC of 0.047 and a hit rate of 0.475 over 59 pairs say that, at 1 month out, the forward moved toward this model's fair value about as often as it moved away.
 
-The `assessment` is chapter 52's `assess_signal` run on the latest date: 2024-07 at M+1, `no_trade`, `low` confidence, a convergence probability of 0.21. Those labels describe the gap between a model and a market. They aren't advice to do anything.
+The `assessment` is chapter 95's `assess_signal` run on the latest date: 2024-07 at M+1, `no_trade`, `low` confidence, a convergence probability of 0.21. Those labels describe the gap between a model and a market. They aren't advice to do anything.
 
 ## Look-ahead is refused
 
@@ -369,7 +381,7 @@ The second call shows the contract on a toy input: 7 predictions in, 7 rows out,
 
 > **Warning:** The check trusts the `publication_date` column you supply. It can prove that a column's dates are early enough. It can't prove the column is right. If your `frames_for` stamps every row with an early date by mistake, the bridge accepts it. Build `publication_date` from the source's release calendar. Deriving it from the observation month stamps rows too early.
 
-Chapter 28 uses `VintageCV` for the same purpose in model backtests, and chapter 52 shows `VintageIntegrityError` firing when a `VintagedForecast` is constructed.
+Chapter 52 uses `VintageCV` for the same purpose in model backtests, and chapter 95 shows `VintageIntegrityError` firing when a `VintagedForecast` is constructed.
 
 ## Scoring by horizon
 
@@ -502,7 +514,7 @@ relative_horizon
 
 Figure: the mean gap by horizon against the premium built into the generator. The mean follows the premium line, which is why the long-horizon scores above say little about the model. The error bars are naive standard errors, because rows at neighbouring dates overlap.
 
-The average gap falls from about 0 at M+0 to -4.7 at M+6. A fair value that doesn't depend on horizon will show a negative gap that deepens with horizon, and a forward that falls back toward spot will appear to converge on it. Chapter 52 makes the same point about timing. Chapter 78 removes the carry with `carry_adjusted_divergence` before it asks again.
+The average gap falls from about 0 at M+0 to -4.7 at M+6. A fair value that doesn't depend on horizon will show a negative gap that deepens with horizon, and a forward that falls back toward spot will appear to converge on it. Chapter 95 makes the same point about timing. Chapter 101 removes the carry with `carry_adjusted_divergence` before it asks again.
 
 To see how much the design matters, rebuild the fair value so it decays. Each target month gets the last published predictors shrunk by the month count since that publication: `stocks` by $0.8^k$ and `demand` by $0.6^k$, which are the AR(1) coefficients the generator used. Everything else stays the same.
 
@@ -570,13 +582,13 @@ Figure: the two score tables as curves. Both designs rise with horizon, and the 
 
 The decaying design is the better model of the generator, and it moves the long-horizon IC from 0.595 to 0.684 while the hit rate dips from 0.778 to 0.759. At h=1 the two designs differ by 0.02 in IC and the hit rate is the same. That's the size of difference you can expect from a model change, and it's smaller than the standard error of either estimate. With 54 to 59 target months, a change this size isn't something to build a story on.
 
-> **Note:** A high IC is a statement about prediction. It says the rank of the gap lined up with the rank of the later move. It doesn't say that stocks or demand moved the price. Chapter 62 draws that line for models in general, and it applies here without change.
+> **Note:** A high IC is a statement about prediction. It says the rank of the gap lined up with the rank of the later move. It doesn't say that stocks or demand moved the price. Chapter 119 draws that line for models in general, and it applies here without change.
 
 ## One row per target and horizon
 
 In plain terms: a weekly forward curve shows the same target month on 4 or 5 dates at each horizon. The scoring functions have to pick one of them.
 
-The bridge's refit loop uses monthly vintages here, so the panel has exactly 1 row per target and horizon. `fwd_df` is weekly, though, and chapters 77 and 78 line it up with `fair_df` directly. That panel has about 4 observation dates per target month at each horizon.
+The bridge's refit loop uses monthly vintages here, so the panel has exactly 1 row per target and horizon. `fwd_df` is weekly, though, and chapters 100 and 101 line it up with `fair_df` directly. That panel has about 4 observation dates per target month at each horizon.
 
 `signal_ic` and `convergence_hit_rate` use one pair per target month. The entry is the target's earliest observation at the scored horizon, the first date you could have acted. The exit is its latest observation at M+0, the one nearest settlement. With monthly vintages that's the single row there is. Build the weekly panel and see.
 
@@ -833,7 +845,7 @@ The leaner model, price on `stocks` alone, scores higher than the one with `dema
 
 In plain terms: if you have already backtested the workflows on point-in-time folds, the fold predictions are fair values with a date on them, and you can reuse them.
 
-`vintaged_forecast_from_backtest` takes the `BacktestResults` that `WorkflowSet.fit_backtests()` returns on a `VintageCV` (Chapter 28) and builds a `VintagedForecast`. It reads `collect_predictions()` and nothing else. Each fold's `vintage_date` becomes both `observation_date` and `data_vintage`, the month of each assessed date becomes `target_period`, and `.pred` becomes the value. When the results hold several workflows, `wflow_id` picks one.
+`vintaged_forecast_from_backtest` takes the `BacktestResults` that `WorkflowSet.fit_backtests()` returns on a `VintageCV` (Chapter 52) and builds a `VintagedForecast`. It reads `collect_predictions()` and nothing else. Each fold's `vintage_date` becomes both `observation_date` and `data_vintage`, the month of each assessed date becomes `target_period`, and `.pred` becomes the value. When the results hold several workflows, `wflow_id` picks one.
 
 The vintage table below is `drivers` with `publication_date` renamed to the as-of column. Each fold trains on the months published by its vintage date and assesses the next 4 months. `future_predictors="persistence"` gives those 4 months the last published `stocks` and `demand`, the same design as `frames_for`.
 
@@ -1133,7 +1145,7 @@ south AssessmentResult(2024-07 M+1 no_trade/low conv_prob=0.30)
 
 `pooled=True` adds a `(pooled)` row that scores every hub's cohorts together. Its `n` of 118 is the sum of the 2 hubs' 59, and its IC of 0.111 sits between the two single-hub values. It treats the 2 hubs as one sample, so use it only when you want 1 number for the whole book.
 
-The classes behind these calls are exported at the top level: `AssessmentResult` is the type of `SignalResult.assessment`, and `SignalAssessor` is the class that `assess_signal` wraps (chapter 52 calls `assess_signal`).
+The classes behind these calls are exported at the top level: `AssessmentResult` is the type of `SignalResult.assessment`, and `SignalAssessor` is the class that `assess_signal` wraps (chapter 95 calls `assess_signal`).
 
 ```python
 def _replay_earlier():
@@ -1354,10 +1366,10 @@ The metrics score 19 quarters: 20 targets settle, and the first has no entry a q
 3 limits hold whatever the numbers look like.
 
 - **Horizon 1 unless you ask.** `res.metrics` holds the horizons in `horizons`, which defaults to `(1,)`. Call `signal_ic` and `convergence_hit_rate` on `res.panel` for any other, as above.
-- **Overlap.** Monthly vintages with horizons out to 6 reuse the same target month at 6 different dates. Neighbouring target months share autocorrelated drivers, and the same target month appears at every horizon, so the observations in the score table aren't independent and the effective sample size is smaller than the counts suggest. Chapter 78 takes this up.
+- **Overlap.** Monthly vintages with horizons out to 6 reuse the same target month at 6 different dates. Neighbouring target months share autocorrelated drivers, and the same target month appears at every horizon, so the observations in the score table aren't independent and the effective sample size is smaller than the counts suggest. Chapter 101 takes this up.
 - **Carry and sentiment.** A forward that decays toward spot gives a long-horizon score an upward push that has nothing to do with the model. Compare a fair value that ignores horizon with one that doesn't, as the decay design above does.
 
-None of this makes a signal a recommendation. A model's fair value against a market is a description of a gap. Whether the gap pays after costs, or can be traded at all, needs evidence this chapter doesn't produce. Chapter 49 argues for evaluating a forecast by the decision it drives, and that's the place to go next.
+None of this makes a signal a recommendation. A model's fair value against a market is a description of a gap. Whether the gap pays after costs, or can be traded at all, needs evidence this chapter doesn't produce. Chapter 34 argues for evaluating a forecast by the decision it drives, and that's the place to go next.
 
 > **py-tidymodels Extra:** Importing `py_signals.tidymodels` registers both metrics with `py_yardstick`, so ranking code treats them as larger-is-better.
 
@@ -1486,3 +1498,7 @@ prediction at x=1 by vintage: [1.991, 1.991, 1.99, 1.99]
 4. Make `leaky_frames` leak by only 1 row, then print `e.violations[0]["published"]`. How far past the forecast date does the library report?
 5. Build `score_by_horizon` for the monthly panel from `fair_df` at `horizons=range(1, 4)` and compare the `n_ic` column with the weekly `n`, and say why they differ.
 6. Write a `frames_for` whose predict frame has 6 rows instead of 7. What does the panel contain at M+6 for that vintage, and does `signals_from_workflow` still run?
+
+## Further reading
+
+Chapter 105 runs the same bridge on the three sample tables bundled with the dashboard and compares the result with the dashboard Signals tab (Chapter 108). Chapter 109 is a checklist for a signal study.

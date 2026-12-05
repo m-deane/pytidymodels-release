@@ -14,7 +14,6 @@ from py_causal.meta_learners import (
     TLearner,
     SLearner,
     XLearner,
-    _bootstrap_ate_ci,
 )
 
 
@@ -133,59 +132,36 @@ class TestXLearner:
         with pytest.raises(RuntimeError, match="not been fitted"):
             learner.predict(synthetic_data)
 
-    def test_predict_weights_by_local_propensity_support(self):
-        """Regression test: propensity weighting must favor the submodel
-        with local data support, not the one without it.
+    def test_predict_uses_kunzel_weighting(self):
+        """predict() combines the CATE models as Kunzel et al. (2019) eq. 3
+        with g(x) = e(x): e(x)*tau_0(x) + (1-e(x))*tau_1(x).
 
-        DGP: e(x) = P(T=1|X) rises steeply from ~0 to ~1 across x in [0, 1],
-        so treated units are essentially absent for x < 0.1 and control
-        units are essentially absent for x > 0.9. tau_1 is trained only on
-        treated X (well-supported/interpolated where e(x) is high); tau_0
-        is trained only on control X (well-supported where e(x) is low).
-
-        At x > 0.9 (e(x) ~= 1), tau_1's own prediction must dominate the
-        combined output -- weighting the poorly-extrapolated tau_0 heavily
-        there (the pre-fix bug: `e*tau_0 + (1-e)*tau_1`) selects exactly the
-        wrong, badly-extrapolated submodel.
+        tau_0 is fitted on the control units' imputed effects mu_1(X_0) - Y_0,
+        which rely on the treated-arm model mu_1, so it gets weight e(x). An
+        earlier version used the reverse, e*tau_1 + (1-e)*tau_0. The RMSE
+        comparison lives in test_review_fix_xlearner_weights.py.
         """
         from sklearn.ensemble import GradientBoostingRegressor
 
         rng = np.random.default_rng(42)
-        n = 3000
-        x = rng.uniform(0, 1, n)
-        e_true = 1 / (1 + np.exp(-25 * (x - 0.5)))
+        n = 1000
+        x = rng.uniform(-1, 1, n)
+        e_true = 1 / (1 + np.exp(-(-1.5 + 1.5 * x)))
         t = rng.binomial(1, e_true)
-        true_cate = 3 + 4 * np.sin(2 * np.pi * x)
-        y0 = 2 * x + rng.normal(0, 0.5, n)
-        y1 = y0 + true_cate
-        y = np.where(t == 1, y1, y0)
+        y = np.sin(2 * x) + t * (1 + 0.5 * x) + rng.normal(0, 0.5, n)
         data = pd.DataFrame({"x": x, "t": t, "y": y})
 
         learner = XLearner(base_model=GradientBoostingRegressor(random_state=42))
         learner.fit(data, outcome="y", treatment="t", covariates=["x"])
 
-        test_x = np.array([0.92, 0.95, 0.98])
-        test_df = pd.DataFrame({"x": test_x})
+        test_df = pd.DataFrame({"x": np.linspace(-0.9, 0.9, 7)})
         X = test_df[["x"]].values
         tau_1_pred = learner._tau_1.predict(X)
         tau_0_pred = learner._tau_0.predict(X)
         e = learner._propensity.predict_proba(X)[:, 1]
-        assert (e > 0.95).all(), "test region must be treated-dominated"
+        assert not np.allclose(tau_0_pred, tau_1_pred)
 
-        combined = learner.predict(test_df)
-
-        # The combined estimate must track the well-supported tau_1, not the
-        # badly-extrapolated tau_0, in this treated-dominated region: it
-        # should sit much closer to tau_1_pred than to tau_0_pred.
-        dist_to_tau_1 = np.abs(combined - tau_1_pred)
-        dist_to_tau_0 = np.abs(combined - tau_0_pred)
-        assert (dist_to_tau_1 < dist_to_tau_0).all()
-        assert (dist_to_tau_1 < 0.05).all()
-
-        truth = 3 + 4 * np.sin(2 * np.pi * test_x)
-        assert (
-            np.abs(combined - truth).max() < 1.0
-        ), f"combined CATE {combined} too far from truth {truth}"
+        np.testing.assert_allclose(learner.predict(test_df), e * tau_0_pred + (1 - e) * tau_1_pred)
 
 
 class TestCausalEstimate:
@@ -203,21 +179,6 @@ class TestCausalEstimate:
         assert len(est.cate) == 3
         assert est.method == "t-learner"
         assert est.diagnostics["n_obs"] == 3
-
-
-class TestBootstrapCI:
-    def test_ci_contains_mean(self):
-        rng = np.random.default_rng(123)
-        values = rng.normal(5.0, 1.0, 500)
-        ci = _bootstrap_ate_ci(values)
-        assert ci[0] < 5.0 < ci[1]
-
-    def test_ci_tuple(self):
-        values = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
-        ci = _bootstrap_ate_ci(values)
-        assert isinstance(ci, tuple)
-        assert len(ci) == 2
-        assert ci[0] < ci[1]
 
 
 @pytest.fixture
@@ -280,7 +241,9 @@ class TestRLearner:
     def test_via_estimate_ate_dispatch(self, synthetic_data, covariates):
         from py_causal.effects import estimate_ate
 
-        est = estimate_ate(synthetic_data, "outcome", "treatment", covariates, method="r-learner")
+        est = estimate_ate(
+            synthetic_data, "outcome", "treatment", covariates, method="r-learner", n_bootstrap=0
+        )
         assert abs(est.ate - 3.0) < 0.7
         assert est.method in ("r-learner", "RLearner") or "learner" in est.method.lower()
 

@@ -168,21 +168,28 @@ def _create_rolling_windows(data: pd.DataFrame, date_col: str, window_size: str)
 
 
 def _compute_shap_importance(fit, data, target_col):
-    """Compute SHAP importance for window."""
-    try:
-        shap_result = fit.explain(data)
-        shap_values = shap_result["shap_values"]
+    """Mean absolute SHAP value per feature over one window.
 
-        # Average absolute SHAP values
-        importance = {}
-        for i, feature in enumerate(shap_result["feature_names"]):
-            importance[feature] = np.abs(shap_values[:, i]).mean()
-
-        return importance
-
-    except Exception as e:
-        warnings.warn(f"SHAP computation failed: {str(e)}. No importance for this window.")
-        return {}
+    ``fit.explain()`` returns a long frame, one row per observation and
+    variable (``variable``, ``shap_value``, ``abs_shap``); it is aggregated
+    here to ``mean(|shap|)`` per variable. Errors from ``explain()`` (e.g. a
+    raw-path time-series engine, which has no SHAP) propagate: an empty result
+    would read as "no feature matters".
+    """
+    shap_result = fit.explain(data)
+    if not isinstance(shap_result, pd.DataFrame) or "variable" not in shap_result.columns:
+        raise ValueError(
+            "fit.explain() did not return the long SHAP frame (columns 'variable' and "
+            f"'abs_shap' or 'shap_value'); got {type(shap_result).__name__}"
+        )
+    if "abs_shap" in shap_result.columns:
+        magnitude = pd.to_numeric(shap_result["abs_shap"], errors="coerce")
+    elif "shap_value" in shap_result.columns:
+        magnitude = pd.to_numeric(shap_result["shap_value"], errors="coerce").abs()
+    else:
+        raise ValueError("fit.explain() returned no 'abs_shap' or 'shap_value' column")
+    means = magnitude.groupby(shap_result["variable"], sort=False).mean()
+    return {str(feature): float(value) for feature, value in means.items()}
 
 
 def _compute_permutation_importance(fit, data, target_col, exclude=(), random_state=42):

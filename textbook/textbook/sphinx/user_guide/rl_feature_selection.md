@@ -1,5 +1,7 @@
 # Reinforcement Learning Feature Selection
 
+**See also:** textbook Chapter 73 runs `step_select_genetic_rl` beside the other search selectors.
+
 Hybrid genetic algorithm and reinforcement learning for feature selection.
 
 ## Overview

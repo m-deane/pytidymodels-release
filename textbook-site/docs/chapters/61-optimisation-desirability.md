@@ -1,4 +1,4 @@
-# Chapter 61: Margin against sulphur with desirability
+# Chapter 118: Margin against sulphur with desirability
 
 Every chapter so far has chased one number: margin in $/bbl. A real planner watches at least 2. The diesel pool has a sulphur spec, and the crude that earns the most margin (heavy, sour crude) is also the crude that loads the most sulphur into the pool.
 
@@ -64,7 +64,7 @@ print(round(margin_fit.predict(pd.DataFrame([baseline]))[".pred"].iloc[0], 3))
 19.994
 ```
 
-`margin_fit` predicts 19.994 $/bbl for the baseline month. The `sulphur` column (ppm in the diesel pool) has been sitting in the data since Chapter 50, unused. This chapter gives it a model.
+`margin_fit` predicts 19.994 $/bbl for the baseline month. The `sulphur` column (ppm in the diesel pool) has been sitting in the data since Chapter 110, unused. This chapter gives it a model.
 
 ## The sulphur model
 
@@ -101,7 +101,7 @@ r_squared  0.971693
 {'margin': 19.994, 'sulphur': 17.379}
 ```
 
-Each point of heavy share adds about 0.28 ppm of sulphur (28.21 per unit of share). The same point adds about 0.10 $/bbl of margin (10.30 per unit, from Chapter 50's coefficient table). That's the whole trade-off in 2 slopes: heavy crude pays, and it fouls the diesel.
+Each point of heavy share adds about 0.28 ppm of sulphur (28.21 per unit of share). The same point adds about 0.10 $/bbl of margin (10.30 per unit, from Chapter 110's coefficient table). That's the whole trade-off in 2 slopes: heavy crude pays, and it fouls the diesel.
 
 Running the distillate mode adds 1.51 ppm (the `max_gasoline` dummy is -1.5056), and it adds 0.90 $/bbl of margin. Throughput nudges both up.
 
@@ -200,7 +200,7 @@ Two rows matter. The pair (0.9, 0.1) averages to 0.5 but scores 0.3 on the geome
 
 ## Searching the composite
 
-`optimize_desirability` takes a dict of fits and a dict of ramp specs with the same keys. The rest of the arguments are the ones `optimize_inputs` uses: a baseline, decision variables, constraints and a seed. The levers here are the slate, throughput and unit mode, under the slate budget from Chapter 57.
+`optimize_desirability` takes a dict of fits and a dict of ramp specs with the same keys. The rest of the arguments are the ones `optimize_inputs` uses: a baseline, decision variables, constraints and a seed. The levers here are the slate, throughput and unit mode, under the slate budget from Chapter 112.
 
 ```python
 levers = {**dv_slate, "unit_mode": ["max_gasoline", "max_distillate"]}
@@ -220,9 +220,9 @@ enumeration+differential_evolution+polish
 ['No expected signs were provided; optimisation used bounds and constraints only.']
 ```
 
-The answer: heavy share 0.169, light share at its cap of 0.40, throughput at 240 kb/d, and distillate mode. The composite is 0.6399. `converged` is `False` because at least one of the short searches inside a unit mode ran out of budget before SciPy called it done, the rule Chapter 58 sets out for this path.
+The answer: heavy share 0.169, light share at its cap of 0.40, throughput at 240 kb/d, and distillate mode. The composite is 0.6399. `converged` is `False` because at least one of the short searches inside a unit mode ran out of budget before SciPy called it done, the rule Chapter 113 sets out for this path.
 
-`method` reads `enumeration+differential_evolution+polish`. The 2 unit modes are tried one at a time, and inside each the 3 continuous levers go to the derivative-free search. The composite is a product of ramps with kinks at their limits, so it isn't a straight line in the levers and the exact solvers from Chapter 58 don't apply.
+`method` reads `enumeration+differential_evolution+polish`. The 2 unit modes are tried one at a time, and inside each the 3 continuous levers go to the derivative-free search. The composite is a product of ramps with kinks at their limits, so it isn't a straight line in the levers and the exact solvers from Chapter 113 don't apply.
 
 ### Getting margin and sulphur back
 
@@ -445,7 +445,7 @@ That finds a composite of 0.1331 at the corner. The grid's best row, at heavy sh
 
 ## Sign checks on a trade-off
 
-`expected_signs` works here exactly as in Chapter 59. Declare that more heavy crude should raise margin and the check flags the recommendation:
+`expected_signs` works here exactly as in Chapter 116. Declare that more heavy crude should raise margin and the check flags the recommendation:
 
 ```python
 rs = optimize_desirability(fits, des, baseline, levers, constraints=slate, seed=5,
@@ -460,7 +460,7 @@ heavy_share       0.3        0.169              1         -1         True
 []
 ```
 
-Heavy share moves from 0.30 down to 0.169 against a declared `+1`, so `contradicts` is `True`. Nothing is wrong with either slope. The cut comes from the trade-off with sulphur, the same way the slate budget flagged light share in Chapter 59.
+Heavy share moves from 0.30 down to 0.169 against a declared `+1`, so `contradicts` is `True`. Nothing is wrong with either slope. The cut comes from the trade-off with sulphur, the same way the slate budget flagged light share in Chapter 116.
 
 So when you read a flag on a desirability result, ask first whether another response pulled the lever. Here the sign describes margin alone, and the search is balancing 2 responses.
 
@@ -494,7 +494,7 @@ unknown weight: weights names responses that are not being optimised: ['emission
 
 The exact solvers are refused because the composite isn't affine in the levers, so `method` takes only `"auto"` or `"differential_evolution"`. The names in `fits`, `desirabilities` and `weights` must line up, and a weight for a response you aren't scoring is an error, which catches typos.
 
-Nested fits from Chapter 60 are refused unless you say which group to optimise:
+Nested fits from Chapter 117 are refused unless you say which group to optimise:
 
 ```python
 import warnings
@@ -537,7 +537,7 @@ One composite over several refineries would need one shared lever vector for ref
 - A sign flag can come from the trade-off between responses, with nothing wrong in the slope.
 - Nested fits need `group=` to select one refinery (or pass that group's workflows from `group_fits`); one composite over several groups is refused.
 
-Chapter 62 closes the Part with the inputs the search refuses outright, what happens when the bounds run past the training data, and why an optimum over a fitted model isn't a statement about cause.
+Chapter 119 closes the Part with the inputs the search refuses outright, what happens when the bounds run past the training data, and why an optimum over a fitted model isn't a statement about cause.
 
 ## Exercises
 

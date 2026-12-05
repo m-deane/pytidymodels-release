@@ -119,6 +119,35 @@ def _apply_indicator_collapse(
 _DOT_TOKEN = re.compile(r"(?<![\w.\)\]'\"])\.(?![\w.(])")
 
 
+def _lhs_outcome_columns(lhs: str, columns) -> List[str]:
+    """Return every data column the formula's left-hand side refers to.
+
+    ``np.log(y)``, ``I(y * 2)`` and ``Q("a b")`` all name raw columns that must
+    never reappear as predictors when ``.`` is expanded. formulaic parses the
+    LHS (nothing is evaluated) and lists the variables each term uses; only
+    names that are columns of ``data`` are kept, so ``np`` and other callables
+    drop out. If formulaic cannot parse the LHS, fall back to splitting on
+    ``+`` and unwrapping ``Q("...")``.
+    """
+    column_set = set(columns)
+    try:
+        from formulaic import Formula
+
+        required = Formula(f"{lhs} ~ 1").lhs.required_variables
+        found = [str(v) for v in required if str(v) in column_set]
+    except Exception:
+        found = []
+    if not found:
+        for part in lhs.split("+"):
+            part = part.strip()
+            q_match = re.match(r'Q\(["\'](.+?)["\']\)', part)
+            found.append(q_match.group(1) if q_match else part)
+    # Keep data-column order for determinism.
+    found_set = set(found)
+    ordered = [c for c in columns if c in found_set]
+    return ordered + [c for c in found if c not in column_set]
+
+
 def _uses_dot_notation(rhs: str) -> bool:
     """True when the right-hand side holds a standalone ``.`` term."""
     return bool(_DOT_TOKEN.search(rhs))
@@ -199,15 +228,7 @@ def mold(
         if _uses_dot_notation(rhs):
             # Dot notation is used - check all potential predictor columns for spaces
             # Extract outcome column(s) from LHS
-            outcome_cols = []
-            for part in lhs.split("+"):
-                part = part.strip()
-                # Handle Q() wrapped names if any
-                q_match = re.match(r'Q\(["\'](.+?)["\']\)', part)
-                if q_match:
-                    outcome_cols.append(q_match.group(1))
-                else:
-                    outcome_cols.append(part)
+            outcome_cols = _lhs_outcome_columns(lhs, data.columns)
 
             # Check all non-outcome columns for spaces
             for col in data.columns:
@@ -259,7 +280,9 @@ def mold(
             datetime_cols = data.select_dtypes(include=_DATETIME_DTYPES).columns.tolist()
             if datetime_cols:
                 # Expand dot to explicit columns, excluding outcome and datetime
-                outcome_names = [c.strip() for c in lhs_part.split("+")]
+                # Every raw column the LHS uses (``np.log(y)`` -> ``y``) is an
+                # outcome and must not be expanded into the predictors.
+                outcome_names = _lhs_outcome_columns(lhs_part.strip(), data.columns)
                 exclude_cols = set(outcome_names) | set(datetime_cols)
                 predictor_cols_explicit = [c for c in data.columns if c not in exclude_cols]
                 if not predictor_cols_explicit:

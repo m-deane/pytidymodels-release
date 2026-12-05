@@ -1,10 +1,10 @@
-# Chapter 34: Sensitivity analysis: how a fitted model responds to its inputs
+# Chapter 134: Sensitivity analysis: how a fitted model responds to its inputs
 
 ![Part XII opener: a mixing desk of sliders sending ripples through a model cube to an output gauge, with a night owl touching a slider.](../images/art/art-part12-sensitivity-analysis.jpg)
 
 A trader has a model of the gasoil crack spread. It forecasts well on weeks it never saw. Before anyone acts on it, the trader wants to know 2 things: which inputs move the number, and by how much.
 
-Sensitivity analysis answers that question about the model. It perturbs the inputs of a fitted model and watches the predictions. It says nothing directly about the market; a model can lean on a column for reasons the market wouldn't recognise, and Chapter 69 argues that point in full.
+Sensitivity analysis answers that question about the model. It perturbs the inputs of a fitted model and watches the predictions. It says nothing directly about the market; a model can lean on a column for reasons the market wouldn't recognise, and Chapter 142 argues that point in full.
 
 This chapter opens Part XII. It builds the scenario every later chapter uses, runs permutation importance on held-out weeks and reads the result object field by field.
 
@@ -21,20 +21,20 @@ This chapter opens Part XII. It builds the scenario every later chapter uses, ru
 
 Part XII takes one fitted model and asks how it responds to its inputs, from 8 angles. Every chapter uses the same gasoil scenario, built by the same code block, so you can run any chapter on its own.
 
-- **Chapter 34** (this one) sets up the scenario, runs permutation importance and explains the result object.
-- **Chapter 63** (Effect curves: partial dependence, ICE and ALE) shows how the crack moves as one input sweeps its range.
-- **Chapter 64** (Shocks, tornadoes and elasticities) answers "what does a 10% stock draw do?"
-- **Chapter 65** (Screening every input with Morris elementary effects) is a cheap first pass over many inputs.
-- **Chapter 66** (Finding interactions: 2-D PDP, 2-D ALE and the H-statistic) tests whether cold weather hurts more when stocks are tight.
-- **Chapter 67** (How much to trust an importance ranking) puts intervals on the scores and checks them across time windows.
-- **Chapter 68** (Comparing sensitivity across models, workflow sets and groups) lines up 2 models, 2 formulas and 3 hubs.
-- **Chapter 69** (Recipes, time series and the limits of sensitivity) handles lag recipes and ARIMA, and says what a sensitivity result can't tell you.
-- **Chapter 112** matches a question to a method, and prints the keyword check and the `n_jobs` warning.
-- **Chapter 113** reads the caveat dicts stored on `metadata['caveats']`.
-- **Chapter 114** scores the fits a backtest kept, with `keep_fits=True`.
-- **Chapter 115** runs permutation importance on a survival fit and shows which calls the raw path accepts.
-- **Chapter 116** follows the same PFI numbers into `ModelStory`, and names the dashboard and MCP method lists.
-- **Chapter 117** works one winter stock draw on the boosted gasoil fit.
+- **Chapter 134** (this one) sets up the scenario, runs permutation importance and explains the result object.
+- **Chapter 136** (Effect curves: partial dependence, ICE and ALE) shows how the crack moves as one input sweeps its range.
+- **Chapter 137** (Shocks, tornadoes and elasticities) answers "what does a 10% stock draw do?"
+- **Chapter 138** (Screening every input with Morris elementary effects) is a cheap first pass over many inputs.
+- **Chapter 139** (Finding interactions: 2-D PDP, 2-D ALE and the H-statistic) tests whether cold weather hurts more when stocks are tight.
+- **Chapter 140** (How much to trust an importance ranking) puts intervals on the scores and checks them across time windows.
+- **Chapter 141** (Comparing sensitivity across models, workflow sets and groups) lines up 2 models, 2 formulas and 3 hubs.
+- **Chapter 142** (Recipes, time series and the limits of sensitivity) handles lag recipes and ARIMA, and says what a sensitivity result can't tell you.
+- **Chapter 135** matches a question to a method, and prints the keyword check and the `n_jobs` warning.
+- **Chapter 143** reads the caveat dicts stored on `metadata['caveats']`.
+- **Chapter 144** scores the fits a backtest kept, with `keep_fits=True`.
+- **Chapter 145** runs permutation importance on a survival fit and shows which calls the raw path accepts.
+- **Chapter 146** follows the same PFI numbers into `ModelStory`, and names the dashboard and MCP method lists.
+- **Chapter 147** works one winter stock draw on the boosted gasoil fit.
 
 ## The gasoil crack scenario
 
@@ -152,8 +152,8 @@ Earlier chapters gave you 2 other ways to interrogate a model. Each answers a di
 
 | Tool | Question it answers | Unit of answer | Where |
 |---|---|---|---|
-| SHAP (`explain()`) | Which features drove this one prediction? | $/bbl per row | Chapter 18 |
-| Conformal intervals | How wide should the band around a prediction be? | $/bbl interval | Chapter 19 |
+| SHAP (`explain()`) | Which features drove this one prediction? | $/bbl per row | Chapter 58 |
+| Conformal intervals | How wide should the band around a prediction be? | $/bbl interval | Chapter 29 |
 | Sensitivity | How does the model's output respond when I move an input? | depends on method | this Part |
 
 Inside sensitivity there are 5 families. Each gets its own chapter:
@@ -222,7 +222,7 @@ The 2 models disagree on the order at the top. The linear fit puts demand first;
 
 ![Grouped bars of permutation importance for demand, stocks, temp, freight and brent on the 108 test weeks, linear fit in blue and boosted fit in orange with error bars for the spread over 10 shuffles; demand leads on the linear fit and stocks on the boosted fit.](../images/ch34_pfi_linear_vs_boosted.png)
 
-Is a gap of 0.07 between stocks and demand a real difference? The `importance_std` values (0.116 and 0.048) say the 10 shuffles disagree by about that much. Chapter 67 puts intervals on these numbers and shows the boosted stocks score moving from 0.431 to 0.518 when you change the seed.
+Is a gap of 0.07 between stocks and demand a real difference? The `importance_std` values (0.116 and 0.048) say the 10 shuffles disagree by about that much. Chapter 140 puts intervals on these numbers and shows the boosted stocks score moving from 0.431 to 0.518 when you change the seed.
 
 Temperature is a trickier case.
 
@@ -233,6 +233,12 @@ Its score of 0.091 on the linear fit is real in the sense that the model uses th
 ### Worked example 3: a drop in R squared, in $/bbl
 
 A trader doesn't think in R squared. Turn the score into dollars.
+
+One shuffle of demand is enough to see the mechanism. The left panel is the linear fit on the test weeks as they are; the right panel scores the same weeks after demand has been shuffled, so each week carries another week's demand:
+
+![Two scatter plots of linear-fit prediction against actual crack on the 108 test weeks. Left, as observed: points hug the diagonal, R squared 0.792. Right, with demand shuffled: the points scatter widely around the diagonal, R squared 0.435.](../images/ch34_pfi_shuffle_demand.png)
+
+*Synthetic gasoil scenario (seed 3412), linear fit, 108 test weeks. One shuffle drops R squared by 0.358; the library averages 10 shuffles and reports 0.432.*
 
 R squared is \(1 - \text{MSE}/\text{Var}(y)\), so a drop of \(\Delta\) in R squared is a rise of \(\Delta \cdot \text{Var}(y)\) in mean squared error. The block below checks that by hand: it shuffles demand 10 times itself, then converts the library's score into a test RMSE.
 
@@ -305,6 +311,15 @@ Each importance is now the rise in mean squared error, in ($/bbl) squared. Deman
 
 Every method in the Part returns the same object, a `SensitivityResult`. It has 5 fields: `method`, `perturb`, `scores`, `curves` and `metadata`. Learn it once here and the later chapters only add rows to it.
 
+```mermaid
+flowchart LR
+    A["WorkflowFit + test rows"] --> B["fit.sensitivity(test, method=...)"]
+    B --> C["SensitivityResult"]
+    C --> D["scores: one row per feature"]
+    C --> E["curves: PDP, ICE, ALE, OAT rows"]
+    C --> F["metadata: perturb, caveats, n_samples_used"]
+```
+
 ### Worked example 4: every column and key
 
 ```python
@@ -338,20 +353,20 @@ The 13 score columns, in order:
 | Column | Meaning here |
 |---|---|
 | `feature` | the name you'd use in a formula |
-| `baked_feature` | the model column(s) behind it; differs once a recipe creates lags (Chapter 69) |
+| `baked_feature` | the model column(s) behind it; differs once a recipe creates lags (Chapter 142) |
 | `method` | `pfi` |
 | `importance` | mean drop in the score |
 | `importance_std` | spread of the drops across repeats |
 | `rank` | 1 is the most important |
 | `importance_category` | critical, moderate or minor, by rank; minor when the importance is zero or less; undefined when it is NaN |
 | `model` | model type and engine, `boost_tree_xgboost` |
-| `model_id`, `group` | filled when comparing fits or hubs (Chapter 68) |
-| `direction`, `sign_elasticity` | filled by curve and shock methods (Chapters 63 and 64); empty for PFI |
+| `model_id`, `group` | filled when comparing fits or hubs (Chapter 141) |
+| `direction`, `sign_elasticity` | filled by curve and shock methods (Chapters 136 and 137); empty for PFI |
 | `n_samples_used` | rows scored: all 108 |
 
 The `metadata` dict records how the run was made. `metric: None` means the default R squared. `target` was read off the formula, so you didn't have to pass it. There's also a `duration_ms` key with the run time in milliseconds; it changes on every run, which is why it's left out of the print. The `caveats` and `caveats_scanned` keys are left out too; the caveats section below reads them.
 
-`curves` is `None` for PFI because a permutation score has no shape. The curve methods in Chapter 63 fill it.
+`curves` is `None` for PFI because a permutation score has no shape. The curve methods in Chapter 136 fill it.
 
 ### Worked example 5: the helper methods
 
@@ -391,7 +406,7 @@ Boosted PFI, top 3 3
 
 ## One dispatcher, 11 methods
 
-`fit.sensitivity(...)` is a thin wrapper that hands everything to the free function `sensitivity(fit, data, method=...)` in `py_sensitivity`. That free function also takes the same arguments for a bare `ModelFit`, and it's where the keyword arguments live, among them `n_repeats`, `sample_size`, `random_state`, `exclude_features` and `n_jobs`. A keyword the method does not take raises `SensitivityError` and lists the names it accepts. Pass that keyword as `None` when one caller sends a shared bag of options and this method should skip the option. PFI accepts `n_jobs` and then ignores every value other than 1 or `None`: it warns, and `metadata['n_jobs']` stays 1, because the shuffles run in one process. Chapter 112 prints both cases.
+`fit.sensitivity(...)` is a thin wrapper that hands everything to the free function `sensitivity(fit, data, method=...)` in `py_sensitivity`. That free function also takes the same arguments for a bare `ModelFit`, and it's where the keyword arguments live, among them `n_repeats`, `sample_size`, `random_state`, `exclude_features` and `n_jobs`. A keyword the method does not take raises `SensitivityError` and lists the names it accepts. Pass that keyword as `None` when one caller sends a shared bag of options and this method should skip the option. PFI accepts `n_jobs` and then ignores every value other than 1 or `None`: it warns, and `metadata['n_jobs']` stays 1, because the shuffles run in one process. Chapter 135 prints both cases.
 
 ### Worked example 6: the free function and the method list
 
@@ -420,7 +435,7 @@ SensitivityError Method 'shap' is not supported in this phase. Supported meth
 
 Same seed, same scores, and 11 methods in the list.
 
-The list includes `h_statistic`, Friedman's interaction measure, which Chapter 66 covers. Any name outside the list raises `SensitivityError` before anything runs.
+The list includes `h_statistic`, Friedman's interaction measure, which Chapter 139 covers. Any name outside the list raises `SensitivityError` before anything runs.
 
 ### The perturb setting and its fallback warning
 
@@ -477,7 +492,7 @@ Invalid perturb='shuffled'. Use 'baked' or 'raw'.
 
 Both results say what actually ran: `perturb` reads `'baked'`. The warning only appears on the explicit request, so the default calls in the later chapters run silently. Only `"baked"` and `"raw"` are accepted.
 
-The tornado scores preview Chapter 64. A plus or minus 10% shock to stocks moves the boosted fit's average prediction across a range of 2.6 $/bbl, and temp comes last, because 10% of a temperature in deg C is less than 1 degree.
+The tornado scores preview Chapter 137. A plus or minus 10% shock to stocks moves the boosted fit's average prediction across a range of 2.6 $/bbl, and temp comes last, because 10% of a temperature in deg C is less than 1 degree.
 
 ## Caveats you should run every time
 
@@ -513,12 +528,12 @@ Highly correlated features: temp~demand (0.97). permutation importance is split 
 Each caveat is a dict with a `code` and a `message`, plus details such as `pairs`. 3 things come out of this block:
 
 - For PFI on the full test window, temperature and demand correlate at 0.97, so their individual ranks are unreliable. That's the warning the temp row needed in worked example 2.
-- ALE doesn't trigger the correlation check. It's built to stay on the data when inputs move together, and Chapter 63 shows why. Pass `n_bins` and the same function checks whether ALE bins are too thin.
+- ALE doesn't trigger the correlation check. It's built to stay on the data when inputs move together, and Chapter 136 shows why. Pass `n_bins` and the same function checks whether ALE bins are too thin.
 - On one hub's 36 test weeks, the `small_sample` code fires below the default of 100 rows.
 
-The correlation check runs for `pfi`, `pdp`, `ice`, `morris` and `oat`. The threshold is `corr_threshold=0.8` and the row floor is `min_rows=100`; both are keyword arguments.
+The correlation check runs for `pfi`, `pdp`, `ice`, `morris`, `oat`, `tornado` and `elasticity`. The threshold is `corr_threshold=0.8` and the row floor is `min_rows=100`; both are keyword arguments.
 
-> **Tip:** When 2 inputs carry the same information, score them as one. Chapter 67 shows `groups={"weather": ["temp", "demand"]}`, which shuffles the pair together and gives a single, stable score.
+> **Tip:** When 2 inputs carry the same information, score them as one. Chapter 140 shows `groups={"weather": ["temp", "demand"]}`, which shuffles the pair together and gives a single, stable score.
 
 > **Coming from R?** The closest R tools are `vip::vi_permute()` for permutation importance and the `DALEX` family (`model_parts()`, `model_profile()`) for importance and profiles. py-tidymodels puts every method behind one call, `fit.sensitivity(data, method=...)`, and returns one tidy object for all of them.
 
@@ -561,17 +576,17 @@ Pass `target=` the time column. The only metric on this path is the concordance 
 
 Permutation importance tells you which inputs matter. It doesn't tell you which way they push, whether the push is straight or bent, or whether it depends on another input. That's the job of the next 5 chapters.
 
-Chapter 63 draws the curves and Chapter 64 applies the shocks a desk asks for. Chapter 65 screens all inputs at once.
+Chapter 136 draws the curves and Chapter 137 applies the shocks a desk asks for. Chapter 138 screens all inputs at once.
 
-Chapter 66 tests the cold-and-tight interaction directly. Chapter 67 asks how much of each ranking is noise.
+Chapter 139 tests the cold-and-tight interaction directly. Chapter 140 asks how much of each ranking is noise.
 
-Chapter 68 then compares models and hubs, and Chapter 69 takes the methods into lag recipes and ARIMA. Chapters 112 to 117 pick a method, read the caveat list, score stored backtest fits, run the survival path, and follow one winter shock. The internals of variable resolution (how `stocks` maps to `stocks_lag_1`) are covered in the `py_sensitivity` section of Chapter 37 and aren't repeated here.
+Chapter 141 then compares models and hubs, and Chapter 142 takes the methods into lag recipes and ARIMA. Chapters 135, 143, 144, 145, 146 and 147 pick a method, read the caveat list, score stored backtest fits, run the survival path, and follow one winter shock. The internals of variable resolution (how `stocks` maps to `stocks_lag_1`) are covered in the `py_sensitivity` section of Chapter 157 and aren't repeated here.
 
-> **py-tidymodels Extra:** If you plan to search a model's inputs with `optimize_inputs` (Chapter 50, Choosing inputs for a fitted model), run sensitivity first. An input with near-zero importance won't pay as a lever, and Chapter 62 (Refusals, extrapolation and what an optimum means) explains why a high importance still isn't permission to act on it.
+> **py-tidymodels Extra:** If you plan to search a model's inputs with `optimize_inputs` (Chapter 110, Choosing inputs for a fitted model), run sensitivity first. An input with near-zero importance won't pay as a lever, and Chapter 119 (Refusals, extrapolation and what an optimum means) explains why a high importance still isn't permission to act on it.
 
 ## Summary
 
-- Sensitivity analysis perturbs a fitted model's inputs and reads the change in its predictions. It describes the model, and Chapter 69 covers what that leaves out.
+- Sensitivity analysis perturbs a fitted model's inputs and reads the change in its predictions. It describes the model, and Chapter 142 covers what that leaves out.
 - Permutation importance (`method="pfi"`) is the mean drop in R squared on held-out rows when one column is shuffled, over 10 repeats by default. On the gasoil test weeks the linear fit ranks demand first (0.432) and the boosted fit ranks stocks first (0.494).
 - On a `survival_reg()` fit, PFI scores by concordance index instead. On Rossi with a noise column, `age` (0.066) and `prio` (0.047) led, `fin` (0.009) was within noise of zero, and only `metric=None` or `"concordance"` is accepted.
 - A drop of \(\Delta\) in R squared is a rise of \(\Delta \cdot \text{Var}(y)\) in MSE. Shuffling demand takes the linear model's test RMSE from 2.0 to 3.5 $/bbl; `metric="neg_mean_squared_error"` reports the rise directly.
@@ -582,7 +597,7 @@ Chapter 68 then compares models and hubs, and Chapter 69 takes the methods into 
 
 ## Exercises
 
-1. Rerun permutation importance on the boosted fit with `n_repeats=30`. How far does each score move, and does the stocks/demand order hold? Compare your answer with Chapter 67.
+1. Rerun permutation importance on the boosted fit with `n_repeats=30`. How far does each score move, and does the stocks/demand order hold? Compare your answer with Chapter 140.
 2. Score the linear fit on the training rows instead of `test`. Which features gain importance, and why is that number the wrong one to report?
 3. Use `metric="neg_mean_squared_error"` on the boosted fit and convert the stocks score into a test RMSE, as in worked example 3. How much worse does a typical forecast get?
 4. Refit both models with `crack ~ demand + stocks + freight + brent` (no temp). What happens to demand's importance? Use the caveat from worked example 7 to explain it.

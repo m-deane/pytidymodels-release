@@ -1,4 +1,4 @@
-# Chapter 35: The Recipe Step Reference In Depth
+# Chapter 181: The Recipe Step Reference In Depth
 
 ![Part IX opener: a bookshelf of index drawers and an open reference book with cross-reference threads, a night owl reading on top.](../images/art/art-part09-reference.jpg)
 
@@ -11,7 +11,7 @@
 
 ## How This Chapter Is Organized
 
-This chapter is a narrative, motivated companion to `textbook/textbook/quickstart/COMPLETE_RECIPE_REFERENCE.md`: that document is a terse, alphabetized signature lookup; this chapter is "why would I reach for this, and what actually happens when I do." It does not duplicate the reference document's content, and where a step already has a full treatment elsewhere in this book (`step_pca`/`step_pls`/`step_ica`/`step_kpca` in Chapter 16, eight of the Phase-1 selection steps and most of the Phase-2/3 and Causal Selection steps in Chapter 25, `step_select_genetic_algorithm` in Chapter 33, the financial steps' multi-asset panel usage in Chapter 31), this chapter cross-links rather than re-teaches, and instead contributes a new execution-derived pitfall not already documented there.
+This chapter is a narrative, motivated companion to `textbook/textbook/quickstart/COMPLETE_RECIPE_REFERENCE.md`: that document is a terse, alphabetized signature lookup; this chapter is "why would I reach for this, and what actually happens when I do." It does not duplicate the reference document's content, and where a step already has a full treatment elsewhere in this book (`step_pca`/`step_pls`/`step_ica`/`step_kpca` in Chapter 12, eight of the Phase-1 selection steps and most of the Phase-2/3 and Causal Selection steps in Chapter 77, `step_select_genetic_algorithm` in Chapter 78, the financial steps' multi-asset panel usage in Chapter 46), this chapter cross-links rather than re-teaches, and instead contributes a new execution-derived pitfall not already documented there.
 
 The library organizes its 166 recipe step methods into twelve categories (the same taxonomy `py_mcp.tools._model_constants.STEP_CATEGORIES` and the React dashboard's step-library sidebar already use: this chapter does not invent its own scheme): Imputation, Normalization/Scaling, Encoding, Feature Engineering, Discretization, Filtering, Filter (Supervised), Feature Selection (which spans Phase 1 traditional/statistical methods, Phase 2/3 named algorithms, and Causal Selection), Ensemble Selection, Time Series, Financial, and Row Operations. There is no "Validation" or "Outlier" category in the real taxonomy: see the note near the end of this chapter for why that matters.
 
@@ -75,7 +75,7 @@ pattern_combo ['price_lag1', 'Margin_roll']
 2   11.0        0.00       -0.52         -1.0       0.3
 </div>
 
-Matching is case-insensitive by default for `ends_with`, so `"_ROLL"` finds `Margin_roll`. `ignore_case=False` turns that off and the match comes back empty. `make_pattern_selector` is the other way round: it is case-sensitive unless you pass `ignore_case=True`. `one_of("missing")` doesn't raise; the unknown name just drops out. Chapter 37 covers `make_selector` and `DatasetVariant`, and Chapter 15 sweeps them across a `WorkflowSet`.
+Matching is case-insensitive by default for `ends_with`, so `"_ROLL"` finds `Margin_roll`. `ignore_case=False` turns that off and the match comes back empty. `make_pattern_selector` is the other way round: it is case-sensitive unless you pass `ignore_case=True`. `one_of("missing")` doesn't raise; the unknown name just drops out. Chapter 157 covers `make_selector` and `DatasetVariant`, and Chapter 24 sweeps them across a `WorkflowSet`.
 
 ---
 
@@ -705,7 +705,7 @@ graph TD
 **Tier 1.** `step_normalize(columns=None, method="zscore")`
 
 **Motivation.** This is the default answer to "put my numeric predictors on a common scale."
-It is the step most other chapters in this textbook already lean on (Chapter 8's running
+It is the step most other chapters in this textbook already lean on (Chapter 9's running
 example, most `linear_reg`/`svm_rbf`/`nearest_neighbor` workflows). Two methods are supported:
 `"zscore"` (subtract mean, divide by standard deviation: via sklearn's `StandardScaler`) and
 `"minmax"` (rescale into `[0, 1]`: via `MinMaxScaler`). Any other string raises immediately.
@@ -747,7 +747,7 @@ Training data lands at exactly mean 0 / std 1 by construction. The held-out `tes
 **not**, because `bake()` applies the mean/std *learned from `train`*, not test's own mean/std.
 That's the leak-safety guarantee working as intended: if test's mean came out at exactly 0 here,
 it would mean the step had refit on test data, which is exactly what prep/bake is designed to
-prevent (Chapter 8).
+prevent (Chapter 9).
 
 **Pitfall .** `method` only accepts `"zscore"` or `"minmax"`: there is no
 `"robust"` (median/IQR) option built into this step, despite that being a common third choice
@@ -767,7 +767,7 @@ section) with `step_normalize`, or scale by hand.
 **Composition.** `step_normalize` is almost always the *last* step in a recipe, after
 imputation, encoding, and feature engineering: normalizing before `step_dummy` doesn't do
 anything useful (dummy columns are already 0/1), and normalizing before imputation means the
-mean/std get computed on data that still has gaps. See Chapter 8's step-ordering diagram for the
+mean/std get computed on data that still has gaps. See Chapter 9's step-ordering diagram for the
 canonical order (imputation → encoding → feature engineering → filtering → normalization); this
 section's encoding steps below sit in the second slot of that pipeline.
 
@@ -1232,12 +1232,12 @@ graph TD
     style F fill:#1F2C47,stroke:#5CCFC6,color:#E6EDF7
 ```
 
-**Cross-reference.** Chapter 17 ("Encoding Categorical Data") now teaches both the
+**Cross-reference.** Chapter 10 ("Encoding Categorical Data") now teaches both the
 unsupervised four (`step_dummy` / `step_other` / `step_novel` / `step_integer`) and the
 supervised trio (`step_target_encode` / `step_woe` / `step_quantile_encode`). This section
 does not repeat that teaching path. It instead gives each step a shorter, execution-verified
-entry (including one claim made in Chapter 17 that testing contradicted: see `step_dummy()` and `step_novel()` below) plus `step_unknown`,
-`step_splitwise`, and `step_cyclic_encode`. The old Chapter 17 "Gap Note" that said to
+entry (including one claim made in Chapter 10 that testing contradicted: see `step_dummy()` and `step_novel()` below) plus `step_unknown`,
+`step_splitwise`, and `step_cyclic_encode`. The old Chapter 10 "Gap Note" that said to
 implement target encoding manually is gone.
 
 ### step_dummy()
@@ -1271,7 +1271,7 @@ print([c for c in b.columns if c.startswith("city")])
 ['city_berlin', 'city_london', 'city_madrid', 'city_oslo', 'city_paris', 'city_riga', 'city_rome', 'city_sofia']
 </div>
 
-**Pitfall .** Chapter 17 states: *"By default, `step_dummy()` drops one category per variable (the
+**Pitfall .** Chapter 10 states: *"By default, `step_dummy()` drops one category per variable (the
 reference level) to avoid perfect collinearity,"* contrasting this with an explicit
 `one_hot=True` call that supposedly "keeps all levels." Execution shows this is not what the
 installed code does. `one_hot` is `True` by **default**, and with `one_hot=True`: whether
@@ -1299,7 +1299,7 @@ with no collinearity-avoiding drop; if you specifically need k-1 dummies for a m
 requires a non-singular design matrix (e.g. plain OLS without regularization, fit outside
 `linear_reg`'s sklearn-backed engines which tolerate the redundancy), you'll need to drop one
 of the resulting columns yourself with `step_rm` after `step_dummy`. This is worth flagging
-distinctly from Chapter 17's framing, which describes reference-level dropping as this step's
+distinctly from Chapter 10's framing, which describes reference-level dropping as this step's
 default, observed behavior.
 
 **Composition.** Because `OneHotEncoder(handle_unknown='ignore')` is used under the hood, an
@@ -1430,7 +1430,7 @@ print(bt["city"].tolist())
 Taken in isolation, this works exactly as documented: `sofia`, unseen in `train_small`, becomes
 the literal string `"new"`.
 
-**Pitfall .** Chapter 17 claims
+**Pitfall .** Chapter 10 claims
 that chaining `step_novel()` before `step_dummy()` produces, for an unseen-category row, "a row
 where all color dummies are 0 (including the reference level), plus a `color_new` column set to
 1." Execution shows this specific claim is false for this codebase. Because `step_novel`'s
@@ -1738,7 +1738,7 @@ this section.
 ---
 
 **Composability recap for the encoding block.** In a single pipeline, the codebase's own
-canonical ordering (Chapter 17; reconfirmed here by execution) is: `step_other()` →
+canonical ordering (Chapter 10; reconfirmed here by execution) is: `step_other()` →
 `step_novel()` → `step_unknown()` → `step_integer()`/`step_dummy()`/one of the supervised
 encoders → `step_normalize()`. Verified end-to-end with a real `Workflow` fit:
 
@@ -1793,10 +1793,10 @@ graph TD
 ```
 
 Four of these steps (`step_pca()`, `step_pls()`, `step_ica()`, `step_kpca()`)
-already have a full, worked, Tier-1 treatment in [Chapter 16: Dimensionality
+already have a full, worked, Tier-1 treatment in [Chapter 12: Dimensionality
 Reduction](16-dimensionality-reduction.md), including a PCA-vs-PLS decision
 diagram and a cross-model comparison. Two more: `step_poly()` and
-`step_interact()`: got a brief first mention in [Chapter 8: Feature Engineering
+`step_interact()`: got a brief first mention in [Chapter 9: Feature Engineering
 with Recipes](08-feature-engineering-with-recipes.md). This chapter does not
 re-teach those introductions; it goes deeper on the mechanics that matter in
 production (what "inplace" actually drops, how extrapolation behaves, what the
@@ -2125,12 +2125,12 @@ spline-expanded, curve-fitting version of the same one raw column.
 Seven steps in the `feature_engineering` category perform dimensionality
 reduction. Four are covered in full depth: motivation, PCA-vs-PLS decision
 guidance, a cross-method `WorkflowSet` comparison: in
-[Chapter 16](16-dimensionality-reduction.md); this section gives them one
+[Chapter 12](16-dimensionality-reduction.md); this section gives them one
 fresh executed confirmation each plus a one-line pointer, then covers the
 three that have no coverage anywhere else: `step_sir()`, `step_scaled_pca()`,
 and `step_fpca()`.
 
-#### `step_pca()`, `step_pls()`, `step_ica()`, `step_kpca()`: see Chapter 16
+#### `step_pca()`, `step_pls()`, `step_ica()`, `step_kpca()`: see Chapter 12
 
 ```python
 cols = ["x1", "x2", "x3", "x4", "x5"]
@@ -2149,7 +2149,7 @@ print(base.step_kpca(cols, num_comp=2, kernel="rbf").prep(train).bake(train).col
 
 > **Confirmed**: `step_pca()`'s own docstring says `columns=None`
 > means "all numeric", but the actual default-selector policy from
-> [Chapter 8](08-feature-engineering-with-recipes.md) applies here too:
+> [Chapter 9](08-feature-engineering-with-recipes.md) applies here too:
 > `step_pca(num_comp=2)` with no explicit columns on a recipe with formula
 > `"y ~ ..."` correctly excludes `y` even though `y` is numeric. The docstring
 > wording is imprecise (a minor, harmless documentation gap rather than a behavioral
@@ -2160,7 +2160,7 @@ print(base.step_kpca(cols, num_comp=2, kernel="rbf").prep(train).bake(train).col
 > `prep()` (`py_workflows/workflow.py:609-619`, passed as `outcome=` at `workflow.py:634`), so the
 > outcome is not projected into the components.
 
-For which of these four to reach for and why, see Chapter 16's PCA-vs-PLS
+For which of these four to reach for and why, see Chapter 12's PCA-vs-PLS
 decision diagram and the cross-method `WorkflowSet` comparison at the end of
 that chapter: it is not duplicated here.
 
@@ -2851,14 +2851,14 @@ graph TD
     style D fill:#1E3A2E,stroke:#9AD05A,color:#E6EDF7
 ```
 
-**Where this overlaps [Chapter 25: Advanced Feature Selection](25-advanced-feature-selection.md).**
+**Where this overlaps [Chapter 77: Advanced Feature Selection](25-advanced-feature-selection.md).**
 Eight of these 34 steps: `step_vif`, `step_pvalue`, `step_select_stepwise`,
 `step_select_shap`, `step_select_permutation`, `step_boruta`, `step_rfe`, and
 `step_select_genetic_algorithm`: already have full worked examples, decision
-guidance, and a practical pipeline walkthrough in Chapter 25. This section does
+guidance, and a practical pipeline walkthrough in Chapter 77. This section does
 not re-teach those; each gets a short cross-linked entry here plus **one new
 pitfall found by re-executing it against this chapter's adversarial dataset**
-that Chapter 25's gentler examples didn't surface. The other 26 steps get their
+that Chapter 77's gentler examples didn't surface. The other 26 steps get their
 first full treatment anywhere in the textbook.
 
 All examples below share one synthetic dataset, deliberately built with several
@@ -3015,7 +3015,7 @@ x_missing kept (threshold=0.6)? True</div>
 `threshold=0.6`, exactly as the boundary implies. Tier 2, no surprises.
 
 
-### `step_vif()` (Variance Inflation Factor (Tier 1) cross-linked to Chapter 25)
+### `step_vif()` (Variance Inflation Factor (Tier 1) cross-linked to Chapter 77)
 
 **Mechanism.** For each candidate feature `i`, VIF regresses that feature on
 *every other* candidate feature (an "auxiliary regression") and computes
@@ -3027,7 +3027,7 @@ candidate, drop the single worst offender, recompute VIF for what's left
 auxiliary regressions' design matrix changed), and repeat until every
 remaining feature's VIF is at or below `threshold`.
 
-Chapter 25 §"Statistical Filter Methods" already covers `step_vif`'s
+Chapter 77 §"Statistical Filter Methods" already covers `step_vif`'s
 motivation, basic signature, and the `outcome=`/`threshold=`/`columns=`
 parameters. Two pitfalls already documented elsewhere in this chapter (verified
 still current by re-execution against `train`/`threshold=5.0` for this chapter: 
@@ -3476,12 +3476,12 @@ This is the "traditional" tranche of the `selection` category's Phase 1 bucket
 covered elsewhere in this chapter). Five of these: `step_select_shap`,
 `step_select_permutation`, `step_boruta`, `step_rfe`, `step_pvalue`: plus
 `step_select_stepwise` and `step_select_genetic_algorithm` already have full
-Chapter 25 treatments; they're covered briefly below with a fresh pitfall each.
+Chapter 77 treatments; they're covered briefly below with a fresh pitfall each.
 The remaining 13 get first-time full coverage.
 
 ### Wrapper Methods (model-in-the-loop, cross-validated)
 
-#### `step_select_shap()` (Tier 1: cross-linked to Chapter 25)
+#### `step_select_shap()` (Tier 1: cross-linked to Chapter 77)
 
 ```python
 from sklearn.ensemble import RandomForestRegressor
@@ -3494,14 +3494,14 @@ print(list(baked.columns))
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['x1', 'x2', 'x3', 'y']</div>
 
-See Chapter 25 for the full walkthrough (`cv_type`, `top_p`/`threshold` alternatives,
-TreeExplainer vs. KernelExplainer). No new pitfall beyond what Chapter 25 already
+See Chapter 77 for the full walkthrough (`cv_type`, `top_p`/`threshold` alternatives,
+TreeExplainer vs. KernelExplainer). No new pitfall beyond what Chapter 77 already
 documents: `x3` (redundant with `x1`) is kept alongside `x1`/`x2` here, matching
 SHAP's known tendency to split credit across correlated features rather than
 picking a single representative (contrast with `step_select_lasso` below, which
 tends toward sparser, more decisive results).
 
-#### `step_select_permutation()` (Tier 1: cross-linked to Chapter 25)
+#### `step_select_permutation()` (Tier 1: cross-linked to Chapter 77)
 
 ```python
 rec = recipe(train_num, "y ~ .").step_select_permutation(
@@ -3514,9 +3514,9 @@ print(list(baked.columns))
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['x1', 'x2', 'x3', 'y']</div>
 
-See Chapter 25. No new pitfall: matches SHAP's result on this dataset.
+See Chapter 77. No new pitfall: matches SHAP's result on this dataset.
 
-#### `step_boruta()` (Tier 1: cross-linked to Chapter 25)
+#### `step_boruta()` (Tier 1: cross-linked to Chapter 77)
 
 **Pitfall (Tier 2 impact, new):** the `BorutaPy` package is **not installed**
 in this environment (`pip show boruta` → not found), which the docstring
@@ -3537,7 +3537,7 @@ sklearn-fallback implementation rather than the canonical BorutaPy algorithm:
 worth checking `pip show boruta` in any environment where Boruta's exact
 algorithm matters for reproducibility with published results.
 
-#### `step_rfe()` (Tier 1: cross-linked to Chapter 25)
+#### `step_rfe()` (Tier 1: cross-linked to Chapter 77)
 
 ```python
 rec = recipe(train_num, "y ~ .").step_rfe(outcome="y", n_features=3)
@@ -3591,7 +3591,7 @@ from the plain CV splitter to a manual purged walk-forward loop that drops
 removing label-overlap/autocorrelation bleed-through across the boundary.
 
 **When to reach for it vs. its siblings.** `step_select_shap` and
-`step_select_permutation` (Chapter 25) each fit the model **once** per CV
+`step_select_permutation` (Chapter 77) each fit the model **once** per CV
 fold and derive importance from that single fit (SHAP: game-theoretic
 attribution of that fit's predictions; permutation: performance drop from
 shuffling one column against that same fit). `step_select_lofo` instead fits
@@ -3756,7 +3756,7 @@ destroying its relationship with the outcome, giving a same-distribution
 negative control. `threshold_percentile` (default 100 = the *maximum* of the
 `n_probes` probe importances) sets the bar a real feature's importance must
 clear; only real features exceeding it are kept. Conceptually this is
-"Boruta in one shot": Boruta (Chapter 25) creates one shadow feature per real
+"Boruta in one shot": Boruta (Chapter 77) creates one shadow feature per real
 feature and iterates the comparison over many random-forest fits until each
 feature is confirmed/rejected/tentative; `step_select_probe` does a single
 fit against a *pool* of `n_probes` shuffled columns and applies a percentile
@@ -3900,7 +3900,7 @@ exposes and corrects for that instability, at the cost of `n_bootstrap`
 model refits. Reach for it specifically when you suspect your selection is
 sensitive to which rows happened to be in your training set: for a single,
 fast importance-vs-random-baseline test, `step_select_probe` (below) or
-`step_boruta` (Chapter 25) are cheaper.
+`step_boruta` (Chapter 77) are cheaper.
 
 **Argument-by-argument breakdown.**
 
@@ -4501,7 +4501,7 @@ achieve something similar to redundancy control only implicitly, through
 regularization path shrinkage, and are also vulnerable to the raw-coefficient
 scaling problems documented for them elsewhere in this chapter (MRMR's
 correlation/MI-based relevance and redundancy scores are scale-invariant, so
-this issue does not apply here). Reach for `step_vif` (Chapter 25) instead of
+this issue does not apply here). Reach for `step_vif` (Chapter 77) instead of
 MRMR specifically when you only care about redundancy and don't want the
 outcome in the computation at all: VIF is unsupervised.
 
@@ -4643,7 +4643,7 @@ columns should never reach MRMR's candidate set at all.
 
 ### Statistical Model-Fit Methods
 
-#### `step_pvalue()` (Tier 1: cross-linked to Chapter 25)
+#### `step_pvalue()` (Tier 1: cross-linked to Chapter 77)
 
 ```python
 rec = recipe(train_num, "y ~ .").step_pvalue(outcome="y", threshold=0.05)  # fdr_method='by' default
@@ -4653,7 +4653,7 @@ print(list(baked.columns))
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['x1', 'x2', 'y']</div>
 
-Full coverage (BY vs. BH FDR correction, `model_type=`) is in Chapter 25.
+Full coverage (BY vs. BH FDR correction, `model_type=`) is in Chapter 77.
 **New pitfall confirmed here:** unlike `step_select_lasso`/`step_select_ridge`,
 `step_pvalue` correctly rejects the redundant `x3` (multicollinearity inflates
 its own coefficient's standard error, pushing its p-value above threshold): 
@@ -4700,7 +4700,7 @@ in this library that directly minimizes an information criterion via *exact*
 refits of a real statistical model at every candidate subset: this makes it
 slower than a single-pass filter but gives you an AIC/BIC number you can
 directly compare against other stepwise runs. Prefer it over:
-- **`step_pvalue`** (Chapter 25) when you want an explicit best-subset search
+- **`step_pvalue`** (Chapter 77) when you want an explicit best-subset search
   rather than a single-pass "drop everything below a p-value/FDR threshold"
   filter: `step_pvalue` never reconsiders a feature once tested, while
   stepwise re-evaluates the whole remaining set at every iteration.
@@ -4771,7 +4771,7 @@ print("auto on 0/1 y_class       ->", list(rec_class.prep(train_clean.drop(colum
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">auto on continuous y      -> ['x1', 'x2', 'y']
 auto on 0/1 y_class       -> ['x1', 'x2', 'y_class']</div>
 
-**Worked example.** The canonical call from Chapter 25, reproduced here with
+**Worked example.** The canonical call from Chapter 77, reproduced here with
 the full column list:
 
 ```python
@@ -4830,7 +4830,7 @@ side of the requirement (see the pitfall below).
 steps earlier in this chapter that wrap the same underlying sklearn scoring
 functions but can't be column-restricted: prefer `step_select_univariate`
 over those whenever you need to test only a subset of numeric columns.
-Compared to `step_pvalue` (Chapter 25), which fits one *multivariate* OLS
+Compared to `step_pvalue` (Chapter 77), which fits one *multivariate* OLS
 model and reads off each coefficient's own p-value (already accounting for
 the other predictors in the model), `step_select_univariate`'s scores ignore
 every other feature entirely: two features that are highly redundant with
@@ -4954,7 +4954,7 @@ step).
 
 **When to reach for it vs. its siblings.** `step_select_psi` is one of two
 purely unsupervised structural filters covered in this chapter: unlike `step_vif`
-(Chapter 25, which measures multicollinearity) or
+(Chapter 77, which measures multicollinearity) or
 `step_select_variance_threshold` (near-constant columns), PSI measures
 *within-training-window distributional drift*: a feature whose distribution
 already shifted partway through the training period (e.g. a sensor
@@ -5106,7 +5106,7 @@ heuristic.
 `step_select_probe` when you specifically want the statistical rigor of a
 p-value-based test and are willing to pay for `iterations` full SHAP
 computations (vs. `step_select_probe`'s single fit). Reach for
-`step_select_shap` (Chapter 25) instead when you already have a fixed `top_n`/
+`step_select_shap` (Chapter 77) instead when you already have a fixed `top_n`/
 `threshold`/`top_p` budget in mind and don't need PowerSHAP's noise-column
 hypothesis test at all.
 
@@ -5191,7 +5191,7 @@ is either the subset of size `n_features_to_select` (if given) or, when
 along that whole elimination path achieved the **highest** CV score, which is
 not necessarily the smallest subset.
 
-**When to reach for it vs. its siblings.** Compared to `step_rfe` (Chapter 25,
+**When to reach for it vs. its siblings.** Compared to `step_rfe` (Chapter 77,
 a generic sklearn RFE using whatever `coef_`/`feature_importances_` attribute
 the model exposes and eliminating toward one fixed target count),
 `step_select_shaprfecv` re-derives SHAP importance from cross-validated
@@ -5415,9 +5415,9 @@ executed directly against the pure-Python/validation code paths that don't
 require `asgl` to import.
 
 
-#### `step_select_genetic_algorithm()`: Tier 1 via Chapters 25 and 33 (cross-linked, re-verified)
+#### `step_select_genetic_algorithm()`: Tier 1 via Chapters 77 and 78 (cross-linked, re-verified)
 
-**Mechanism (brief: full treatment in Chapters 25/33).** Encodes each
+**Mechanism (brief: full treatment in Chapters 77/78).** Encodes each
 candidate feature subset as a binary chromosome, evolves a population of
 subsets across `generations` via selection/crossover/mutation, fitting `model`
 via `cv_folds`-fold CV on each candidate subset and scoring by `metric`
@@ -5425,9 +5425,9 @@ via `cv_folds`-fold CV on each candidate subset and scoring by `metric`
 NSGA-II optimization (e.g. simultaneously minimizing error and feature count)
 instead of single-objective GA.
 
-This step already has genuine Tier 1 depth in [Chapter 25](25-advanced-feature-selection.md#genetic-algorithm-selection)
+This step already has genuine Tier 1 depth in [Chapter 77](25-advanced-feature-selection.md#genetic-algorithm-selection)
 (NSGA-II, `constraints=`, `mandatory_features=`/`forbidden_features=`) and
-[Chapter 33: Genetic Algorithm Feature Selection](33-genetic-algorithm-feature-selection.md)
+[Chapter 78: Genetic Algorithm Feature Selection](33-genetic-algorithm-feature-selection.md)
 (the deepest treatment in the textbook). Re-executing this chapter's existing
 smoke test reproduces the identical result, confirming no drift:
 
@@ -5442,19 +5442,19 @@ print("smoke-test reproduction:", list(rec.prep(train_num).bake(train_num).colum
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">smoke-test reproduction: ['y', 'x1', 'x2', 'x4']</div>
 
-No new pitfall found beyond what Chapters 25/33 already document: 
+No new pitfall found beyond what Chapters 77/78 already document: 
 this cross-link entry exists purely to confirm the existing content is still
 accurate rather than to duplicate it.
 
 ## Feature Selection: Phase 2 and 3: Named-Algorithm Steps
 
-Chapter 25 introduced feature selection's core families: statistical filters,
+Chapter 77 introduced feature selection's core families: statistical filters,
 supervised wrappers, causal discovery, genetic search, and simple ensembling. The
 20 steps in this section are a second wave, sitting on top of that foundation:
 each one wraps a single named idea from the causal-inference or robust statistics
 literature: a specific test, a specific optimization, a specific reliability
 guarantee: into the `Recipe` step interface. They are lower-traffic than the
-Chapter 25 steps (most projects need one or two of them, not all twenty), so
+Chapter 77 steps (most projects need one or two of them, not all twenty), so
 this chapter's job is different: make each one findable, show it actually running
 against real data, and flag the sharp edges before you hit them in production.
 
@@ -5507,10 +5507,10 @@ relationships will keep `x_confound` and drop `x_causal`; a lag-aware method
 does the opposite. Keep this pair in mind: it resurfaces as a real, observed
 pattern below, not just a hypothetical.
 
-### Already covered in depth in Chapter 25 (cross-linked)
+### Already covered in depth in Chapter 77 (cross-linked)
 
 The nine steps below already have full motivation, decision guidance, and a
-worked example in [Chapter 25: Advanced Feature Selection](25-advanced-feature-selection.md)
+worked example in [Chapter 77: Advanced Feature Selection](25-advanced-feature-selection.md)
 under "Phase 2 and 3: Time-Series-Aware and Advanced Selection." Follow that
 chapter for the complete treatment (FoldContext-awareness, grouped block
 permutation, business-rule gating, etc.). Each entry here is a fresh, independently
@@ -5535,7 +5535,7 @@ to fit reliably) and every candidate is kept unfiltered, with a warning.
 
 **When to reach for it vs. siblings.** This is a *cheap, first-pass* filter: 
 one AR fit and one CCF computation per feature, no model training. It answers
-a narrower question than Granger causality (Chapter 25 / Chapter 33's causal
+a narrower question than Granger causality (Chapter 77 / Chapter 78's causal
 steps): "is there *any* residual cross-signal at any of these lags," not "does
 X's past significantly improve a forecast of Y beyond Y's own past." Use
 `step_select_autocorr_filter` to cheaply prune purely-spurious-by-shared-trend
@@ -5741,7 +5741,7 @@ above, notice that `slice_limit` silently changes the *meaning* of
 #### `step_select_fold_aware_importance()`
 
 **Mechanism.** Standard importance methods (`step_select_shap`,
-`step_select_permutation` from Chapter 25) fit an estimator and score
+`step_select_permutation` from Chapter 77) fit an estimator and score
 importance on the *same* data the estimator was fit on: in a time series
 context this risks the estimator having memorized in-sample noise, inflating
 importance for features that "helped" only because the model overfit to them.
@@ -5764,12 +5764,12 @@ truly can't support either), and `'f_regression'` (sklearn's univariate
 F-statistic: no estimator fit at all, cheapest option, but purely linear and
 contemporaneous, same blind spot as most Phase 1 filters).
 
-**When to reach for it vs. siblings.** Use this **instead of** Chapter 25's
+**When to reach for it vs. siblings.** Use this **instead of** Chapter 77's
 `step_select_shap` / `step_select_permutation` any time the recipe sits inside
 `fit_resamples()`, `tune_grid()`, or a `VintageCV` backtest loop: those
 steps' importance scores would otherwise leak information from rows the
 outer-loop fold hasn't "seen yet" relative to its own boundary. For a one-off,
-non-CV fit where leakage isn't a concern, the simpler Chapter 25 steps are
+non-CV fit where leakage isn't a concern, the simpler Chapter 77 steps are
 enough and cheaper.
 
 **Arguments, demonstrated.**
@@ -5875,7 +5875,7 @@ importance:
   data-estimated mean block length per group (column-wise maximum for multi-column
   groups), instead of a fixed guessed block size.
 
-**When to reach for it vs. siblings.** Use in place of Chapter 25's plain
+**When to reach for it vs. siblings.** Use in place of Chapter 77's plain
 `step_select_permutation` whenever candidate features carry meaningful
 autocorrelation at a lag shorter than your forecast horizon: plain row-shuffle
 permutation systematically *overstates* importance for autocorrelated features
@@ -6572,7 +6572,7 @@ random-forest fit per bootstrap with `n_features` shuffled shadow copies
 appended, comparing each real feature's importance against
 `np.percentile(shadow_importances, perc)`.
 
-**When to reach for it vs. its siblings.** Chapter 25's `step_boruta`
+**When to reach for it vs. its siblings.** Chapter 77's `step_boruta`
 (Tier 1) runs a single Boruta pass. Reach for the consensus variant when a
 single run's instability (different random seed ⇒ different confirmed
 set) is itself a problem you need to quantify: e.g. before shipping a
@@ -6689,7 +6689,7 @@ feature, features clearing `weighted_threshold` survive).
 
 **When to reach for it vs. its siblings.** Use this to combine
 *heterogeneous* algorithms that `step_select_ensemble` doesn't know how to
-run internally: e.g. a Chapter 25 `StepVif` result plus a
+run internally: e.g. a Chapter 77 `StepVif` result plus a
 `step_select_monotonic` result plus a causal-selection result. If every
 method you want to combine is already one of `step_select_ensemble`'s
 eight built-in scorers, that step is simpler (one call, no manual
@@ -6928,7 +6928,7 @@ matters in calm markets but not in volatile ones, for instance, and a
 single global selection pass would average that signal away. Every other
 selection step in this chapter fits once on the whole (or CV-folded)
 training set and implicitly assumes stable relevance; only this one and
-Chapter 25's `step_select_ts_stability` explicitly model
+Chapter 77's `step_select_ts_stability` explicitly model
 *non-stationary* selection, and they answer different questions
 (`step_select_ts_stability` asks "is this selection stable across time
 folds," this step asks "does the *right* feature set change by data
@@ -7057,8 +7057,8 @@ method unique to py-tidymodels.
 
 #### `step_select_hsic_lasso()`: Nonlinear Joint Relevance-Redundancy Selection
 
-*(New section: this step previously had no dedicated Chapter 35 heading and
-Chapter 25's own section for it (line ~761) is narrative-only with no executed
+*(New section: this step previously had no dedicated Chapter 181 heading and
+Chapter 77's own section for it (line ~761) is narrative-only with no executed
 output, despite the environment supporting it. `pyHSICLasso` is
 confirmed cleanly installed and runnable in the test environment; everything
 below was executed.)*
@@ -7086,9 +7086,9 @@ proportionally slower).
 
 **When to reach for it vs. siblings.** All of `step_vif`, `step_pvalue`,
 `step_select_lasso`/`step_select_ridge`/`step_select_elastic_net`
-(Chapter 35's Phase 1 linear-model-based filters) and `step_select_stepwise`
+(Chapter 181's Phase 1 linear-model-based filters) and `step_select_stepwise`
 assume a linear (or at least additive-in-the-model-family) relationship
-between feature and outcome. `step_select_shap` (Chapter 25) *can* capture
+between feature and outcome. `step_select_shap` (Chapter 77) *can* capture
 nonlinearity, but only relative to whatever model you fit first: it measures
 each feature's marginal contribution to *that specific fitted model*, not raw
 statistical dependence. HSIC Lasso is **model-free**: it measures dependence
@@ -7189,7 +7189,7 @@ full candidate count, or skip this step for that recipe.
 #### `step_select_ts_cv()`: Selection Matched to an External CV Splitter
 
 *(This step already had solid Tier-1-quality mechanism/decision-guidance/
-worked-example/pitfall content in Chapter 35 marked "New in this chapter": 
+worked-example/pitfall content in Chapter 181 marked "New in this chapter": 
 kept and reused verbatim below since the executed numbers reproduced exactly;
 this entry adds the missing full argument-by-argument breakdown.)*
 
@@ -7209,7 +7209,7 @@ the outer pipeline will use, computing per-feature importances fold-by-fold
 against those exact splits, and averaging afterward.
 
 **When to reach for it vs. siblings.** Reach for this instead of a plain
-Chapter 25 `step_select_permutation`, or instead of this chapter's own
+Chapter 77 `step_select_permutation`, or instead of this chapter's own
 `step_select_fold_aware_importance`, whenever selection sits inside (or feeds)
 a `fit_resamples()`/`tune_grid()`/`VintageCV` loop **and** you specifically
 want the selection folds and the modelling folds to be the *same* folds rather than a
@@ -7306,7 +7306,7 @@ what's left. The estimator is fit once (or once per CV fold, if
 row, and mean-|SHAP| per feature is thresholded or truncated to the final
 selection.
 
-**When to reach for it vs. its siblings.** Chapter 25's `step_select_shap`
+**When to reach for it vs. its siblings.** Chapter 77's `step_select_shap`
 computes the same mean-|SHAP| statistic but samples its background from
 wherever it likes in the training data: fine for a one-shot, non-temporal
 fit, but a leakage risk in any walk-forward/CPCV setting. Reach for
@@ -7316,7 +7316,7 @@ running (or about to run) `py_backtest`'s `VintageCV` or an outer
 same embargo the *evaluation* stage does. If you don't need SHAP's local
 attribution semantics at all (you just want a stable importance ranking)
 `step_select_fold_aware_importance` (holdout-guarded RF importance,
-Chapter 25) is cheaper and doesn't require the `shap` package.
+Chapter 77) is cheaper and doesn't require the `shap` package.
 `step_select_sage` (below) answers a related but different question
 (*loss-reduction* contribution rather than attribution magnitude).
 
@@ -7465,7 +7465,7 @@ nothing to aggregate loss; SAGE correctly reports that near-zero
 contribution.
 
 **When to reach for it vs. its siblings.** Reach for SAGE over
-`step_select_purged_background_shap`/Chapter 25's `step_select_shap` when
+`step_select_purged_background_shap`/Chapter 77's `step_select_shap` when
 you specifically care about aggregate explanatory value rather than
 per-prediction attribution: e.g. deciding whether a feature earns its
 keep in the model at all, versus explaining one prediction. It's more
@@ -7610,7 +7610,7 @@ filter).
 *of the relationship's shape* (not just forecasting power) matters, e.g.
 you need to tell a stakeholder "as X increases, Y consistently increases"
 without a footnote about U-shapes or sign flips. `step_select_pvalue` and
-`step_vif` (Chapter 25) test different properties (marginal significance,
+`step_vif` (Chapter 77) test different properties (marginal significance,
 collinearity) and say nothing about monotonic *direction*.
 `step_select_shap`/`step_select_sage` above rank by forecasting
 contribution regardless of whether the relationship is easy to describe in
@@ -7722,7 +7722,7 @@ print({k: round(v, 4) for k, v in p._pvalues.items()})
 
 #### `step_select_genetic_rl()`: GA + Learned RL Mutation Policy
 
-**Mechanism.** `step_select_genetic_algorithm` (Chapter 25, Chapter 33)
+**Mechanism.** `step_select_genetic_algorithm` (Chapter 77, Chapter 78)
 evolves a population of feature-subset "chromosomes" (bitmasks) using
 tournament/roulette selection, crossover, and *uniform random* bit-flip
 mutation each generation, scoring each candidate by CV fitness. This step
@@ -7744,7 +7744,7 @@ changes.
 
 **When to reach for it vs. its siblings.** This is a research-grade,
 advanced-tuning tool rather than a default. Reach for the plain
-`step_select_genetic_algorithm` (Chapter 25/33) first, and consider the RL
+`step_select_genetic_algorithm` (Chapter 77/78) first, and consider the RL
 variant only once you're running enough generations on a wide enough
 feature space that a smarter mutation operator plausibly earns back its
 own training cost: offline training defaults to 50 epochs of wall-clock
@@ -7857,7 +7857,7 @@ replay buffer size: 24</div>
    is rarely what you actually want if you reached for this step
    specifically for its learned-policy behavior.
 
-**Composition.** Wraps `StepSelectGeneticAlgorithm` from Chapter 25/33: 
+**Composition.** Wraps `StepSelectGeneticAlgorithm` from Chapter 77/78: 
 read those chapters first for the base GA's constraints (`vif`, `p_value`,
 `coef_stability`), `mandatory_features`/`forbidden_features`, and NSGA-II
 multi-objective mode, all inherited unchanged via `ga_config`.
@@ -7868,8 +7868,8 @@ multi-objective mode, all inherited unchanged via `ga_config`.
 Causal Selection steps try to answer a harder question than "does this feature
 correlate with the outcome": "would intervening on this feature change the
 outcome." Eleven steps live here. Three: Granger causality, PCMCI, and
-VARLiNGAM: have companion narrative in [Chapter 25](25-advanced-feature-selection.md#causal-selection-methods)
-("Causal Selection Methods"); the other eight have no Chapter 25 counterpart at
+VARLiNGAM: have companion narrative in [Chapter 77](25-advanced-feature-selection.md#causal-selection-methods)
+("Causal Selection Methods"); the other eight have no Chapter 77 counterpart at
 all. The single most important cross-cutting fact about this whole family,
 confirmed by reading every implementation in `py_recipes/steps/causal_selection.py`,
 `causal_selection_extended.py`, and `causal_selection_advanced.py`: **four of
@@ -7942,7 +7942,7 @@ feature against the outcome pairwise, one at a time, with no way to condition
 out a third variable's shared influence: PCMCI's PC phase does exactly that).
 Reach for `step_select_transfer_entropy()` instead when you suspect the
 lag-structured relationship is nonlinear (Granger's F-test only
-detects linear-model improvement). See [Chapter 25 §"Causal Selection
+detects linear-model improvement). See [Chapter 77 §"Causal Selection
 Methods"](25-advanced-feature-selection.md#causal-selection-methods) for the
 motivating narrative; this section supplies the executed argument-by-argument
 depth that chapter does not.
@@ -8037,12 +8037,12 @@ you only need one pairwise question answered quickly and have no confounding
 concern; prefer `step_select_varlingam()` when the relationships are plausibly
 non-Gaussian and you also want to recover *contemporaneous* causal
 direction, which PCMCI's PC/MCI machinery does not attempt to orient. See
-[Chapter 25 §"PCMCI"](25-advanced-feature-selection.md#pcmci-step_select_pcmci)
+[Chapter 77 §"PCMCI"](25-advanced-feature-selection.md#pcmci-step_select_pcmci)
 for the motivating narrative, **but note the exact code example given there
 (`step_select_pcmci(outcome=..., max_lag=3, alpha=0.05)`) raises immediately if
 run**, confirmed: `TypeError: Recipe.step_select_pcmci() got an
 unexpected keyword argument 'max_lag'`. The real parameter names are `tau_max`
-(not `max_lag`) and `pc_alpha` (not `alpha`): Chapter 25's narrative is
+(not `max_lag`) and `pc_alpha` (not `alpha`): Chapter 77's narrative is
 correct in spirit but was never executed and uses the wrong keyword names; use
 the argument table below instead.
 
@@ -8125,7 +8125,7 @@ PCMCI's PC/MCI machinery do not attempt, since they only test *whether* an
 association exists rather than orient it. This comes at the cost of a strong
 assumption Granger/PCMCI don't need: the non-Gaussianity ICA relies on to
 identify the ordering in the first place. If your predictors look plausibly
-Gaussian, prefer `step_select_pcmci()`. See [Chapter 25
+Gaussian, prefer `step_select_pcmci()`. See [Chapter 77
 §"VARLiNGAM"](25-advanced-feature-selection.md#varlingam-step_select_varlingam)
 for the motivating narrative, **but as with PCMCI above, that chapter's exact
 code example (`step_select_varlingam(outcome=..., max_lag=3)`) also raises
@@ -8538,7 +8538,7 @@ the reported feature ranking.
 **When to reach for it vs. siblings.** A cheap, contemporaneous-only greedy
 feature-addition heuristic scored by information criterion: functionally
 closer to classical stepwise regression (see `step_select_stepwise`, Chapter
-25) than to genuine causal-graph search. Like `step_select_ci_tests` above, it
+77) than to genuine causal-graph search. Like `step_select_ci_tests` above, it
 has no lag awareness at all; reach for `step_select_granger`/`step_select_pcmci`
 when the causal structure of interest is lagged.
 
@@ -8833,11 +8833,11 @@ is sensible behavior, not a bug, but worth knowing: a silently empty
 `step_select_hsic_lasso()` section above (under "New in this chapter") for the mechanism, arguments and pitfalls.
 `step_select_knockoff` remains env-blocked for the reason described below (`knockpy`'s `cvxpy` dependency imports
 `numpy.lib.array_utils`, a NumPy-2.0-only module, on this repo's pinned `numpy==1.26.4`), so its coverage above
-(under "Already covered in depth in Chapter 25") is read from the source rather than executed. The details of the
+(under "Already covered in depth in Chapter 77") is read from the source rather than executed. The details of the
 attempted install follow.
 
 `step_select_hsic_lasso` and `step_select_knockoff`: both already have full
-Chapter 25 narrative treatment with worked examples, so nothing above skips
+Chapter 77 narrative treatment with worked examples, so nothing above skips
 teaching them; this note is about why they were not independently re-executed. Both require optional packages (`pyHSICLasso`, `knockpy`) not present in
 the test environment. Installing them was attempted and reverted: `pip install pyHSICLasso knockpy` pulls in `knockpy`'s `numpy>=2.0`
 requirement and silently upgrades the environment's numpy from `1.26.4` to
@@ -9027,13 +9027,13 @@ insertion order" pass-through, the same failure shape as the already-documented
 `ValueError: negative dimensions are not allowed` on data shorter than
 `(embedding_dim - 1) * tau`, and `step_select_dowhy` raises an unguarded
 `KeyError` (not the clean `ValueError` its siblings use) for a nonexistent
-`treatment_cols` entry. Chapter 25's PCMCI and VARLiNGAM code examples were
+`treatment_cols` entry. Chapter 77's PCMCI and VARLiNGAM code examples were
 also independently confirmed broken as written: both raise `TypeError`
 immediately (`Recipe.step_select_pcmci() got an unexpected keyword argument
 'max_lag'`; `Recipe.step_select_varlingam() got an unexpected keyword argument
-'max_lag'`) because Chapter 25 uses `alpha=`/`max_lag=` where the real
+'max_lag'`) because Chapter 77 uses `alpha=`/`max_lag=` where the real
 parameter names are `pc_alpha=`/`tau_max=` (PCMCI) and `lags=` (VARLiNGAM);
-Chapter 25's Granger example, by contrast, uses the correct parameter names
+Chapter 77's Granger example, by contrast, uses the correct parameter names
 and runs successfully.
 
 ## TS-Selection: Stationarity, Cointegration, and Seasonality Screening
@@ -9078,12 +9078,12 @@ for the naming collision this invites).
   drops it entirely. The names differ by one word (`select`) and it is easy to
   reach for the wrong one from memory; if you want "make my series stationary,"
   use `step_stationary()` rather than this step.
-- **`step_vif()`** (Chapter 25 / this chapter) screens predictors for
+- **`step_vif()`** (Chapter 77 / this chapter) screens predictors for
   *multicollinearity* among each other: a completely different statistical
   question from whether an individual series has a unit root. A set of
   features can be perfectly non-collinear (low VIF) and still all be
   non-stationary random walks.
-- **`step_select_autocorr_filter()`** (Chapter 25, already Tier 1) screens for
+- **`step_select_autocorr_filter()`** (Chapter 77, already Tier 1) screens for
   *redundant* autocorrelation structure between features, not for the
   unit-root property of a single series in isolation.
 - **`step_select_cointegration()`** (next in this chapter) is the *outcome-aware*
@@ -9501,7 +9501,7 @@ like its two siblings above, it is a pure keep/drop filter over whole raw
 columns, useful as a fast, unsupervised pre-screen ("does this candidate
 column even have detectable periodicity worth engineering features from")
 before you commit to running `step_fourier`/`step_date` on it. It is
-unrelated to `step_select_ts_stability()` (Chapter 25): that step measures
+unrelated to `step_select_ts_stability()` (Chapter 77): that step measures
 whether a feature's *importance to a fitted model* is stable across CV folds
 over time, a completely different notion of "temporal" than raw spectral
 periodicity.
@@ -9817,9 +9817,9 @@ fluent API surface today.
 
 ## Time Series Feature Engineering
 
-Time series models fall into two families in py-tidymodels (see [Chapter 21](21-time-series-forecasting.md)): **raw-path** models (`arima_reg`, `prophet_reg`, `exp_smoothing`, ...) that consume a date column and a target directly, and **standard-path** models (`linear_reg`, `rand_forest`, `boost_tree`, ...) that need the temporal structure of the data turned into ordinary numeric columns before they can see it at all. The 26 steps in this section are how you do that turning-into-columns: every one of them takes something that only makes sense "in time" (an ordering, a calendar date, a frequency, a regime) and emits plain numeric or categorical columns a standard-path model can consume like any other feature.
+Time series models fall into two families in py-tidymodels (see [Chapter 35](21-time-series-forecasting.md)): **raw-path** models (`arima_reg`, `prophet_reg`, `exp_smoothing`, ...) that consume a date column and a target directly, and **standard-path** models (`linear_reg`, `rand_forest`, `boost_tree`, ...) that need the temporal structure of the data turned into ordinary numeric columns before they can see it at all. The 26 steps in this section are how you do that turning-into-columns: every one of them takes something that only makes sense "in time" (an ordering, a calendar date, a frequency, a regime) and emits plain numeric or categorical columns a standard-path model can consume like any other feature.
 
-[Chapter 8](08-feature-engineering-with-recipes.md) already introduces `step_lag`/`step_rolling`/`step_date`/`step_fourier` briefly and covers the shared `apply_at_inference` graceful-degradation mechanism and leak-safety defaults (`step_rolling(closed='left')`, `step_expanding(exclude_current=True)`) that apply to this whole category: that material is not repeated here. [Chapter 21](21-time-series-forecasting.md) shows the four flagship steps in a single short pipeline. This section is the complete, in-depth reference for the time series feature-engineering family in `STEP_CATEGORIES["timeseries"]` (26 steps as of the 2026-08-11 audit, plus `step_temporal_resample` added 2026-09-06): organized into eight families by what kind of temporal structure they extract, with a real, executed example and at least one genuine pitfall for every previously audited step.
+[Chapter 9](08-feature-engineering-with-recipes.md) already introduces `step_lag`/`step_rolling`/`step_date`/`step_fourier` briefly and covers the shared `apply_at_inference` graceful-degradation mechanism and leak-safety defaults (`step_rolling(closed='left')`, `step_expanding(exclude_current=True)`) that apply to this whole category: that material is not repeated here. [Chapter 35](21-time-series-forecasting.md) shows the four flagship steps in a single short pipeline. This section is the complete, in-depth reference for the time series feature-engineering family in `STEP_CATEGORIES["timeseries"]` (26 steps as of the 2026-08-11 audit, plus `step_temporal_resample` added 2026-09-06): organized into eight families by what kind of temporal structure they extract, with a real, executed example and at least one genuine pitfall for every previously audited step.
 
 #### `step_temporal_resample()`: frequency aggregate
 
@@ -9926,7 +9926,7 @@ print(baked[["date", "demand", "demand_lag_1", "demand_lag_7"]].head(9))
 
 `group_by=` resets the lag window at each series boundary on stacked panel data: shown on a 2-store panel: `store B`'s first row's `demand_lag_1` is `NaN` even though `store A`'s data immediately precedes it in the stacked frame, confirming no cross-series leakage.
 
-**Pitfall.** `lags=[1, 7]` needs at least 7 rows of history before it produces a non-`NaN` value for the 7-day lag; on short series or after a `time_series_cv()` split with a small `initial=`, an entire early block of training rows silently becomes unusable once you `step_naomit()`/fit (see [Chapter 8](08-feature-engineering-with-recipes.md)'s note on `apply_at_inference=False` for the complementary problem: a *source* column missing at *predict* time).
+**Pitfall.** `lags=[1, 7]` needs at least 7 rows of history before it produces a non-`NaN` value for the 7-day lag; on short series or after a `time_series_cv()` split with a small `initial=`, an entire early block of training rows silently becomes unusable once you `step_naomit()`/fit (see [Chapter 9](08-feature-engineering-with-recipes.md)'s note on `apply_at_inference=False` for the complementary problem: a *source* column missing at *predict* time).
 
 **Second pitfall.** Even with `group_by=` correctly set and each group's own dates sorted, `prep()` still emits `UserWarning: [step_lag] Datetime column 'date' is not monotonically increasing` on ordinary long-format stacked panel data (store A's Jan→Jul block followed by store B's Jan→Jul block): confirmed directly. The monotonicity check runs against the whole `date` column globally, not per-group, so it fires even when nothing is actually wrong. Don't treat this warning as proof your panel is misordered; verify per-group ordering yourself before dismissing it, and don't let it mask a real un-grouped ordering bug elsewhere.
 
@@ -10039,7 +10039,7 @@ print(baked[["date", "demand", "demand_rolling_7_mean", "demand_rolling_7_std"]]
 
 Multiple windows in one call (`window=[3, 7]` produces `demand_rolling_3_mean` and `demand_rolling_7_mean`) one step call instead of two.
 
-**Pitfall.** The default `closed='left'` **excludes the current row** from its own rolling window (leak-safe by design, and this is the right default for forecasting: see [Chapter 8](08-feature-engineering-with-recipes.md)). This is easy to forget when eyeballing output: row 7's `demand_rolling_7_mean` is the mean of rows 0–6, *not* rows 1–7. Passing `closed='both'` includes the current observation and is appropriate only for descriptive/EDA use, never inside a forecasting recipe, since it lets today's actual value leak into today's own "feature."
+**Pitfall.** The default `closed='left'` **excludes the current row** from its own rolling window (leak-safe by design, and this is the right default for forecasting: see [Chapter 9](08-feature-engineering-with-recipes.md)). This is easy to forget when eyeballing output: row 7's `demand_rolling_7_mean` is the mean of rows 0–6, *not* rows 1–7. Passing `closed='both'` includes the current observation and is appropriate only for descriptive/EDA use, never inside a forecasting recipe, since it lets today's actual value leak into today's own "feature."
 
 **Composition.** See the end-of-section worked example, which combines `step_lag` + `step_rolling` + `step_date` + `step_fourier` into a fitted `rand_forest` workflow.
 
@@ -10062,7 +10062,7 @@ print(baked[["expanding_demand_mean"]].tail(1))
                 expanding_demand_mean
 399              110.174980</div>
 
-No pitfall found beyond the leak-safety default already covered in Chapter 8 (`exclude_current=True`): the mechanics are exactly what the name promises, and unlike `step_rolling`'s multi-window shortcut, there's nothing surprising to trip over here.
+No pitfall found beyond the leak-safety default already covered in Chapter 9 (`exclude_current=True`): the mechanics are exactly what the name promises, and unlike `step_rolling`'s multi-window shortcut, there's nothing surprising to trip over here.
 
 #### `step_ewm()`: Tier 2
 
@@ -10649,7 +10649,7 @@ Input had 320 rows; output has 313 rows. This is expected behavior when values a
 4  112.598700
 (80, 1) (80, 3)</div>
 
-The `UserWarning` is the expected, documented consequence of `step_lag(lags=[1, 7])`/`step_rolling(window=7)` introducing leading `NaN`s (up to 7 rows' worth): `mold()` drops them automatically at fit time rather than passing `NaN` predictors into `rand_forest`. This is the same mechanism [Chapter 8](08-feature-engineering-with-recipes.md) documents generically for any recipe that shrinks the usable row count; it is expected here rather than a bug.
+The `UserWarning` is the expected, documented consequence of `step_lag(lags=[1, 7])`/`step_rolling(window=7)` introducing leading `NaN`s (up to 7 rows' worth): `mold()` drops them automatically at fit time rather than passing `NaN` predictors into `rand_forest`. This is the same mechanism [Chapter 9](08-feature-engineering-with-recipes.md) documents generically for any recipe that shrinks the usable row count; it is expected here rather than a bug.
 
 > **Coming from R?** This whole category (lags, rolling windows, Fourier terms, holiday indicators, changepoint detection) has no single unified equivalent in base R `recipes`; R users typically reach for `timetk`/`recipes` step extensions or hand-rolled `dplyr::lag()`/`slider` code for the same effects. py-tidymodels folds all of it directly into the same `Recipe` step-chaining API used for ordinary tabular preprocessing, so a time series feature pipeline composes with `step_normalize()`/`step_dummy()`/feature-selection steps exactly like any other recipe. The `group_by=` parameter available on several steps above is this library's answer to R's `dplyr::group_by() %>% mutate(...)` pattern for panel/multi-series data, though as several pitfalls above show, it is not uniformly implemented across every step (`step_diff` has no `group_by=`; `step_lead` forwards `group_by=` to `StepLead`).
 
@@ -10751,16 +10751,16 @@ graph LR
     style RSK fill:#43222E,stroke:#F07178,color:#E6EDF7
 ```
 
-The `financial` category has exactly five steps, all thin wrappers over [pytimetk](https://business-science.github.io/pytimetk/) (installed version `2.5.1` in this environment) that turn OHLCV price data into technical-analysis features. **Chapter 31 ("Financial Time Series Analysis") already gives four of these five (`step_oscillators()`, `step_volatility()`, `step_trend()`, `step_risk()`) full Tier-1 narrative treatment**: what each indicator means, a complete multi-asset panel workflow, and exercises. To avoid duplication, this section does **not** re-teach those four; it gives each a compact, independently re-executed confirmation (below), covers the one step chapter 31 omits entirely (`step_volatility_ewm()`), and reports two things chapter 31 gets wrong that this pass's execution turned up.
+The `financial` category has exactly five steps, all thin wrappers over [pytimetk](https://business-science.github.io/pytimetk/) (installed version `2.5.1` in this environment) that turn OHLCV price data into technical-analysis features. **Chapter 46 ("Financial Time Series Analysis") already gives four of these five (`step_oscillators()`, `step_volatility()`, `step_trend()`, `step_risk()`) full Tier-1 narrative treatment**: what each indicator means, a complete multi-asset panel workflow, and exercises. To avoid duplication, this section does **not** re-teach those four; it gives each a compact, independently re-executed confirmation (below), covers the one step chapter 46 omits entirely (`step_volatility_ewm()`), and reports two things chapter 46 gets wrong that this pass's execution turned up.
 
-> **Correction to Chapter 31 (found on independent re-execution).** Chapter 31 §31.2 documents `step_oscillators("date", "close")`'s output columns in an inline comment as `rsi_14`, `macd_line`, `macd_signal`, `macd_hist`; §31.3 documents `step_volatility()`'s Bollinger output as `bbands_upper_20`, `bbands_middle_20`, `bbands_lower_20`, `bbands_pctb_20`. Running the identical call in this environment (pytimetk 2.5.1) produces different names: `close_rsi_14`, `close_macd_line_12_26_9`, `close_macd_signal_line_12_26_9`, `close_macd_histogram_12_26_9` for oscillators, and `close_bband_middle_20_2.0`, `close_bband_upper_20_2.0`, `close_bband_lower_20_2.0` (no `_pctb_` column was produced at all) for volatility: see the executed output below. Every real column is prefixed with the source column name (`close_`) and suffixed with the parameters that produced it, and pytimetk spells it `bband` (singular) rather than `bbands`. This is a real, reportable discrepancy in an existing (previously-audited) chapter rather than a defect in the step itself: flagged here rather than silently duplicated.
+> **Correction to Chapter 46 (found on independent re-execution).** Chapter 46 §31.2 documents `step_oscillators("date", "close")`'s output columns in an inline comment as `rsi_14`, `macd_line`, `macd_signal`, `macd_hist`; §31.3 documents `step_volatility()`'s Bollinger output as `bbands_upper_20`, `bbands_middle_20`, `bbands_lower_20`, `bbands_pctb_20`. Running the identical call in this environment (pytimetk 2.5.1) produces different names: `close_rsi_14`, `close_macd_line_12_26_9`, `close_macd_signal_line_12_26_9`, `close_macd_histogram_12_26_9` for oscillators, and `close_bband_middle_20_2.0`, `close_bband_upper_20_2.0`, `close_bband_lower_20_2.0` (no `_pctb_` column was produced at all) for volatility: see the executed output below. Every real column is prefixed with the source column name (`close_`) and suffixed with the parameters that produced it, and pytimetk spells it `bband` (singular) rather than `bbands`. This is a real, reportable discrepancy in an existing (previously-audited) chapter rather than a defect in the step itself: flagged here rather than silently duplicated.
 
-> **Correction to Chapter 31's leakage claim (found on independent testing).** §Introduction of Chapter 31 states financial steps "respect the train/test boundary and prevent data leakage." That's true in the sense that `.prep()` never looks at test rows. But these steps carry **no persisted state between `.prep()` and `.bake()`**: every `.bake()` call recomputes its indicator from scratch on whatever rows it's given, with no memory of training-period history. For `step_risk(drawdown=True)` this is a real correctness trap, not just a cosmetic one: see the executed example under `step_risk()` below, where baking the test split in isolation resets the running peak to the test window's own local maximum, silently *understating* drawdown/risk relative to what a continuously-running system would report at those same dates. This is the opposite failure mode from "leakage" (it's information loss, not information gain) but it is still silently wrong output, and it applies to any of these steps whose indicator depends on history predating the current `bake()` call (drawdown's peak, EWM volatility's decay state, RSI/MACD's warm-up window). The safe pattern is to `bake()` the full continuous series once and then slice by date. Calling `prep()` on train and `bake()` on train and test as two separate calls loses the history.
+> **Correction to Chapter 46's leakage claim (found on independent testing).** §Introduction of Chapter 46 states financial steps "respect the train/test boundary and prevent data leakage." That's true in the sense that `.prep()` never looks at test rows. But these steps carry **no persisted state between `.prep()` and `.bake()`**: every `.bake()` call recomputes its indicator from scratch on whatever rows it's given, with no memory of training-period history. For `step_risk(drawdown=True)` this is a real correctness trap, not just a cosmetic one: see the executed example under `step_risk()` below, where baking the test split in isolation resets the running peak to the test window's own local maximum, silently *understating* drawdown/risk relative to what a continuously-running system would report at those same dates. This is the opposite failure mode from "leakage" (it's information loss, not information gain) but it is still silently wrong output, and it applies to any of these steps whose indicator depends on history predating the current `bake()` call (drawdown's peak, EWM volatility's decay state, RSI/MACD's warm-up window). The safe pattern is to `bake()` the full continuous series once and then slice by date. Calling `prep()` on train and `bake()` on train and test as two separate calls loses the history.
 
 <a id="step_oscillators"></a>
 ### step_oscillators()
 
-**Tier 2** (full narrative in Chapter 31 §31.2: this is a confirmation entry). `step_oscillators(date_col, close_col, group_col=None, rsi_periods=None, macd=True, macd_fast=12, macd_slow=26, macd_signal=9, stochastic=False, stoch_period=14, stoch_smooth_k=3, high_col=None, low_col=None, handle_na='keep', skip=False, id=None)`.
+**Tier 2** (full narrative in Chapter 46 §31.2: this is a confirmation entry). `step_oscillators(date_col, close_col, group_col=None, rsi_periods=None, macd=True, macd_fast=12, macd_slow=26, macd_signal=9, stochastic=False, stoch_period=14, stoch_smooth_k=3, high_col=None, low_col=None, handle_na='keep', skip=False, id=None)`.
 
 ```python
 rec = Recipe("target ~ .").step_oscillators("date", "close")
@@ -10770,12 +10770,12 @@ print([c for c in baked.columns if c not in df.columns])
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['close_rsi_14', 'close_macd_line_12_26_9', 'close_macd_signal_line_12_26_9', 'close_macd_histogram_12_26_9']</div>
 
-See Chapter 31 §31.2 for RSI/MACD/Stochastic mechanics, custom periods, and the panel (`group_col`) workflow.
+See Chapter 46 §31.2 for RSI/MACD/Stochastic mechanics, custom periods, and the panel (`group_col`) workflow.
 
 <a id="step_volatility"></a>
 ### step_volatility()
 
-**Tier 2** (full narrative in Chapter 31 §31.3). `step_volatility(date_col, close_col, high_col=None, low_col=None, group_col=None, atr=False, atr_periods=None, bbands=True, bbands_period=20, bbands_std=2.0, handle_na='keep', skip=False, id=None)`.
+**Tier 2** (full narrative in Chapter 46 §31.3). `step_volatility(date_col, close_col, high_col=None, low_col=None, group_col=None, atr=False, atr_periods=None, bbands=True, bbands_period=20, bbands_std=2.0, handle_na='keep', skip=False, id=None)`.
 
 ```python
 rec = Recipe("target ~ .").step_volatility("date", "close", high_col="high", low_col="low", atr=True)
@@ -10790,7 +10790,7 @@ print([c for c in baked.columns if c not in df.columns])
 <a id="step_trend"></a>
 ### step_trend()
 
-**Tier 2** (full narrative in Chapter 31 §31.4). `step_trend(date_col, close_col, high_col, low_col, group_col=None, adx=True, adx_periods=None, handle_na='keep', skip=False, id=None)`. Unlike `step_volatility()`, `high_col`/`low_col` are **required positional arguments** here (ADX cannot be computed without them) rather than optional keywords: passing only `date_col`/`close_col` raises a `TypeError` at call time, before `.prep()` is ever reached.
+**Tier 2** (full narrative in Chapter 46 §31.4). `step_trend(date_col, close_col, high_col, low_col, group_col=None, adx=True, adx_periods=None, handle_na='keep', skip=False, id=None)`. Unlike `step_volatility()`, `high_col`/`low_col` are **required positional arguments** here (ADX cannot be computed without them) rather than optional keywords: passing only `date_col`/`close_col` raises a `TypeError` at call time, before `.prep()` is ever reached.
 
 ```python
 rec = Recipe("target ~ .").step_trend("date", "close", "high", "low")
@@ -10805,7 +10805,7 @@ Note the two directional-index columns (`plus_di`/`minus_di`) are always produce
 <a id="step_risk"></a>
 ### step_risk()
 
-**Tier 2** (full narrative in Chapter 31 §31.5), **but see the pitfall below, which is new.** `step_risk(date_col, close_col, group_col=None, drawdown=True, hurst=False, hurst_window=100, handle_na='keep', skip=False, id=None)`.
+**Tier 2** (full narrative in Chapter 46 §31.5), **but see the pitfall below, which is new.** `step_risk(date_col, close_col, group_col=None, drawdown=True, hurst=False, hurst_window=100, handle_na='keep', skip=False, id=None)`.
 
 ```python
 rec = Recipe("target ~ .").step_risk("date", "close", hurst=True, hurst_window=60)
@@ -10845,7 +10845,7 @@ bake(full df): same test-period dates, true historical peak:
 <a id="step_volatility_ewm"></a>
 ### step_volatility_ewm()
 
-**Tier 2**: new coverage (absent from Chapter 31 and from every other chapter; only documented at signature level in `COMPLETE_RECIPE_REFERENCE.md`). `step_volatility_ewm(return_col, span=20, use_returns=True, date_col=None, group_col=None, prefix='vol_ewm_', skip=False, id=None)`.
+**Tier 2**: new coverage (absent from Chapter 46 and from every other chapter; only documented at signature level in `COMPLETE_RECIPE_REFERENCE.md`). `step_volatility_ewm(return_col, span=20, use_returns=True, date_col=None, group_col=None, prefix='vol_ewm_', skip=False, id=None)`.
 
 **Motivation.** `step_rolling(stats=['std'])` gives a simple rolling-window volatility estimate that weights every observation in the window equally and drops it the instant it leaves the window. `step_volatility_ewm()` instead computes an exponentially-weighted moving average of squared returns (`span=`, same semantics as `pandas.Series.ewm(span=...)`), so recent shocks dominate the estimate but older observations decay smoothly rather than falling off a cliff: the standard approach behind RiskMetrics-style volatility models.
 
@@ -11666,6 +11666,8 @@ The data were simulated with a true base of 15 degrees; the search recovered 15.
 
 ### step_ragged_edge()
 
+The class behind this step is `StepRaggedEdge`.
+
 **Tier 2.** `step_ragged_edge(date_column="date", rule="M", as_of=None, agg="mean", columns=None, group_by=None)`
 
 **Motivation.** Nowcasting uses a daily series to predict a monthly one, and the newest month is always incomplete. This step drops rows dated after `as_of`, then aggregates to the period, so the last period is built only from data that existed on that day. It adds `<col>_n_obs` and an `is_partial` flag so the model can tell a full month from a partial one.
@@ -11687,6 +11689,8 @@ print(p.bake(x))
 **Pitfall.** March's mean is over ten days, not thirty-one, so it is not comparable to January's. Keep `is_partial` (or `price_n_obs`) as a predictor, or the model will treat a partial month as a complete one.
 
 ### step_inverse_log()
+
+The class behind this step is `StepInverseLog`.
 
 **Tier 2.** `step_inverse_log(columns=None, smearing=1.0, residual_column=None, offset=0.0, suffix="_orig", inplace=False)`
 
@@ -11715,7 +11719,7 @@ print(recipe(z, "log_y ~ .").step_inverse_log(columns=["log_y"]).prep(z).bake(z)
 
 ### Steps without a standalone entry
 
-`step_dt_pred_features`, `step_ica`, `step_kpca`, `step_ns`, `step_pls` and `step_safe_v2` have no separate entry here: `step_pls`, `step_ica` and `step_kpca` are taught in Chapter 16, and `step_ns`, `step_safe_v2` and `step_dt_pred_features` appear only in the summary table below.
+`step_dt_pred_features`, `step_ica`, `step_kpca`, `step_ns`, `step_pls` and `step_safe_v2` have no separate entry here: `step_pls`, `step_ica` and `step_kpca` are taught in Chapter 12, and `step_ns`, `step_safe_v2` and `step_dt_pred_features` appear only in the summary table below.
 
 ---
 
@@ -11844,7 +11848,7 @@ The first principal component weights the three crudes almost equally (0.574 to 
 
 The normalize scales (25.127 for Brent) are a little smaller than the pandas `std()` (25.193). The step divides by `n`, pandas by `n - 1`: 25.193 times the square root of 191/192 is 25.127. Any other prepared step raises `TypeError`, as the last line shows.
 
-> **Note:** Five steps are taught in their own chapter and not in this reference: `step_lencode_bayes`, `step_lencode_glm`, `step_lencode_mixed`, `step_pca_sparse` and `step_umap`. See Chapter 98.
+> **Note:** Five steps are taught in their own chapter and not in this reference: `step_lencode_bayes`, `step_lencode_glm`, `step_lencode_mixed`, `step_pca_sparse` and `step_umap`. See Chapter 11.
 
 ## Summary
 
@@ -11861,7 +11865,7 @@ The tables below collect the key behaviour of each step group; the decision tabl
 | `step_discretize()` | Discretization | 1 | Out-of-range values clamp to the nearest bin |
 | `step_bs()` | Feature Eng. | 2 | Extrapolation is unbounded, can go negative |
 | `step_ns()` | Feature Eng. | 2 | Extrapolation stays bounded (linear beyond boundary knots) |
-| `step_pca()` / `step_pls()` / `step_ica()` / `step_kpca()` | Feature Eng. | 2 | Full depth in Ch. 16: cross-linked rather than duplicated |
+| `step_pca()` / `step_pls()` / `step_ica()` / `step_kpca()` | Feature Eng. | 2 | Full depth in Ch. 12: cross-linked rather than duplicated |
 | `step_sir()` | Feature Eng. | 2 | Supervised, nonlinear-capable alternative to PLS |
 | `step_scaled_pca()` | Feature Eng. | 2 | PCA on outcome-relevance-scaled predictors |
 | `step_fpca()` | Feature Eng. | 2 | Needs wide/functional data, not long/panel format |
@@ -11895,6 +11899,94 @@ coefficient), it is vulnerable to scale and exact-collinearity artifacts that a
 permutation/SHAP importance) is not. Prefer the latter family when predictors
 are on heterogeneous scales or contain near-duplicates, or explicitly
 `step_normalize()` first when you must use the former.
+
+### step_arrange()
+
+**Tier 2.** `step_arrange(*columns, ascending=True, na_position="last")`. The class behind it is `StepArrange`, with fields `columns`, `extra` (the extra positional keys), `ascending` and `na_position`.
+
+**Motivation.** Lag, rolling and cumulative steps assume the rows are in time order. `step_arrange` sorts the frame inside the recipe, the same way `dplyr::arrange` does, so later steps see the order you intend. The sort runs on the training frame during `prep()` and again on whatever frame `bake()` receives. It is stable: rows that tie on every key keep their arrival order. `desc("x")` marks one key descending; `ascending=False` flips every key.
+
+```python
+import pandas as pd
+from py_recipes import recipe, StepArrange, desc
+
+f = pd.DataFrame({"g": ["b", "a", "b", "a"], "x": [3.0, 1.0, 2.0, 4.0], "y": [0., 1., 2., 3.]})
+r = recipe(f, "y ~ .").step_arrange("g", desc("x"))
+print(isinstance(r.steps[0], StepArrange))
+print(r.prep(f).bake(f))
+```
+
+<div class="code-output" style="background:#1e1e2e;color:#a6adc8;padding:1rem;border-radius:0 0 12px 12px;margin-top:-1rem;font-family:'JetBrains Mono',monospace;font-size:0.85em;white-space:pre;overflow-x:auto;">
+True
+   g    x    y
+3  a  4.0  3.0
+1  a  1.0  1.0
+0  b  3.0  0.0
+2  b  2.0  2.0
+</div>
+
+**Pitfall.** The sort keeps the original row labels, so the index of the result is not a `RangeIndex`. Reset it if a later step or a join assumes positions.
+
+### Step classes and recipe introspection
+
+Every `step_*` method appends an instance of a step class to `Recipe.steps`. The classes for `step_ragged_edge`, `step_inverse_log` and `step_arrange` are `StepRaggedEdge`, `StepInverseLog` and `StepArrange`; they are exported from `py_recipes` and carry the same fields as the method arguments (`StepRaggedEdge(date_column, rule, as_of, agg, columns, group_by, skip, id)`, `StepInverseLog(columns, smearing, residual_column, offset, suffix, inplace, skip, id)`). Use the class when you need an `isinstance` check or want to build a step object directly.
+
+Two methods report on a recipe without you reading its steps by hand, and each returns a small dataclass.
+
+| Method | Returns | Runs `prep()`? |
+|---|---|---|
+| `Recipe.describe_step(step_index_or_id)` | `StepDescription`: `index`, `step_type`, `params`, `input_columns`, `input_columns_determined`, `input_columns_note`, `output_columns`, `output_columns_determined`, `output_columns_note` | No. It reads only the step's own selector and parameters |
+| `Recipe.trace_pipeline(data)` | `list[StepTrace]`: `index`, `step_type`, `n_rows`, `n_columns`, `columns`, `columns_added`, `columns_removed`, `missingness_pct`, `per_column_missingness_pct` | Yes. It preps and bakes step by step and snapshots after each one |
+
+`describe_step` accepts an integer index (negative allowed), a step class name such as `"StepLag"` (first match), or a step instance. When a column list can only be resolved against data, as with a default selector, it returns `None` for that list and `*_columns_determined=False` with a note, rather than guessing. `trace_pipeline` returns one baseline entry (`index=-1`, `step_type="__input__"`) followed by one entry per step, so you can see where columns appear and where rows vanish.
+
+```python
+import numpy as np
+import pandas as pd
+from py_recipes import recipe
+
+df = pd.DataFrame({"sales": [5.0, np.nan, 7.0, 8.0, 9.0], "price": [1.0, 2.0, 3.0, 4.0, 5.0]})
+rec = (recipe(df, "sales ~ .")
+       .step_impute_median(["sales"])
+       .step_lag(["price"], lags=[1, 2])
+       .step_naomit())
+
+d = rec.describe_step(1)
+print(type(d).__name__, d.index, d.step_type)
+print(d.params)
+print(d.input_columns, d.output_columns)
+print(rec.describe_step("StepNaomit").step_type)
+
+for t in rec.trace_pipeline(df):
+    print(t.index, t.step_type, t.n_rows, t.n_columns, t.columns_added, t.columns_removed, round(t.missingness_pct, 2))
+```
+
+<div class="code-output" style="background:#1e1e2e;color:#a6adc8;padding:1rem;border-radius:0 0 12px 12px;margin-top:-1rem;font-family:'JetBrains Mono',monospace;font-size:0.85em;white-space:pre;overflow-x:auto;">
+StepDescription 1 StepLag
+{'lags': [1, 2], 'group_by': None, 'apply_at_inference': True}
+['price'] ['price_lag_1', 'price_lag_2']
+StepNaOmit
+-1 __input__ 5 2 [] [] 10.0
+0 StepImputeMedian 5 2 [] [] 0.0
+1 StepLag 5 4 ['price_lag_1', 'price_lag_2'] [] 15.0
+2 StepNaOmit 3 4 [] [] 0.0
+</div>
+
+The trace shows the median imputation clearing the 10% missingness, the lag step adding two columns and raising missingness to 15% (the lag warm-up rows), and `step_naomit` dropping two rows to leave none.
+
+A step with the default selector cannot be described without data:
+
+```python
+x = recipe(df, "sales ~ .").step_normalize()
+dd = x.describe_step(0)
+print(dd.input_columns, dd.input_columns_determined)
+```
+
+<div class="code-output" style="background:#1e1e2e;color:#a6adc8;padding:1rem;border-radius:0 0 12px 12px;margin-top:-1rem;font-family:'JetBrains Mono',monospace;font-size:0.85em;white-space:pre;overflow-x:auto;">
+None False
+</div>
+
+Use `Recipe.preview()` when you need the data-resolved column list.
 
 ### Decision table
 

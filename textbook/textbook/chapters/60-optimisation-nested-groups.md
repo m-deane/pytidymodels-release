@@ -1,4 +1,4 @@
-# Chapter 60: Per-refinery decisions with nested fits
+# Chapter 117: Per-refinery decisions with nested fits
 
 Three refineries share one data set. They buy from the same crude market and face the same crack spread, but they aren't the same plant. North gets more from a barrel of heavy crude than inland does, and a planner who sets one crude slate for all 3 sites leaves money on the table at some of them.
 
@@ -116,7 +116,7 @@ The figure below shows the three heavy-share slopes with their uncertainty.
 
 Hand the nested fit to `optimize_inputs` exactly as you would a single fit. With `group` left at its default of `None`, the library loops over every refinery, runs the full search on that refinery's own fit, and stacks the answers.
 
-The levers are the crude slate and throughput from Chapter 57, with the same slate budget: heavy and light together at most 0.70 of intake. The heavy-share sign comes from Chapter 59.
+The levers are the crude slate and throughput from Chapter 112, with the same slate budget: heavy and light together at most 0.70 of intake. The heavy-share sign comes from Chapter 116.
 
 ```python
 # FENCE-60-03
@@ -303,14 +303,14 @@ The figure below draws each site's curve and its optimum.
 
 A few things changed on the stacked result:
 
-- `method` moved to `differential_evolution+polish` for all 3 sites, because a squared term breaks the straight-line check from Chapter 58.
+- `method` moved to `differential_evolution+polish` for all 3 sites, because a squared term breaks the straight-line check from Chapter 113.
 - `n_evals` is 389, the sum of 3 separate searches. Each site gets the full `n_starts` and `max_evals` budget, and all 3 use the same `seed`.
 - `converged` is `True` only because every site's search reported success. One failing site would turn it `False` for the stack.
 - `warnings` has 7 entries: 2 messages (not affine, no signs) times 3 sites, each tagged with its site, plus the note that the top line is NaN.
 
 The gaps between sites are small, about 5 kb/d at most. Whether 5 kb/d matters is a plant question, and the fitted curves are flat near their peaks: north gains only 0.814 $/bbl from moving off 200 kb/d at all. The useful output for the planner is the per-site table, read next to how flat each curve is.
 
-> **Tip:** to see how flat a site's curve is, score a short throughput grid through `quad_nested.group_fits["north"].predict(...)`. Chapter 34 covers this kind of one-lever sweep in more depth.
+> **Tip:** to see how flat a site's curve is, score a short throughput grid through `quad_nested.group_fits["north"].predict(...)`. Chapter 134 covers this kind of one-lever sweep in more depth.
 
 ## One refinery at a time
 
@@ -448,6 +448,19 @@ The grid works here for 2 reasons that won't always hold. Only 1 lever per site 
 
 > **Note:** each grid row goes through that site's `predict()`, so the formula and any recipe are applied as they would be inside `optimize_inputs`. The cap check is yours, though. Nothing here passes through the library's constraint parser.
 
+```mermaid
+flowchart LR
+    N["Nested fit, one model per refinery"] --> I["optimize_inputs"]
+    N --> SH["optimize_shared"]
+    I --> I1["One search per site, own limits"]
+    I1 --> I2["Site answers can add up past a shared cap"]
+    SH --> S1["shared_constraints summed across sites"]
+    S1 --> S2["One joint search, mean of site predictions"]
+    S2 --> S3["by_group table of per-site levers"]
+```
+
+*Independent searches ignore a cap that spans sites; `optimize_shared` builds it into one joint problem.*
+
 ## A shared budget with optimize_shared
 
 `optimize_shared` is the same search with the cap built in. It takes the same arguments as `optimize_inputs` plus `shared_constraints`, linear dicts whose `coef` entries are summed across every site. It builds one joint problem over all 3 sites and scores each candidate as the unweighted mean of the site predictions.
@@ -486,7 +499,7 @@ The figure below shows what the cap costs each site.
 
 ![Margin change against baseline under the shared 216 kb/d heavy crude cap: north +2.501 at heavy share 0.50, coast +0.564 at 0.35 and inland -1.812 at 0.05.](../images/ch60_shared_cap_site_cost.png)
 
-The answer is the grid's: north 0.50, coast 0.35 and inland 0.05, which is 120, 84 and 12 kb/d. The solver is exact here. The 3 fits are straight lines in the one lever, so the joint problem is a linear program and logs 2 evaluations, where the grid compared 1,000 combinations. A curved fit would fall back to the search methods from Chapter 58.
+The answer is the grid's: north 0.50, coast 0.35 and inland 0.05, which is 120, 84 and 12 kb/d. The solver is exact here. The 3 fits are straight lines in the one lever, so the joint problem is a linear program and logs 2 evaluations, where the grid compared 1,000 combinations. A curved fit would fall back to the search methods from Chapter 113.
 
 Three things are different from the stacked `optimize_inputs` result:
 
@@ -572,7 +585,7 @@ ValueError: response 'margin': group 'gulf' was not fitted
 
 The last line shows that `fits` may mix kinds. The margin response is coast's own fit and the sulphur response is the pooled fit, which has no groups. The pooled fit is used unchanged, and the composite lands at 0.527. A pooled fit with `group=` and no nested fit anywhere is refused.
 
-The horizon path takes `group=` as well. Here the horizon is 4 rows of coast's data, and `path_table()` reads like the one in Chapter 50.
+The horizon path takes `group=` as well. Here the horizon is 4 rows of coast's data, and `path_table()` reads like the one in Chapter 110.
 
 ```python
 # FENCE-60-16
@@ -594,7 +607,7 @@ print(round(hres.predicted, 3), {k: round(v, 2) for k, v in hres.responses.items
 0.661 {'margin': 22.7, 'sulphur': 12.84}
 ```
 
-Coast keeps throughput at 240 and takes the heavy-share floor of 0.05 in 3 of the 4 months. Only step 2 takes more (0.211), which lifts that month's sulphur to 15.279 ppm. The composite scores the mean of each response over the horizon, so the search can spend its sulphur allowance in one month. As in Chapter 50 the path is not unique: the composite sees only the reduced values, so another seed can give a different path with a similar score.
+Coast keeps throughput at 240 and takes the heavy-share floor of 0.05 in 3 of the 4 months. Only step 2 takes more (0.211), which lifts that month's sulphur to 15.279 ppm. The composite scores the mean of each response over the horizon, so the search can spend its sulphur allowance in one month. As in Chapter 110 the path is not unique: the composite sees only the reduced values, so another seed can give a different path with a similar score.
 
 `scorer=`, `roll_forward=` and `history=` apply on the horizon path with the same rules as `optimize_path`: `scorer` and `roll_forward` may be a single value or a `{response: value}` dictionary. Combinations that can't mean anything raise a `ValueError`.
 
@@ -628,7 +641,7 @@ A forecast needs a horizon, so `scorer="forecast"` with a `baseline` row is refu
 - `group="coast"` returns one site's plain result. Unknown sites and `group=` on a pooled fit raise `ValueError`.
 - `baseline`, `decision_vars` and `fixed` take either one shared value or a `{group: value}` dict that names every site. `optimize_inputs` has no constraint across sites; use `optimize_shared` with a linear `shared_constraints` cap for a shared limit. Its top line is NaN like any stacked result, the unweighted mean it maximised is in `history`, and `by_group` shows who gives way.
 
-Chapter 61 moves from one response to two: margin against diesel sulphur, combined with a desirability score. `optimize_desirability` refuses a nested fit unless you pass `group=` to pick one refinery, so that chapter works with one fit at a time; looping over sites with `group=` is the way to extend it to every refinery.
+Chapter 118 moves from one response to two: margin against diesel sulphur, combined with a desirability score. `optimize_desirability` refuses a nested fit unless you pass `group=` to pick one refinery, so that chapter works with one fit at a time; looping over sites with `group=` is the way to extend it to every refinery.
 
 ## Exercises
 

@@ -6,6 +6,8 @@
  *   header and no per-group warning.
  * - A nested run posts kind 'nested' and labels each member's group on its
  *   own line; the per-group accuracy says which test rows chose the weights.
+ *   When per-group stacking is refused, nothing is blended (the fit saved
+ *   under a workflow's own name is one group's) and the reason is shown.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
@@ -127,7 +129,7 @@ describe('StackingPanel run mode', () => {
     );
   });
 
-  it('falls back to the saved fits with a nested-run notice when per-group fits are missing', async () => {
+  it('reports why per-group stacking is unavailable and blends no single group fit', async () => {
     const { ApiError } = await import('../../../api/client');
     runMode.mockResolvedValue({ fit_mode: 'nested', per_group_fits: false });
     build
@@ -138,7 +140,11 @@ describe('StackingPanel run mode', () => {
       expect(screen.getByTestId('stacking-mode-text')).toHaveTextContent(/within each group/),
     );
     fireEvent.click(screen.getByRole('button', { name: /Create Stack/ }));
-    expect(await screen.findByText(/Per-group stacking is not available for this nested run/)).toBeInTheDocument();
-    expect(build).toHaveBeenNthCalledWith(2, expect.objectContaining({ kind: 'stack' }));
+    expect(
+      await screen.findByText(/Per-group stacking is not available for this nested run/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/fitted once per group, so they cannot be blended/)).toBeInTheDocument();
+    expect(build).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Member Weights')).not.toBeInTheDocument();
   });
 });

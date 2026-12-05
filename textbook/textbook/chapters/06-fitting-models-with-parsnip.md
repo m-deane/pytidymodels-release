@@ -222,7 +222,7 @@ reg_spec = rand_forest().set_mode("regression")
 clf_spec = rand_forest().set_mode("classification")
 ```
 
-`rand_forest()` does not take a `mode=` constructor argument; `set_mode` returns a new frozen spec (Chapter 46).
+`rand_forest()` does not take a `mode=` constructor argument; `set_mode` returns a new frozen spec (Chapter 7).
 
 Models that only support one mode (like `linear_reg` for regression or `naive_bayes` for classification) set the mode automatically.
 
@@ -276,8 +276,8 @@ print(probs.head(3).round(3))
 1         low
 2         low
    .pred_high  .pred_low
-0       0.034      0.966
-1       0.088      0.912
+0       0.042      0.958
+1       0.085      0.915
 2       0.251      0.749</div>
 
 ## Fitting a Model
@@ -405,11 +405,11 @@ print(predictions.head())
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">          .pred
-0  22862.782560
-1  28395.652567
-2  31737.369561
-3  30946.455205
-4  31952.444165</div>
+0  29693.378109
+1  36612.768821
+2  40815.438264
+3  39847.577079
+4  41118.133364</div>
 
 
 ![Prediction output formats: regression returns a .pred column with point predictions, classification returns .pred_class for labels and .pred_High/.pred_Low for probabilities](../images/ch06_prediction_output.png)
@@ -501,7 +501,7 @@ outputs, coefficients, stats = fit.extract_outputs()
 print(outputs.shape, coefficients.shape, stats.shape)
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">(4018, 9) (4, 11) (27, 6)</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">(4018, 12) (3, 11) (31, 6)</div>
 
 For a linear regression:
 
@@ -541,17 +541,16 @@ print(stats[stats["metric"].isin(["rmse", "mae", "r_squared"])][["split", "metri
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">      variable  coefficient  std_error  p_value
-0    Intercept    58472.501    591.714      0.0
-1  temperature    -1085.824     25.046      0.0
-2   wind_speed      117.499     31.938      0.0
-3        month    -2194.260     52.833      0.0
-    split     metric        value
-1   train       rmse  9816.591345
-2   train        mae  7725.836928
-5   train  r_squared     0.616599
-8    test       rmse  11979.79356
-9    test        mae  9312.075708
-12   test  r_squared     0.502596</div>
+0    Intercept    46865.955    646.583      0.0
+1  temperature    -1361.156     29.942      0.0
+2   wind_speed      145.505     39.585      0.0
+    split     metric         value
+1   train       rmse  12171.585616
+2   train        mae   9946.283156
+5   train  r_squared      0.410579
+8    test       rmse  13990.545798
+9    test        mae  11008.929565
+12   test  r_squared      0.321609</div>
 
 
 For a random forest, `coefficients` contains feature importances instead of regression coefficients. For SVMs and neural networks, the coefficients DataFrame may be empty or limited, since these models do not have easily interpretable parameters.
@@ -560,7 +559,9 @@ The uniformity of `extract_outputs()` means your downstream analysis code does n
 
 ## Swapping Models
 
-![Model comparison: bar chart showing RMSE for Null baseline ($79K), Linear Regression ($28K), Ridge ($28K), Random Forest ($23K), XGBoost ($22K), and LightGBM ($22K)](../images/ch06_model_comparison.png)
+![Bar chart of test RMSE on Germany's gas demand for null_model (17,472), linear_reg (11,980), a ridge fit (11,980), rand_forest (10,295) and boost_tree (10,926).](../images/ch06_gas_model_comparison.png)
+
+*Test RMSE of five specs fitted with `gas_demand ~ temperature + wind_speed + month` on the first 80% of Germany's days and scored on the last 20% (bundled CSV).*
 
 The specification pattern makes model swapping a one-line change. Change one line, and the rest of your code remains identical:
 
@@ -613,7 +614,9 @@ This loop works because every model type follows the same `fit()` / `predict()` 
 
 ## Regularized Linear Regression
 
-![Regularization coefficient paths: Ridge shrinks coefficients smoothly toward zero, Lasso drives them exactly to zero for feature selection, ElasticNet blends both behaviors](../images/ch06_regularization.png)
+![Three panels of coefficient paths against a log penalty for ridge, elastic net and lasso on eight standardised gas-demand features. Ridge shrinks every path smoothly, lasso sets the weak ones exactly to zero first.](../images/ch06_gas_regularization_paths.png)
+
+*Coefficients of `linear_reg(penalty=, mixture=)` on Germany's training days, with temperature, wind, two seasonal harmonics, two interaction terms and two pure-noise columns, all standardised.*
 
 `linear_reg` supports Ridge, Lasso, and ElasticNet regression through the `penalty` and `mixture` parameters:
 
@@ -866,7 +869,7 @@ print(augment(fit, frame.iloc[:2])[".pred"].round(2).tolist())
 
 The printed `r.squared` is 0.98 on 4 observations. In-sample `.pred` is 1.7, 3.4, 5.1, 6.8. The two-row call returns the first two of those fitted values.
 
-A Chronos fit stores no finite in-sample reconstruction. `augment` on that training frame leaves `.pred` and `.resid` missing instead of forecasting the context. Any other window still goes through `predict`. [Chapter 21](21-time-series-forecasting.md#chronos-2-optional-extra) builds the spec.
+A Chronos fit stores no finite in-sample reconstruction. `augment` on that training frame leaves `.pred` and `.resid` missing instead of forecasting the context. Any other window still goes through `predict`. [Chapter 35](21-time-series-forecasting.md#chronos-2-optional-extra) builds the spec.
 
 ## Summary
 
@@ -880,6 +883,6 @@ Model specifications in py-parsnip are immutable descriptions of model type, hyp
 
 3. **Model Coefficients**: Fit both `linear_reg()` and `rand_forest()` on the Germany training days. Compare the `coefficients` DataFrame from each. What does "variable importance" mean for a random forest, and how does it relate to regression coefficients?
 
-4. **Classification Mode**: Using `rand_forest(...).set_mode("classification")`, fit a model that predicts a binary outcome (e.g., whether demand is above its training median, as in the classification example above). Extract predictions with `type="class"` and `type="prob"`. What is the structure of each output? Chapter 46 is the full classification workflow (live yardstick names `f_meas` / `roc_auc`).
+4. **Classification Mode**: Using `rand_forest(...).set_mode("classification")`, fit a model that predicts a binary outcome (e.g., whether demand is above its training median, as in the classification example above). Extract predictions with `type="class"` and `type="prob"`. What is the structure of each output? Chapter 7 is the full classification workflow (live yardstick names `f_meas` / `roc_auc`).
 
 5. **Immutability Test**: Create a model specification and try to modify one of its attributes after creation. What happens? Why is this behavior desirable?

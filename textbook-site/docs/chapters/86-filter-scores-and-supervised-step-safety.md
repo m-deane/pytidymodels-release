@@ -1,8 +1,10 @@
-# Chapter 86: Filter scores, retained predictors and supervised-step safety
+# Chapter 80: Filter scores, retained predictors and supervised-step safety
+
+> **See also:** [Chapter 71](152-supervised-filters.md) runs all sixteen supervised filters on one dataset.
 
 You have thirty candidate predictors and need to know which ones to keep. If you act on the answer, the short version is this: score every predictor several ways, bind the scores into one table, and read the table instead of any single column. A correlation or an impurity importance will credit a predictor that only proxies a real driver. A conditional permutation importance will not. This chapter shows the table, the three safety rules that keep supervised selection honest (a seeded exact test, an expression-based retain step, a typed error for a missing outcome), and the figures that make the differences visible.
 
-If you build the pipelines, the chapter covers the `py_recipes.filter_scores` helpers `bind_scores`, `fill_safe_values`, `rank_best_score` and `score_imp_rf_conditional`, the r x c Fisher test inside `step_filter_chisq`, `step_predictor_retain`, and `MissingOutcomeError` with the `needs_outcome_for_prep()` hook. It follows Chapters 25, 35 and 47 on feature selection and assumes you have used a `step_filter_*` step before.
+If you build the pipelines, the chapter covers the `py_recipes.filter_scores` helpers `bind_scores`, `fill_safe_values`, `rank_best_score` and `score_imp_rf_conditional`, the r x c Fisher test inside `step_filter_chisq`, `step_predictor_retain`, and `MissingOutcomeError` with the `needs_outcome_for_prep()` hook. It follows Chapters 77, 181 and 68 on feature selection and assumes you have used a `step_filter_*` step before.
 
 ## Learning Objectives
 
@@ -262,7 +264,7 @@ aov_pval < 0.05                                    -> ['x1', 'x2', 'x3', 'x6']
 cor_pearson > 0.3 & imp_rf_conditional > 0.05      -> ['x1', 'x3']
 ```
 
-The thresholds are yours to choose and none of them is validated by this one dataset. The last expression, for example, drops the weak but real driver `x6`, because 0.020 is below 0.05. If you tune thresholds, tune them inside resampling (Chapter 82) and not on the frame you will report.
+The thresholds are yours to choose and none of them is validated by this one dataset. The last expression, for example, drops the weak but real driver `x6`, because 0.020 is below 0.05. If you tune thresholds, tune them inside resampling (Chapter 25) and not on the frame you will report.
 
 One caution from the step's own docstring: the set of kept predictors can change from fold to fold. A workflow whose formula names its predictors (`y ~ x1 + x2 + x3`) will fail or warn in a fold that drops one of them. Pair this step with `y ~ .` or a recipe formula, as above.
 
@@ -303,6 +305,21 @@ ValueError - Step must be prepped before baking
 ```
 
 The guard did not fire, but a supervised filter that was never fitted cannot bake, and the step says so. The `training=False` path matters for steps that have nothing to fit at all.
+
+The check `Recipe.prep` makes for each step, in order:
+
+```mermaid
+flowchart TD
+    A["rec.prep(data)"] --> B{"training=True?"}
+    B -->|no| C["guard skipped, nothing fitted"]
+    B -->|yes| D{"supervised step?"}
+    D -->|no| G["fit the step"]
+    D -->|yes| E{"needs_outcome_for_prep() true?"}
+    E -->|no| G
+    E -->|yes| F{"outcome column in data?"}
+    F -->|yes| G
+    F -->|no| H["raise MissingOutcomeError"]
+```
 
 ### Steps that do not need the outcome in a given configuration
 

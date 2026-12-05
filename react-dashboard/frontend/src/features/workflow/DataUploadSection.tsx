@@ -15,7 +15,7 @@ import { toast } from '../../components/ui/toastStore';
 import { PanelTier } from '../../components/ui/PanelTier';
 import { toastWithUndo } from './builder/sections';
 import { useWorkflowStore, type UploadedFile, type NanHandlingConfig, type ColumnRole } from '../../store/workflowStore';
-import { formatSavedRoles, inheritColumnRoles, resolvedRoles, scalarsFromRoles } from '../../store/columnRoles';
+import { formatSavedRoles, inheritColumnRoles, resolvedRoles } from '../../store/columnRoles';
 import { useOnboardingStore } from '../../store/onboardingStore';
 import { parseCSVAsync, readFileAsText, generateSampleDataset, SAMPLE_DATASETS, type ParsedCSV } from '../../utils/csvParser';
 import { logger } from '../../utils/logger';
@@ -224,6 +224,7 @@ export function DataUploadSection() {
     dataConfig,
     setDataConfig,
     setColumnRole,
+    applyColumnRoles,
     setWorkflowSetConfig,
     resetWorkflowForNewData,
     columnPresets,
@@ -369,11 +370,10 @@ export function DataUploadSection() {
       }));
       const inherited = inheritColumnRoles(savedRoles, columns);
       if (inherited) {
-        setDataConfig({
-          selectedFileId: dataset.file_id,
-          ...scalarsFromRoles(inherited),
-          excludedGroups: [],
-        });
+        // Through the store action, not a bare setDataConfig: it also rewrites
+        // the recipe's "outcome ~ ." placeholder and links a saved vintage role
+        // to the as-of snapshot's vintage column.
+        applyColumnRoles(inherited, { selectedFileId: dataset.file_id, excludedGroups: [] });
       } else {
         setDataConfig({ selectedFileId: dataset.file_id });
         autoDetectColumnRoles(parsedData);
@@ -1410,6 +1410,17 @@ export function DataUploadSection() {
                         >
                           {dataset.name}
                         </span>
+                        {dataset.file_id.startsWith('example-') && (
+                          // A bundled example shares its file name with any upload
+                          // of the same file; the label tells the seeded copy,
+                          // which carries the example's roles, from the others.
+                          <span
+                            data-testid="saved-dataset-example"
+                            className="ml-2 inline-block rounded border border-[var(--border-primary)] px-1.5 text-xs text-[var(--text-secondary)] align-middle"
+                          >
+                            Example
+                          </span>
+                        )}
                         {formatSavedRoles(dataset.column_roles) && (
                           <p className="text-xs text-[var(--text-muted)] break-words" data-testid={`saved-roles-${dataset.file_id}`}>
                             {formatSavedRoles(dataset.column_roles)}

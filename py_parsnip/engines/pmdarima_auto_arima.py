@@ -14,7 +14,12 @@ from py_parsnip.engine_registry import register_engine
 from py_parsnip.engines.base_ts_engine import TimeSeriesEngine, _normalize_alpha, _alpha_to_col_name
 from py_parsnip.model_spec import ModelSpec, ModelFit
 from py_hardhat import MoldedData
-from py_parsnip.utils import _infer_date_column, _parse_ts_formula, _expand_dot_notation
+from py_parsnip.utils import (
+    _infer_date_column,
+    _parse_ts_formula,
+    _expand_dot_notation,
+    positional_index_if_irregular,
+)
 
 
 @register_engine("arima_reg", "auto_arima")
@@ -97,7 +102,9 @@ class PmdarimaAutoARIMAEngine(TimeSeriesEngine):
         outcome_name, exog_vars = _parse_ts_formula(formula, inferred_date_col)
 
         # Expand "." notation to all columns except outcome and date
-        exog_vars = _expand_dot_notation(exog_vars, data, outcome_name, inferred_date_col)
+        exog_vars = _expand_dot_notation(
+            exog_vars, data, outcome_name, inferred_date_col, numeric_only=True
+        )
 
         # Validate outcome exists
         if outcome_name not in data.columns:
@@ -124,6 +131,9 @@ class PmdarimaAutoARIMAEngine(TimeSeriesEngine):
                 exog = data.set_index(inferred_date_col)[exog_vars]
             else:
                 exog = None
+
+        # Dates with no inferable frequency: fit on positions so forecasts work.
+        y, exog = positional_index_if_irregular(y, exog)
 
         # Get auto_arima search parameters from spec
         args = spec.args
@@ -173,7 +183,7 @@ class PmdarimaAutoARIMAEngine(TimeSeriesEngine):
             warnings.simplefilter("ignore")
             fitted_model = auto_arima(
                 y,
-                exogenous=exog,
+                X=exog,
                 seasonal=seasonal,
                 m=seasonal_period if seasonal else 1,
                 start_p=start_p,
@@ -194,8 +204,26 @@ class PmdarimaAutoARIMAEngine(TimeSeriesEngine):
                 n_fits=50,
             )
 
+        if exog_vars and fitted_model.arima_res_.model.exog is None:
+            raise RuntimeError(
+                f"auto_arima fitted without the exogenous predictors {exog_vars}; "
+                "check the installed pmdarima version (>= 2.0 takes them as X)."
+            )
+
         # Get fitted values and residuals
-        fitted_values = fitted_model.predict_in_sample(exogenous=exog)
+        fitted_values = np.array(fitted_model.predict_in_sample(X=exog), dtype=float)
+        # Differencing leaves no prediction for the first d + D*m rows: statsmodels
+        # returns a placeholder (0 for the first row of a d=1 model). Those rows
+        # are NaN, so they are not scored or shown as a real fitted value.
+        n_burn = int(
+            getattr(
+                fitted_model.arima_res_,
+                "loglikelihood_burn",
+                fitted_model.order[1]
+                + fitted_model.seasonal_order[1] * fitted_model.seasonal_order[3],
+            )
+        )
+        fitted_values[: min(n_burn, len(fitted_values))] = np.nan
         actuals = y.values if isinstance(y, pd.Series) else y
         residuals = actuals - fitted_values
 
@@ -315,7 +343,7 @@ class PmdarimaAutoARIMAEngine(TimeSeriesEngine):
 
             # Get forecast with confidence intervals to derive standard errors
             forecast, conf_int_arr = model.predict(
-                n_periods=n_periods, exogenous=exog, return_conf_int=True, alpha=0.05
+                n_periods=n_periods, X=exog, return_conf_int=True, alpha=0.05
             )
             pred_mean = np.asarray(forecast)
             # Derive SE from 95% CI: CI width = 2 * 1.96 * SE
@@ -346,7 +374,7 @@ class PmdarimaAutoARIMAEngine(TimeSeriesEngine):
 
         elif type == "numeric":
             # Point forecasts
-            forecast = model.predict(n_periods=n_periods, exogenous=exog)
+            forecast = model.predict(n_periods=n_periods, X=exog)
             result = pd.DataFrame({".pred": forecast})
             if date_index is not None:
                 result.index = date_index
@@ -354,7 +382,7 @@ class PmdarimaAutoARIMAEngine(TimeSeriesEngine):
         else:  # conf_int
             # Get forecast with prediction intervals
             forecast, conf_int_arr = model.predict(
-                n_periods=n_periods, exogenous=exog, return_conf_int=True, alpha=0.05
+                n_periods=n_periods, X=exog, return_conf_int=True, alpha=0.05
             )
 
             result = pd.DataFrame(
@@ -588,7 +616,11 @@ class PmdarimaAutoARIMAEngine(TimeSeriesEngine):
 
         # Training metrics
         if y_train is not None and fitted is not None:
-            train_metrics = self._calculate_metrics(y_train, fitted)
+            # Rows differencing leaves unfitted are NaN and are not scored.
+            scored = np.isfinite(np.asarray(fitted, dtype=float))
+            train_metrics = self._calculate_metrics(
+                np.asarray(y_train)[scored], np.asarray(fitted, dtype=float)[scored]
+            )
 
             for metric_name, value in train_metrics.items():
                 stats_rows.append(
@@ -616,8 +648,13 @@ class PmdarimaAutoARIMAEngine(TimeSeriesEngine):
                 )
 
         # Residual diagnostics (on training data)
-        if residuals is not None and len(residuals) > 0:
-            resid_diag = self._calculate_residual_diagnostics(residuals)
+        finite_residuals = (
+            np.asarray(residuals, dtype=float)[np.isfinite(np.asarray(residuals, dtype=float))]
+            if residuals is not None
+            else None
+        )
+        if finite_residuals is not None and len(finite_residuals) > 0:
+            resid_diag = self._calculate_residual_diagnostics(finite_residuals)
             for metric_name, value in resid_diag.items():
                 stats_rows.append(
                     {

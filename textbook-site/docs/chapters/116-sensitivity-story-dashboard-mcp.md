@@ -1,6 +1,6 @@
-# Chapter 116: Stories, the dashboard, and the MCP tools
+# Chapter 146: Stories, the dashboard, and the MCP tools
 
-`ModelStory.analyze_importance(method="permutation")` calls `sensitivity(..., method="pfi", caveats=False)`. The numbers match a direct PFI on the same rows. `BlendedStack` and `SimpleEnsemble` have no `sensitivity` method. Score the members before you blend them (Chapter 68), or score the blend only if you have wrapped it in a fit that implements `predict`.
+`ModelStory.analyze_importance(method="permutation")` calls `sensitivity(..., method="pfi", caveats=False)`. The numbers match a direct PFI on the same rows. `BlendedStack` and `SimpleEnsemble` have no `sensitivity` method. Score the members before you blend them (Chapter 141), or score the blend only if you have wrapped it in a fit that implements `predict`.
 
 The React What-If route and the MCP server each expose a subset of the 11 methods. The lists below are read from those files, so a rename shows up the next time you run the cell.
 
@@ -12,7 +12,7 @@ The React What-If route and the MCP server each expose a subset of the 11 method
 
 ## The story is a PFI call
 
-Sixty months, the same generator as Chapter 114, fit on the first 40 and scored on the last 20. The story is built on those 20 rows. `caveats=False` is why Chapter 113's keys are absent on this path: the narrator has its own wording.
+Sixty months, the same generator as Chapter 144, fit on the first 40 and scored on the last 20. The story is built on those 20 rows. `caveats=False` is why Chapter 143's keys are absent on this path: the narrator has its own wording.
 
 ![WorkflowFit, then sensitivity with caveats off, then ModelStory method permutation. The story does not compute a second importance.](../images/ch116_story_calls_pfi.png)
 
@@ -77,11 +77,24 @@ print("groups only for pfi", "groups is only supported when method is 'pfi'" in 
 groups only for pfi True
 ```
 
-A request with `method="morris"` gets a 400 from that route, with the five names plus `sweep` in the detail. Run Morris from `fit.sensitivity` (Chapter 65), which needs the `sensitivity` extra (SALib).
+A request with `method="morris"` gets a 400 from that route, with the five names plus `sweep` in the detail. Run Morris from `fit.sensitivity` (Chapter 138), which needs the `sensitivity` extra (SALib).
 
 ## What the MCP tools will run
 
-`py_mcp/tools/sensitivity.py` registers five tools: `sensitivity_run`, `sensitivity_importance`, `sensitivity_curves`, `sensitivity_scenario` and `importance_stability`. The importance tool accepts `pfi` and `morris`. The curve tool accepts `pdp`, `ice`, `ale` and `oat`. The scenario tool accepts `oat`, `tornado` and `elasticity`. `sensitivity_run` checks the name against `SUPPORTED_METHODS`, so `pdp_2d`, `ale_2d` and `h_statistic` pass that check. The error hint you see when a name is unknown still lists eight methods and omits those three. That hint is the string in the file. The check itself uses the full set.
+```mermaid
+flowchart LR
+    A["sensitivity_run: any of the 11 methods"]
+    B["sensitivity_importance: pfi, morris"]
+    C["sensitivity_curves: pdp, ice, ale, oat"]
+    D["sensitivity_scenario: oat, tornado, elasticity"]
+    E["importance_stability: refits each split"]
+    F["SUPPORTED_METHODS"] --> A
+    F --> B
+    F --> C
+    F --> D
+```
+
+`py_mcp/tools/sensitivity.py` registers five tools: `sensitivity_run`, `sensitivity_importance`, `sensitivity_curves`, `sensitivity_scenario` and `importance_stability`. The importance tool accepts `pfi` and `morris`. The curve tool accepts `pdp`, `ice`, `ale` and `oat`. The scenario tool accepts `oat`, `tornado` and `elasticity`. `sensitivity_run` checks the name against `SUPPORTED_METHODS`, so `pdp_2d`, `ale_2d` and `h_statistic` pass that check. The error hint for an unknown name is built from the same `sorted(SUPPORTED_METHODS)`, so it names all 11 methods, including those three.
 
 ```python
 import pathlib
@@ -97,7 +110,7 @@ tools = re.findall(
     re.M,
 )
 print(tools)
-print("hint lists eight", "Pick one of: pfi, pdp, ice, ale, oat, tornado, elasticity, morris." in text)
+print("hint built from SUPPORTED_METHODS", '"Pick one of: " + ", ".join(sorted(SUPPORTED_METHODS))' in text)
 ```
 
 ```text
@@ -105,16 +118,16 @@ _GLOBAL_IMPORTANCE_METHODS {"pfi", "morris"}
 _CURVE_METHODS {"pdp", "ice", "ale", "oat"}
 _SCENARIO_METHODS {"oat", "tornado", "elasticity"}
 ['sensitivity_run', 'sensitivity_importance', 'sensitivity_curves', 'sensitivity_scenario', 'importance_stability']
-hint lists eight True
+hint built from SUPPORTED_METHODS True
 ```
 
-`importance_stability` is the MCP name for `importance_over_resamples` (Chapter 67). It refits each split. It does not call `BacktestResults.sensitivity`.
+`importance_stability` is the MCP name for `importance_over_resamples` (Chapter 140). It refits each split. It does not call `BacktestResults.sensitivity`.
 
 ## Summary
 
 - On the last 20 months, story permutation importance and direct PFI both give `x1` 2.090 and `x2` 0.008. `caveats` is absent because the story passes `caveats=False`.
 - `BlendedStack` and `SimpleEnsemble` have no `sensitivity` method.
-- The What-If route allows `pfi`, `pdp`, `oat`, `tornado` and `elasticity`, plus its own `sweep`. The MCP server adds Morris, ICE and ALE through the other tools, and its unknown-method hint still names eight methods.
+- The What-If route allows `pfi`, `pdp`, `oat`, `tornado` and `elasticity`, plus its own `sweep`. The MCP server adds Morris, ICE and ALE through the other tools, and its unknown-method hint names every method in `SUPPORTED_METHODS`.
 
 ## Exercises
 

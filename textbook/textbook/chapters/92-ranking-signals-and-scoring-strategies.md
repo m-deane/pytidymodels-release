@@ -1,4 +1,4 @@
-# Chapter 92: Cross-Sectional Ranks, Rank IC and Strategy-Return Metrics
+# Chapter 102: Cross-Sectional Ranks, Rank IC and Strategy-Return Metrics
 
 You have a panel of names observed on many dates, and a score for each name on each date. The question is whether the order of the scores predicts the order of next period's returns, and then whether a strategy built on that order earns more than luck would hand you. The library gives you three tools for that: a recipe step that ranks a feature within each date, a metric that measures how well the order predicts, and a set of return-series metrics that judge the strategy.
 
@@ -445,7 +445,7 @@ Also note that `max_drawdown` returns a negative number, so a smaller fall is a 
 - **`step_cs_rank` on a panel with missing feature values.** The source says NaN stays NaN and is left out of `n`. I tested missing dates, and not missing feature values.
 - **Correctness of the deflated Sharpe against a published value.** I ran the function and read its source, which cites Bailey and Lopez de Prado (2014). I did not compare it to a reference implementation.
 
-> **Note:** Chapter 100 simulates trades from a signal panel with `simulate_trades()` and compares them with `random_entry_baseline()`.
+> **Note:** Chapter 103 simulates trades from a signal panel with `simulate_trades()` and compares them with `random_entry_baseline()`.
 
 ## Summary
 

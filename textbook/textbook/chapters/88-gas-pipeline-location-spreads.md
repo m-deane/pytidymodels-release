@@ -1,8 +1,8 @@
-# Chapter 88: Gas pipeline location spreads
+# Chapter 123: Gas pipeline location spreads
 
 A shipper holds firm transport capacity from a supply hub to two market hubs. Every gas day the shipper picks how much to nominate on each route, and earns the difference between the market price and the supply price, minus the tariff. The catch is that the difference shrinks as more gas arrives. This chapter shows how to turn that into a seven-day nomination plan: what the plan is, why flowing every pipe full is the wrong target, how a ramp limit and a shared receipt point change the plan, and how far the optimiser can be trusted when the problem is nonlinear.
 
-If you build the models, the later sections show the whole pipeline: a spread model per route, a capture model that is concave in flow, `optimize_path` over 14 levers, and an independent check of the result. Several of the library's limits show up on the way, and each one is named where it bites. Chapter 84 covers the `optimize_path` and `optimize_shared` API in full, and this chapter stays with one worked case.
+If you build the models, the later sections show the whole pipeline: a spread model per route, a capture model that is concave in flow, `optimize_path` over 14 levers, and an independent check of the result. Several of the library's limits show up on the way, and each one is named where it bites. Chapter 121 covers the `optimize_path` and `optimize_shared` API in full, and this chapter stays with one worked case.
 
 ## Learning Objectives
 
@@ -92,7 +92,7 @@ monotone_bound {'flow_a': 10.0} 1.141 0.921
 0   flow_a      65.0         10.0             -1         -1        False
 ```
 
-Both flow coefficients are negative and tightly estimated (0.0040 on A against a standard error of 0.0001), close to the generator's values (-0.0040 and -0.0055). That is the sign [Chapter 59](59-optimisation-expected-signs.md) asks you to declare before you trust a fit: more gas, narrower spread, expected sign -1.
+Both flow coefficients are negative and tightly estimated (0.0040 on A against a standard error of 0.0001), close to the generator's values (-0.0040 and -0.0055). That is the sign [Chapter 116](59-optimisation-expected-signs.md) asks you to declare before you trust a fit: more gas, narrower spread, expected sign -1.
 
 The last lines show what happens if you hand that sign to the optimiser with the spread as the outcome. It takes the one-lever `monotone_bound` shortcut and recommends the lowest flow, 10, because the spread is widest when almost nothing flows. The shipper does not earn the spread, though. The shipper earns the spread times the volume, and the sign on the spread says nothing about where that product peaks.
 
@@ -463,4 +463,4 @@ For the modeller:
 - `objective="quantile"` needs quantile columns that `predict` does not return, and `objective="cvar"` minimises the lower-tail mean, which is the wrong direction for a value outcome. Use a quantile model as the outcome, and judge the plan by replay.
 - `optimize_shared` is for one day with shared bounds and one baseline row. Per-route bounds and per-route context are not expressible in the call.
 
-Sibling chapters: Chapter 84 for the path API, [Chapter 57](57-optimisation-constraints.md) for constraints, [Chapter 59](59-optimisation-expected-signs.md) for sign checks, [Chapter 60](60-optimisation-nested-groups.md) for nested groups, and [Chapter 53](53-commodity-signals-refinery-and-gas.md) for how a fair-value gap on gas shows up as a signal.
+Sibling chapters: Chapter 121 for the path API, [Chapter 112](57-optimisation-constraints.md) for constraints, [Chapter 116](59-optimisation-expected-signs.md) for sign checks, [Chapter 117](60-optimisation-nested-groups.md) for nested groups, and [Chapter 96](53-commodity-signals-refinery-and-gas.md) for how a fair-value gap on gas shows up as a signal.

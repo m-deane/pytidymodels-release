@@ -70,7 +70,9 @@ class _HybridAutoARIMAAltBoostEngine(HybridAutoARIMABoostEngine):
 
         # Parse formula to get outcome and exogenous variables
         outcome_name, exog_vars = _parse_ts_formula(formula, inferred_date_col)
-        exog_vars = _expand_dot_notation(exog_vars, data, outcome_name, inferred_date_col)
+        exog_vars = _expand_dot_notation(
+            exog_vars, data, outcome_name, inferred_date_col, numeric_only=True
+        )
 
         if outcome_name not in data.columns:
             raise ValueError(f"Outcome '{outcome_name}' not found in data")
@@ -129,7 +131,7 @@ class _HybridAutoARIMAAltBoostEngine(HybridAutoARIMABoostEngine):
             warnings.simplefilter("ignore")
             arima_model = auto_arima(
                 y,
-                exogenous=exog,
+                X=exog,
                 seasonal=seasonal,
                 m=seasonal_period if seasonal else 1,
                 start_p=start_p,
@@ -155,7 +157,7 @@ class _HybridAutoARIMAAltBoostEngine(HybridAutoARIMABoostEngine):
         selected_seasonal_order = arima_model.seasonal_order
 
         # Get ARIMA fitted values and residuals (convert to numpy to prevent DatetimeIndex propagation)
-        arima_fitted = np.asarray(arima_model.predict_in_sample(exogenous=exog))
+        arima_fitted = np.asarray(arima_model.predict_in_sample(X=exog))
         actuals = y.values if isinstance(y, pd.Series) else np.asarray(y)
         arima_residuals = actuals - arima_fitted
 

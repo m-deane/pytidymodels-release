@@ -4,7 +4,7 @@
 
 This fit uses an 80-row draw, seed 2026, with log-odds `1.2 * x`. Training accuracy is 0.6875. `.pred_1` is 0.083 at `x = -2.5` and 0.962 at `x = 2.5`.
 
-Chapter 36 has the wider catalog. The model page is [Classification and rule models](../models/classification_models.md). The parsnip API page is [py-parsnip](../api/parsnip.md).
+Chapter 182 has the wider catalog. The model page is [Classification and rule models](../models/classification_models.md). The parsnip API page is [py-parsnip](../api/parsnip.md).
 
 ![The logistic curve climbs from near 0 to near 1. Points are the observed class.](../../images/ex_ws7_logistic_probability.png)
 

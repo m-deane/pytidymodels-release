@@ -42,6 +42,7 @@ export function ScoringContextPickers({
     selectedGroup,
     setSelectedGroup,
     forecasting,
+    perGroupFits,
   } = context;
 
   return (
@@ -102,8 +103,11 @@ export function ScoringContextPickers({
               value={selectedGroup}
               onChange={(value) => setSelectedGroup(value)}
               options={[
-                // A forecast is always for one group; scoring can pool them.
-                ...(forecasting ? [] : [{ value: '', label: 'All groups (pooled)' }]),
+                // A forecast is always for one group, and a run fitted per group
+                // has no pooled model; otherwise scoring can pool the groups.
+                ...(forecasting || perGroupFits
+                  ? []
+                  : [{ value: '', label: 'All groups (pooled)' }]),
                 ...availableGroups.map((g) => ({ value: g, label: g })),
               ]}
             />

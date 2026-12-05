@@ -1,8 +1,8 @@
-# Chapter 51: Signals: Core Concepts
+# Chapter 94: Signals: Core Concepts
 
 ![Part X opener: a noisy waveform filtered into a clean signal with marked peaks, with a night owl on a radio antenna.](../images/art/art-part10-signals.jpg)
 
-Chapter 50 searched the inputs of a fitted model. Part X turns to a different decision. A fundamental model gives a fair value for a commodity delivered in a future month, and the market gives a forward price for the same delivery. The gap between the two is the raw material of a signal. The question the library is built around is "Is this divergence tradeable, and when should I trade it?" The first half of that question comes first here: what the gap is, which objects hold it, and what a first signal looks like. Chapter 52 covers assessment, timing, and the vintage rules that stop a backtest from using information that was not available on the day.
+Chapter 110 searched the inputs of a fitted model. Part X turns to a different decision. A fundamental model gives a fair value for a commodity delivered in a future month, and the market gives a forward price for the same delivery. The gap between the two is the raw material of a signal. The question the library is built around is "Is this divergence tradeable, and when should I trade it?" The first half of that question comes first here: what the gap is, which objects hold it, and what a first signal looks like. Chapter 95 covers assessment, timing, and the vintage rules that stop a backtest from using information that was not available on the day.
 
 The package for this part is `py_signals`. Only that package is documented here. A standalone copy of the same code is published as `py_tidysignals`; everything below applies to it with the name swapped. Every number in this chapter comes from a synthetic market that the code builds from a seeded random generator. The data are not real prices. Nothing in the results should be read as evidence about any commodity.
 
@@ -22,7 +22,7 @@ The generator in the first block builds three tables. Business days run from 4 J
 
 The market has four parts. A latent view moves slowly, with a persistence of 0.97 per day. The spot price is a random walk whose drift follows the view. The fair value equals spot plus three times the view, plus noise. The fundamental model therefore sees the view, and the view predicts later spot moves. The forward price equals spot plus 0.3 times the horizon, plus noise. That term is a built-in premium that falls to zero at delivery. The settlement for each delivery month is the spot price on its last business day, plus a small noise.
 
-Each fair value's data vintage is two calendar days before its observation date, so the fair value was built from data that was already public on the day it is used. Chapter 52 checks this column.
+Each fair value's data vintage is two calendar days before its observation date, so the fair value was built from data that was already public on the day it is used. Chapter 95 checks this column.
 
 ```python
 import warnings
@@ -108,6 +108,16 @@ observation_date data_vintage target_period  fair_value
 ## From three tables to a panel
 
 The library works with four objects. `VintagedForecast` holds the fundamental forecasts. It checks at construction that the data vintage is no later than the observation date, and it refuses rows that break that rule. `ForwardCurve` holds the market forward prices, keyed by observation date and target period. `Settlements` holds one realised value per settlement period. `align` joins the three. It matches forecasts to forwards on observation date and target period, computes the relative horizon, attaches settlements, and computes the divergence. Its result is a `DivergencePanel`.
+
+```mermaid
+flowchart LR
+    V["VintagedForecast<br/>fair values"] --> A["align()"]
+    F["ForwardCurve<br/>market prices"] --> A
+    S["Settlements<br/>final prices"] --> A
+    A --> P["DivergencePanel"]
+    P --> C["as_cohorts()"]
+    P --> AS["assess_signal()"]
+```
 
 ```python
 def _replay_earlier():
@@ -310,7 +320,7 @@ Figure: all 42 complete cohorts on one axis. The blue mean stays within about -1
 
 ## A first signal
 
-`assess_signal` scores one target period as at one observation date. It is designed to use only information dated on or before `as_of`. Chapter 52 checks that rule directly. The function is in the `py_signals.assessment` module, and the `DivergencePanel` method of the same name forwards to it.
+`assess_signal` scores one target period as at one observation date. It is designed to use only information dated on or before `as_of`. Chapter 95 checks that rule directly. The function is in the `py_signals.assessment` module, and the `DivergencePanel` method of the same name forwards to it.
 
 The call below scores the March 2024 delivery month as at 29 December 2023, which is three months before delivery. The settlement for March 2024 is not known on that date. Only the history before that date can be used.
 
@@ -477,13 +487,13 @@ Figure: the two gaps. The grey tick at 5 is the average you would get by pooling
 
 ## What the outputs mean
 
-The panel answers the question "what is the gap, and which months does it belong to?" The cohorts answer "does a given gap shrink as delivery approaches?" The assessment answers "is the current gap large against its own history, and how often has a gap like it converged?" None of these is a trading decision on its own. The decision needs the validation and timing checks in chapter 52, and it needs the vintage discipline that makes those checks honest.
+The panel answers the question "what is the gap, and which months does it belong to?" The cohorts answer "does a given gap shrink as delivery approaches?" The assessment answers "is the current gap large against its own history, and how often has a gap like it converged?" None of these is a trading decision on its own. The decision needs the validation and timing checks in chapter 95, and it needs the vintage discipline that makes those checks honest.
 
 Two habits follow from this chapter. First, state the reference price in the code, even though the default is point-in-time, so that the scale is explicit and does not move between dates. Second, read `similar_cohorts` as the number of separate delivery months behind the call, `similar_observations` as the row count, and `confidence` as the library's judgement of how much history supports the call.
 
 ## Summary
 
-A panel with two values in `group` cannot become cohorts until you filter it to one series. A signal in `py_signals` starts with a fair value and a forward price for the same delivery month. The divergence is their difference. `VintagedForecast`, `ForwardCurve` and `Settlements` hold the three inputs, and `align` joins them into a `DivergencePanel` with a relative horizon, a divergence and, for completed months, a settlement. A cohort follows one delivery month through time. `assess_signal` scores one target as at one date, and it returns a recommendation, a confidence level and a convergence probability. On the synthetic market the first assessment returned `NO_TRADE` with low confidence, and the same delivery month gave three different readings across three dates. Chapter 52 tests whether the assessment can be trusted, and it shows what look-ahead bias would look like in this same setup.
+A panel with two values in `group` cannot become cohorts until you filter it to one series. A signal in `py_signals` starts with a fair value and a forward price for the same delivery month. The divergence is their difference. `VintagedForecast`, `ForwardCurve` and `Settlements` hold the three inputs, and `align` joins them into a `DivergencePanel` with a relative horizon, a divergence and, for completed months, a settlement. A cohort follows one delivery month through time. `assess_signal` scores one target as at one date, and it returns a recommendation, a confidence level and a convergence probability. On the synthetic market the first assessment returned `NO_TRADE` with low confidence, and the same delivery month gave three different readings across three dates. Chapter 95 tests whether the assessment can be trusted, and it shows what look-ahead bias would look like in this same setup.
 
 ## Exercises
 
@@ -492,3 +502,7 @@ A panel with two values in `group` cannot become cohorts until you filter it to 
 3. The row for 30 June 2023 and delivery in September 2023 has an empty settlement. Explain why `align` clears settlement values on rows whose relative horizon is greater than zero, and say what would go wrong for a backtest if it did not.
 4. Pick three delivery months with complete cohorts. For each, compute the mean divergence at horizon zero and at horizon six, and state how many of the three show a smaller absolute value at horizon zero. Explain why one cohort is not enough to say anything about convergence.
 5. Read the `assess_signal` source and identify where the observation date is used to restrict history. Write one sentence saying what the restriction guarantees and one sentence saying what it does not guarantee.
+
+## Further reading
+
+Chapter 104 repeats this loop on a smaller market with the three refusals made on purpose, Chapter 107 is an exploratory pass over a panel, and Chapter 106 shows how to score the signal with inference.

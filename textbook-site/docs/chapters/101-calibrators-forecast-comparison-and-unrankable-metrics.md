@@ -1,8 +1,8 @@
-# Chapter 101: Calibrators, the Diebold-Mariano test and metrics you cannot rank by
+# Chapter 17: Calibrators, the Diebold-Mariano test and metrics you cannot rank by
 
 Three jobs sit between fitting a model and reporting on it. A calibrator repairs predicted probabilities (or a shrunken regression) using rows the model did not train on. `BacktestResults.diebold_mariano_test()` says whether the gap between two backtested workflows is larger than the noise in their paired errors. The direction registry in `py_yardstick` decides which metrics may order a leaderboard, and refuses the ones that cannot.
 
-It builds on Chapter 7 (`add_postprocessor`), Chapter 10 (`internal_calibration_split`), Chapters 9 and 49 (`dm_test`), Chapters 28 and 93 (`VintageCV` backtests) and Chapter 95 (`expected_calibration_error`, and the refusal to rank by a runs test). Every code block was run against the library and its output is printed underneath.
+It builds on Chapter 8 (`add_postprocessor`), Chapter 18 (`internal_calibration_split`), Chapters 13 and 34 (`dm_test`), Chapters 52 and 56 (`VintageCV` backtests) and Chapter 16 (`expected_calibration_error`, and the refusal to rank by a runs test). Every code block was run against the library and its output is printed underneath.
 
 ## Learning Objectives
 
@@ -49,7 +49,7 @@ share of test probabilities below 0.05 or above 0.95: 0.39
 raw {'brier_score': 0.2411, 'log_loss': 0.8568, 'expected_calibration_error': 0.1856, 'roc_auc': 0.734}
 ```
 
-Four numbers describe the probabilities. `brier_score` is the mean squared gap between probability and outcome, `log_loss` punishes confident misses hardest, and `expected_calibration_error` (Chapter 95) is the average gap between stated probability and observed frequency across ten bins. All three are better when smaller. `roc_auc` only asks whether positives are ranked above negatives. Here 39% of the test probabilities sit within 0.05 of 0 or 1, and the calibration error of 0.19 says they have not earned that confidence.
+Four numbers describe the probabilities. `brier_score` is the mean squared gap between probability and outcome, `log_loss` punishes confident misses hardest, and `expected_calibration_error` (Chapter 16) is the average gap between stated probability and observed frequency across ten bins. All three are better when smaller. `roc_auc` only asks whether positives are ranked above negatives. Here 39% of the test probabilities sit within 0.05 of 0 or 1, and the calibration error of 0.19 says they have not earned that confidence.
 
 ## Fitting a calibrator and applying it
 
@@ -131,7 +131,7 @@ calibration_prop=0.25: {'calibration_prop': 0.25, 'calibrate': 'logistic', 'cali
 
 On these 300 held-out rows the two-parameter logistic map does best. Isotonic regression lowers the Brier score but makes log loss worse than the raw model (1.2033 against 0.8568). Its step function has 23 levels, 49 test rows land on a step of exactly 0 or 1, and log loss charges heavily for each of those that is wrong. Isotonic also ties scores together, which is why its `roc_auc` moves a little. Prefer `"logistic"` or `"beta"` with a few hundred calibration rows, and keep `"isotonic"` for thousands. The last line uses `calibration_prop` instead of a second frame: of 1,100 rows the last 275 train the calibrator. The docstring says the model then fits on the head only. If the data has a datetime column the rows are sorted on the first one before the cut; otherwise row order is taken as time order.
 
-> **Note:** This is not `py_rsample.internal_calibration_split` (Chapter 10). No file in `py_workflows` or `py_tune` imports that function. The workflow calibrator takes a plain time-ordered tail, or the frame you hand it. Use `internal_calibration_split` when you want to build `data_calibration` yourself from one split of a resample.
+> **Note:** This is not `py_rsample.internal_calibration_split` (Chapter 18). No file in `py_workflows` or `py_tune` imports that function. The workflow calibrator takes a plain time-ordered tail, or the frame you hand it. Use `internal_calibration_split` when you want to build `data_calibration` yourself from one split of a resample.
 
 `"linear"` is the regression method. It regresses the outcome on `.pred` and replaces `.pred` with the fitted line. A heavily penalised ridge shrinks its predictions towards the mean, and a line is enough to undo that:
 
@@ -222,7 +222,7 @@ The raw and calibrated curves are the same 401 points; only the `threshold` colu
 
 ## A backtest of two workflows
 
-The second half of the chapter needs forecast errors. The series is eight years of seeded monthly data in which `y` depends on two persistent drivers, `x` and `z`. One workflow uses both and the other uses `x` alone. The backtest follows Chapter 93: two revisions per month from `create_vintage_data`, an expanding `VintageCV` that forecasts three months at a time, and `future_predictors="persistence"` so the test window only uses driver values that were published at the forecast date.
+The second half of the chapter needs forecast errors. The series is eight years of seeded monthly data in which `y` depends on two persistent drivers, `x` and `z`. One workflow uses both and the other uses `x` alone. The backtest follows Chapter 56: two revisions per month from `create_vintage_data`, an expanding `VintageCV` that forecasts three months at a time, and `future_predictors="persistence"` so the test window only uses driver values that were published at the forecast date.
 
 ```python
 from py_backtest import VintageCV, create_vintage_data
@@ -305,8 +305,8 @@ test_model_significance: {'dm_statistic': -2.0974, 'p_value': 0.0533, 'winner': 
 | Call | Taught in | Unit of comparison | Variance | Returns |
 |---|---|---|---|---|
 | `BacktestResults.diebold_mariano_test` | this chapter | one loss differential per paired prediction | Newey-West, Bartlett weights, `h - 1` lags | dict; `statistic` is HLN-corrected, `dm_statistic` is not |
-| `BacktestResults.test_model_significance` | Chapter 28 | one differential per vintage, built from the fold metric | plain sample variance, t on `n_folds - 1` | dict; its `dm_statistic` is a paired t statistic |
-| `py_yardstick.dm_test(e1, e2, h, loss)` | Chapters 9, 37 and 49 (named in 21 and 32) | two error vectors you supply | Newey-West, rectangular kernel, `h - 1` lags | `metric`/`value` frame; `dm_statistic` is HLN-corrected |
+| `BacktestResults.test_model_significance` | Chapter 52 | one differential per vintage, built from the fold metric | plain sample variance, t on `n_folds - 1` | dict; its `dm_statistic` is a paired t statistic |
+| `py_yardstick.dm_test(e1, e2, h, loss)` | Chapters 13, 157 and 34 (named in 21 and 32) | two error vectors you supply | Newey-West, rectangular kernel, `h - 1` lags | `metric`/`value` frame; `dm_statistic` is HLN-corrected |
 
 The method and the function agree exactly at `h=1`, where no autocovariance term enters. At `h=3` they weight the autocovariances differently and the statistics part:
 
@@ -329,11 +329,11 @@ a model against itself: ValueError: Loss differential has zero variance; DM stat
 h too large: ValueError: h (48) must be smaller than the number of paired predictions (48)
 ```
 
-At `h=3` the function gives p = 0.070 and the method p = 0.034 on the same errors. Neither is wrong; they are two estimators of the same long-run variance. State which one you used. The method only compares workflows inside one `BacktestResults`, and it has no callable loss: for the decision-cost test in Chapter 49, take the errors from `collect_predictions()` as above and call `dm_test`.
+At `h=3` the function gives p = 0.070 and the method p = 0.034 on the same errors. Neither is wrong; they are two estimators of the same long-run variance. State which one you used. The method only compares workflows inside one `BacktestResults`, and it has no callable loss: for the decision-cost test in Chapter 34, take the errors from `collect_predictions()` as above and call `dm_test`.
 
 ## residual_lag1: seeing the autocorrelation
 
-`residual_lag1(residuals)` turns a vector into lag-1 pairs: `t` (row position of the later value), `resid` and `resid_lag1`. It is the data behind `plot_residual_lag1` in Chapter 85. A pair is dropped when either neighbour is NaN. Here it is applied to the loss differential, which is the series the Diebold-Mariano variance is about.
+`residual_lag1(residuals)` turns a vector into lag-1 pairs: `t` (row position of the later value), `resid` and `resid_lag1`. It is the data behind `plot_residual_lag1` in Chapter 15. A pair is dropped when either neighbour is NaN. Here it is applied to the loss differential, which is the series the Diebold-Mariano variance is about.
 
 ```python
 d = e_full**2 - e_x**2
@@ -359,9 +359,13 @@ The loss differential has a lag-1 correlation of 0.384. A test that assumes inde
 
 Figure: left, `Calibrator.apply_values` on a grid of scores for the three fits in the calibrator section; right, the loss differential `d` behind the Diebold-Mariano test. Each map moves a score of 0.05 up and a score of 0.95 down, and the bars come in runs of one sign, which is the lag-1 correlation of 0.384.
 
+![Left: RMSE of the 3-month forecast for each of 16 backtest vintages for the full and x-only workflows, with the lines crossing several times. Right: scatter of the loss differential against its value one step earlier, with a positive slope](../images/ch101_vintage_rmse_and_loss_lag1.png)
+
+*The backtest from this section (seeded monthly series, 16 vintages, seed 101). Left: the per-vintage RMSE behind the two means in the ranking table; `full_lm` wins most vintages but not all. Right: `residual_lag1()` applied to the squared-error difference `d`; the lag-1 correlation is the 0.384 printed above.*
+
 ## Metrics you cannot rank by
 
-Ranking code in `py_backtest`, `py_tune` and `py_workflowsets` asks `py_yardstick.resolve_metric_direction(name)` whether larger or smaller is better. Chapter 95 showed it refusing a runs test. The three constants behind that decision are public and read-only:
+Ranking code in `py_backtest`, `py_tune` and `py_workflowsets` asks `py_yardstick.resolve_metric_direction(name)` whether larger or smaller is better. Chapter 16 showed it refusing a runs test. The three constants behind that decision are public and read-only:
 
 ```python
 from py_yardstick import (BUILTIN_METRIC_DIRECTIONS, DIAGNOSTIC_METRICS, TARGET_VALUED_METRICS,
@@ -422,7 +426,7 @@ full_lm      0.0851
 x_only_lm    1.2466
 ```
 
-Registering `hit_rate` as `"maximize"` removes the warning and gives the right order. Registering `bias` as `"minimize"` makes `rank_results("bias")` run, and here it happens to put the right workflow first. It is still the wrong rule: minimising prefers a bias of -3 to a bias of 0.1. The last two lines rank by distance from zero instead, which is what the metric means. A registration lasts for the whole Python process, overrides the built-in table, and the module has no function to remove one. Chapter 95's advice stands: rank by a loss and report the target-valued metric next to it.
+Registering `hit_rate` as `"maximize"` removes the warning and gives the right order. Registering `bias` as `"minimize"` makes `rank_results("bias")` run, and here it happens to put the right workflow first. It is still the wrong rule: minimising prefers a bias of -3 to a bias of 0.1. The last two lines rank by distance from zero instead, which is what the metric means. A registration lasts for the whole Python process, overrides the built-in table, and the module has no function to remove one. Chapter 16's advice stands: rank by a loss and report the target-valued metric next to it.
 
 ## Common mistakes
 

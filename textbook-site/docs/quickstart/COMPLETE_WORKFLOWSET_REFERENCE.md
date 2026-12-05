@@ -4,7 +4,7 @@
 **Purpose:** Multi-model comparison framework for efficiently evaluating multiple preprocessing strategies and model specifications
 **Documentation Date:** 2026-03-16
 **Version:** v1.1.0 (78 model spec files, 99 engines on the default import, 184 recipe step methods)
-**Library Status:** 1169 test files | 72 workflowset tests | 4 classes | 3 generator modules documented
+**Library Status:** 1028 test files under `tests/` | 55 workflowset test files | 4 classes | 3 generator modules documented
 
 ---
 
@@ -3003,7 +3003,7 @@ with open('workflow_comparison_report.json', 'w') as f:
 - **COMPLETE_WORKFLOW_REFERENCE.md** - Workflow composition
 - **COMPLETE_PANEL_GROUPED_GUIDE.md** - Comprehensive grouped modeling guide
 - **COMPLETE_TUNING_REFERENCE.md** - Hyperparameter tuning
-- **COMPLETE_RECIPE_REFERENCE.md** - All 169 preprocessing steps
+- **COMPLETE_RECIPE_REFERENCE.md** - All 184 recipe step methods
 - **RESAMPLING_GUIDE.md** (planned) - time_series_nested_cv, time_series_global_cv
 
 **Example Notebooks:**
@@ -3024,7 +3024,7 @@ with open('workflow_comparison_report.json', 'w') as f:
 **Total Classes Documented:** 4
 **Total Functions Documented:** 5 formula/recipe generators
 **Total Methods:** 30+ across all classes
-**Library Tests:** 72 workflowset tests passing
+**Library Tests:** 55 test files under `tests/test_workflowsets/`
 **Last Updated:** 2026-03-16
 **Project:** py-tidymodels v1.1.0 (Python port of R tidymodels)
 

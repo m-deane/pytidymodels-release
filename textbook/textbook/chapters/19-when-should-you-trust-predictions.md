@@ -1,4 +1,4 @@
-# Chapter 19: When Should You Trust Predictions
+# Chapter 29: When Should You Trust Predictions
 
 ![Part IV opener: several forecast lines merging into one that fans out into a soft prediction band, with a night owl at its edge.](../images/art/art-part04-uncertainty.jpg)
 
@@ -12,7 +12,7 @@
 - Use `conformal_predict()` on fitted workflows for single and multiple confidence levels
 - Compare conformal methods across models with `WorkflowSet.compare_conformal()`
 - Understand the finite-sample coverage guarantee that makes conformal prediction unique
-- Decide when to wrap a point model (this chapter) vs fit a quantile model (`boost_tree(quantiles=)`, `quantile_reg`), covered in Chapter 45
+- Decide when to wrap a point model (this chapter) vs fit a quantile model (`boost_tree(quantiles=)`, `quantile_reg`), covered in Chapter 30
 
 ## The Problem with Point Predictions
 
@@ -22,7 +22,7 @@ Prediction intervals quantify this uncertainty. Instead of a single number, you 
 
 Traditional prediction intervals (from linear regression or bootstrapping) rely on distributional assumptions --- normality of residuals, homoscedasticity, or large-sample asymptotics. These assumptions often fail in practice. Conformal prediction provides intervals that are valid without any distributional assumptions.
 
-An interval says how far the point might miss. Part XII asks which inputs the point is leaning on. [Chapter 34](34-sensitivity-analysis.md) perturbs those inputs on held-out rows with `fit.sensitivity(data, method="pfi")`. Pass `perturb="raw"` when the model is a raw-path time series fit, and name the exogenous columns. The date column is not one of them.
+An interval says how far the point might miss. Part XII asks which inputs the point is leaning on. [Chapter 134](34-sensitivity-analysis.md) perturbs those inputs on held-out rows with `fit.sensitivity(data, method="pfi")`. Pass `perturb="raw"` when the model is a raw-path time series fit, and name the exogenous columns. The date column is not one of them.
 
 ## Conformal Prediction: Distribution-Free Intervals
 
@@ -107,10 +107,9 @@ panel_data = pd.concat([
 
 preds = wf_fit.conformal_predict(test_data, alpha=0.05, method="split")
 print(preds.columns.tolist())
-# ['.pred', '.pred_lower', '.pred_upper', '.conf_method']
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['.pred', '.pred_lower', '.pred_upper', '.conf_method']</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['date', '.pred', '.conf_method', '.pred_lower', '.pred_upper', '.conf_alpha', '.conf_coverage']</div>
 
 ### CV+ Conformal
 
@@ -238,16 +237,26 @@ preds = wf_fit.conformal_predict(test_data, alpha=0.05, method="auto")
 print(preds[".conf_method"].iloc[0])  # See which method was selected
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">cv+</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">jackknife+</div>
 
 ## Using `conformal_predict()`
 
 ### Basic Usage
 
 ```python title="95% conformal intervals on a fitted workflow"
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import pandas as pd
 from py_workflows.workflow import workflow
 from py_parsnip.models.rand_forest import rand_forest
 from py_rsample.initial_split import initial_time_split
+
+# synthetic data, 200 rows, seed 2026
+rng = np.random.default_rng(2026)
+n = 200
+data = pd.DataFrame({"x1": rng.normal(size=n), "x2": rng.normal(size=n), "x3": rng.normal(size=n)})
+data["y"] = 140 + 12 * data["x1"] - 6 * data["x2"] + rng.normal(scale=8, size=n)
 
 split = initial_time_split(data, prop=0.8)
 train = split.training()
@@ -261,12 +270,12 @@ preds = wf_fit.conformal_predict(test, alpha=0.05)
 print(preds[[".pred", ".pred_lower", ".pred_upper"]].head())
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">      .pred  .pred_lower  .pred_upper
-0   142.35       125.18       159.52
-1   138.91       121.74       156.08
-2   155.20       138.03       172.37
-3   147.63       130.46       164.80
-4   151.82       134.65       168.99</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">        .pred  .pred_lower  .pred_upper
+0  135.360154   114.275946   155.945943
+1  162.507569   141.705442   183.567094
+2  156.065864   134.959935   177.431494
+3  129.690578   109.021691   151.307731
+4  144.866843   123.716766   165.557820</div>
 
 ### Multiple Confidence Levels
 
@@ -277,7 +286,12 @@ preds = wf_fit.conformal_predict(
     test,
     alpha=[0.05, 0.10, 0.20],  # 95%, 90%, 80% intervals
 )
+print(preds.columns.tolist())
 ```
+
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">['.pred', '.conf_method', '.pred_lower_95', '.pred_upper_95', '.pred_lower_90', '.pred_upper_90', '.pred_lower_80', '.pred_upper_80']</div>
+
+With several levels the bounds come back as one suffixed pair per level (`.pred_lower_95`, `.pred_upper_95`, and so on) next to a single `.pred`.
 
 ### Separate Calibration Data
 
@@ -416,20 +430,13 @@ from py_rsample.initial_split import initial_time_split
 from py_rsample import vfold_cv
 from py_workflowsets import WorkflowSet
 rng = np.random.default_rng(2026)
-n = 60
+n = 300
 data = pd.DataFrame({"x1": rng.normal(size=n), "x2": rng.normal(size=n), "x3": rng.normal(size=n)})
 data["y"] = 1.2 * data["x1"] + rng.normal(scale=0.3, size=n)
 split = initial_time_split(data, prop=0.75)
 train, test = split.training(), split.testing()
-validation_data = train.iloc[:12]
 wf = workflow().add_formula("y ~ x1 + x2 + x3").add_model(linear_reg())
 wf_fit = wf.fit(train)
-test_data = test
-panel_data = pd.concat([data.assign(store_id="a"), data.assign(store_id="b")], ignore_index=True)
-folds = vfold_cv(train, v=3)
-wf_set = WorkflowSet.from_cross({"f": "y ~ x1"}, {"lm": linear_reg()})
-
-import numpy as np
 
 preds = wf_fit.conformal_predict(test, alpha=0.05, method="cv+")
 
@@ -438,15 +445,17 @@ actual = test["y"]
 coverage = np.mean(
     (actual >= preds[".pred_lower"]) & (actual <= preds[".pred_upper"])
 )
-print(f"Empirical coverage: {coverage:.1%}")  # Should be >= 95%
+print(f"Empirical coverage: {coverage:.1%}")  # close to 95%, up to sampling noise
 
 # Check average interval width
 avg_width = (preds[".pred_upper"] - preds[".pred_lower"]).mean()
 print(f"Average interval width: {avg_width:.2f}")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Empirical coverage: 96.2%
-Average interval width: 34.72</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Empirical coverage: 94.7%
+Average interval width: 1.10</div>
+
+The test set has 75 rows, so one row moves the coverage figure by about 1.3 points. The guarantee is on average over calibration draws, not a floor on every test set; on a small test set the observed figure can sit a point or two either side of 95%.
 
 ## When to Use Conformal Prediction
 
@@ -459,7 +468,7 @@ Conformal prediction is appropriate whenever you need prediction intervals:
 
 The coverage guarantee holds under exchangeability. For time series data, use `method="enbpi"` which relaxes this assumption.
 
-Conformal is the wrap-*any*-model path. If the decision is a *named percentile* (90th percentile of demand) rather than a coverage SLA, fit `quantile_reg(quantile=)` or `boost_tree(quantiles=[0.05, 0.5, 0.95])` instead, and score with `pinball_loss` / `quantile_score` rather than Winkler. Chapter 9 defines pinball; Chapter 32 shows two `set_args(quantile=)` workflows; Chapter 36 catalogs `.pred_q*`. **Chapter 45** is the decision lesson that consolidates those pieces.
+Conformal is the wrap-*any*-model path. If the decision is a *named percentile* (90th percentile of demand) rather than a coverage SLA, fit `quantile_reg(quantile=)` or `boost_tree(quantiles=[0.05, 0.5, 0.95])` instead, and score with `pinball_loss` / `quantile_score` rather than Winkler. Chapter 13 defines pinball; Chapter 81 shows two `set_args(quantile=)` workflows; Chapter 182 catalogs `.pred_q*`. **Chapter 30** is the decision lesson that consolidates those pieces.
 
 > **R Equivalent:** R's tidymodels ecosystem addresses prediction intervals through the `probably` package, which takes a different approach (calibration curves and probability thresholds). py-tidymodels uses conformal prediction via the `mapie` library, providing a more formal coverage guarantee.
 

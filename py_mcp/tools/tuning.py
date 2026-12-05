@@ -659,13 +659,27 @@ def _held_out_test_section(wf, best_params, best_df, train_df, test_df, formula,
 
         outcome = formula.split("~", 1)[0].strip()
         final_fit = finalize_workflow(wf, best_params).fit(train_df)
-        preds = final_fit.predict(test_df)
-        pred_col = ".pred" if ".pred" in preds.columns else ".pred_class"
         truth = test_df[outcome].reset_index(drop=True)
-        estimate = preds[pred_col].reset_index(drop=True)
-        from py_mcp.tools.modeling import _call_metric_set
+        from py_tune.tune import (
+            _is_classification_fit,
+            _predict_fold,
+            _score_classification_fold,
+        )
 
-        scored = _call_metric_set(ms, truth, estimate, train=train_df[outcome])
+        if _is_classification_fit(final_fit):
+            # Same scoring as the tuning folds: class metrics on the predicted
+            # class, probability metrics on the positive-class probability.
+            # The default numeric predict() gives logistic_reg a probability,
+            # which class metrics scored as 0.
+            preds = _predict_fold(final_fit, test_df)
+            scored = _score_classification_fold(ms, truth, preds, train_df[outcome])
+        else:
+            preds = final_fit.predict(test_df)
+            pred_col = ".pred" if ".pred" in preds.columns else ".pred_class"
+            estimate = preds[pred_col].reset_index(drop=True)
+            from py_mcp.tools.modeling import _call_metric_set
+
+            scored = _call_metric_set(ms, truth, estimate, train=train_df[outcome])
         row = scored[scored["metric"] == metric] if "metric" in scored.columns else scored
         test_score = float(row["value"].iloc[0])
     except Exception as exc:  # report, do not fail the whole tuning response

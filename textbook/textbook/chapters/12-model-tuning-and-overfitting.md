@@ -1,4 +1,4 @@
-# Chapter 12: Model Tuning and Overfitting
+# Chapter 20: Model Tuning and Overfitting
 
 ![Concept visual: a mannequin in a wire suit hugging every bump beside one in a smooth well-fitting suit, illustrating overfitting.](../images/art/concept-ch12-overfitting.jpg)
 
@@ -24,6 +24,20 @@ Low bias and low variance are in tension. As model complexity increases, bias de
 ### Observing Overfitting
 
 Overfitting reveals itself as a gap between training performance and test performance:
+
+The snippets in this chapter run in order on one synthetic table: 300 rows, three predictors and `y = 1 + 2*x1 - x2 + 0.5*x3 + noise` (seed 42). Replace `data` with your own frame to reuse them.
+
+```python
+import numpy as np
+import pandas as pd
+
+pd.set_option("display.width", 140)
+pd.set_option("display.max_columns", 30)
+rng = np.random.default_rng(42)
+n = 300
+data = pd.DataFrame({"x1": rng.normal(size=n), "x2": rng.normal(size=n), "x3": rng.normal(size=n)})
+data["y"] = 1.0 + 2.0 * data["x1"] - 1.0 * data["x2"] + 0.5 * data["x3"] + rng.normal(scale=0.5, size=n)
+```
 
 ```python
 import pandas as pd
@@ -54,12 +68,23 @@ print(f"Test RMSE:  {test_rmse['value'].iloc[0]:.4f}")
 # Typical overfit: Train RMSE much lower than Test RMSE
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Train RMSE: 0.0234
-Test RMSE:  0.1876</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Train RMSE: 0.0007
+Test RMSE:  0.7629</div>
 
 When the training RMSE is dramatically lower than the test RMSE, the model has memorized training noise rather than learning generalizable patterns.
 
 ![Detecting Overfitting: Training RMSE keeps decreasing as tree depth increases, while test RMSE decreases initially then increases after depth ~6. The growing gap signals overfitting.](../images/ch12_overfitting.png)
+
+```mermaid
+flowchart TD
+    A["Compare train error with test error"] --> B{"Train far below test?"}
+    B -->|"yes: variance"| C["Regularise: higher penalty, shallower trees, larger min_n, more data"]
+    B -->|"no"| D{"Both errors high?"}
+    D -->|"yes: bias"| E["Add capacity: deeper trees, more features, lower penalty"]
+    D -->|"no"| F["Keep the model and confirm with fit_resamples"]
+    C --> G["Tune the setting on folds cut from the training rows"]
+    E --> G
+```
 
 ## Hyperparameters and the `tune()` Placeholder
 
@@ -67,6 +92,7 @@ Hyperparameters are settings you choose before training --- they control model c
 
 ```python
 from py_tune.tune import tune
+from py_parsnip.models.linear_reg import linear_reg
 
 # Mark penalty and mixture for tuning
 spec = linear_reg(penalty=tune(), mixture=tune())
@@ -128,16 +154,24 @@ from py_yardstick.metrics import metric_set, rmse, mae
 
 wf = workflow().add_formula("y ~ x1 + x2 + x3").add_model(linear_reg())
 
-folds = vfold_cv(data, v=5)
+folds = vfold_cv(data, v=5, seed=42)
 my_metrics = metric_set(rmse, mae)
 
 baseline = fit_resamples(wf, folds, metrics=my_metrics)
 print(baseline.collect_metrics())
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  metric       mean       std  n
-0   rmse  24567.890  2345.670  5
-1    mae  18234.560  1567.890  5</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  metric     value .resample     .config
+0   rmse  0.473705    Fold01  config_001
+1    mae  0.366994    Fold01  config_001
+2   rmse  0.527856    Fold02  config_001
+3    mae  0.397631    Fold02  config_001
+4   rmse  0.477244    Fold03  config_001
+5    mae  0.380219    Fold03  config_001
+6   rmse  0.481462    Fold04  config_001
+7    mae  0.402081    Fold04  config_001
+8   rmse  0.510726    Fold05  config_001
+9    mae  0.385317    Fold05  config_001</div>
 
 The `TuneResults` object returned by `fit_resamples()` has the same interface as tuning results:
 
@@ -171,6 +205,10 @@ spec_enet = linear_reg(penalty=0.1, mixture=0.5)
 
 The `mixture` parameter interpolates between Ridge (`mixture=0`) and Lasso (`mixture=1`). Higher `penalty` values mean stronger regularization (simpler models with more bias, less variance).
 
+![Left: lasso coefficient paths for eight correlated predictors shrinking to zero as the penalty grows. Right: train RMSE rising with the penalty while test RMSE is nearly flat and then climbs, with the best test penalty marked](../images/ch12_regularisation_path.png)
+
+*Synthetic data, seed 42: 60 training and 60 test rows, eight correlated predictors, five of them with a true effect of zero or near zero. Each point is a separate `linear_reg(penalty=..., mixture=1.0)` fit. The weaker predictors drop out first; train error only rises with the penalty, while test error is flat until the penalty starts removing real signal.*
+
 For tree-based models, regularization takes different forms:
 
 - **`tree_depth`**: Shallower trees are simpler
@@ -189,7 +227,7 @@ The full tuning workflow in py-tidymodels follows a consistent pattern:
 5. **Select best configuration** from results
 6. **Finalize and refit** on full training data
 
-Chapters 13 and 14 cover steps 4-6 in detail. This chapter establishes the conceptual foundation and the API building blocks. `finalize_model`, `fit_best`, `tunable`, resample weights, and `last_fit` (including a validation split) are [Chapter 13](13-grid-search.md#finalize-list-and-weight).
+Chapters 21 and 22 cover steps 4-6 in detail. This chapter establishes the conceptual foundation and the API building blocks. `finalize_model`, `fit_best`, `tunable`, resample weights, and `last_fit` (including a validation split) are [Chapter 21](13-grid-search.md#finalize-list-and-weight).
 
 ## Summary
 
@@ -201,7 +239,7 @@ Model tuning addresses the bias-variance tradeoff by searching over hyperparamet
 - `fit_resamples()` establishes an untuned baseline for comparison
 - Regularization is the primary tool for controlling model complexity
 
-The next two chapters cover the mechanics of searching the parameter space: grid search (Chapter 13) and iterative search methods (Chapter 14).
+The next two chapters cover the mechanics of searching the parameter space: grid search (Chapter 21) and iterative search methods (Chapter 22).
 
 ## Exercises
 

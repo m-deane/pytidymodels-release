@@ -1,6 +1,6 @@
 # Interpret a fitted model
 
-`py_interpret` explains a fitted workflow. Chapter 18 is the SHAP tour. Chapter 130 is the partial-effect scale and the signed binary tree. This page is the shortest path to both.
+`py_interpret` explains a fitted workflow. Chapter 58 is the SHAP tour. Chapter 62 is the partial-effect scale and the signed binary tree. This page is the shortest path to both.
 
 Install the extra when you want SHAP: `pip install -e ".[interpret]"` (`shap>=0.49.1,<0.51`).
 
@@ -60,3 +60,47 @@ print(float(sdf["prediction"].min()), float(sdf["prediction"].max()))
 ```
 
 `fit.explain(df)` is the same computation on a `ModelFit`. Plots are `fit.explain_plot(...)`.
+
+## Which inputs matter, and what shape
+
+Permutation importance and effect curves come from `fit.sensitivity(...)` and need no extra install. Score on held-out rows and pass `target`. The curves frame is long: `feature`, `feature_value`, `effect`. Here `y = 2*x1 + x2**2`, so `x3` should score near zero and the `x2` curve should be a U.
+
+```python
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import pandas as pd
+from py_parsnip import rand_forest
+
+rng = np.random.default_rng(3)
+n = 400
+x1, x2, x3 = (rng.normal(size=n) for _ in range(3))
+df = pd.DataFrame({"y": 2 * x1 + x2**2 + rng.normal(scale=0.3, size=n), "x1": x1, "x2": x2, "x3": x3})
+train, test = df.iloc[:300], df.iloc[300:]
+fit = rand_forest(trees=200, min_n=5).set_mode("regression").fit(train, "y ~ x1 + x2 + x3")
+
+pfi = fit.sensitivity(test, method="pfi", target="y", n_repeats=10, random_state=1)
+print(pfi.scores[["feature", "importance", "rank"]].round(3).to_string(index=False))
+
+pdp = fit.sensitivity(test, method="pdp", variables=["x2"], target="y").curves
+print(pdp[["feature_value", "effect"]].iloc[::6].round(2).to_string(index=False))
+```
+
+```text
+feature  importance  rank
+     x1       0.957     1
+     x2       0.459     2
+     x3       0.012     3
+ feature_value  effect
+         -3.00    3.63
+         -1.48    1.62
+         -0.84   -0.23
+         -0.43   -0.64
+         -0.15   -0.85
+          0.13   -0.80
+          0.31   -0.76
+          0.79   -0.49
+          1.77    1.72
+```
+
+The `x2` effect falls to about -0.8 near zero and climbs on both sides: a bend that a straight-line slope would miss. [Chapter 59](../chapters/144-feature-importance-four-ways.md) compares importance methods, [Chapter 60](../chapters/145-reading-the-shape-of-a-relationship.md) reads shapes, [Chapter 61](../chapters/146-interactions-and-signs.md) covers interactions and signs, and [Chapter 65](../chapters/148-dashboard-explain-tab.md) shows where the dashboard's Explain page draws the same things.

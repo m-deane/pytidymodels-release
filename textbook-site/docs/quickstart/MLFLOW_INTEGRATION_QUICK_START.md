@@ -331,7 +331,7 @@ with mlflow.start_run():
 ### Short-Term (Next 2-4 Weeks)
 1. Implement basic workflow tracking wrapper (`track_workflow()` context manager)
 2. Add MLflow tracking to 5-10 existing py-tidymodels notebooks
-3. Test with all 64 model types to identify edge cases
+3. Test with all 77 active model types to identify edge cases
 4. Document MLflow integration patterns in py-tidymodels docs
 
 ### Medium-Term (1-3 Months)

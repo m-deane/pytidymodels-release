@@ -581,7 +581,7 @@ Remove or flag problematic columns:
 
 !!! note
 
-    `step_corr()` is the unsupervised correlation filter. It does not take an outcome. `step_select_corr("y", threshold=0.9, method="multicollinearity")` is the supervised filter. Chapter 8 runs both.
+    `step_corr()` is the unsupervised correlation filter. It does not take an outcome. `step_select_corr("y", threshold=0.9, method="multicollinearity")` is the supervised filter. Chapter 9 runs both.
 `step_zv`
    Remove zero-variance columns. Columns where all values are identical
    contribute no information to models. Slightly less aggressive than

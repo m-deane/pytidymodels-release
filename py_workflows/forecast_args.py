@@ -83,6 +83,56 @@ def _day(value) -> str:
     return stamp.isoformat()
 
 
+def infer_forecast_frequency(dates):
+    """The step between ``dates``, for laying out future dates.
+
+    ``pd.infer_freq`` first. It finds nothing when one row is missing, which
+    is the rule on trading days (exchange holidays), so two fallbacks follow:
+
+    - midnight dates that are all weekdays, one business day apart at the
+      mode and never more than a week apart, step one business day (``"B"``);
+    - otherwise, when every gap is a whole multiple of the most common gap,
+      that gap as an offset (whole days as ``7D``).
+
+    Returns a frequency string or offset, or ``None`` when neither holds
+    (fewer than three distinct dates, or calendar steps of unequal length
+    with a gap, such as monthly data missing a month).
+    """
+    if dates is None:
+        return None
+    try:
+        stamps = pd.DatetimeIndex(pd.to_datetime(pd.Series(dates)))
+    except (TypeError, ValueError):
+        return None
+    stamps = stamps.dropna().unique().sort_values()
+    if len(stamps) < 3:
+        return None
+    try:
+        freq = pd.infer_freq(stamps)
+    except (TypeError, ValueError):
+        freq = None
+    if freq:
+        return freq
+    gaps = pd.Series(stamps[1:] - stamps[:-1])
+    modal = gaps.mode().iloc[0]
+    if modal <= pd.Timedelta(0):
+        return None
+    midnight = bool((stamps == stamps.normalize()).all())
+    if (
+        midnight
+        and bool((stamps.day_of_week < 5).all())
+        and modal == pd.Timedelta(days=1)
+        and gaps.max() <= pd.Timedelta(days=7)
+    ):
+        return "B"
+    if bool((gaps % modal == pd.Timedelta(0)).all()):
+        if modal % pd.Timedelta(days=1) == pd.Timedelta(0):
+            # Whole days read as "7D", not "168h".
+            return pd.tseries.frequencies.to_offset("{0}D".format(modal.days))
+        return pd.tseries.frequencies.to_offset(modal)
+    return None
+
+
 def _phrase_steps(phrase: str, dates) -> int:
     """Count steps from the last training timestamp through ``phrase``."""
     if _HORIZON_PHRASE.match(phrase) is None:
@@ -99,10 +149,7 @@ def _phrase_steps(phrase: str, dates) -> int:
     series = series.dropna()
     if len(series) == 0:
         raise ValueError("horizon phrase {0!r} requires a date column".format(phrase))
-    try:
-        freq = pd.infer_freq(series)
-    except (ValueError, TypeError):
-        freq = None
+    freq = infer_forecast_frequency(series)
     if freq is None:
         raise ValueError("horizon phrase {0!r} has no inferred date frequency".format(phrase))
     match = _HORIZON_PHRASE.match(phrase)
@@ -144,7 +191,7 @@ def resolve_horizon(
 
     ``h`` is accepted as an alias of ``horizon``. When both are set they must
     agree. A phrase is counted from ``dates`` with a ``DateOffset`` window at
-    the frequency ``pd.infer_freq`` reports; the start timestamp is dropped.
+    the frequency ``infer_forecast_frequency`` reports; the start timestamp is dropped.
     A single-series ``new_data`` frame can supply the horizon when
     ``infer_from_new_data`` is true and neither argument was passed.
     """

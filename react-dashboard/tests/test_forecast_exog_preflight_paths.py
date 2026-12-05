@@ -324,10 +324,14 @@ def test_recipe_that_renames_predictors_gets_guidance_that_forecasts(tmp_path, m
     _assert_forecasts(_post(client, job_id, "recipe_1_linear_reg", _held_back(_named(detail))))
 
 
-def test_pca_on_the_full_frame_names_every_raw_input(tmp_path, monkeypatch):
-    """PCA reads the five chosen predictors and the model reads the other three as-is."""
+def test_pca_on_the_full_frame_names_only_the_formula_inputs(tmp_path, monkeypatch):
+    """PCA reads the five declared predictors; the three the formula leaves out are never read.
+
+    The model formula comes from the recipe's formula (declared terms that
+    survive plus the components), so the other three columns of the frame do
+    not enter the model and are not asked for.
+    """
     frame = _train()
-    every_predictor = [column for column in frame.columns if column not in ("date", "target")]
     client, job_id = _fit(
         tmp_path,
         monkeypatch,
@@ -337,15 +341,18 @@ def test_pca_on_the_full_frame_names_every_raw_input(tmp_path, monkeypatch):
         LINEAR,
     )
 
-    detail = _assert_guidance(_post(client, job_id, "recipe_1_linear_reg"), every_predictor)
+    detail = _assert_guidance(_post(client, job_id, "recipe_1_linear_reg"), PREDICTORS)
 
     _assert_forecasts(_post(client, job_id, "recipe_1_linear_reg", _held_back(_named(detail))))
 
 
 def test_lags_of_removed_predictors_name_the_columns_step_lag_reads(tmp_path, monkeypatch):
-    """step_lag then step_rm: the model reads only the lags, bake needs the originals."""
+    """step_lag then step_rm: the model reads only the lags, bake needs the originals.
+
+    Columns the formula leaves out are not added back when step_rm drops the
+    declared predictors, so the guidance names the five declared ones only.
+    """
     frame = _train()
-    every_predictor = [column for column in frame.columns if column not in ("date", "target")]
     client, job_id = _fit(
         tmp_path,
         monkeypatch,
@@ -363,7 +370,7 @@ def test_lags_of_removed_predictors_name_the_columns_step_lag_reads(tmp_path, mo
         LINEAR,
     )
 
-    detail = _assert_guidance(_post(client, job_id, "recipe_1_linear_reg"), every_predictor)
+    detail = _assert_guidance(_post(client, job_id, "recipe_1_linear_reg"), PREDICTORS)
 
     # The lags read the rows before each future row, so the rows must start
     # right after the fitted history (the training split), not after the upload.

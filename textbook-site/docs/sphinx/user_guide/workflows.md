@@ -335,9 +335,10 @@ See [interpretability](interpretability.md) for details.
 
 ## Bayesian Models
 
-Priors are strings parsed by `py_bayes.priors.parse_prior`, for example `"normal(0, 10)"`. The spec below is not fit: PyMC is not installed in this environment. With PyMC installed, `wf.fit(train)` then `predict(test, type="conf_int")` returns credible intervals.
+Priors are strings parsed by `py_bayes.priors.parse_prior`, for example `"normal(0, 10)"`. The spec below is only built here, not fit (MCMC sampling is slow). The PyMC engines are an optional extra (`pip install -e ".[bayes]"`) and register as `linear_reg` engines only after `import py_bayes` (checked: before that import `set_engine("pymc")` builds a spec but `linear_reg` lists only `sklearn` and `statsmodels`). With the extra installed, `wf.fit(train)` then `predict(test, type="conf_int")` returns credible intervals.
 
 ```python
+import py_bayes  # registers the PyMC engines (needs the [bayes] extra)
 from py_parsnip import linear_reg
 from py_workflows import workflow
 

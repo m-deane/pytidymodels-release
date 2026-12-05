@@ -1,6 +1,6 @@
-# Chapter 73: Diagnostics, counterfactuals and time-varying stories
+# Chapter 154: Diagnostics, counterfactuals and time-varying stories
 
-Chapter 72 told the desk head which inputs move the boosted model's pump price and which way they push. Before anyone acts on that, ask 3 more questions.
+Chapter 153 told the desk head which inputs move the boosted model's pump price and which way they push. Before anyone acts on that, ask 3 more questions.
 
 Are the model's errors well behaved, or is there a pattern it missed? What would it take to change this week's prediction? And has the model leaned on the same inputs all year, or does the ranking drift?
 
@@ -164,7 +164,7 @@ influential: 2 | rows with |z| > 2: 2
 
 Both splits fail every normality and variance test and pass both autocorrelation tests. On the held-out year the evidence is stronger: skewness 3.05 against 1.96, a variance ratio of 8.68 against 3.48.
 
-Here's what each line computes, from the source (Chapter 19 covers the wider question of when to trust a prediction):
+Here's what each line computes, from the source (Chapter 29 covers the wider question of when to trust a prediction):
 
 - **Normality.** Shapiro-Wilk, D'Agostino-Pearson and Jarque-Bera at `alpha=0.05`, plus 2 rules of thumb: the group fails if \(|\text{skew}| \ge 1\) or \(|\text{excess kurtosis}| \ge 3\). Skew and kurtosis are the pandas (bias-corrected) versions.
 - **Homoscedasticity.** Breusch-Pagan regresses squared residuals on a constant and the fitted value. The variance ratio splits rows at the median fitted value and divides the upper half's variance by the lower half's, failing outside (0.5, 2.0). Goldfeld-Quandt compares the top third and bottom third by fitted value with an F test.
@@ -174,7 +174,7 @@ Here's what each line computes, from the source (Chapter 19 covers the wider que
 DW = \frac{\sum_{t=2}^{n}(e_t - e_{t-1})^2}{\sum_{t=1}^{n} e_t^2},
 \]
 
-passes between 1.5 and 2.5, and Ljung-Box tests the first \(\min(10, \lfloor n/5\rfloor)\) lags. Both read the residuals in row order, so they only mean something when the rows are in time order (Chapter 21). They are here.
+passes between 1.5 and 2.5, and Ljung-Box tests the first \(\min(10, \lfloor n/5\rfloor)\) lags. Both read the residuals in row order, so they only mean something when the rows are in time order (Chapter 35). They are here.
 
 **Influential points** flags standardised residuals beyond 2 SD, a stand-in for Cook's distance. The code computes \(D_i = z_i^2 / n\) and flags \(D_i > 4/n\), which is the same as \(|z_i| > 2\). The hat matrix never enters, so a week with an extreme input and a small residual is never flagged. The interpretation reads "large standardized residuals" for that reason, and the result key stays `cooks_distance` for compatibility. On the training split it flags the 8 rows with \(|z| > 2\), nothing more.
 
@@ -419,13 +419,13 @@ Neither model follows it there. The linear model keeps its straight line, and th
 
 ![Predicted retail for the 2024-03-11 week as stocks are set from 205 to 250 million bbl, for the linear model, the boosted model and the noise-free generator. The boosted model crosses the target of 300 at 218 million bbl; below the training minimum of 209.3 the boosted curve is flat at 318 while the generator climbs past 400.](../images/ch73_counterfactual_grid.png)
 
-Chapter 62 (Refusals, extrapolation and what an optimum means) covers how `py_optimize` refuses bounds that run past the data, and Chapter 50 (Choosing inputs for a fitted model) runs proper searches over 2 or more inputs with constraints. Chapter 64 asks the forward question: what a given shock does to the prediction.
+Chapter 119 (Refusals, extrapolation and what an optimum means) covers how `py_optimize` refuses bounds that run past the data, and Chapter 110 (Choosing inputs for a fitted model) runs proper searches over 2 or more inputs with constraints. Chapter 137 asks the forward question: what a given shock does to the prediction.
 
 > **Tip:** For 2 inputs, a cross join of 2 grids (say 10 stock levels by 10 utilisation levels) is 100 rows and one `predict()` call. That covers most "what would it take" questions a desk asks, and the table is the audit trail.
 
 ## Importance through time
 
-Plain version first: the importance table in Chapter 72 is one number per input for the whole history. A desk head might ask whether crack mattered more last summer than this winter. `analyze_time_varying_importance()` cuts the data into overlapping date windows and scores each input in each window.
+Plain version first: the importance table in Chapter 153 is one number per input for the whole history. A desk head might ask whether crack mattered more last summer than this winter. `analyze_time_varying_importance()` cuts the data into overlapping date windows and scores each input in each window.
 
 It scores one fitted model on each slice of data. Nothing is refit per window, so it can show where the model's reliance on an input shows up in the errors. It can't show that the model would have learned different weights from that year's data.
 
@@ -562,11 +562,11 @@ The model never changed, so where does the movement come from? For a linear mode
 
 Both inputs' 5-seed means land within 64 of the formula in every window (at most 0.9 seed standard deviations), and they rise and fall with it. For crack the first term does most of the work. For stocks the variance term barely moves (153 to 200 across windows) and the covariance term swings the total, from -24 to 68, with its peak in the window ending 2024-06-23, which straddles the held-out year and its squeeze weeks.
 
-So a change in this score comes from each window's data: how far the input moved that year and whether the model's misses lined up with it. A desk head reading "stocks mattered more in mid 2024" should hear "the model's misses tracked stocks more that year", which is a different sentence from "the market reacted more to stocks". Chapter 69 makes the same point for every sensitivity result: it describes the model.
+So a change in this score comes from each window's data: how far the input moved that year and whether the model's misses lined up with it. A desk head reading "stocks mattered more in mid 2024" should hear "the model's misses tracked stocks more that year", which is a different sentence from "the market reacted more to stocks". Chapter 142 makes the same point for every sensitivity result: it describes the model.
 
 ![Two panels, crack and stocks, showing the permutation importance of the linear model in 8 rolling 12-month windows: the mean and one standard deviation over 5 seeds, the library's seed-42 value and the closed-form expectation. The seed spread is as large as many of the movements between windows.](../images/ch73_time_varying_seed_spread.png)
 
-> **Note:** `py_sensitivity`'s PFI (Chapters 34 and 63) repeats each shuffle `n_repeats` times with a `random_state`. If you need a time-varying view you'd defend, run it on each window's rows yourself and keep the seed.
+> **Note:** `py_sensitivity`'s PFI (Chapters 134 and 136) repeats each shuffle `n_repeats` times with a `random_state`. If you need a time-varying view you'd defend, run it on each window's rows yourself and keep the seed.
 
 ### Worked example 7: the other 2 methods
 
@@ -602,6 +602,10 @@ Without the `shap` package installed, each of the 8 windows warns and returns no
 `method="coefficients"` reads the coefficient table, whose name column is `variable`, and returns 5 inputs for each of the 8 windows. The `nunique` dictionary shows why that table can't answer the question of the section: every input has exactly 1 distinct value, because the model isn't refit per window and its coefficients don't change. Use `"permutation"` for a view that moves with the data.
 
 "26 weeks" parses now, so a half-year window can be written in the data's own unit. An unknown unit such as "26 fortnights" fails with an error that lists the accepted units.
+
+## Where to go next
+
+For how to check generated story sentences against known truth, see [Chapter 64](147-story-relationships-in-plain-language.md); for sentence templates, caveats and a pre-send checklist, see [Chapter 66](149-explaining-models-to-stakeholders.md).
 
 ## Exercises
 

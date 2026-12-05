@@ -179,6 +179,10 @@ print(wf)
 4. **Run multiple chains**: 4 chains for convergence diagnostics
 5. **Consider hierarchical models**: When data has group structure
 
+## Deeper Dives
+
+Chapter 49 (priors, diagnostics, predict types, posterior predictive checks, the hierarchical, Poisson and logistic engines) and Chapter 51 (`dynamic_reg`, sequential updating) run these engines with printed output. The default priors assume standardised data; on an unscaled target a default-prior fit converged yet had a test RMSE of 86.4 against 21.6 with scaled priors. Dashboard: `poisson_bayes` and `logistic_bayes` are in the model catalogue; SHAP for PyMC models is not available there.
+
 ## See Also
 
 * [bayes](../api/bayes.md) - Complete API reference

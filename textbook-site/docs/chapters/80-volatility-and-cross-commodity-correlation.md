@@ -1,6 +1,6 @@
-# Chapter 80: Volatility and cross-commodity correlation
+# Chapter 47: Volatility and cross-commodity correlation
 
-Chapter 31 modelled one crude oil series and asked how big tomorrow's move could be. A trading desk or a hedging programme rarely cares about one series. It cares about 2 at once: how much Brent will move, how much WTI will move, and how tightly the 2 move together. That last number sets the hedge ratio, and it isn't constant.
+Chapter 46 modelled one crude oil series and asked how big tomorrow's move could be. A trading desk or a hedging programme rarely cares about one series. It cares about 2 at once: how much Brent will move, how much WTI will move, and how tightly the 2 move together. That last number sets the hedge ratio, and it isn't constant.
 
 This chapter builds that up in 4 steps. `garch_reg` forecasts the volatility of one return series. `garch_multivariate_reg` adds the correlation between 2 series and lets it move. `stoch_vol_reg` gives volatility its own random shock instead of tying it to yesterday's return. `arfima_reg` handles a different problem: a series whose shocks fade so slowly that an ordinary ARMA model gets the long-range pattern wrong.
 
@@ -66,7 +66,7 @@ r_t = mu + e_t,     e_t = sqrt(h_t) * z_t
 h_t = omega + alpha * e_{t-1}^2 + beta * h_{t-1}
 ```
 
-A large move yesterday (`alpha`) and a high variance yesterday (`beta`) both raise today's variance. That's volatility clustering, the pattern Chapter 31 showed on real crude prices.
+A large move yesterday (`alpha`) and a high variance yesterday (`beta`) both raise today's variance. That's volatility clustering, the pattern Chapter 46 showed on real crude prices.
 
 ```python
 from py_parsnip import garch_reg
@@ -174,7 +174,7 @@ The 4 AICs are within 7 points of each other, and plain GARCH has the best BIC. 
 
 ### Does the variance forecast beat a constant?
 
-Chapter 31 scored variance forecasts with QLIKE: the mean of `log(h) + e^2 / h`, where `h` is the variance forecast and `e` the day's surprise. Lower is better. Start with the forecast above, a single fit scored over all 250 held-out days.
+Chapter 46 scored variance forecasts with QLIKE: the mean of `log(h) + e^2 / h`, where `h` is the variance forecast and `e` the day's surprise. Lower is better. Start with the forecast above, a single fit scored over all 250 held-out days.
 
 ```python
 def qlike(h, e2):
@@ -193,7 +193,7 @@ constant variance       1.814
 
 The 250-day GARCH forecast scores 1.848 and the constant scores 1.814, so the constant wins. That isn't a bug. The forecast has reverted to the long-run variance by day 60, so what GARCH adds, a short-horizon tilt, carries little weight in a year-long score.
 
-The fair test is one day ahead. Freeze the fitted parameters, let the variance recursion see each new return (the same approach as Chapter 31), and compare with the constant variance and a 20-day rolling variance.
+The fair test is one day ahead. Freeze the fitted parameters, let the variance recursion see each new return (the same approach as Chapter 46), and compare with the constant variance and a 20-day rolling variance.
 
 ```python
 from arch import arch_model
@@ -653,5 +653,5 @@ True
 
 ## Related chapters
 
-- [Chapter 21: Time series forecasting](21-time-series-forecasting.md) covers the mean models (`arima_reg` and relatives) that ARFIMA extends.
-- [Chapter 31: Financial time series analysis](31-financial-time-series-analysis.md) applies `garch_reg` to real WTI and Brent prices, scores variance forecasts with QLIKE and backtests Value-at-Risk.
+- [Chapter 35: Time series forecasting](21-time-series-forecasting.md) covers the mean models (`arima_reg` and relatives) that ARFIMA extends.
+- [Chapter 46: Financial time series analysis](31-financial-time-series-analysis.md) applies `garch_reg` to real WTI and Brent prices, scores variance forecasts with QLIKE and backtests Value-at-Risk.

@@ -1,4 +1,4 @@
-# Chapter 29: Experiment Tracking with MLflow
+# Chapter 84: Experiment Tracking with MLflow
 
 ![Concept visual: a shelf of tagged experiment flasks, one promoted onto a pedestal, with an archive drawer and a lab-coat owl.](../images/art/concept-ch29-experiment-tracking.jpg)
 
@@ -35,6 +35,38 @@ The three-panel scatter plot shows how each hyperparameter (number of trees, tre
 ## 29.2 The Custom py-tidymodels Flavor
 
 MLflow uses "flavors" to support different ML frameworks. The `py_mlflow` package registers a custom `py_tidymodels` flavor that handles `ModelFit`, `WorkflowFit`, and `NestedWorkflowFit` objects, including their blueprints.
+
+The examples in this chapter share one small synthetic sales table. Run this block first. It points MLflow at a local SQLite store, so the registry calls below have somewhere to write.
+
+```python
+import numpy as np
+import pandas as pd
+import mlflow
+
+mlflow.set_tracking_uri("sqlite:///mlflow.db")  # local tracking store and model registry
+rng = np.random.default_rng(42)
+
+
+def make_sales(n, start, temp_mean=68, promo_rate=0.3):
+    date = pd.date_range(start, periods=n, freq="D")
+    temperature = rng.normal(temp_mean, 10, n)
+    promotion = (rng.random(n) < promo_rate).astype(int)
+    sales = 40 + 1.2 * temperature + 25 * promotion + rng.normal(0, 6, n)
+    return pd.DataFrame({
+        "date": date, "sales": sales.round(2), "temperature": temperature.round(1),
+        "promotion": promotion, "day_of_week": date.day_name(),
+        "store": rng.choice(["A", "B"], n),
+    })
+
+
+data = make_sales(500, "2022-01-01")
+data.to_csv("sales_data.csv", index=False)
+train_data, test_data = data.iloc[:400].copy(), data.iloc[400:].copy()
+test_df, training_data = test_data, train_data
+# a later batch whose temperature and promotion mix have moved
+new_data = make_sales(60, "2024-01-15", temp_mean=78, promo_rate=0.55)
+production_data = new_data
+```
 
 ### Saving Models
 
@@ -114,7 +146,7 @@ from py_workflows.workflow import workflow
 from py_recipes.recipe import recipe as Recipe
 
 # WorkflowFit
-rec = Recipe("y ~ .").step_normalize(["x1", "x2"])
+rec = Recipe("sales ~ temperature + promotion + day_of_week").step_normalize(["temperature"])
 wf = workflow().add_recipe(rec).add_model(linear_reg())
 wf_fit = wf.fit(train_data)
 save_model(wf_fit, "models/workflow_model")
@@ -152,7 +184,7 @@ print(f"Registered version: {version.version}")
 print(f"Stage: {version.current_stage}")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Registered version: 1
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Registered version: 2
 Stage: None</div>
 
 The `register_model()` function handles run management automatically --- if no active MLflow run exists, it creates one in a `model_registry` experiment.
@@ -221,24 +253,23 @@ predictions = model.predict(new_data)
 # Get metadata only (fast, no model loading)
 version_info = get_latest_model("SalesForecaster", stage="Production", load=False)
 print(f"Version: {version_info.version}")
-print(f"Created: {version_info.creation_timestamp}")
+print(f"Created (epoch ms): {version_info.creation_timestamp}")
 
 # Get latest version regardless of stage
 latest = get_latest_model("SalesForecaster", stage=None)
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Version: 3
-Created: 2024-01-15 14:23:45</div>
+Created (epoch ms): 1796477021969</div>
 
 ### Listing and Cleaning Up
 
 ```python
 from py_mlflow import list_registered_models, delete_model_version, delete_registered_model
 
-# List all registered models
+# List all registered models (returns a DataFrame)
 models = list_registered_models()
-for m in models:
-    print(f"{m.name}: {m.latest_versions}")
+print(models[["name", "latest_version", "latest_stage"]])
 
 # Delete a specific version
 delete_model_version("SalesForecaster", version=1)
@@ -247,8 +278,8 @@ delete_model_version("SalesForecaster", version=1)
 delete_registered_model("SalesForecaster")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">SalesForecaster: [&lt;ModelVersion: version=3, stage='Production'&gt;]
-DemandPredictor: [&lt;ModelVersion: version=1, stage='Staging'&gt;]</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">              name  latest_version latest_stage
+0  SalesForecaster               3   Production</div>
 
 ## 29.4 Comparing Model Versions
 
@@ -269,10 +300,10 @@ comparison = compare_model_versions(
 print(comparison[["version", "stage", "created", "rmse", "mae", "r_squared"]])
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   version       stage              created   rmse    mae  r_squared
-0        1    Archived  2024-01-10 09:15:22  16.23   12.45      0.821
-1        2     Staging  2024-01-12 14:30:18  14.56   10.87      0.856
-2        3  Production  2024-01-15 11:45:33  12.34    9.23      0.887</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   version       stage                 created      rmse       mae  r_squared
+0        3  Production 2026-12-05 13:23:41.969  6.732215  5.363438   0.860078</div>
+
+In this registry versions 1 and 2 have no stage that matches the filter (version 1 is archived, version 2 never left `None`), so only version 3 comes back. Drop `stages` to compare all three. `get_latest_model(..., load=False)` reports `creation_timestamp` as epoch milliseconds, while this table shows it as a datetime.
 
 The result is a DataFrame with one row per version, including:
 
@@ -292,6 +323,7 @@ The multi-panel comparison dashboard shows three model versions side by side. **
 Model cards provide standardized documentation for model governance, auditing, and deployment review.
 
 ```python
+import mlflow
 from py_mlflow import ModelCard
 
 # Create from a fitted model
@@ -318,8 +350,9 @@ markdown_text = card.to_markdown()
 html_text = card.to_html()
 card.save("model_card.md")
 
-# Log to MLflow
-card.log_to_mlflow()
+# Log to MLflow (log_to_mlflow writes to the active run, so open one)
+with mlflow.start_run(run_name="model_card"):
+    card.log_to_mlflow()
 ```
 
 The `from_model_fit()` class method auto-populates:
@@ -338,6 +371,10 @@ Once a model is deployed, `py_mlflow` provides tools to monitor predictions and 
 
 ```python
 from py_mlflow import log_prediction_batch
+
+pred_df = fit.predict(new_data)                 # DataFrame with a '.pred' column
+actual_df = new_data[["sales"]]
+feature_df = new_data[["temperature", "promotion"]]
 
 run_id = log_prediction_batch(
     model_name="SalesForecaster",
@@ -375,9 +412,10 @@ if drift_results["drifted_features"]:
                   f"curr_mean={scores['curr_mean']:.3f}")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Drift detected in: ['temperature', 'promotion']
-  temperature: ref_mean=68.234, curr_mean=74.891
-  promotion: ref_mean=0.312, curr_mean=0.478</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Drift detected in: ['temperature', 'promotion', 'sales']
+  temperature: ref_mean=67.949, curr_mean=77.182
+  promotion: ref_mean=0.307, curr_mean=0.550
+  sales: ref_mean=129.226, curr_mean=145.441</div>
 
 The result dictionary contains:
 
@@ -428,22 +466,25 @@ predictions = model.predict(new_data)
 log_prediction_batch(
     model_name="SalesForecaster",
     predictions=predictions,
-    actuals=actual_values,  # When available
+    actuals=new_data[["sales"]],  # When available
     features=new_data
 )
 
 # Check for drift
 drift = detect_data_drift(
-    reference_data=training_data,
+    reference_data=train_data,
     current_data=new_data,
     threshold=0.05
 )
 
-if drift["summary"]["n_features_drifted"] > 3:
+n_drifted = drift["summary"]["n_features_drifted"]
+print(f"{n_drifted} of {drift['summary']['n_features_checked']} features drifted")
+if n_drifted >= 2:
     print("Significant drift detected - consider retraining")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Significant drift detected - consider retraining</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">3 of 3 features drifted
+Significant drift detected - consider retraining</div>
 
 ## 29.7 Deployment Utilities
 
@@ -543,7 +584,7 @@ version = register_model(
 print(f"Registered as version {version.version}")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Registered as version 1</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Registered as version 4</div>
 
 ```python
 # --- Phase 3: Generate Model Card ---
@@ -551,7 +592,8 @@ card = ModelCard.from_model_fit(best_fit, data=train, title="SalesForecaster v1"
 card.add_section("Intended Use", "Daily sales forecasting for 50 retail stores")
 card.add_section("Limitations", "Trained on 2 years of data; not validated for holidays")
 card.save("model_card.md")
-card.log_to_mlflow()
+with mlflow.start_run(run_name="model_card"):
+    card.log_to_mlflow()
 
 # --- Phase 4: Staging and Promotion ---
 transition_model_stage("SalesForecaster", version=version.version, stage="Staging")
@@ -562,7 +604,7 @@ staging_preds = staging_model.predict(test)
 print(f"Staging RMSE: {rmse(test['sales'], staging_preds['.pred']).iloc[0]['value']:.2f}")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Staging RMSE: 12.34</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Staging RMSE: 7.73</div>
 
 ```python
 # Promote to production
@@ -597,8 +639,7 @@ print(f"\nDrift check: {drift['summary']['n_features_drifted']} features drifted
       f"out of {drift['summary']['n_features_checked']}")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">
-Drift check: 1 features drifted out of 3</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Drift check: 3 features drifted out of 3</div>
 
 ```python
 # --- Phase 6: Version Comparison ---
@@ -613,11 +654,9 @@ print("\nVersion Comparison:")
 print(comparison[["version", "stage", "rmse", "mae", "r_squared"]])
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">
-Version Comparison:
-   version       stage   rmse    mae  r_squared
-0        1  Production  12.34   9.23      0.887
-1        2     Staging  11.89   8.95      0.892</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Version Comparison:
+   version       stage      rmse       mae  r_squared
+0        4  Production  7.733108  6.207713   0.815381</div>
 
 ## Summary
 
@@ -635,4 +674,4 @@ The key principle is reproducibility: every model version is tracked with its pa
 
 4. **Drift Detection**: Split a dataset into three temporal segments. Train on segment 1, use segment 2 as "normal production data", and segment 3 as "drifted data" (apply some transformation). Run `detect_data_drift()` on both segments against the training reference. Does the KS test correctly identify drift only in segment 3?
 
-5. **Full Pipeline**: Combine MLflow tracking with vintage backtesting from Chapter 28. Run `fit_backtests()` inside an MLflow experiment, logging per-vintage metrics. Register the best model and create a model card. Set up a monitoring loop that logs predictions and checks for drift.
+5. **Full Pipeline**: Combine MLflow tracking with vintage backtesting from Chapter 52. Run `fit_backtests()` inside an MLflow experiment, logging per-vintage metrics. Register the best model and create a model card. Set up a monitoring loop that logs predictions and checks for drift.

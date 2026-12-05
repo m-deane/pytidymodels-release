@@ -20,10 +20,13 @@ group so that locally irrelevant features are removed.
 Constraints on base steps
 --------------------------
 Both ``global_step`` and ``local_step`` (when provided) must expose:
-- ``.prep(X, y)``           — fits the selector (first arg may include outcome).
+- ``.prep(data, training=True)`` (recipe steps; ``data`` includes the outcome),
+  ``.prep(X, y)`` or ``.prep(data)`` — the convention is read from the
+  signature. Errors raised by the inner step propagate (as ``RuntimeError``
+  naming the step and group); they are never turned into "keep every feature".
 - ``.bake(X)``              — applies the learned selection.
-- ``._selected_features``   — list of retained column names **after** ``prep()``;
-  **OR** ``.columns_to_keep`` (alternative attribute used by some built-in steps).
+- ``._selected_features`` / ``.selected_features`` — list of retained column
+  names **after** ``prep()``; **OR** ``.columns_to_keep``.
 
 A helper ``_get_step_selected()`` checks both attributes.
 
@@ -40,6 +43,7 @@ Notes
 from __future__ import annotations
 
 import copy
+import inspect
 import warnings
 from typing import Any, Dict, List, Optional
 
@@ -58,8 +62,9 @@ def _get_step_selected(step: Any) -> List[str]:
     """
     Extract the selected-feature list from a fitted step.
 
-    Checks ``._selected_features`` first, then ``.columns_to_keep``
-    (used by ``PreparedStepSelectCorr`` and similar two-object steps).
+    Checks ``._selected_features`` first, then ``.selected_features`` (prepared
+    dataclass steps such as ``PreparedStepVip`` / ``PreparedStepBoruta``), then
+    ``.columns_to_keep`` (used by ``PreparedStepSelectCorr``).
 
     Raises
     ------
@@ -68,6 +73,10 @@ def _get_step_selected(step: Any) -> List[str]:
     """
     selected = getattr(step, "_selected_features", None)
     if selected is not None:
+        return list(selected)
+    # Prepared dataclass steps (PreparedStepVip, PreparedStepBoruta, ...)
+    selected = getattr(step, "selected_features", None)
+    if selected is not None and not callable(selected):
         return list(selected)
     keep = getattr(step, "columns_to_keep", None)
     if keep is not None:
@@ -82,14 +91,17 @@ def _fit_step(step: Any, X: pd.DataFrame, y: pd.Series) -> Any:
     """
     Fit a deep-copy of *step* on (X, y) and return the fitted object.
 
-    Handles two calling conventions:
-    - Two-arg:  ``prep(X, y)``           — steps that take (features, target) separately.
-    - One-arg:  ``prep(data, training)`` — steps that receive a combined DataFrame;
-                ``y`` is passed as the ``training`` kwarg (typically a bool flag that
-                the step ignores, with outcome extracted from ``self.outcome`` in data).
+    Chooses the calling convention from ``step.prep``'s signature:
 
-    For one-arg steps the outcome column is injected into *X* before the call
-    so the step can locate it via ``self.outcome``.
+    - Recipe steps, ``prep(data, training=True)``: called as
+      ``prep(X, training=True)``. *X* already holds the outcome column, which
+      the step locates through its own ``outcome`` attribute. (Passing ``y`` as
+      the second positional argument used to hand a Series to ``training``;
+      every built-in step then raised on ``if self.skip or not training``.)
+    - Two-argument selectors, ``prep(X, y)``: called as ``prep(X, y)``.
+    - One-argument selectors, ``prep(data)``: called as ``prep(X)``.
+
+    Errors raised by the step propagate to the caller unchanged.
 
     Returns
     -------
@@ -98,11 +110,25 @@ def _fit_step(step: Any, X: pd.DataFrame, y: pd.Series) -> Any:
         new ``Prepared*`` object returned by ``prep()``).
     """
     fitted = copy.deepcopy(step)
+    prep = getattr(fitted, "prep", None)
+    if prep is None or not callable(prep):
+        raise TypeError(f"base_step {type(step).__name__!r} has no callable prep() method.")
+
     try:
-        result = fitted.prep(X, y)
-    except TypeError:
-        # Fallback: step may be a single-arg step (data-only).
-        result = fitted.prep(X)
+        params = list(inspect.signature(prep).parameters.values())
+    except (TypeError, ValueError):
+        params = []
+    positional = [
+        prm for prm in params if prm.kind in (prm.POSITIONAL_ONLY, prm.POSITIONAL_OR_KEYWORD)
+    ]
+    names = [prm.name for prm in positional]
+
+    if "training" in names:
+        result = prep(X, training=True)
+    elif len(positional) >= 2:
+        result = prep(X, y)
+    else:
+        result = prep(X)
 
     # Some steps return a new fitted object (two-object / dataclass replace pattern).
     if result is not None and result is not fitted:
@@ -311,16 +337,17 @@ class StepSelectGrouped:
         try:
             fitted_global = _fit_step(self.global_step, X_global_with_outcome, y)
             global_candidates = _get_step_selected(fitted_global)
-            # Filter to feat_cols only (some steps might return non-features)
-            global_candidates = [c for c in global_candidates if c in feat_cols]
         except Exception as exc:
-            warnings.warn(
-                f"StepSelectGrouped: global_step prep() raised "
-                f"{type(exc).__name__}: {exc}. Falling back to all features.",
-                UserWarning,
-                stacklevel=2,
-            )
-            global_candidates = list(feat_cols)
+            # Never fall back to "keep every feature" here: that silently turns
+            # the selection step into a no-op (the old behaviour for every
+            # built-in step). Surface the inner step's own error instead.
+            raise RuntimeError(
+                f"StepSelectGrouped: global_step "
+                f"{type(self.global_step).__name__} failed during prep(): "
+                f"{type(exc).__name__}: {exc}"
+            ) from exc
+        # Filter to feat_cols only (some steps might return non-features)
+        global_candidates = [c for c in global_candidates if c in feat_cols]
 
         # Fallback: ensure at least min_global_features are kept
         if len(global_candidates) < self.min_global_features:
@@ -363,17 +390,14 @@ class StepSelectGrouped:
                 try:
                     fitted_local = _fit_step(self.local_step, X_g_with_outcome, y_g)
                     group_selected = _get_step_selected(fitted_local)
-                    # Restrict to global candidates
-                    group_selected = [f for f in group_selected if f in global_candidates]
                 except Exception as exc:
-                    warnings.warn(
-                        f"StepSelectGrouped: local_step prep() for group "
-                        f"{g!r} raised {type(exc).__name__}: {exc}. "
-                        "Keeping all global candidates for this group.",
-                        UserWarning,
-                        stacklevel=2,
-                    )
-                    group_selected = list(global_candidates)
+                    raise RuntimeError(
+                        f"StepSelectGrouped: local_step "
+                        f"{type(self.local_step).__name__} failed during prep() "
+                        f"for group {g!r}: {type(exc).__name__}: {exc}"
+                    ) from exc
+                # Restrict to global candidates
+                group_selected = [f for f in group_selected if f in global_candidates]
 
                 self._group_selections[str(g)] = group_selected
                 for f in group_selected:

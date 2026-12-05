@@ -16,6 +16,103 @@ import pandas as pd
 from py_recipes import Recipe
 
 
+# Steps whose output reads earlier or later rows. On a stacked panel fitted as
+# one frame (global or standard fit mode) they must run within each series,
+# or the first rows of one series read the last rows of the previous one.
+ORDER_DEPENDENT_STEPS = (
+    "step_lag",
+    "step_lead",
+    "step_diff",
+    "step_pct_change",
+    "step_rolling",
+    "step_ewm",
+    "step_expanding",
+)
+
+
+def resolve_fit_mode(fit_mode: Optional[str], has_group: bool) -> str:
+    """The executor's fit mode: ``auto`` is nested with a group column, else standard."""
+    mode = fit_mode or "auto"
+    if mode == "auto":
+        return "nested" if has_group else "standard"
+    return mode
+
+
+def stacked_panel_group(
+    group_col: Optional[str], fit_mode: Optional[str], columns
+) -> Optional[str]:
+    """The group column when a panel is fitted as one stacked frame, else None.
+
+    A nested fit splits the panel before the recipe sees it, so it needs no
+    grouping inside the recipe (and its per-group frames have no group column).
+    """
+    has_group = bool(group_col) and group_col in set(columns)
+    if not has_group:
+        return None
+    if resolve_fit_mode(fit_mode, has_group) == "nested":
+        return None
+    return group_col
+
+
+def panel_group_by_notes(recipes: List[Any], group_col: str) -> List[str]:
+    """One note per order-dependent step the run groups by ``group_col``.
+
+    ``recipes`` holds dicts or objects with ``name`` and ``steps`` (each step a
+    dict or object with ``type`` and ``params``). A step with its own Group By
+    is left alone and gets no note.
+    """
+
+    def _get(obj: Any, key: str, default: Any = None) -> Any:
+        if isinstance(obj, dict):
+            return obj.get(key, default)
+        return getattr(obj, key, default)
+
+    notes: List[str] = []
+    for rec in recipes or []:
+        for step in _get(rec, "steps", None) or []:
+            step_type = _get(step, "type")
+            if step_type not in ORDER_DEPENDENT_STEPS:
+                continue
+            params = _get(step, "params", None) or {}
+            if params.get("group_by"):
+                continue
+            notes.append(
+                f"Recipe '{_get(rec, 'name', 'recipe')}': {step_type} has no Group By on a "
+                f"stacked panel, so the run computes it within each '{group_col}' series "
+                f"(Group By = {group_col}). Without it the first rows of each series would "
+                f"read the previous series."
+            )
+    return notes
+
+
+def apply_panel_group_by(recipe: Recipe, group_col: Optional[str]) -> Recipe:
+    """Set ``group_by`` on order-dependent steps that have none.
+
+    A recipe the dashboard runs on a stacked panel (global or standard fit with
+    a group column) would otherwise lag, difference and roll across series.
+    """
+    if not group_col:
+        return recipe
+    for step in getattr(recipe, "steps", None) or []:
+        name = type(step).__name__
+        if name not in _ORDER_DEPENDENT_STEP_CLASSES:
+            continue
+        if getattr(step, "group_by", None) in (None, "", []):
+            step.group_by = group_col
+    return recipe
+
+
+_ORDER_DEPENDENT_STEP_CLASSES = {
+    "StepLag",
+    "StepLead",
+    "StepDiff",
+    "StepPctChange",
+    "StepRolling",
+    "StepEwm",
+    "StepExpanding",
+}
+
+
 def _passthrough(step_params: Dict[str, Any], *names: str) -> Dict[str, Any]:
     """Return {name: value} for the UI params the user actually set.
 
@@ -2013,4 +2110,7 @@ def create_recipe(
             f"{[s['step'] for s in skipped_steps]}"
         )
 
-    return recipe
+    roles = self.config.get("column_roles", {}) or {}
+    fit_mode = (self.config.get("workflow_set", {}) or {}).get("fit_mode")
+    panel_group = stacked_panel_group(roles.get("group"), fit_mode, self.data.columns)
+    return apply_panel_group_by(recipe, panel_group)

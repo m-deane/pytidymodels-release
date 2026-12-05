@@ -1,10 +1,10 @@
-# Chapter 102: Nested tuning with the genetic, racing and annealing tuners
+# Chapter 26: Nested tuning with the genetic, racing and annealing tuners
 
-[Chapter 82](82-nested-cross-validation.md) built a nested design, tuned an elastic net inside every outer fold and reported the outer mean as the score of the whole "tune, then pick" procedure. It ran four of the seven nested tuners (grid, random, Bayes and ANOVA racing) and named the other three without running them.
+[Chapter 25](82-nested-cross-validation.md) built a nested design, tuned an elastic net inside every outer fold and reported the outer mean as the score of the whole "tune, then pick" procedure. It ran four of the seven nested tuners (grid, random, Bayes and ANOVA racing) and named the other three without running them.
 
-This chapter runs those three: `nested_tune_genetic()`, `nested_tune_race_win_loss()` and `nested_tune_sim_anneal()`. It also opens the objects Chapter 82 only used: the `TUNERS` registry behind `nested_tune(..., tuner=...)`, the per-fold `NestedFoldRecord`, the `NestedFinalFit` that `nested_final_fit()` returns, fold weights from `calculate_resample_weights()`, and the workflow-set pieces `MAP_ORCHESTRATORS` and `WorkflowSetNestedTuneResults`.
+This chapter runs those three: `nested_tune_genetic()`, `nested_tune_race_win_loss()` and `nested_tune_sim_anneal()`. It also opens the objects Chapter 25 only used: the `TUNERS` registry behind `nested_tune(..., tuner=...)`, the per-fold `NestedFoldRecord`, the `NestedFinalFit` that `nested_final_fit()` returns, fold weights from `calculate_resample_weights()`, and the workflow-set pieces `MAP_ORCHESTRATORS` and `WorkflowSetNestedTuneResults`.
 
-The single-level tuners are taught in [Chapter 14](14-iterative-search.md) and their control objects in [Chapter 94](94-tuning-controls-and-selection-steps.md). Read Chapter 82 first; designs and selection rules are not repeated here.
+The single-level tuners are taught in [Chapter 22](14-iterative-search.md) and their control objects in [Chapter 23](94-tuning-controls-and-selection-steps.md). Read Chapter 25 first; designs and selection rules are not repeated here.
 
 ## Learning Objectives
 
@@ -18,7 +18,7 @@ The single-level tuners are taught in [Chapter 14](14-iterative-search.md) and t
 
 ## The scenario
 
-The data are **synthetic** and seeded: 180 rows, three predictors, and `y = 2*x1 - x2 + noise` with noise standard deviation 0.6 (`x3` has no effect). The model is the elastic-net `linear_reg()` of Chapter 82 with `penalty` and `mixture` marked `tune()`. The design has 3 outer folds and 6 inner folds, because racing needs more inner folds than its burn-in.
+The data are **synthetic** and seeded: 180 rows, three predictors, and `y = 2*x1 - x2 + noise` with noise standard deviation 0.6 (`x3` has no effect). The model is the elastic-net `linear_reg()` of Chapter 25 with `penalty` and `mixture` marked `tune()`. The design has 3 outer folds and 6 inner folds, because racing needs more inner folds than its burn-in.
 
 ```python
 import inspect
@@ -69,7 +69,7 @@ nested_tune_race_win_loss (workflow, resamples, *, grid=None, param_info=None, c
 nested_tune_sim_anneal (workflow, resamples, *, param_info, initial=None, control=None, **kw)
 ```
 
-The named arguments are the tuner's own. `**kw` is split in two: the driver options `metrics`, `select`, `seed`, `n_jobs`, `inner_n_jobs`, `on_fold_error` and `verbose` go to `nested_tune()`, and anything else is passed on to the single-level tuner. Chapter 82 gave the arguments of the grid, random, Bayes and ANOVA-race wrappers. For the three new ones:
+The named arguments are the tuner's own. `**kw` is split in two: the driver options `metrics`, `select`, `seed`, `n_jobs`, `inner_n_jobs`, `on_fold_error` and `verbose` go to `nested_tune()`, and anything else is passed on to the single-level tuner. Chapter 25 gave the arguments of the grid, random, Bayes and ANOVA-race wrappers. For the three new ones:
 
 - `nested_tune_genetic` needs `param_info` and takes a `control=` from `control_genetic()`.
 - `nested_tune_race_win_loss` takes `grid=`, `param_info=` and a `control=` from `control_race()`, like the ANOVA race. Before any model is fitted it checks that every inner rset has more splits than `control.burn_in` (default 3).
@@ -83,6 +83,16 @@ The control defaults are sized for single-level tuning: `control_genetic()` is `
 - **Win-loss racing.** You have a long grid and enough inner folds for early stopping to pay. After `burn_in` folds, candidates that keep losing fold-by-fold comparisons are dropped (a Bradley-Terry model on win/loss records; `race_anova` uses an ANOVA model). It can only choose from the grid.
 - **Simulated annealing.** The space is continuous and you want a strict cap on candidates. It walks from one starting point, one candidate per iteration. A short walk from a poor start stays near that start.
 - **Genetic.** The space has several dimensions and you can afford `population_size` times `n_generations` candidates per fold. It covers the space more broadly than annealing at a higher price.
+
+```mermaid
+flowchart TD
+    A["Inner search for each outer fold"] --> B{"A short list of candidates?"}
+    B -->|"yes"| C["nested_tune_grid"]
+    B -->|"no: a long grid"| D["nested_tune_race_win_loss"]
+    B -->|"no: continuous space"| E{"Hard cap on candidates?"}
+    E -->|"yes"| F["nested_tune_sim_anneal"]
+    E -->|"no: many dimensions"| G["nested_tune_genetic"]
+```
 
 None of the three is worth it for a two-parameter linear model on 180 rows. The runs below show the mechanics and how to read the results.
 
@@ -163,7 +173,7 @@ Read `agreement()` differently for a search over a continuous range. Two folds a
 
 ### What racing dropped
 
-`collect_inner_metrics()` has one row per outer fold, inner fold, candidate and metric. Counting the inner folds each candidate was scored on shows the race. The ANOVA race of Chapter 82 is run with the same grid and control for comparison:
+`collect_inner_metrics()` has one row per outer fold, inner fold, candidate and metric. Counting the inner folds each candidate was scored on shows the race. The ANOVA race of Chapter 25 is run with the same grid and control for comparison:
 
 ```python
 runs["race_anova"] = nested_tune_race_anova(wf, design, grid=grid, control=race,
@@ -227,7 +237,7 @@ Both errors are raised before any model is fitted. `metrics`, `seed` and `n_jobs
 
 ## Reading a `NestedFoldRecord`
 
-`NestedTuneResults.folds` is a tuple with one frozen `NestedFoldRecord` per outer split. The collectors of Chapter 82 are built from these records, and the record is where you look when one fold needs explaining.
+`NestedTuneResults.folds` is a tuple with one frozen `NestedFoldRecord` per outer split. The collectors of Chapter 25 are built from these records, and the record is where you look when one fold needs explaining.
 
 ```python
 fold = runs["genetic"].folds[0]
@@ -292,7 +302,7 @@ The same seed gives identical selections and identical outer metrics (`True True
 
 The fold seeds depend only on the master seed and the number of outer folds: the genetic run and the grid run carry the same three tuning seeds, and the third list derives them by hand. This is what lets `nested_workflow_map()` give every workflow identical per-fold seeds.
 
-> **Warning:** Without `seed=` the fold seeds are `None`. A genetic, annealing or random-search run then draws different candidates on every call (checked for this chapter), and its outer score cannot be reproduced. Always pass `seed=`; `extract_procedure()` (Chapter 82) stores it.
+> **Warning:** Without `seed=` the fold seeds are `None`. A genetic, annealing or random-search run then draws different candidates on every call (checked for this chapter), and its outer score cannot be reproduced. Always pass `seed=`; `extract_procedure()` (Chapter 25) stores it.
 
 ## A wrong tuner argument is recorded, not raised
 
@@ -325,7 +335,7 @@ The call returned normally. All three folds failed at the `inner_tune` stage wit
 
 ## Weighting the outer folds
 
-`collect_metrics()` averages the outer folds equally. In an expanding time-series design the folds are not equal: later folds train on more rows. `calculate_resample_weights(rset)` returns one weight per resample, proportional to the size of its analysis set and summing to 1. `collect_metrics(weights=)` takes a mapping `{outer_id: weight}`, so zip the weights with the design's `outer_ids`. The rows of `df` get a daily date here so that `time_series_cv()` can build such a design (see Chapter 82 for time-aware nesting).
+`collect_metrics()` averages the outer folds equally. In an expanding time-series design the folds are not equal: later folds train on more rows. `calculate_resample_weights(rset)` returns one weight per resample, proportional to the size of its analysis set and summing to 1. `collect_metrics(weights=)` takes a mapping `{outer_id: weight}`, so zip the weights with the design's `outer_ids`. The rows of `df` get a daily date here so that `time_series_cv()` can build such a design (see Chapter 25 for time-aware nesting).
 
 ```python
 from py_tune import calculate_resample_weights
@@ -362,9 +372,13 @@ Whether to weight is a judgement. Weighting by analysis size says the later fold
 
 The mapping must name every completed fold and no unknown fold, with finite non-negative values. Passing the list `w` itself raises `TypeError: weights must be a mapping {outer_id: weight}`. `calculate_resample_weights()` wants an rset: passing the `NestedResamples` and not its `.outer` raises `TypeError: rset must be an rset object.`
 
+![Left: bars for the four outer-fold weights 0.170, 0.223, 0.277 and 0.330 with analysis sizes 80, 105, 130 and 155 rows. Right: the four outer-fold RMSE values with the unweighted mean 0.6125 and the weighted mean 0.6015 as horizontal lines](../images/ch102_outer_fold_weights.png)
+
+*The expanding time-series design from this section (160 synthetic daily rows, seed 42, four outer folds). The bars are `calculate_resample_weights()`; the right panel shows why the weighted mean sits below the unweighted one, since the heaviest fold has the lowest RMSE.*
+
 ## Inspecting the `NestedFinalFit`
 
-`nested_final_fit()` replays the recorded procedure on all rows and returns a frozen `NestedFinalFit`. Chapter 82 used its `selected` and `predict()`. The rest:
+`nested_final_fit()` replays the recorded procedure on all rows and returns a frozen `NestedFinalFit`. Chapter 25 used its `selected` and `predict()`. The rest:
 
 ```python
 from py_tune import nested_final_fit, NestedWorkflowMismatchError
@@ -424,7 +438,7 @@ The message names the part that differs and shows both values. The nested score 
 
 ## Workflow sets: `MAP_ORCHESTRATORS` and `WorkflowSetNestedTuneResults`
 
-`nested_workflow_map()` (Chapter 82) takes `fn=`, the name of the nested function to run on every workflow. `MAP_ORCHESTRATORS` is the tuple of valid names. A bare `TUNERS` name is also accepted and mapped to its wrapper, as `routes` shows below. The single-level function name (`"tune_grid"`) is not.
+`nested_workflow_map()` (Chapter 25) takes `fn=`, the name of the nested function to run on every workflow. `MAP_ORCHESTRATORS` is the tuple of valid names. A bare `TUNERS` name is also accepted and mapped to its wrapper, as `routes` shows below. The single-level function name (`"tune_grid"`) is not.
 
 ```python
 from py_workflowsets import MAP_ORCHESTRATORS, WorkflowSet, WorkflowSetNestedTuneResults
@@ -447,7 +461,7 @@ except ValueError as e:
 ValueError: fn must be one of ['nested_tune_bayes', 'nested_tune_genetic', 'nested_tune_grid', 'nested_tune_race_anova', 'nested_tune_race_win_loss', 'nested_tune_random', 'nested_tune_sim_anneal', 'nested_fit_resamples'], got 'tune_grid'
 ```
 
-`nested_tune_per_group()` (Chapter 82) nests inside each series of a panel. `WorkflowSet.nested_tune_per_group(data, group_col, *, tuner_args=None, **kwargs)` does that for every workflow in a set and returns a `WorkflowSetNestedTuneResults`. `tuner_args` is shared or keyed by `wflow_id`. The other keywords are those of `nested_tune_per_group()`, including `tuner=` (a `TUNERS` name, default `"grid"`) and `min_group_size=30`. The panel has two series of 120 rows and one of 20:
+`nested_tune_per_group()` (Chapter 25) nests inside each series of a panel. `WorkflowSet.nested_tune_per_group(data, group_col, *, tuner_args=None, **kwargs)` does that for every workflow in a set and returns a `WorkflowSetNestedTuneResults`. `tuner_args` is shared or keyed by `wflow_id`. The other keywords are those of `nested_tune_per_group()`, including `tuner=` (a `TUNERS` name, default `"grid"`) and `min_group_size=30`. The panel has two series of 120 rows and one of 20:
 
 ```python
 def series(name, seed, slope, noise, m=120):
@@ -488,7 +502,7 @@ wflow_id group metric   mean  n  std_err    std
 (12, 6) (12, 5) ['wflow_id', 'group', 'outer_id', 'stage', 'type', 'message']
 ```
 
-`by_workflow` maps each `wflow_id` to the `NestedTuneGroupResults` of Chapter 82. Series `c` has 20 rows, under `min_group_size=30`, so it was skipped for both workflows and no pooled data were used for it. `skipped` is a DataFrame here (a dict on the per-group class) with one row per workflow and skipped group.
+`by_workflow` maps each `wflow_id` to the `NestedTuneGroupResults` of Chapter 25. Series `c` has 20 rows, under `min_group_size=30`, so it was skipped for both workflows and no pooled data were used for it. `skipped` is a DataFrame here (a dict on the per-group class) with one row per workflow and skipped group.
 
 Every reader leads with `wflow_id` and `group`. Both workflows score about 0.32 on the clean series `a` and about 1.48 on the noisy series `b`, far closer to each other than their standard errors. `collect_selections()` has 12 rows (2 workflows, 2 tuned series, 3 outer folds), with `mixture` NaN for the lasso. `agreement(by_group=False)` pools the groups of a workflow and drops the `group` column.
 

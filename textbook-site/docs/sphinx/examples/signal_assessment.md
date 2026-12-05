@@ -4,7 +4,7 @@
 were already published, predicts the forward months, and scores those fair
 values against the forward curve and the settlements. A `WorkflowSet` is
 refused; use `signals_from_workflow_set` for that. Trade simulation is
-Chapter 100:
+Chapter 103:
 [Simulating trades from signals](../../chapters/100-simulating-trades-from-signals.md).
 
 ```python
@@ -76,3 +76,5 @@ result = signals_from_workflow(
 print(sorted(result.metrics["metric"].unique()))
 print(int(result.metrics["n"].min()))
 ```
+
+The dashboard Signals tab calls the same `signals_from_workflow` on three uploaded tables; Chapter 105 runs it on the bundled sample tables and Chapter 108 compares the two. For scoring with inference, see Chapter 106.

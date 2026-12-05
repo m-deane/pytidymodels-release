@@ -69,6 +69,42 @@ def _restore_prediction_row_labels(
     return predictions.set_axis(target, axis=0)
 
 
+class _CloudPickled:
+    """A ``fit_data`` value that plain pickle cannot store, held as cloudpickle bytes.
+
+    A PyMC ``Model`` (kept by every PyMC engine under ``fit_data["model"]``)
+    binds ``functools.partial`` methods that the standard pickler refuses
+    (``'functools.partial' object has no attribute '__name__'``), so a fitted
+    PyMC model could not be saved with ``pickle``/``joblib`` at all. cloudpickle
+    stores it; ``ModelFit.__setstate__`` turns it back into the original object.
+    """
+
+    __slots__ = ("payload",)
+
+    def __init__(self, payload: bytes):
+        self.payload = payload
+
+    def __getstate__(self):
+        return self.payload
+
+    def __setstate__(self, state):
+        self.payload = state
+
+
+def _cloudpickle_module():
+    try:
+        import cloudpickle
+    except ImportError:  # pragma: no cover - joblib vendors a copy
+        from joblib.externals import cloudpickle
+    return cloudpickle
+
+
+def _needs_cloudpickle(value: Any) -> bool:
+    """True for objects of the PyMC package (a ``pm.Model``), which plain pickle refuses."""
+    module = getattr(type(value), "__module__", "") or ""
+    return module == "pymc" or module.startswith("pymc.")
+
+
 @dataclass
 class ModelFit:
     """
@@ -100,6 +136,37 @@ class ModelFit:
     evaluation_data: Dict[str, Any] = field(default_factory=dict)
     model_name: Optional[str] = None
     model_group_name: Optional[str] = None
+
+    def __getstate__(self):
+        state = self.__dict__.copy()
+        fit_data = state.get("fit_data")
+        if isinstance(fit_data, dict) and any(_needs_cloudpickle(v) for v in fit_data.values()):
+            dumps = _cloudpickle_module().dumps
+            state["fit_data"] = {
+                k: _CloudPickled(dumps(v)) if _needs_cloudpickle(v) else v
+                for k, v in fit_data.items()
+            }
+        return state
+
+    def __setstate__(self, state):
+        fit_data = state.get("fit_data")
+        if isinstance(fit_data, dict) and any(
+            isinstance(v, _CloudPickled) for v in fit_data.values()
+        ):
+            loads = _cloudpickle_module().loads
+            state = dict(state)
+            state["fit_data"] = {
+                k: loads(v.payload) if isinstance(v, _CloudPickled) else v
+                for k, v in fit_data.items()
+            }
+        self.__dict__.update(state)
+
+    def __copy__(self):
+        # A shallow copy shares ``fit_data`` (and its PyMC model) as before;
+        # only pickling converts PyMC objects.
+        new = type(self).__new__(type(self))
+        new.__dict__.update(self.__dict__)
+        return new
 
     def multi_predict(self, new_data: pd.DataFrame, type: str = "numeric", **grid):
         """Predict from several sub-models of this fit (``neighbors=`` or ``trees=``).

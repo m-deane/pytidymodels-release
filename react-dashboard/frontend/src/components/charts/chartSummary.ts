@@ -8,6 +8,7 @@
  */
 import type { OutputRow } from '../../types/modelResults';
 import { outputDay } from '../../utils/outputDates';
+import { minMax } from '../../utils/cellValues';
 
 const fmt = (v: number): string => {
   if (!isFinite(v)) return 'n/a';
@@ -16,11 +17,12 @@ const fmt = (v: number): string => {
   return Number(v.toFixed(abs >= 100 ? 1 : 3)).toString();
 };
 
-/** Numeric range across finite values, or null when none. */
+/**
+ * Numeric range across finite values, or null when none. A loop, not
+ * Math.min(...values): spreading a large panel's rows overflows the call stack.
+ */
 function range(values: number[]): { min: number; max: number } | null {
-  const finite = values.filter((v) => typeof v === 'number' && isFinite(v));
-  if (finite.length === 0) return null;
-  return { min: Math.min(...finite), max: Math.max(...finite) };
+  return minMax(values);
 }
 
 /**

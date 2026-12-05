@@ -1,8 +1,8 @@
-# Chapter 66: Finding interactions: 2-D PDP, 2-D ALE and the H-statistic
+# Chapter 139: Finding interactions: 2-D PDP, 2-D ALE and the H-statistic
 
 The gasoil desk has a rule of thumb: cold weather hurts more when stocks are tight. A cold snap with full tanks is a shrug. The same cold snap with 26 days of cover sends the crack up.
 
-That's a claim about 2 inputs acting together, and the curves in Chapter 63 (Effect curves: partial dependence, ICE and ALE) can't show it. They move one input at a time. The Morris `sigma` in Chapter 65 (Screening every input with Morris elementary effects) can hint at it, but it can't say which partner is involved.
+That's a claim about 2 inputs acting together, and the curves in Chapter 136 (Effect curves: partial dependence, ICE and ALE) can't show it. They move one input at a time. The Morris `sigma` in Chapter 138 (Screening every input with Morris elementary effects) can hint at it, but it can't say which partner is involved.
 
 This chapter moves 2 at once. If you act on the model, here's the short version: the boosted fit has learned the cold-and-tight premium, but only about 40% of it, and one of the 3 tools in this chapter can't tell that premium apart from 2 inputs that have nothing to do with each other.
 
@@ -65,7 +65,7 @@ print(round(gasoil["temp"].corr(gasoil["demand"]), 3))
 -0.974
 ```
 
-Every result below is read on the 108 held-out rows in `test`. Both 2-D methods default to `perturb="baked"`, so none of the calls in this chapter trigger the raw-to-baked warning Chapter 34 (Sensitivity analysis: how a fitted model responds to its inputs) describes.
+Every result below is read on the 108 held-out rows in `test`. Both 2-D methods default to `perturb="baked"`, so none of the calls in this chapter trigger the raw-to-baked warning Chapter 134 (Sensitivity analysis: how a fitted model responds to its inputs) describes.
 
 ## A check you can run by hand
 
@@ -100,7 +100,7 @@ The generator's own gap at those corners is 6.4 (`0.08 * 8 * 10` at 2 deg C, and
 
 The linear bars match. The boosted bars differ, and that difference is the learned interaction.
 
-> **Note:** Hand checks like this one put every row at the same corner. The corners exist in the data (6 test weeks are below 4 deg C with stocks under 28 days), but a check at a corner the data never visit would only tell you what the trees do off the map. Chapter 62 (Refusals, extrapolation and what an optimum means) covers that trap.
+> **Note:** Hand checks like this one put every row at the same corner. The corners exist in the data (6 test weeks are below 4 deg C with stocks under 28 days), but a check at a corner the data never visit would only tell you what the trees do off the map. Chapter 119 (Refusals, extrapolation and what an optimum means) covers that trap.
 
 The rest of the chapter turns this 4-number check into a full surface, and asks which summary of that surface you can trust.
 
@@ -189,7 +189,7 @@ Hold on to that second number. The generator gives freight and Brent no interact
 
 ## Second-order ALE
 
-The PDP surface has the same weakness as the 1-D PDP in Chapter 63. To fill the corner at 1 deg C and 44 days of cover, it predicts on rows that never occur together.
+The PDP surface has the same weakness as the 1-D PDP in Chapter 136. To fill the corner at 1 deg C and 44 days of cover, it predicts on rows that never occur together.
 
 Accumulated local effects avoid that. `ale_2d` cuts each input into quantile bins (15 by default, `n_bins=15`), which makes a grid of cells. Inside each cell it takes only the rows that live there and computes a mixed difference at the 4 cell corners:
 
@@ -302,7 +302,7 @@ Rows are stock bins (centres in days of cover) and columns are temperature bins 
 
 Read down a column. In the 2 cold columns, moving from the tightest bin (26.6 days) to the next one (30.9) leaves the surface almost unchanged. In the 3 warm columns, the same move raises it by about 1.5 $/bbl.
 
-Then compare with the 1-D picture. The stocks curve in Chapter 63 already says that rebuilding stocks lowers the crack.
+Then compare with the 1-D picture. The stocks curve in Chapter 136 already says that rebuilding stocks lowers the crack.
 
 The 2-D ALE says how that move differs by weather: rebuilding from 26.6 to 30.9 days takes about 1.5 $/bbl more off the crack in the cold columns than in the warm ones.
 
@@ -495,7 +495,7 @@ demand:freight       0.209
 
 Two pairs clear the freight:brent floor (0.272) by a wide margin: demand:stocks (1.550) and temp:stocks (1.249). Stocks:freight (0.593) sits at about twice the floor; temp:demand (0.337) and demand:brent (0.283) are just above it, and the other 4 are below.
 
-Demand:stocks beats temp:stocks, even though the generator's premium uses temp. Demand and temp move together at r = -0.974, so the trees could split on either one to reach the cold weeks, and they used both. The interaction credit gets divided between the 2 partners, the same way permutation importance divided main-effect credit in Chapter 34.
+Demand:stocks beats temp:stocks, even though the generator's premium uses temp. Demand and temp move together at r = -0.974, so the trees could split on either one to reach the cold weeks, and they used both. The interaction credit gets divided between the 2 partners, the same way permutation importance divided main-effect credit in Chapter 134.
 
 So read the top of the scan as "stocks interacts with the cold-weather block", and remember that demand and temp are close to one input on this data.
 
@@ -564,7 +564,7 @@ Both surfaces now show only the interaction. The bend near the cold, tight corne
 - `pairs=None` scans all pairs. `pdp_2d` ranks main effects; `ale_2d` at a small bin count ranks interactions. Correlated inputs split interaction credit, as demand and temp do here.
 - Misspelt pair names are dropped with a warning, and `metadata["skipped_pairs"]` lists them.
 
-For a per-prediction view of interactions, SHAP interaction values in Chapter 18 (Explaining Models and Predictions) split each prediction into pairwise parts. Chapter 67 (How much to trust an importance ranking) asks whether a ranking holds up across seeds and time windows, and the same question applies to the interaction scan above.
+For a per-prediction view of interactions, SHAP interaction values in Chapter 58 (Explaining Models and Predictions) split each prediction into pairwise parts. Chapter 140 (How much to trust an importance ranking) asks whether a ranking holds up across seeds and time windows, and the same question applies to the interaction scan above.
 
 ## Exercises
 

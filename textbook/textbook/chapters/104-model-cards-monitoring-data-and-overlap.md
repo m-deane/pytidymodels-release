@@ -1,8 +1,8 @@
-# Chapter 104: Model cards, monitoring data and the overlap plot
+# Chapter 83: Model cards, monitoring data and the overlap plot
 
 Four small functions sit at the end of a modelling job, where a model is handed over or a causal estimate is about to be reported. Three are in `py_mlflow`: `create_model_card` writes a Markdown hand-over document, `create_monitoring_dashboard_data` bundles drift, prediction and accuracy checks for one batch into a dict, and `validate_model_exists` checks that a saved model directory is complete. The fourth is `py_causal.overlap_plot`, the propensity-score histogram you should look at before you trust a treatment effect.
 
-Chapter 29 teaches the MLflow flavor (`save_model`, `load_model`), the registry, the `ModelCard` class and `detect_data_drift`. Chapter 26 teaches the causal estimators, `balance_check` and `overlap_check`, and Chapter 37 teaches `aipw_ate`. This chapter links to those and does not repeat them.
+Chapter 84 teaches the MLflow flavor (`save_model`, `load_model`), the registry, the `ModelCard` class and `detect_data_drift`. Chapter 67 teaches the causal estimators, `balance_check` and `overlap_check`, and Chapter 157 teaches `aipw_ate`. This chapter links to those and does not repeat them.
 
 None of the four functions needs an MLflow server or a network. Everything below runs against a SQLite tracking store and an `mlruns` folder created in the working directory. Every code block was run, and its output is printed underneath.
 
@@ -70,7 +70,7 @@ print({k: round(v, 4) for k, v in test_metrics.items()})
 {'rmse': 6.1984, 'mae': 4.9941, 'r_squared': 0.9097}
 ```
 
-Now log it. `save_model` writes the model directory, and `mlflow.log_artifacts` copies that directory into the run. This is the same pair of calls that `register_model` makes internally (Chapter 29). Both the tracking URI and the artifact folder are relative, so everything lands in the working directory.
+Now log it. `save_model` writes the model directory, and `mlflow.log_artifacts` copies that directory into the run. This is the same pair of calls that `register_model` makes internally (Chapter 84). Both the tracking URI and the artifact folder are relative, so everything lands in the working directory.
 
 ```python
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
@@ -127,7 +127,7 @@ models:/ URI     -> False
 downloaded copy  -> True | folder: downloaded/model
 ```
 
-> **Warning:** `validate_model_exists` is not a registry lookup. To ask whether a registered model exists, use `list_registered_models()` (Chapter 29). To check a model that lives in a run, download it first, as above, or just try `load_model(uri)`.
+> **Warning:** `validate_model_exists` is not a registry lookup. To ask whether a registered model exists, use `list_registered_models()` (Chapter 84). To check a model that lives in a run, download it first, as above, or just try `load_model(uri)`.
 
 ## What a model card is
 
@@ -233,7 +233,7 @@ print([line for line in bare.splitlines() if line.startswith("[Provide")])
 
 For a `NestedWorkflowFit` the Model Details section gains two lines, `**Grouped Model:** Yes (group column: ...)` and `**Number of Groups:** ...`, and the model type is read from the first group's fit.
 
-> **Note:** `py_mlflow` has two card builders. `create_model_card` is a function that returns a string in one call. The `ModelCard` class (Chapter 29) is an object you add sections to; it profiles the training data, exports HTML and has its own `log_to_mlflow()`. Use the function for a quick template and the class when the card is built up in code.
+> **Note:** `py_mlflow` has two card builders. `create_model_card` is a function that returns a string in one call. The `ModelCard` class (Chapter 84) is an object you add sections to; it profiles the training data, exports HTML and has its own `log_to_mlflow()`. Use the function for a quick template and the class when the card is built up in code.
 
 Two calls fail, both with errors from Python and not from the library:
 
@@ -293,7 +293,7 @@ print({k: round(v, 4) for k, v in dash["performance"].items()})
 The five keys are:
 
 - `model_info`: the name you passed and an ISO timestamp of the call.
-- `drift_status`: the full result of `detect_data_drift(reference_data, current_data)` with its defaults, a Kolmogorov-Smirnov test per shared numeric column at a p-value threshold of 0.05 (Chapter 29). There is no argument to change the test or the threshold here.
+- `drift_status`: the full result of `detect_data_drift(reference_data, current_data)` with its defaults, a Kolmogorov-Smirnov test per shared numeric column at a p-value threshold of 0.05 (Chapter 84). There is no argument to change the test or the threshold here.
 - `prediction_stats`: count, mean, standard deviation, min, max and NaN count of the `.pred` column.
 - `performance`: RMSE, MAE and R-squared of `.pred` against the actuals. Empty when `actuals` is `None`.
 - `alerts`: a list of dicts with `type`, `severity` and `message`.
@@ -318,6 +318,20 @@ temp {'score': 0.4238, 'drifted': False, 'ref_mean': 15.0744, 'curr_mean': 15.47
 ```
 
 `score` is the p-value, so a small score means drift. The columns are collected through a Python set, so the order of `drifted_features` and `drift_scores` is not fixed between sessions; sort them before you print or compare. Price is flagged and the other two are not. Accuracy held up (R-squared 0.89) because the model is linear and the relationship did not change: drift in an input is a reason to watch accuracy and does not prove that it has fallen.
+
+![Three histograms comparing the training reference with the production batch. Price has shifted right with a Kolmogorov-Smirnov p-value below 0.0001, while promo and temp overlap closely with p-values of 0.9999 and 0.4238.](../images/ch104_drift_batch.png)
+
+*Training reference against the production batch for each feature, synthetic demand data from this chapter (price 10 to 14 in the batch against 8 to 12 in training).*
+
+```mermaid
+flowchart TD
+    A["create_monitoring_dashboard_data"] --> B["drift_status: KS test per numeric column"]
+    A --> C["prediction_stats: the .pred column"]
+    A --> D["performance: .pred against actuals"]
+    B -->|"any column flagged"| E["alert: drift, warning"]
+    C -->|"any NaN prediction"| F["alert: prediction_quality, error"]
+    D -->|"R-squared below 0.5"| G["alert: performance, warning"]
+```
 
 Three kinds of alert exist. A `drift` alert fires when any column is flagged. A `prediction_quality` alert fires when any prediction is NaN. A `performance` alert fires when R-squared is below 0.5, a fixed rule. The next batch has a changed price response, and one NaN is put into its predictions:
 
@@ -389,7 +403,7 @@ print(inspect.signature(overlap_plot))
 ```
 
 ```text
-(source: Union[pandas.DataFrame, Any], data: Optional[pandas.DataFrame] = None, treatment: Optional[str] = None, covariates: Optional[List[str]] = None, propensity_C: float = 1.0, nbins: int = 40, title: str = 'Propensity Score Overlap (Common Support)', trim_lower: Optional[float] = 0.01, trim_upper: Optional[float] = 0.99) -> 'plotly.graph_objects.Figure'
+(source: Union[pandas.core.frame.DataFrame, Any], data: Optional[pandas.core.frame.DataFrame] = None, treatment: Optional[str] = None, covariates: Optional[List[str]] = None, propensity_C: float = 1.0, nbins: int = 40, title: str = 'Propensity Score Overlap (Common Support)', trim_lower: Optional[float] = 0.01, trim_upper: Optional[float] = 0.99) -> 'plotly.graph_objects.Figure'
 ```
 
 `source` decides how the scores are obtained:
@@ -402,7 +416,7 @@ print(inspect.signature(overlap_plot))
 
 `nbins` and `title` style the histogram. `trim_lower` and `trim_upper` only place the two dashed lines (pass `None` to drop one); they do not remove any rows from the plot. The `data` parameter is accepted and not used by any of the three styles.
 
-> **Note:** Chapter 26 shows `plot_propensity_overlap(propensity_df)`. That function takes only the `overlap_check()` frame and draws no trimming lines. `overlap_plot` accepts all three inputs.
+> **Note:** Chapter 67 shows `plot_propensity_overlap(propensity_df)`. That function takes only the `overlap_check()` frame and draws no trimming lines. `overlap_plot` accepts all three inputs.
 
 ### Good overlap and poor overlap
 
@@ -472,11 +486,11 @@ In the good case every score is between 0.11 and 0.91, so both histograms cover 
 
 Figure: the propensity scores held in the two `overlap_plot` figures, redrawn with matplotlib from the plotly traces. The left panel has common support and the right panel has two spikes at the edges.
 
-Overlap is not balance. `balance_check` (Chapter 26) reports imbalance in both data sets. Imbalance can be adjusted for when there is overlap. Without overlap it cannot.
+Overlap is not balance. `balance_check` (Chapter 67) reports imbalance in both data sets. Imbalance can be adjusted for when there is overlap. Without overlap it cannot.
 
 ### What poor overlap does to the estimate
 
-`aipw_ate` (Chapter 37) drops rows whose propensity is outside `[trim_lower, trim_upper]` and reports how many.
+`aipw_ate` (Chapter 157) drops rows whose propensity is outside `[trim_lower, trim_upper]` and reports how many.
 
 ```python
 for name, d in (("good", good), ("poor", poor)):
@@ -490,8 +504,8 @@ print(support(overlap_plot(est_poor)).to_string(index=False))
 ```
 
 ```text
-good | naive 2.9314 | aipw 1.9351 | se 0.0486 | trimmed 0 | used 2000
-poor | naive 4.7711 | aipw 1.8611 | se 0.1332 | trimmed 665 | used 1335
+good | naive 2.9314 | aipw 1.9353 | se 0.0485 | trimmed 0 | used 2000
+poor | naive 4.7711 | aipw 1.8619 | se 0.1332 | trimmed 665 | used 1335
   group   n    min    max  share_outside
 Control 676 0.0104 0.9864            0.0
 Treated 659 0.0196 0.9900            0.0
@@ -507,7 +521,7 @@ With good overlap the estimate is 1.94 on all 2000 rows. With poor overlap 665 r
 - **Check sensitivity to the bounds.** If the estimate moves a lot as the bounds tighten, it rests on the trimmed region.
 - **Restrict the question.** Find the covariate range where both groups exist and estimate the effect there, stating the restriction.
 - **Look at the propensity model.** A covariate that almost determines treatment (an eligibility rule, for example) cannot be adjusted for. It defines who the study is about.
-- **Do not report an effect for the region with no support.** No estimator in Chapter 26 can produce one from data that is not there.
+- **Do not report an effect for the region with no support.** No estimator in Chapter 67 can produce one from data that is not there.
 
 ### Errors and one silent drop
 

@@ -1,10 +1,10 @@
-# Chapter 85: Diagnostic plots and residual tests
+# Chapter 15: Diagnostic plots and residual tests
 
 A fitted line can look fine and still mislead you. Two models can share a slope and an R-squared in the same neighbourhood while one of them makes errors nearly three times larger (noise standard deviation 5 against 1.8) at one end of the range. A single error number can't tell you that; a plot of the residuals, and a test that asks the same question, can.
 
 If you act on the result, here's the short version. Four plots in `py_visualize` show the residuals directly: predicted against observed, each residual against the one before, absolute residuals by model, and residual densities by model. Three tests in `py_parsnip` ask whether the error spread is constant: Breusch-Pagan, White and Goldfeld-Quandt. The linear regression engines report them for you in the `stats` frame. When the tests and the plots both say the spread grows with the predictor, the model's prediction intervals and p-values are too narrow where the data are noisiest.
 
-If you build the models, the rest of the chapter fits one well-behaved and one badly-behaved model on seeded data, draws all four plots, runs the tests by hand, shows where the two engines report them, and ends with the GLM influence columns. It sits next to [Chapter 79, "Curves for judging a regression"](79-curves-for-judging-a-regression.md), which covers REC, RROC, gain and lift curves and `plot_influence()`. Read that chapter for ranking and cumulative-error views; read this one for the shape of the residuals.
+If you build the models, the rest of the chapter fits one well-behaved and one badly-behaved model on seeded data, draws all four plots, runs the tests by hand, shows where the two engines report them, and ends with the GLM influence columns. It sits next to [Chapter 14, "Curves for judging a regression"](79-curves-for-judging-a-regression.md), which covers REC, RROC, gain and lift curves and `plot_influence()`. Read that chapter for ranking and cumulative-error views; read this one for the shape of the residuals.
 
 ## Learning Objectives
 
@@ -193,7 +193,7 @@ The budget of 100 is artificially small so the skip fires on 160 rows; the real 
 
 ## GLM influence diagnostics
 
-Chapter 79 draws influence for `linear_reg()`. The `glm()` statsmodels engine, and `poisson_reg()`, add the same three columns to `outputs` for training rows: `leverage`, `cooks_d` and `student_resid`. They come from statsmodels' `get_influence()`. Hat values (the `leverage` column) and Cook's distance are statsmodels' GLM values. The studentized residual follows R's `rstudent.glm`, so for a gaussian GLM it equals the OLS externally studentized residual. Check that on the heteroscedastic data, then flag rows with `influence_outliers()`, whose defaults are Cook's distance above `4/n` and `|student_resid|` above 3.
+Chapter 14 draws influence for `linear_reg()`. The `glm()` statsmodels engine, and `poisson_reg()`, add the same three columns to `outputs` for training rows: `leverage`, `cooks_d` and `student_resid`. They come from statsmodels' `get_influence()`. Hat values (the `leverage` column) and Cook's distance are statsmodels' GLM values. The studentized residual follows R's `rstudent.glm`, so for a gaussian GLM it equals the OLS externally studentized residual. Check that on the heteroscedastic data, then flag rows with `influence_outliers()`, whose defaults are Cook's distance above `4/n` and `|student_resid|` above 3.
 
 ```python
 g = glm(family="gaussian").set_engine("statsmodels").fit(hetero, "y ~ x")

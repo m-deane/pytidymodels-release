@@ -1,4 +1,4 @@
-# Chapter 28: Vintage Backtesting
+# Chapter 52: Vintage Backtesting
 
 ## Learning Objectives
 
@@ -44,37 +44,46 @@ Vintage data requires two date columns:
 Each observation-vintage pair holds a specific value that was known at a specific time. The same observation date may appear multiple times as revisions arrive.
 
 ```python
+import numpy as np
 import pandas as pd
 from py_backtest import create_vintage_data
 
-# Create synthetic vintage data from final (revised) data
+# Synthetic final (revised) monthly macro data, seed 28: 96 months from 2016-01
+rng = np.random.default_rng(28)
+n = 96
+df = pd.DataFrame({
+    "date": pd.date_range("2016-01-01", periods=n, freq="MS"),
+    "unemployment": 5 + np.cumsum(rng.normal(0, 0.1, n)),
+    "inflation": 2 + np.cumsum(rng.normal(0, 0.08, n)),
+    "interest_rate": 1 + np.cumsum(rng.normal(0, 0.05, n)),
+    "consumer_conf": 100 + np.cumsum(rng.normal(0, 1, n)),
+})
+df["gdp"] = (2.0 - 0.3 * df["unemployment"] + 0.2 * df["inflation"]
+             + 0.01 * df["consumer_conf"] + rng.normal(0, 0.1, n))
+
+# Create synthetic vintage data from the final data
 vintage_df = create_vintage_data(
     final_data=df,
     date_column="date",
     n_revisions=3,           # 3 vintages per observation
-    revision_std=0.05        # 5% revision noise
+    revision_std=0.05,       # 5% revision noise
+    seed=28,                 # reproducible revisions
 )
 
 # The result has multiple rows per observation date
-print(vintage_df[["date", "as_of_date", "gdp"]].head(9))
-#         date  as_of_date    gdp
-# 0 2020-01-01  2020-04-01  2.31   # First release
-# 1 2020-01-01  2020-07-01  2.28   # First revision
-# 2 2020-01-01  2020-10-01  2.25   # Final value
-# 3 2020-02-01  2020-05-01  2.40   # First release
-# ...
+print(vintage_df[["date", "as_of_date", "gdp"]].head(9).round(3))
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">        date  as_of_date   gdp
-0 2020-01-01  2020-04-01  2.31
-1 2020-01-01  2020-07-01  2.28
-2 2020-01-01  2020-10-01  2.25
-3 2020-02-01  2020-05-01  2.40
-4 2020-02-01  2020-08-01  2.37
-5 2020-02-01  2020-11-01  2.35
-6 2020-03-01  2020-06-01  2.15
-7 2020-03-01  2020-09-01  2.18
-8 2020-03-01  2020-12-01  2.20</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">        date as_of_date    gdp
+0 2016-01-01 2016-01-01  1.840
+1 2016-01-01 2016-01-31  1.785
+2 2016-01-01 2016-03-01  1.813
+3 2016-02-01 2016-02-01  2.510
+4 2016-02-01 2016-03-02  2.307
+5 2016-02-01 2016-04-01  2.312
+6 2016-03-01 2016-03-01  2.051
+7 2016-03-01 2016-03-31  2.076
+8 2016-03-01 2016-04-30  1.983</div>
 
 You can also work with real vintage data directly. Many organizations maintain data warehouses with snapshot tables that naturally contain vintage data --- each ETL run creates a new vintage. Central banks and statistical agencies publish vintage datasets explicitly (e.g., the Federal Reserve Bank of Philadelphia's Real-Time Data Research Center).
 
@@ -143,13 +152,15 @@ vintage_cv = VintageCV(
     skip=0,                     # Gap between consecutive folds
     lag=0,                      # Gap between train and test periods
     vintage_selection="latest",  # Use most recent vintage at forecast time
-    slice_limit=None            # Max number of folds (None = all)
+    slice_limit=None,           # Max number of folds (None = all)
+    outcome_col="gdp",          # scored against the realised value
+    future_predictors="persistence",  # fill unpublished test-window predictors (Chapter 57)
 )
 
 print(f"Number of folds: {len(vintage_cv)}")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Number of folds: 8</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Number of folds: 24</div>
 
 ### Time Parameters
 
@@ -180,14 +191,30 @@ for i, rsplit in enumerate(vintage_cv):
           f"vintage={info['vintage_date']}")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Fold 0: train=730, test=90, vintage=2022-01-01 00:00:00
-Fold 1: train=730, test=90, vintage=2022-04-01 00:00:00
-Fold 2: train=730, test=90, vintage=2022-07-01 00:00:00
-Fold 3: train=730, test=90, vintage=2022-10-01 00:00:00
-Fold 4: train=730, test=90, vintage=2023-01-01 00:00:00
-Fold 5: train=730, test=90, vintage=2023-04-01 00:00:00
-Fold 6: train=730, test=90, vintage=2023-07-01 00:00:00
-Fold 7: train=730, test=90, vintage=2023-10-01 00:00:00</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Fold 0: train=24, test=3, vintage=2017-12-01 00:00:00
+Fold 1: train=24, test=3, vintage=2018-03-01 00:00:00
+Fold 2: train=24, test=3, vintage=2018-06-01 00:00:00
+Fold 3: train=24, test=3, vintage=2018-09-01 00:00:00
+Fold 4: train=24, test=3, vintage=2018-12-01 00:00:00
+Fold 5: train=24, test=3, vintage=2019-03-01 00:00:00
+Fold 6: train=24, test=3, vintage=2019-06-01 00:00:00
+Fold 7: train=24, test=3, vintage=2019-09-01 00:00:00
+Fold 8: train=24, test=3, vintage=2019-12-01 00:00:00
+Fold 9: train=24, test=3, vintage=2020-03-01 00:00:00
+Fold 10: train=24, test=3, vintage=2020-06-01 00:00:00
+Fold 11: train=24, test=3, vintage=2020-09-01 00:00:00
+Fold 12: train=24, test=3, vintage=2020-12-01 00:00:00
+Fold 13: train=24, test=3, vintage=2021-03-01 00:00:00
+Fold 14: train=24, test=3, vintage=2021-06-01 00:00:00
+Fold 15: train=24, test=3, vintage=2021-09-01 00:00:00
+Fold 16: train=24, test=3, vintage=2021-12-01 00:00:00
+Fold 17: train=24, test=3, vintage=2022-03-01 00:00:00
+Fold 18: train=24, test=3, vintage=2022-06-01 00:00:00
+Fold 19: train=24, test=3, vintage=2022-09-01 00:00:00
+Fold 20: train=24, test=3, vintage=2022-12-01 00:00:00
+Fold 21: train=24, test=3, vintage=2023-03-01 00:00:00
+Fold 22: train=24, test=3, vintage=2023-06-01 00:00:00
+Fold 23: train=24, test=3, vintage=2023-09-01 00:00:00</div>
 
 ## 28.4 VintageSplit and VintageRSplit
 
@@ -215,32 +242,21 @@ from py_backtest import VintageSplit
 rsplit = vintage_cv[0]  # First fold
 info = rsplit.get_vintage_info()
 print(info)
-# {'vintage_date': Timestamp('2022-01-01'),
-#  'training_start': Timestamp('2020-01-01'),
-#  'training_end': Timestamp('2021-12-31'),
-#  'test_start': Timestamp('2022-01-01'),
-#  'test_end': Timestamp('2022-03-31'),
-#  'n_train_obs': 730,
-#  'n_test_obs': 90,
-#  'forecast_horizon': '3 months'}
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">{'vintage_date': Timestamp('2022-01-01'),
- 'training_start': Timestamp('2020-01-01'),
- 'training_end': Timestamp('2021-12-31'),
- 'test_start': Timestamp('2022-01-01'),
- 'test_end': Timestamp('2022-03-31'),
- 'n_train_obs': 730,
- 'n_test_obs': 90,
- 'forecast_horizon': '3 months'}</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">{'vintage_date': Timestamp('2017-12-01 00:00:00'), 'training_start': Timestamp('2016-01-01 00:00:00'), 'training_end': Timestamp('2017-12-01 00:00:00'), 'test_start': Timestamp('2018-01-01 00:00:00'), 'test_end': Timestamp('2018-03-01 00:00:00'), 'n_train_obs': 24, 'n_test_obs': 3, 'lead_time': Timedelta('31 days 00:00:00'), 'test_window_span': Timedelta('59 days 00:00:00'), 'forecast_horizon': Timedelta('31 days 00:00:00')}</div>
 
 ## 28.5 BacktestResults: Analyzing Performance
 
 After running backtests through a `WorkflowSet`, the results are collected in a `BacktestResults` object.
 
 ```python
+from py_parsnip.models.linear_reg import linear_reg
+from py_parsnip.models.boost_tree import boost_tree
 from py_workflowsets.workflowset import WorkflowSet
 from py_yardstick.metrics import metric_set, rmse, mae, r_squared
+
+formula = "gdp ~ unemployment + inflation + interest_rate + consumer_conf"
 
 # Create workflows
 wf_set = WorkflowSet.from_cross(
@@ -260,6 +276,7 @@ groups that share an as-of date. `WorkflowSet.fit_backtests_grouped` rebuilds
 the `VintageCV` with `group_col=` so each series keeps its own vintages:
 
 ```python
+# Needs a stacked panel table with a "store" column (the monthly frame above is one series)
 results = wf_set.fit_backtests_grouped(
     vintage_cv,
     group_col="store",
@@ -268,9 +285,10 @@ results = wf_set.fit_backtests_grouped(
 ```
 
 `final_revision_metrics` (in `py_backtest.vintage_utils`) summarizes the last
-revision per observation, which is useful after a grouped run. The React Studio
-Backtest sub-tab still calls the pooled `fit_backtests` path; use the
-library method when the panel would otherwise collapse.
+revision per observation, which is useful after a grouped run. The dashboard's
+**Backtest** tab calls the pooled `fit_backtests` path and refuses a table with
+several series (a 422), so use the library method when the panel would
+otherwise collapse. Chapter 54 runs a grouped backtest end to end.
 
 ### Collecting Metrics
 
@@ -280,12 +298,12 @@ metrics = results.collect_metrics(by_vintage=True)
 print(metrics.head())
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">          wflow_id vintage_date  metric  value  n_obs forecast_horizon
-0  base_linear_1   2022-01-01      rmse    5.2     90      3 months
-1  base_linear_1   2022-01-01       mae    4.1     90      3 months
-2  base_linear_1   2022-01-01 r_squared   0.82     90      3 months
-3  base_boosted_2  2022-01-01      rmse    4.1     90      3 months
-4  base_boosted_2  2022-01-01       mae    3.2     90      3 months</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">      metric     value     wflow_id vintage_date  n_obs forecast_horizon
+0       rmse  0.044402  base_linear   2017-12-01      3          31 days
+1        mae  0.032380  base_linear   2017-12-01      3          31 days
+2  r_squared -0.353058  base_linear   2017-12-01      3          31 days
+3       rmse  0.027621  base_linear   2018-03-01      3          31 days
+4        mae  0.020720  base_linear   2018-03-01      3          31 days</div>
 
 ```python
 
@@ -300,13 +318,17 @@ summary = results.collect_metrics(by_vintage=True, summarize=True)
 
 ```python
 top_models = results.rank_results("rmse", n=5)
-best_wflow = results.extract_best_workflow("rmse")
-print(f"Best workflow: {best_wflow}")
+best_id, best_row = results.extract_best_workflow("rmse")
+print(f"Best workflow: {best_id}")
+print(top_models.round(4).to_string(index=False))
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Best workflow: base_boosted_2</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Best workflow: base_linear
+ rank     wflow_id  mean_rmse  std_rmse  n_vintages
+    1  base_linear     0.1060    0.0561          24
+    2 base_boosted     0.1397    0.0888          24</div>
 
-`rank_results()` averages the specified metric across all vintage folds and ranks workflows from best to worst. `extract_best_workflow()` returns the workflow ID with the best average performance.
+`rank_results()` averages the specified metric across all vintage folds and ranks workflows from best to worst. `extract_best_workflow()` returns a tuple: the workflow ID with the best average performance and its summary row.
 
 The direction comes from the metric name: `rmse` and `mae` rank lowest first, `r_squared` ranks highest first (resolved by `py_yardstick.resolve_metric_direction`; an unrecognised name is treated as lower-is-better with a `UserWarning`). Pass `maximize=True` or `maximize=False` to override it. The same inference applies to `detect_performance_degradation()`, where for `r_squared` a *fall* is the degradation.
 
@@ -326,14 +348,24 @@ horizon_preds = results.collect_predictions_by_horizon()
 # Detect performance degradation over time
 drift = results.analyze_vintage_drift(metric="rmse")
 
-# Measure impact of data revisions
-revision_impact = results.compare_vintage_vs_final()
+# A fit_resamples run on the final (unrevised) data, for the revision comparison below
+from py_rsample import time_series_cv
+final_cv = time_series_cv(df, date_column="date", initial=24, assess=3, skip=0, cumulative=True)
+final_results = wf_set.fit_resamples(final_cv, metrics=metric_set(rmse, mae, r_squared))
 
-# Identify outlier revisions
-outliers = results.detect_revision_outliers()
+# Measure impact of data revisions: final_results is a fit_resamples run on
+# the final data (without it the final columns are NaN)
+revision_impact = results.compare_vintage_vs_final(metric="rmse", final_results=final_results)
 
-# Statistical significance of model differences
-significance = results.test_model_significance(metric="rmse")
+# Identify outlier revisions (needs the vintage table itself)
+outliers = results.detect_revision_outliers(
+    vintage_data=vintage_df, as_of_col="as_of_date", date_column="date"
+)
+
+# Statistical significance of model differences: name both workflows.
+# Prefer the per-prediction Diebold-Mariano test (Chapter 55).
+significance = results.test_model_significance("base_linear", "base_boosted", metric="rmse")
+dm = results.diebold_mariano_test("base_linear", "base_boosted")
 ```
 
 ### Performance Monitoring
@@ -351,7 +383,7 @@ degradation = results.detect_performance_degradation(
 coverage = results.analyze_coverage(alpha=0.05)
 
 # Confidence intervals around metrics
-ci = results.compute_confidence_intervals(metric="rmse", alpha=0.05)
+ci = results.compute_confidence_intervals(metric="rmse", confidence=0.95)
 ```
 
 `detect_performance_degradation()` applies a rolling window across vintage folds to identify whether model accuracy is systematically worsening over time. This is an early warning system: if RMSE is trending upward across recent vintages, the model may need retraining before production performance deteriorates further.
@@ -362,10 +394,9 @@ ci = results.compute_confidence_intervals(metric="rmse", alpha=0.05)
 # Get all predictions across all folds
 all_preds = results.collect_predictions()
 print(all_preds.columns)
-# ['wflow_id', 'vintage_date', 'actual', '.pred', 'date', ...]
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Index(['wflow_id', 'vintage_date', 'actual', '.pred', 'date', 'residual'], dtype='object')</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Index(['.pred', 'actual', 'residual', 'date', 'wflow_id', 'vintage_date'], dtype='object')</div>
 
 This provides access to the raw prediction-actual pairs, useful for custom analysis not covered by the built-in methods.
 
@@ -515,7 +546,7 @@ Visualizes prediction intervals and their empirical coverage across vintages.
 ```python
 from py_backtest import plot_vintage_cv_folds
 
-fig = plot_vintage_cv_folds(vintage_cv)
+fig = plot_vintage_cv_folds(vintage_cv, target_col="gdp")  # target_col defaults to "target"
 ```
 
 ![Vintage CV Folds: Timeline showing training and test windows at each vintage date](../images/ch28_code_vintage_cv_folds.png)
@@ -535,12 +566,13 @@ from py_workflowsets.workflowset import WorkflowSet
 from py_yardstick.metrics import metric_set, rmse, mae, r_squared
 
 # Simulate vintage economic data
-final_data = pd.read_csv("gdp_quarterly.csv", parse_dates=["date"])
+final_data = df  # the synthetic monthly frame built in 28.2
 vintage_df = create_vintage_data(
     final_data=final_data,
     date_column="date",
     n_revisions=4,        # Initial + 3 revisions
-    revision_std=0.03     # 3% revision noise
+    revision_std=0.03,    # 3% revision noise
+    seed=28,
 )
 
 # Create vintage CV
@@ -552,13 +584,15 @@ vcv = VintageCV(
     assess="1 year",
     skip="3 months",
     lag=0,
-    vintage_selection="latest"
+    vintage_selection="latest",
+    outcome_col="gdp",
+    future_predictors="persistence",
 )
 
 print(f"Created {len(vcv)} backtest folds")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Created 6 backtest folds</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Created 2 backtest folds</div>
 
 ```python
 # Define competing models
@@ -598,18 +632,25 @@ results.plot_revision_impact()
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">
 --- Top Models by RMSE ---
-   rank         wflow_id  metric   mean    std
-0     1   base_boosted    rmse   3.87   0.92
-1     2   base_linear     rmse   4.56   1.15
+   rank      wflow_id  mean_rmse  std_rmse  n_vintages
+1     1   base_linear   0.148835  0.081627           2
+0     2  base_boosted   0.188245  0.134468           2
 
 --- Vintage Drift ---
-          wflow_id  drift_slope  drift_pvalue  trending
-0   base_boosted        0.024         0.312     False
-1   base_linear         0.087         0.041      True
+       wflow_id vintage_date  metric_value  drift_from_start   drift_pct
+0   base_linear   2020-12-01      0.091116          0.000000    0.000000
+1   base_linear   2022-03-01      0.206554          0.115438  126.693747
+2  base_boosted   2020-12-01      0.093162          0.000000    0.000000
+3  base_boosted   2022-03-01      0.283328          0.190166  204.124832
 
 --- Revision Impact ---
-   mean_revision_magnitude  revision_vs_error_corr
-0                    0.034                   0.412</div>
+       wflow_id  vintage_rmse  ...  revision_impact_pct  is_improvement
+2  base_boosted      0.188245  ...                  NaN             NaN
+5   base_linear      0.148835  ...                  NaN             NaN
+
+[2 rows x 6 columns]</div>
+
+On this 96-month synthetic frame the 5-year initial window leaves room for only two folds, so the numbers are a demonstration of the calls, not a result: the linear model is better on average (mean RMSE 0.149 against 0.188), and both models' RMSE rises between the two vintages (127 percent and 204 percent). The `Revision Impact` percentages are NaN because no final-data run was passed to `compare_vintage_vs_final()`. The four plots below come from an earlier run on different data and show the same views; they do not reproduce the two-fold numbers above.
 
 ![Vintage Backtest Accuracy Over Time](../images/ch28_code_practical_accuracy.png)
 
@@ -645,11 +686,12 @@ This step wraps permutation importance with vintage-date-aware holdout logic. Wh
 
 ```python
 from py_recipes.steps.fold_aware_selection import StepSelectFoldAwareImportance
+from py_recipes import recipe
 
 rec = (
-    recipe("sales ~ .", data)
+    recipe("gdp ~ .", df)
     .step_select_fold_aware_importance(
-        outcome="sales",
+        outcome="gdp",
         n_features_to_select=15,
         guard='holdout',
         holdout_frac=0.2,   # used as fallback if no as_of_date
@@ -665,12 +707,13 @@ Stability selection runs a base selection step repeatedly on bootstrap subsample
 
 ```python
 from py_recipes.steps.ts_stability_selection import StepSelectTsStability
+from py_recipes import recipe
 
 rec = (
-    recipe("y ~ .", data)
+    recipe("gdp ~ .", df)
     .step_select_ts_stability(
-        outcome="y",
-        base_step=StepSelectFoldAwareImportance(outcome="y", n_features_to_select=10),
+        outcome="gdp",
+        base_step=StepSelectFoldAwareImportance(outcome="gdp", n_features_to_select=3),
         frequency_threshold=0.7,
     )
 )
@@ -684,11 +727,12 @@ Block permutation importance preserves autocorrelation structure by permuting co
 
 ```python
 from py_recipes.steps.block_permutation import StepSelectBlockPermutation
+from py_recipes import recipe
 
 rec = (
-    recipe("y ~ .", data)
+    recipe("gdp ~ .", df)
     .step_select_block_permutation(
-        outcome="y",
+        outcome="gdp",
         n_features_to_select=10,
         block_size=20,  # calibrated to full dataset
     )
@@ -708,14 +752,13 @@ from py_recipes import recipe
 from py_recipes.steps.fold_aware_selection import StepSelectFoldAwareImportance
 from py_parsnip import linear_reg
 from py_workflows.workflow import workflow
+from py_recipes import all_numeric_predictors
 import pandas as pd
 
-# Build vintage-aware recipe
+# Build vintage-aware recipe on the monthly frame from 28.2
 rec = (
-    recipe("sales ~ .", data)
-    .step_lag(lags=[1, 3, 6])
-    .step_naomit()
-    .step_select_fold_aware_importance(outcome="sales", n_features_to_select=10, guard='holdout')
+    recipe("gdp ~ .", df)
+    .step_select_fold_aware_importance(outcome="gdp", n_features_to_select=3, guard='holdout')
     .step_normalize(all_numeric_predictors())
 )
 
@@ -724,10 +767,19 @@ wf_set = WorkflowSet.from_cross(recipes={"select": rec}, models={"linear": linea
 vcv = VintageCV(
     data=vintage_df, as_of_col="as_of_date", date_column="date",
     initial="2 years", assess="6 months",
+    outcome_col="gdp", future_predictors="persistence",
 )
 
 # FoldContext with as_of_date is automatically constructed for each fold
 results = wf_set.fit_backtests(vcv)
+print(len(vcv), "folds |", results.collect_metrics(by_vintage=False).round(3).to_string(index=False))
+```
+
+```text
+12 folds |      wflow_id    metric  value
+select_linear       mae  0.101
+select_linear r_squared -2.283
+select_linear      rmse  0.116
 ```
 
 Each fold's recipe prep receives a `FoldContext` containing the fold's as-of date. The importance step sets its holdout boundary at that date, and the block size adapts to the fold's training length. The resulting feature sets may differ across folds. That is the correct behavior, because the optimal predictor set differs depending on how much historical data is available.
@@ -869,6 +921,17 @@ on_all_failed=raise: ValueError                   warnings: []</div>
 
 Pass `"raise"` in scripts and CI, where an empty result should stop the run. `fit_backtests_grouped` takes the same argument.
 
+## The dashboard's Backtest tab and the Data tab's as-of card
+
+The React dashboard runs this chapter's workflow from two places. The **Data** tab's **As-of date** card (vintage column, as-of date, `Latest known` or `Exact vintage`) produces the snapshot a model is fitted on, through `select_vintage`. The **Backtest** tab (`/dashboard/backtest`) refits one model of the run on each vintage with `VintageCV` and shows Summary Metrics (with "Std across folds" and a CV column), a **Drift Summary** card from `detect_performance_degradation`, and the Accuracy Over Time, Horizon Comparison, Vintage Drift and Revision Impact plots. Its **Future predictors** select maps to `future_predictors` (`Last known value` = `persistence`, `First release (not point-in-time)`, `Leave blank (strict)` = `unavailable`). The tab is held back with a sentence when the data has no as-of column. Chapters 53, 54, 55 and 57 give the field-by-field mapping. No screenshot of the Backtest tab is available: no bundled example dataset has a vintage column.
+
+## Deep dives
+
+- [Chapter 53](140-vintage-data-and-vintagecv-folds.md): vintage data, `select_vintage` and every `VintageCV` argument
+- [Chapter 54](141-running-backtests-and-reading-results.md): `fit_backtests`, horizon metrics, grouped backtests
+- [Chapter 55](142-judging-a-backtest.md): Diebold-Mariano, drift, revisions, importance over vintages
+- [Chapter 57](143-point-in-time-policies-and-sensitivity.md): policies, `known_in_advance`, sensitivity on kept fits
+
 ## Summary
 
 Vintage backtesting simulates real production conditions by respecting the temporal structure of data revisions. `VintageCV` creates point-in-time splits where models only see data that was available at the forecast date. `BacktestResults` provides analysis tools including drift detection, revision impact measurement, and performance degradation monitoring. The 11 visualization functions cover accuracy evolution, horizon analysis, model comparison, and data quality assessment.
@@ -885,4 +948,4 @@ The key insight is that models evaluated on revised data may appear more accurat
 
 4. **Drift Detection**: Generate vintage data with non-stationary revision patterns (increasing `revision_std` over time). Run backtests and use `analyze_vintage_drift()` and `detect_performance_degradation()` to detect the drift. How early can the methods detect the change?
 
-5. **Full Pipeline**: Combine vintage backtesting with the model storytelling from Chapter 27. Run `fit_backtests()`, identify the best model, then create a `ModelStory` for it. Does the vintage-aware evaluation change which model you would recommend to stakeholders?
+5. **Full Pipeline**: Combine vintage backtesting with the model storytelling from Chapter 152. Run `fit_backtests()`, identify the best model, then create a `ModelStory` for it. Does the vintage-aware evaluation change which model you would recommend to stakeholders?

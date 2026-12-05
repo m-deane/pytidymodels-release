@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Dict, Optional, Tuple
 import copy
+import re
 import warnings
 
 import pandas as pd
@@ -44,6 +45,93 @@ def _resolve_fold_context(fold_context, legacy_fold_context):
             "legacy alias for fold_context."
         )
     return fold_context if fold_context is not None else legacy_fold_context
+
+
+_FORMULA_NAME = re.compile(r"`([^`]+)`|([A-Za-z_][A-Za-z0-9_.]*)")
+
+
+def _recipe_model_formula(
+    orig_formula: Optional[str],
+    outcome_col: Optional[str],
+    processed_data: pd.DataFrame,
+    raw_columns,
+) -> str:
+    """Model formula for a baked recipe frame, honouring the recipe's own formula.
+
+    Used by ``fit()`` and by every ``fit_nested`` branch so both fit the same
+    terms.
+
+    - No recipe formula: every baked non-datetime column except the outcome.
+    - ``y ~ .`` or an outcome the bake dropped: the recipe formula as written.
+    - Declared predictors all survive the bake: the formula, extended with the
+      columns the steps created (``step_lag`` adds ``sales_lag_1``).
+    - A declared predictor is gone (``step_poly`` replaced ``x1``, ``step_rm``
+      dropped it): the declared terms that survive plus the created columns.
+      Raw columns the formula left out are never added.
+    """
+    raw = set(raw_columns)
+    features = [
+        col
+        for col in processed_data.columns
+        if col != outcome_col and not pd.api.types.is_datetime64_any_dtype(processed_data[col])
+    ]
+    if not orig_formula or "~" not in orig_formula:
+        return f"{outcome_col} ~ {formula_rhs(features)}"
+    if not outcome_col or outcome_col not in processed_data.columns:
+        return orig_formula
+    rhs = orig_formula.split("~", 1)[1].strip()
+    if not rhs or rhs == ".":
+        return orig_formula
+
+    baked = set(processed_data.columns)
+    terms = [p.strip() for p in re.split(r"\s*\+\s*", rhs) if p.strip()]
+
+    def _base(term: str) -> str:
+        return term.split("(")[-1].rstrip(")").strip() if "(" in term else term
+
+    def _survives(term: str) -> bool:
+        if _base(term) in baked:
+            return True
+        names = [a or b for a, b in _FORMULA_NAME.findall(term)]
+        if not names:
+            return True  # a constant such as "0" or "1"
+        named = [n for n in names if n in raw]
+        return bool(named) and all(n in baked for n in named)
+
+    created = [formula_term(col) for col in features if col not in raw]
+    if any(_base(term) not in baked for term in terms):
+        parts = [term for term in terms if _survives(term)] + created
+        if not [p for p in parts if _FORMULA_NAME.search(p)]:
+            # Nothing declared survived and no step created a column: keep the
+            # historical rebuild from every baked column.
+            return f"{outcome_col} ~ {formula_rhs(features)}" if features else orig_formula
+    elif created:
+        parts = terms + created
+    else:
+        return orig_formula
+    return f"{outcome_col} ~ {' + '.join(dict.fromkeys(parts))}"
+
+
+def undersized_group_messages(group: Any, n_rows: int, min_group_size: int) -> Tuple[str, str]:
+    """Return ``(skip_msg, pooled_msg)`` for a group below ``min_group_size``.
+
+    ``fit_nested`` warns with one of them and records the same text on
+    ``NestedWorkflowFit.notices``.
+    """
+    leak_msg = (
+        f"Group '{group}' has only {n_rows} samples "
+        f"(minimum: {min_group_size}). The fallback recipe was (or would "
+        f"be) prepped on ALL groups pooled together — other groups' rows "
+        f"and, for supervised selection, their targets would enter this "
+        f"group's preprocessing."
+    )
+    skip_msg = (
+        f"{leak_msg} Skipping this group because "
+        f"allow_pooled_fallback=False. Pass allow_pooled_fallback=True "
+        f"to restore the leaky pooled fallback, or lower min_group_size."
+    )
+    pooled_msg = f"{leak_msg} Using that pooled global recipe because allow_pooled_fallback=True."
+    return skip_msg, pooled_msg
 
 
 @dataclass(frozen=True)
@@ -365,6 +453,52 @@ class Workflow:
         for step in steps:
             if "pca" in type(step).__name__.lower():
                 return True
+        return False
+
+    def _recipe_names_outcome(
+        self, recipe: Any, data: pd.DataFrame, outcome_col: Optional[str]
+    ) -> bool:
+        """True when a step's own column argument selects the outcome.
+
+        ``step_lag(["sales"], ...)`` or ``step_lag(all_numeric(), ...)`` asks for
+        the outcome explicitly (CLAUDE.md: explicit names and ``all_numeric()``
+        are never overridden). The nested paths prep a multivariate group on
+        its predictors only, so such a recipe must be prepped with the outcome
+        instead, as ``fit()`` does. Predictor-role selectors and the omitted
+        default never count, so leak protection is unchanged for them.
+        """
+        steps = getattr(recipe, "steps", None)
+        if not steps or not outcome_col or outcome_col not in data.columns:
+            return False
+        for step in steps:
+            for attr in ("columns", "column"):
+                spec = getattr(step, attr, None)
+                if spec is None:
+                    continue
+                if isinstance(spec, str):
+                    if spec == outcome_col:
+                        return True
+                elif isinstance(spec, (list, tuple)):
+                    if outcome_col in [c for c in spec if isinstance(c, str)]:
+                        return True
+                elif callable(spec):
+                    if getattr(spec, "role", None) in (
+                        "predictor",
+                        "numeric_predictor",
+                        "nominal_predictor",
+                    ):
+                        continue
+                    try:
+                        selected = spec(data)
+                    except Exception:
+                        continue
+                    if isinstance(selected, str):
+                        selected = [selected]
+                    try:
+                        if outcome_col in list(selected):
+                            return True
+                    except TypeError:
+                        continue
         return False
 
     def _get_outcome_from_recipe(self, recipe: Any) -> Optional[str]:
@@ -729,68 +863,10 @@ class Workflow:
 
                 # Check if recipe has an explicit formula
                 if self.preprocessor.formula is not None:
-                    orig_formula = self.preprocessor.formula
                     outcome_col = self.preprocessor._extract_outcome_from_formula()
-
-                    # Only rebuild/extend formula when recipe steps change the
-                    # predictor set.
-                    # - Missing originals (e.g. StepPoly replaces x1 with
-                    #   x1_poly_*) → full rebuild from baked columns.
-                    # - New engineered columns while originals remain (e.g.
-                    #   step_lag keeps sales and adds sales_lag_1) → extend
-                    #   the formula so the model actually sees the new features.
-                    # - Otherwise keep the original formula to preserve
-                    #   intentional predictor subsetting (e.g. "y ~ x1" when
-                    #   x2, x3 also exist in the baked frame).
-                    need_rebuild = False
-                    new_engineered: list = []
-                    orig_predictors: list = []
-                    if outcome_col and outcome_col in processed_data.columns:
-                        rhs = orig_formula.split("~", 1)[1].strip() if "~" in orig_formula else ""
-                        if rhs == ".":
-                            need_rebuild = False
-                        elif rhs:
-                            import re as _re
-
-                            orig_predictors = [
-                                p.strip() for p in _re.split(r"\s*\+\s*", rhs) if p.strip()
-                            ]
-                            for p in orig_predictors:
-                                base = p.split("(")[-1].rstrip(")").strip() if "(" in p else p
-                                if base not in processed_data.columns:
-                                    need_rebuild = True
-                                    break
-                            if not need_rebuild:
-                                new_engineered = [
-                                    col
-                                    for col in processed_data.columns
-                                    if col not in data.columns
-                                    and col != outcome_col
-                                    and not pd.api.types.is_datetime64_any_dtype(
-                                        processed_data[col]
-                                    )
-                                ]
-
-                    _esc = formula_term
-
-                    if need_rebuild and outcome_col:
-                        predictor_cols = [
-                            col
-                            for col in processed_data.columns
-                            if col != outcome_col
-                            and not pd.api.types.is_datetime64_any_dtype(processed_data[col])
-                        ]
-                        if predictor_cols:
-                            formula = (
-                                f"{outcome_col} ~ {' + '.join(_esc(c) for c in predictor_cols)}"
-                            )
-                        else:
-                            formula = orig_formula
-                    elif new_engineered and outcome_col:
-                        rhs_parts = list(orig_predictors) + [_esc(c) for c in new_engineered]
-                        formula = f"{outcome_col} ~ {' + '.join(rhs_parts)}"
-                    else:
-                        formula = orig_formula
+                    formula = _recipe_model_formula(
+                        self.preprocessor.formula, outcome_col, processed_data, data.columns
+                    )
                     fitted_preprocessor = prepared_recipe
                 else:
                     # Auto-detect outcome column
@@ -936,7 +1012,12 @@ class Workflow:
         global_is_univariate = self._is_univariate_numeric(
             data.drop(columns=[group_col]), outcome_col
         )
-        if needs_outcome or global_is_univariate:
+        names_outcome = self._recipe_names_outcome(
+            self.preprocessor, data.drop(columns=[group_col]), outcome_col
+        )
+        if names_outcome and getattr(self.preprocessor, "formula", None) is None:
+            return self.preprocessor.prep(data.drop(columns=[group_col]), outcome=outcome_col)
+        if needs_outcome or global_is_univariate or names_outcome:
             return self.preprocessor.prep(data.drop(columns=[group_col]))
         return self.preprocessor.prep(data.drop(columns=[outcome_col, group_col]))
 
@@ -1025,26 +1106,13 @@ class Workflow:
             use_group_recipe = per_group_prep and len(group_data) >= min_group_size
 
             if not use_group_recipe and per_group_prep and len(group_data) < min_group_size:
-                leak_msg = (
-                    f"Group '{group}' has only {len(group_data)} samples "
-                    f"(minimum: {min_group_size}). The fallback recipe was (or would "
-                    f"be) prepped on ALL groups pooled together — other groups' rows "
-                    f"and, for supervised selection, their targets would enter this "
-                    f"group's preprocessing."
+                skip_msg, pooled_msg = undersized_group_messages(
+                    group, len(group_data), min_group_size
                 )
                 if not allow_pooled_fallback:
-                    skip_msg = (
-                        f"{leak_msg} Skipping this group because "
-                        f"allow_pooled_fallback=False. Pass allow_pooled_fallback=True "
-                        f"to restore the leaky pooled fallback, or lower min_group_size."
-                    )
                     warnings.warn(skip_msg, UserWarning)
                     return (None, None, None, f"__skip_undersized__:{skip_msg}")
-                warnings.warn(
-                    f"{leak_msg} Using that pooled global recipe because "
-                    f"allow_pooled_fallback=True.",
-                    UserWarning,
-                )
+                warnings.warn(pooled_msg, UserWarning)
 
             # For recursive models, set date as index if needed
             is_recursive = self.spec and self.spec.model_type == "recursive_reg"
@@ -1073,6 +1141,22 @@ class Workflow:
             # fit() path). Multivariate groups keep the outcome out of
             # predictor-derived features (leak protection intact).
             is_univariate = self._is_univariate_numeric(group_data_no_group, outcome_col)
+            # A step that names the outcome (step_lag(["sales"]), all_numeric())
+            # needs it through prep and bake too, exactly like a univariate
+            # group; otherwise the lag silently has nothing to lag.
+            names_outcome = isinstance(self.preprocessor, Recipe) and self._recipe_names_outcome(
+                self.preprocessor, group_data_no_group, outcome_col
+            )
+            keep_outcome = is_univariate or names_outcome
+            recipe_formula = (
+                self.preprocessor.formula if isinstance(self.preprocessor, Recipe) else None
+            )
+            # The outcome now reaches prep: a recipe without a formula must be
+            # told which column it is, or a later default-selector step (PCA)
+            # would take it as a predictor (fit() stamps it the same way).
+            prep_kwargs = (
+                {"outcome": outcome_col} if names_outcome and recipe_formula is None else {}
+            )
 
             # Fit based on preprocessing strategy
             if use_group_recipe:
@@ -1083,7 +1167,7 @@ class Workflow:
                 # R2: univariate groups must prep WITH the outcome too, so the
                 # selector's all_numeric() fallback fires and steps lag the
                 # outcome (there are no numeric predictors to lag otherwise).
-                prep_with_outcome = needs_outcome or is_univariate
+                prep_with_outcome = needs_outcome or keep_outcome
                 group_prep_succeeded = False
                 predictors_only = group_data_no_group.drop(columns=[outcome_col])
                 try:
@@ -1092,7 +1176,7 @@ class Workflow:
                         # bake) with the outcome present so steps like step_vip /
                         # step_boruta can see the target, and so univariate
                         # autoregressive steps (step_lag/…) lag the outcome.
-                        group_recipe = self.preprocessor.prep(group_data_no_group)
+                        group_recipe = self.preprocessor.prep(group_data_no_group, **prep_kwargs)
                     else:
                         # Multivariate unsupervised steps: prep on predictors-only so no
                         # step ever sees the outcome during prep.  The bake below uses
@@ -1128,7 +1212,7 @@ class Workflow:
                 #
                 #   prep_with_outcome=True (supervised OR univariate), group prep succeeded:
                 #       prepped on group_data_no_group (outcome present) → bake with same data
-                #       via _prep_and_bake_with_outcome(force_with_outcome=is_univariate).
+                #       via _prep_and_bake_with_outcome(force_with_outcome=keep_outcome).
                 #
                 #   prep_with_outcome=False (multivariate unsupervised), group prep succeeded:
                 #       prepped on predictors_only (no outcome) → bake on predictors_only,
@@ -1139,7 +1223,7 @@ class Workflow:
                 #   fallback to global_recipe:
                 #       global recipe handles its own prep/bake column contract via
                 #       _prep_and_bake_with_outcome (which re-checks needs_outcome internally;
-                #       force_with_outcome=is_univariate keeps the univariate frame intact).
+                #       force_with_outcome=keep_outcome keeps the univariate frame intact).
                 if group_prep_succeeded and not prep_with_outcome:
                     from py_recipes.recipe import PreparedRecipe as _PreparedRecipe
 
@@ -1154,27 +1238,23 @@ class Workflow:
                 else:
                     # prep_with_outcome=True path (supervised or univariate), or
                     # fallback to global_recipe: _prep_and_bake_with_outcome handles
-                    # outcome column management. force_with_outcome=is_univariate
+                    # outcome column management. force_with_outcome=keep_outcome
                     # ensures the univariate frame is baked WITH the outcome so its
                     # autoregressive features survive.
                     processed_data = self._prep_and_bake_with_outcome(
                         group_recipe,
                         group_data_no_group,
                         outcome_col,
-                        force_with_outcome=is_univariate,
+                        force_with_outcome=keep_outcome,
                     )
 
                 # Restore dates and store processed data for date extraction in extract_outputs()
                 group_train_data = _restore_dates_to_processed(processed_data, group_data)
 
-                # Build formula
-                predictor_cols = [
-                    col
-                    for col in processed_data.columns
-                    if col != outcome_col
-                    and not pd.api.types.is_datetime64_any_dtype(processed_data[col])
-                ]
-                formula = f"{outcome_col} ~ {formula_rhs(predictor_cols)}"
+                # Build formula from the recipe's own formula (as fit() does)
+                formula = _recipe_model_formula(
+                    recipe_formula, outcome_col, processed_data, group_data_no_group.columns
+                )
 
                 # Fit model - pass group_train_data (processed data with dates) for correct date extraction
                 model_fit = self._spec_for_fit(processed_data, formula).fit(
@@ -1224,28 +1304,24 @@ class Workflow:
                     needs_outcome_fallback = self._recipe_requires_outcome(self.preprocessor)
                 except Exception:
                     needs_outcome_fallback = False
-                fallback_with_outcome = needs_outcome_fallback or is_univariate
+                fallback_with_outcome = needs_outcome_fallback or keep_outcome
 
-                # Bake data with global recipe. force_with_outcome=is_univariate
+                # Bake data with global recipe. force_with_outcome=keep_outcome
                 # keeps the univariate frame intact so outcome lags survive.
                 processed_data = self._prep_and_bake_with_outcome(
                     global_recipe,
                     group_data_no_group,
                     outcome_col,
-                    force_with_outcome=is_univariate,
+                    force_with_outcome=keep_outcome,
                 )
 
                 # Restore dates and store processed data for date extraction in extract_outputs()
                 group_train_data = _restore_dates_to_processed(processed_data, group_data)
 
-                # Build formula
-                predictor_cols = [
-                    col
-                    for col in processed_data.columns
-                    if col != outcome_col
-                    and not pd.api.types.is_datetime64_any_dtype(processed_data[col])
-                ]
-                formula = f"{outcome_col} ~ {formula_rhs(predictor_cols)}"
+                # Build formula from the recipe's own formula (as fit() does)
+                formula = _recipe_model_formula(
+                    recipe_formula, outcome_col, processed_data, group_data_no_group.columns
+                )
 
                 # Fit model - pass group_train_data (processed data with dates) for correct date extraction
                 model_fit = self._spec_for_fit(processed_data, formula).fit(
@@ -1282,26 +1358,22 @@ class Workflow:
             else:
                 # Standard shared preprocessing
                 if global_recipe is not None:
-                    # Recipe-based. force_with_outcome=is_univariate (R2) keeps the
+                    # Recipe-based. force_with_outcome=keep_outcome (R2) keeps the
                     # univariate frame's outcome lags intact through the bake.
                     processed_data = self._prep_and_bake_with_outcome(
                         global_recipe,
                         group_data_no_group,
                         outcome_col,
-                        force_with_outcome=is_univariate,
+                        force_with_outcome=keep_outcome,
                     )
 
                     # Restore dates and store processed data for date extraction in extract_outputs()
                     group_train_data = _restore_dates_to_processed(processed_data, group_data)
 
-                    # Build formula
-                    predictor_cols = [
-                        col
-                        for col in processed_data.columns
-                        if col != outcome_col
-                        and not pd.api.types.is_datetime64_any_dtype(processed_data[col])
-                    ]
-                    formula = f"{outcome_col} ~ {formula_rhs(predictor_cols)}"
+                    # Build formula from the recipe's own formula (as fit() does)
+                    formula = _recipe_model_formula(
+                        recipe_formula, outcome_col, processed_data, group_data_no_group.columns
+                    )
 
                     # Fit model - pass group_train_data (processed data with dates) for correct date extraction
                     model_fit = self._spec_for_fit(processed_data, formula).fit(

@@ -1,4 +1,4 @@
-# Chapter 69: Recipes, time series and the limits of sensitivity
+# Chapter 142: Recipes, time series and the limits of sensitivity
 
 The last 6 chapters ran sensitivity on 2 tidy formula fits. A desk's real crack model is rarely that clean. It lags distillate stocks, scales half its inputs and drops the weeks the lags can't fill, or it's an ARIMA forecast with stocks as an exogenous regressor.
 
@@ -125,7 +125,7 @@ The history buffer is the 84 training rows the workflow kept. Raw perturbation p
 
 The other fields are `primary_column` (the raw column that gets perturbed) and `is_deterministic` (True only when every descendant is a calendar feature, which `exclude_deterministic=True` drops by default).
 
-The recipe was prepped on 7 columns, and the list has 5. `week` is the date and `crack` is the outcome, so the bridge leaves both out of the default list; you can still name either one with `variables=`. The `py_sensitivity` section of Chapter 37 covers the bridge's internals.
+The recipe was prepped on 7 columns, and the list has 5. `week` is the date and `crack` is the outcome, so the bridge leaves both out of the default list; you can still name either one with `variables=`. The `py_sensitivity` section of Chapter 157 covers the bridge's internals.
 
 ## Baked and raw perturbation
 
@@ -299,7 +299,20 @@ The second half of that block asks the tornado for `perturb="baked"`. The shock 
 
 ## A forecasting model
 
-Now the other kind of model. An ARIMA with one autoregressive term, demand and stocks as exogenous regressors, and the week as its date. Chapter 21 (Time series forecasting) covers the model; here the question is what sensitivity does with it.
+How the default `perturb` is picked for each kind of fit (the docstring of `sensitivity()` states these rules):
+
+```mermaid
+flowchart TD
+    A["fit.sensitivity(method, perturb=?)"] --> B{"perturb passed?"}
+    B -- yes --> C["that value wins"]
+    B -- no --> D{"raw-path time-series fit?"}
+    D -- yes --> E{"pdp_2d, ale_2d or h_statistic?"}
+    E -- yes --> F["baked: IncompatibleMethodError"]
+    E -- no --> G["raw"]
+    D -- no --> H["method default: PFI baked"]
+```
+
+Now the other kind of model. An ARIMA with one autoregressive term, demand and stocks as exogenous regressors, and the week as its date. Chapter 35 (Time series forecasting) covers the model; here the question is what sensitivity does with it.
 
 ```python
 import warnings
@@ -315,8 +328,10 @@ with warnings.catch_warnings():
 abridge = PreprocessBridge(afit)
 print(is_time_series_fit(afit), is_time_series_fit(rfit))
 print([b.name for b in abridge.resolve_variables()], abridge.has_recipe)
+default = afit.sensitivity(nwe_test, method="pfi")
+print(default.perturb, default.scores["feature"].tolist())
 try:
-    afit.sensitivity(nwe_test, method="pfi")
+    afit.sensitivity(nwe_test, method="pfi", perturb="baked")
 except SensitivityError as exc:
     print(str(exc).split(" [")[0])
 ```
@@ -324,14 +339,17 @@ except SensitivityError as exc:
 ```text
 True False
 ['week', 'demand', 'stocks'] False
+raw ['demand', 'stocks']
 PFI baseline score failed: Cannot convert input
 ```
 
 `is_time_series_fit` is True because the engine has a raw fitting path. The bridge reads the exogenous regressors and the date from the engine's blueprint, so `week` is on the variable list here.
 
-The default PFI is baked, and baked hands the estimator a matrix where the week has become a number. The ARIMA engine can't turn that number back into a date, and the baseline score fails before any shuffle. (The full message also prints the matrix; the block keeps the first line.)
+A raw-path time-series fit defaults to `perturb="raw"` for every method except `pdp_2d`, `ale_2d` and `h_statistic`, so the plain call runs. It scores the 2 exogenous regressors and leaves the week alone, because a datetime column is never a default variable on a fit with no recipe.
 
-Name the 2 regressors and ask for raw perturbation, and 8 of the 10 methods run:
+Ask for `perturb="baked"` explicitly and it fails. Baked hands the estimator a matrix where the week has become a number, the ARIMA engine can't turn that number back into a date, and the baseline score fails before any shuffle. (The full message also prints the matrix; the block keeps the first line.)
+
+Name the 2 regressors and every raw method runs. The block below passes `perturb="raw"` so the call reads the same on any version, and 8 of the 10 methods run:
 
 ```python
 rows = []
@@ -361,7 +379,7 @@ elasticity     raw   0.534   0.529      36
 
 Each method perturbs the raw demand or stocks columns of the 36 test weeks and asks the ARIMA for a fresh forecast over the same dates. The importances read the same way as on a regression: PFI in R squared, the shock methods and curves in $/bbl, elasticity unit-free, Morris `mu_star` in $/bbl over each input's full min-to-max range. For Morris, `n_used` is the 30 design points (10 trajectories times 3) rather than rows.
 
-Demand leads on every method except Morris, where stocks edges ahead across the full min-to-max box. Chapter 65 (Screening every input with Morris elementary effects) explains why the box can disagree with methods that stay near the data.
+Demand leads on every method except Morris, where stocks edges ahead across the full min-to-max box. Chapter 138 (Screening every input with Morris elementary effects) explains why the box can disagree with methods that stay near the data.
 
 The 2-D methods don't run:
 
@@ -391,9 +409,9 @@ The last line is the check that the forecast responds at all. Raise stocks 10% a
 
 ![Eight small bar panels, one per method, comparing the demand and stocks scores of the ARIMA fit under raw perturbation; demand leads in every panel except morris, where stocks edges ahead (8.82 against 8.35). Units differ by panel.](../images/ch69_arima_eight_methods.png)
 
-> **Note:** For an interaction on a forecasting fit, build the grid yourself: set demand and stocks to each pair of values on a copy of the test frame, call `afit.predict`, and pivot the means. That's the surface `pdp_2d` builds in Chapter 66 (Finding interactions: 2-D PDP, 2-D ALE and the H-statistic), moved onto the raw path.
+> **Note:** For an interaction on a forecasting fit, build the grid yourself: set demand and stocks to each pair of values on a copy of the test frame, call `afit.predict`, and pivot the means. That's the surface `pdp_2d` builds in Chapter 139 (Finding interactions: 2-D PDP, 2-D ALE and the H-statistic), moved onto the raw path.
 
-Chapter 18 (Explaining models and predictions) mentions that SHAP refuses raw-path engines. The refusal message in `py_interpret/shap_engine.py` points to the call that works here: `fit.sensitivity(test_data, method='pfi', perturb='raw', variables=[...])`, with the regressors named.
+Chapter 58 (Explaining models and predictions) mentions that SHAP refuses raw-path engines. The refusal message in `py_interpret/shap_engine.py` points to the call that works here: `fit.sensitivity(test_data, method='pfi', perturb='raw', variables=[...])`, with the regressors named.
 
 ![Left: mean crack as temp is set to 4 levels on every test week, for the noise-free generator (black) and the two fits; the fits are close at 0 and 6 deg C and miss the generator's flat top. Right: a 5 deg C drop with other inputs held versus a cold snap where demand and stocks move with temp.](../images/ch69_held_vs_linked.png)
 
@@ -455,7 +473,7 @@ A 5-degree drop with everything else held adds 0.774 $/bbl in the generator. The
 
 The fits miss the second number by different amounts and for different reasons.
 
-The linear fit gets 3.018: its straight-line slopes on demand, stocks and temp add up to most of the move. The boosted fit gets 2.298 because 38 of the 108 shifted weeks push demand past the training maximum of 636.2 kb/d, and trees go flat outside their data. That's the extrapolation problem from Chapter 62 (Refusals, extrapolation and what an optimum means), arriving through a scenario.
+The linear fit gets 3.018: its straight-line slopes on demand, stocks and temp add up to most of the move. The boosted fit gets 2.298 because 38 of the 108 shifted weeks push demand past the training maximum of 636.2 kb/d, and trees go flat outside their data. That's the extrapolation problem from Chapter 119 (Refusals, extrapolation and what an optimum means), arriving through a scenario.
 
 The formula decides what any sensitivity method can say. Drop temp and its share moves to demand:
 
@@ -472,13 +490,13 @@ with temp [['demand', 0.432], ['stocks', 0.389], ['temp', 0.091], ['freight', 0.
 without temp [['demand', 0.802], ['stocks', 0.384], ['freight', 0.01], ['brent', 0.005]]
 ```
 
-Demand's importance nearly doubles, from 0.432 to 0.802. Each number correctly describes its own model, and Chapter 68 (Comparing sensitivity across models, workflow sets and groups) runs the same comparison across a workflow set.
+Demand's importance nearly doubles, from 0.432 to 0.802. Each number correctly describes its own model, and Chapter 141 (Comparing sensitivity across models, workflow sets and groups) runs the same comparison across a workflow set.
 
 > **Coming from R?** The same point runs through the interpretable machine learning literature (Molnar's book says it plainly): PDP, ALE and permutation importance explain the model's behaviour, and causal readings need a causal argument. `DALEX` and `iml` make no causal claim either.
 
 ## Using sensitivity before py_optimize
 
-Part XI searched fitted models for the best inputs. Chapter 50 (Choosing inputs for a fitted model) set up the search, and Chapter 62 made the case that prediction is not intervention. Sensitivity sits between the 2: run it on the fit before you hand the fit to `optimize_inputs`.
+Part XI searched fitted models for the best inputs. Chapter 110 (Choosing inputs for a fitted model) set up the search, and Chapter 119 made the case that prediction is not intervention. Sensitivity sits between the 2: run it on the fit before you hand the fit to `optimize_inputs`.
 
 | Before a search, check | Method | What a bad answer looks like |
 |---|---|---|
@@ -490,7 +508,7 @@ Part XI searched fitted models for the best inputs. Chapter 50 (Choosing inputs 
 
 `optimize_inputs` refuses raw-path forecast fits like `afit` outright. Sensitivity runs on them with `variables=` and `perturb="raw"`, so on a forecasting desk it's the main tool for reading the model, and a scenario forecast built by hand is the way to test a plan.
 
-The last row of the table has no function, the same as in Chapter 62. Sensitivity shows how the model responds. Whether the market responds the same way needs knowledge of the market.
+The last row of the table has no function, the same as in Chapter 119. Sensitivity shows how the model responds. Whether the market responds the same way needs knowledge of the market.
 
 ## Summary
 
@@ -509,4 +527,4 @@ The last row of the table has no function, the same as in Chapter 62. Sensitivit
 3. Write the hand-built 2-D grid from the Note in the forecasting section: 5 values each of demand and stocks from the nwe test range, `afit.predict` on each copy, and a pivot of the mean forecasts. Is there an interaction in the ARIMA fit, and should there be?
 4. Rerun the generator comparison with stocks instead of temp, setting stocks to 25, 30, 35 and 40 days of cover. Where do the linear and boosted fits differ most from the generator, and how does that relate to the 34-day threshold in the premium?
 5. Build a "cold snap" tornado: a function that shocks temp by -5 and +5 deg C and moves demand and stocks with it, as in the `snap` frame. Compare its high-minus-low gap for both fits with the tornado importance for temp alone.
-6. Fit the nested per-hub linear workflow from Chapter 68 and run elasticity on it with `variables=["demand", "stocks"]`. Which hub's numbers would you trust least for a `py_optimize` search, and why?
+6. Fit the nested per-hub linear workflow from Chapter 141 and run elasticity on it with `variables=["demand", "stocks"]`. Which hub's numbers would you trust least for a `py_optimize` search, and why?

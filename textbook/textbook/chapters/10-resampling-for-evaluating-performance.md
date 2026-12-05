@@ -1,4 +1,4 @@
-# Chapter 10: Resampling for Evaluating Performance
+# Chapter 18: Resampling for Evaluating Performance
 
 ## Learning Objectives
 
@@ -19,6 +19,40 @@ The answer depends on the test set size. With a small test set, the metric estim
 ![Style A: holdout is one look; time_series_cv slides a gold assess window; time_series_nested_cv keeps the outer coral test sealed while inner windows tune.](../images/style-a/sa_ch10_holdout_cv_nested.png)
 
 ## V-Fold Cross-Validation
+
+The snippets in this chapter run in order against the synthetic tables built below: a housing-style table `ames` (2,930 rows, seed 42), a daily `demand` series, and a two-store daily panel. Swap in your own data under the same names.
+
+```python
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(42)
+
+# Housing-style table: 2,930 rows, numeric and categorical predictors
+n = 2930
+ames = pd.DataFrame({
+    "gr_liv_area": rng.normal(1500, 400, n).round(0),
+    "year_built": rng.integers(1900, 2010, n).astype(float),
+    "overall_qual": rng.integers(1, 10, n).astype(float),
+    "neighborhood": rng.choice(["North", "South", "East", "West", "Center"], n),
+})
+ames["sale_price"] = (
+    90 * ames["gr_liv_area"] + 400 * (ames["year_built"] - 1900)
+    + 9000 * ames["overall_qual"] + rng.normal(0, 25000, n)
+).round(0)
+train = ames.sample(frac=0.8, random_state=1).reset_index(drop=True)
+
+# Daily demand series (two years) and a two-store daily panel
+dates = pd.date_range("2022-01-01", periods=730, freq="D")
+demand = 100 + 0.05 * np.arange(730) + 10 * np.sin(2 * np.pi * np.arange(730) / 7) + rng.normal(0, 3, 730)
+ts_data = pd.DataFrame({"date": dates, "demand": demand})
+ts_train = ts_data
+data = pd.concat(
+    [pd.DataFrame({"date": dates, "store_id": s, "y": demand * k + rng.normal(0, 2, 730)})
+     for s, k in (("A", 1.0), ("B", 0.6))],
+    ignore_index=True,
+)
+```
 
 The most common resampling strategy splits data into V equal-sized **folds**. Each fold takes a turn as the test set while the remaining V-1 folds are used for training:
 
@@ -188,15 +222,16 @@ results.show_best("rmse")
 # Select the best configuration (useful when comparing within tune_grid)
 results.select_best("rmse")
 
-# All per-fold results
+# One row per fold and metric, then summarise across folds
 all_metrics = results.collect_metrics()
-print(all_metrics)
+print(all_metrics.groupby("metric")["value"].agg(["mean", "std", "count"]))
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  metric       mean       std   n
-0   rmse  24123.450  1876.320  10
-1    mae  17890.120  1234.560  10
-2     r2      0.810     0.030  10</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">                   mean          std  count
+metric                                     
+mae        20352.945416  1303.845853     10
+r_squared      0.752796     0.030343     10
+rmse       25552.626731  1562.704461     10</div>
 
 The `std` column reveals how much the metric varies across folds. A high standard deviation relative to the mean indicates unstable performance --- the model may be sensitive to which data it sees.
 
@@ -291,13 +326,13 @@ It means the model did worse than predicting the mean for that fold. This often 
 
 `fit_resamples()` evaluates a **fixed** workflow --- no hyperparameters are varied. It answers: "How well does this specific configuration perform?"
 
-Chapter 11+ covers `tune_grid()`, which varies hyperparameters and evaluates each combination across resamples. The resampling infrastructure is the same; tuning adds the hyperparameter search layer on top.
+Chapter 19+ covers `tune_grid()`, which varies hyperparameters and evaluates each combination across resamples. The resampling infrastructure is the same; tuning adds the hyperparameter search layer on top.
 
 ```python
 # fit_resamples: evaluate one configuration across V folds
 results = fit_resamples(wf, resamples=folds, metrics=metrics)
 
-# tune_grid: evaluate many configurations across V folds (Chapter 11+)
+# tune_grid: evaluate many configurations across V folds (Chapter 19+)
 # tune_results = tune_grid(wf, resamples=folds, grid=param_grid, metrics=metrics)
 ```
 
@@ -307,6 +342,8 @@ When recipes remove rows (e.g., `step_naomit()` after `step_lag()`), the baked d
 
 ```python
 # Recipe with lag features that produce NaN rows
+from py_recipes import recipe, all_predictors
+
 rec = (
     recipe(ts_train, "demand ~ .")
     .step_lag(["demand"], lags=[1, 7])
@@ -353,25 +390,30 @@ folds_5 = vfold_cv(train, v=5)
 results_5 = fit_resamples(wf, resamples=folds_5, metrics=metrics)
 
 # Compare
+def summarise(res):
+    return res.collect_metrics().groupby("metric")["value"].agg(["mean", "std", "count"])
+
 print("10-fold CV:")
-print(results_10.collect_metrics())
+print(summarise(results_10))
 print("\n5-fold CV:")
-print(results_5.collect_metrics())
+print(summarise(results_5))
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">10-fold CV:
-  metric       mean       std   n
-0   rmse  24123.450  1876.320  10
-1    mae  17890.120  1234.560  10
+                mean          std  count
+metric                                  
+mae     20362.123881  1323.931569     10
+rmse    25592.848652  1495.556216     10
 
 5-fold CV:
-  metric       mean       std  n
-0   rmse  24567.890  2345.670  5
-1    mae  18234.560  1567.890  5</div>
+                mean         std  count
+metric                                 
+mae     20351.951622  377.509983      5
+rmse    25611.633733  405.738911      5</div>
 
 ## Resampling as a Foundation
 
-Everything in the rest of this textbook builds on resampling. Hyperparameter tuning (Chapters 11+) is resampling with a parameter grid. Model comparison via WorkflowSet is resampling across multiple model specifications. Even conformal prediction uses resampling to calibrate prediction intervals.
+Everything in the rest of this textbook builds on resampling. Hyperparameter tuning (Chapters 19+) is resampling with a parameter grid. Model comparison via WorkflowSet is resampling across multiple model specifications. Even conformal prediction uses resampling to calibrate prediction intervals.
 
 The investment in understanding resampling pays dividends throughout your modeling practice. When someone asks "how well does your model perform?" the answer should never be a single number from a single train/test split. It should be "the mean RMSE across 10 folds is X with a standard deviation of Y," giving both a point estimate and a measure of uncertainty.
 
@@ -382,6 +424,10 @@ The investment in understanding resampling pays dividends throughout your modeli
 `sliding_index` uses an index column. On a datetime column an integer offset counts days. Rows that share an index value stay on the same side of the cut.
 
 `sliding_period` groups a datetime column by `period` (`"year"`, `"quarter"`, `"month"`, `"week"`, `"day"`, `"hour"`, `"minute"`, `"second"`, `"millisecond"`). `lookback`, `assess_start`, and `assess_stop` count groups. Every row in a selected group is included, so a panel date is wholly in training, wholly in assessment, or in neither. See [Parity API homes](../parity-homes.md).
+
+![Three row-by-split grids showing sliding_window analysis rows in gold and assessment rows in blue: a one-row step gives nine splits, a step of 3 gives three, and assessing rows three and four ahead leaves a gap between the two sets](../images/ch10_sliding_resamples.png)
+
+*A 14-row table, `sliding_window(lookback=3, ...)`. Top: with `assess_stop=2`, the default step walks one row at a time. Middle: the same window with `step=3` keeps every third split. Bottom: `assess_start=3, assess_stop=4` assesses rows three and four ahead, which leaves a gap between the analysis and assessment rows. `sliding_index()` on a daily date column gives the same layout as the top panel.*
 
 <!-- wave-e-example -->
 ```python
@@ -574,7 +620,7 @@ validation      1    12990.0 12990.0 12990.0
    monthly     12    12949.0  7803.0 19013.0
 ```
 
-`collect_metrics()` on a `fit_resamples()` result has one row per fold here, so the table summarises those rows. The mean RMSE is about 13,000 under all three schemes. The monthly windows show what one split hides: single months range from 7,803 to 19,013. `NestedResamples`, the outer-by-inner design, has its own `audit()`; see [Chapter 82](82-nested-cross-validation.md#reading-the-design-and-the-result-objects).
+`collect_metrics()` on a `fit_resamples()` result has one row per fold here, so the table summarises those rows. The mean RMSE is about 13,000 under all three schemes. The monthly windows show what one split hides: single months range from 7,803 to 19,013. `NestedResamples`, the outer-by-inner design, has its own `audit()`; see [Chapter 25](82-nested-cross-validation.md#reading-the-design-and-the-result-objects).
 
 ## Summary
 

@@ -28,6 +28,93 @@ from py_parsnip.quantile_mode import levels_for_mode, quantile_mode_frame
 from py_parsnip.utils.outcome_labels import as_indexed_series, classification_frame
 
 
+def lightgbm_safe_names(columns) -> list:
+    """LightGBM-safe, unique versions of ``columns``.
+
+    LightGBM refuses feature names holding JSON special characters, which
+    formula design columns often contain (``cat[T.hi]``, ``a:b``). Every
+    non-word character becomes ``_`` (the same rule as the XGBoost/CatBoost
+    engines); a name that then collides with an earlier one gets a ``__<k>``
+    suffix so the mapping stays one-to-one.
+    """
+    from py_parsnip.utils.gradient_boosting_utils import sanitize_feature_names
+
+    safe = []
+    seen = set()
+    for name in sanitize_feature_names([str(c) for c in columns]):
+        candidate, k = name, 2
+        while candidate in seen:
+            candidate = f"{name}__{k}"
+            k += 1
+        seen.add(candidate)
+        safe.append(candidate)
+    return safe
+
+
+class _NameSafeLGBMMixin:
+    """Fit LightGBM on sanitised column names; accept the original names.
+
+    ``fit`` records ``original_feature_names_`` and the original -> safe map,
+    renames the training (and ``eval_set``) frames, and every prediction
+    method renames a DataFrame carrying the original names the same way, so
+    callers (``predict``, SHAP, sensitivity, ``classification_frame``) keep
+    using the formula's column names.
+    """
+
+    def _pt_rename(self, X):
+        mapping = getattr(self, "_pt_name_map", None)
+        if not mapping or not isinstance(X, pd.DataFrame):
+            return X
+        if not any(c in mapping and mapping[c] != c for c in X.columns):
+            return X
+        return X.rename(columns=mapping)
+
+    def fit(self, X, y, *args, **kwargs):
+        if isinstance(X, pd.DataFrame):
+            original = list(X.columns)
+            safe = lightgbm_safe_names(original)
+            self.original_feature_names_ = [str(c) for c in original]
+            self._pt_name_map = dict(zip(original, safe))
+            X = X.set_axis(safe, axis=1)
+            eval_set = kwargs.get("eval_set")
+            if eval_set:
+                kwargs["eval_set"] = [(self._pt_rename(xv), yv) for xv, yv in eval_set]
+        return super().fit(X, y, *args, **kwargs)
+
+    def predict(self, X, *args, **kwargs):
+        return super().predict(self._pt_rename(X), *args, **kwargs)
+
+    def predict_proba(self, X, *args, **kwargs):
+        return super().predict_proba(self._pt_rename(X), *args, **kwargs)
+
+
+_NAME_SAFE_CLASSES: Dict[str, Any] = {}
+
+
+def _name_safe_lgbm(base_name: str):
+    """``LGBMRegressor`` / ``LGBMClassifier`` subclass with the name mixin.
+
+    Built lazily (lightgbm is imported only when a fit needs it) and exposed
+    as a module attribute through ``__getattr__`` so pickled fits load.
+    """
+    cls = _NAME_SAFE_CLASSES.get(base_name)
+    if cls is None:
+        import lightgbm
+
+        base = getattr(lightgbm, base_name)
+        name = f"_NameSafe{base_name}"
+        cls = type(name, (_NameSafeLGBMMixin, base), {"__module__": __name__})
+        cls.__qualname__ = name
+        _NAME_SAFE_CLASSES[base_name] = cls
+    return cls
+
+
+def __getattr__(name: str):
+    if name in ("_NameSafeLGBMRegressor", "_NameSafeLGBMClassifier"):
+        return _name_safe_lgbm(name[len("_NameSafe") :])
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 @register_engine("boost_tree", "lightgbm")
 class LightGBMBoostTreeEngine(Engine):
     """
@@ -81,10 +168,12 @@ class LightGBMBoostTreeEngine(Engine):
             Fitted values and residuals are still computed on the full training set.
         """
         classification = spec.mode == "classification"
+        # Name-safe subclasses: formula design columns such as ``cat[T.hi]`` or
+        # ``a:b`` are renamed for LightGBM and mapped back on prediction.
         if classification:
-            from lightgbm import LGBMClassifier as LGBMModel
+            LGBMModel = _name_safe_lgbm("LGBMClassifier")
         else:
-            from lightgbm import LGBMRegressor as LGBMModel
+            LGBMModel = _name_safe_lgbm("LGBMRegressor")
 
         # Extract predictors and outcomes
         X = molded.predictors

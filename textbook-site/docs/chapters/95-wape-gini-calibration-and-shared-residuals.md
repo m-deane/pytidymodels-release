@@ -1,6 +1,6 @@
-# Chapter 95: WAPE, Gini, calibration and shared residuals
+# Chapter 16: WAPE, Gini, calibration and shared residuals
 
-Chapter 9 scores a model with RMSE, MAE and MAPE. Chapter 79 draws curves, and Chapter 85 tests residuals one model at a time. A handful of `py_yardstick` functions sit between those chapters and haven't been used yet: `wape`, `gini`, `runs_test`, `residual_trend_score`, `cross_model_residual_correlation`, `cross_model_residual_pca`, `pr_auc` and `expected_calibration_error`. This chapter runs each one on real data from the repository and shows where it gives a different answer from the scores you already know.
+Chapter 13 scores a model with RMSE, MAE and MAPE. Chapter 14 draws curves, and Chapter 15 tests residuals one model at a time. A handful of `py_yardstick` functions sit between those chapters and haven't been used yet: `wape`, `gini`, `runs_test`, `residual_trend_score`, `cross_model_residual_correlation`, `cross_model_residual_pca`, `pr_auc` and `expected_calibration_error`. This chapter runs each one on real data from the repository and shows where it gives a different answer from the scores you already know.
 
 If you use the model's output, here's the short version. When the actuals contain zeros, MAPE drops those rows and WAPE keeps them, so trust WAPE. Gini only asks whether the model ranks rows in the right order, so a forecast that is 20% too high everywhere keeps its Gini. When three different models leave residuals that correlate above 0.89, swapping one model for another won't fix the error. For a rare event, a trapezoidal PR AUC can rank a forecaster that knows nothing above the real models, so use `auprc` instead.
 
@@ -16,11 +16,11 @@ If you build the model, each section reads the function's source contract, check
 
 ## The data
 
-The chapter uses two files from the repository's `_md/__data/` folder, the same folder Chapter 9 reads from.
+The chapter uses two files from the repository's `_md/__data/` folder, the same folder Chapter 13 reads from.
 
 `jodi_crude_production_data.csv` is monthly crude oil production in thousand barrels a day (kb/d) for 49 countries from January 2002 to June 2024, in long format. Many months are recorded as 0. Some of those zeros are real outages: Libya's output collapsed during the 2011 civil war. Others are isolated zeros between normal months, like Iran's August and December 2011 below, which look like months that weren't reported.
 
-`refinery_margins.csv` holds monthly refining margins in $/bbl from 2006 to 2021. Chapter 9 uses its `brent_cracking_nw_europe` margin with Brent, Dubai and WTI prices as predictors, and so does this chapter.
+`refinery_margins.csv` holds monthly refining margins in $/bbl from 2006 to 2021. Chapter 13 uses its `brent_cracking_nw_europe` margin with Brent, Dubai and WTI prices as predictors, and so does this chapter.
 
 ```python
 import warnings
@@ -523,7 +523,7 @@ component  eigenvalue  explained_variance_ratio  linear   tree  forest
 
 The lowest pairwise correlation is 0.895, between the forest and the linear model. The first principal component carries 96.1% of the variance, and its loadings are close to equal across the three models: 0.576, 0.587 and 0.569. That's one shared error, the same for every model. The second component, 3.6%, is mostly the forest against the linear model, which is where they differ.
 
-When PC1 dominates like this, stacking or averaging these models won't help much, because there's little independent error to cancel. The fix is a new predictor, or a recent level the models can see. Another learner would share the same error. Chapter 70 makes the same point with out-of-fold residuals for a stack.
+When PC1 dominates like this, stacking or averaging these models won't help much, because there's little independent error to cancel. The fix is a new predictor, or a recent level the models can see. Another learner would share the same error. Chapter 150 makes the same point with out-of-fold residuals for a stack.
 
 ![Left: line chart of the test residuals of the linear, tree and forest models over 52 months from September 2017 to December 2021. The three lines rise and fall together and all sit near -5 through 2020. Right: heatmap of the pairwise residual correlations, 0.982 for linear and tree, 0.947 for tree and forest, 0.895 for linear and forest.](../images/ch95_shared_residuals.png)
 
@@ -718,7 +718,7 @@ logistic  0.2393   0.9852  0.9816 0.9804       0.0127                      0.011
 Each score answers a different question.
 
 - `roc_auc` is the chance that a random zero month gets a higher probability than a random non-zero month. Both models score 0.985.
-- `auprc` is the step-wise average precision: precision at each recall step, weighted by the recall gained. Chapter 79 draws the curve behind it. The logistic model is ahead, 0.980 against 0.972.
+- `auprc` is the step-wise average precision: precision at each recall step, weighted by the recall gained. Chapter 14 draws the curve behind it. The logistic model is ahead, 0.980 against 0.972.
 - `pr_auc` integrates the same curve with the trapezoidal rule, matching `sklearn.metrics.auc(recall, precision)`. It ranks the models the same way here, and it gives them a slightly wider gap.
 - `brier_score` is the mean squared gap between the probability and the 0/1 outcome, so it scores ranking and calibration together.
 - `expected_calibration_error` splits the probabilities into `n_bins` equal-width bins on [0, 1] (10 by default). For each bin it takes the gap between the average probability and the share of zero months, and it weights the gaps by bin size.
@@ -775,6 +775,10 @@ ValueError: n_bins must be a positive integer
 ```
 
 The logistic model's ECE barely moves between 5, 10 and 20 bins. The forest's rises from 0.011 to 0.015 as the bins get narrower, because with 20 bins there are fewer rows behind each bin average. `n_bins` must be a positive integer, and `True` is refused even though Python treats it as 1.
+
+![Left: gain curves for the lag-1 and lag-12 persistence forecasts rising far above the random-order diagonal, with Gini 0.988 and 0.951. Right: reliability curves for the logistic and forest zero-month probabilities against the perfect-calibration diagonal](../images/ch95_gini_gain_and_reliability.png)
+
+*Left: the two persistence forecasts from the Gini section, drawn with `gain_curve()`; the Gini in each label is the area above the diagonal, so the steeper curve scores higher. Right: reliability of the zero-month probabilities fitted next (logistic and forest on the pre-2018 months, scored on the 3,713 test months), binned into deciles of predicted probability; a bin needs five rows to be drawn and the marker area shows how many it holds. The sparse middle bins are why the ECE stays small even though the curve wanders there.*
 
 ### When the event is rare
 
@@ -848,9 +852,9 @@ The scores that separate the models from the constant are `roc_auc` (0.58 and 0.
 - The JODI zeros mix outages and unreported months, and this chapter doesn't separate them. A reporting gap would usually be treated as missing, not zero, before you score a forecast against it.
 - WAPE weights each series by its size when you pool several, so large producers dominate a pooled WAPE. Compute it per series and average if every series should count equally.
 - The refinery models have 3 price predictors and 52 test months. The runs test and the PCA show the errors are shared and persistent. They don't show which missing variable would fix them.
-- The rare-event test set has 33 positives, so `auprc` and `roc_auc` differences of a few hundredths are within sampling noise. Chapter 11 shows how to put a resampling interval on a comparison like this.
+- The rare-event test set has 33 positives, so `auprc` and `roc_auc` differences of a few hundredths are within sampling noise. Chapter 19 shows how to put a resampling interval on a comparison like this.
 
-> **Note:** Chapter 101 continues from here: `Calibrator` and `cal_apply`, `BacktestResults.diebold_mariano_test()`, `roc_curve`, and the constants behind the ranking refusals.
+> **Note:** Chapter 17 continues from here: `Calibrator` and `cal_apply`, `BacktestResults.diebold_mariano_test()`, `roc_curve`, and the constants behind the ranking refusals.
 
 ## What to carry away
 

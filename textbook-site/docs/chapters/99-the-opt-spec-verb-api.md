@@ -1,6 +1,6 @@
-# Chapter 99: Building an optimisation step by step with opt_spec
+# Chapter 125: Building an optimisation step by step with opt_spec
 
-Chapter 50 (Choosing inputs for a fitted model) asked the prescriptive question: you have a fitted model and may choose some of its inputs, so which values, inside limits, give the best predicted outcome? It answered with one function call, `optimize_inputs`, and Chapters 56 to 62 added arguments to that call.
+Chapter 110 (Choosing inputs for a fitted model) asked the prescriptive question: you have a fitted model and may choose some of its inputs, so which values, inside limits, give the best predicted outcome? It answered with one function call, `optimize_inputs`, and Chapters 111, 112, 113, 116, 117, 118 and 119 added arguments to that call.
 
 `py_optimize` has a second way to state the same problem. `opt_spec(fit, ...)` starts a specification. `set_objective`, `add_decision`, `add_constraint`, `set_args` and `set_engine` each add one piece. `fit()` runs the search, and `tidy()` / `glance()` / `augment()` read the result. It is the pattern parsnip uses for models, applied to a search. Nothing new is solved: `fit()` calls the function entry points you already know.
 
@@ -28,7 +28,7 @@ The table sets the two grammars side by side. The right-hand column is the subje
 
 Two differences matter. `OptSpec.fit()` takes no arguments, because the fitted model, the baseline and the levers are already in the spec. And `set_engine` on an `OptSpec` picks the *solver* that searches the levers. It does not touch the model engine of the stored fit.
 
-The vocabulary is Chapter 50's. A *decision variable* (or lever) is an input the search may change. The *baseline* is the row the search starts from; every column that is not a lever keeps its baseline value and is *context*. The *objective* is what to do with the prediction.
+The vocabulary is Chapter 110's. A *decision variable* (or lever) is an input the search may change. The *baseline* is the row the search starts from; every column that is not a lever keeps its baseline value and is *context*. The *objective* is what to do with the prediction.
 
 ## A fitted model to search
 
@@ -100,7 +100,7 @@ maximize None auto () ()
 None None None
 ```
 
-These are the signatures the next sections use: the constructor, the five verbs and `fit` on `OptSpec`, and the three readers on `OptimizeResult`. In `opt_spec`, `fit` is the fitted workflow and is the only positional argument. `baseline` is a dict or a one-row DataFrame. `decision_vars` maps each lever to its bounds in any form Chapter 56 covers: `(low, high)`, `(low, high, "integer")`, a list of levels, or a dict. `new_data` is a horizon frame, used instead of `baseline` when the search is over a path (see "A horizon through the same verbs" below).
+These are the signatures the next sections use: the constructor, the five verbs and `fit` on `OptSpec`, and the three readers on `OptimizeResult`. In `opt_spec`, `fit` is the fitted workflow and is the only positional argument. `baseline` is a dict or a one-row DataFrame. `decision_vars` maps each lever to its bounds in any form Chapter 111 covers: `(low, high)`, `(low, high, "integer")`, a list of levels, or a dict. `new_data` is a horizon frame, used instead of `baseline` when the search is over a path (see "A horizon through the same verbs" below).
 
 `opt_spec` validates nothing and runs nothing. It returns an `OptSpec`, a frozen dataclass, whose fields the last three lines print. A fresh spec already has an objective, `"maximize"`, and an engine, `"auto"`. So the shortest complete program is `opt_spec(...).fit()`. Because the spec is frozen, you cannot assign to a field (`spec.engine = "slsqp"` raises `FrozenInstanceError`, shown in the errors section); you call a verb and keep what it returns.
 
@@ -108,7 +108,7 @@ These are the signatures the next sections use: the constructor, the five verbs 
 
 ## set_objective
 
-`objective` is one of `"maximize"`, `"minimize"`, `"target"` or `"desirability"`. `"target"` needs `target=`, the prediction to aim for. `"desirability"` needs `desirabilities=` and `fits=` and hands the problem to `optimize_desirability` (Chapter 61); this chapter does not repeat that material.
+`objective` is one of `"maximize"`, `"minimize"`, `"target"` or `"desirability"`. `"target"` needs `target=`, the prediction to aim for. `"desirability"` needs `desirabilities=` and `fits=` and hands the problem to `optimize_desirability` (Chapter 118); this chapter does not repeat that material.
 
 ```python
 # FENCE-99-03
@@ -135,7 +135,7 @@ Figure: the three results from the spec above next to the baseline prediction. E
 
 ## add_constraint
 
-Each call appends one constraint; call it once per limit. The accepted forms are the ones `optimize_inputs(constraints=...)` takes, covered in Chapter 57:
+Each call appends one constraint; call it once per limit. The accepted forms are the ones `optimize_inputs(constraints=...)` takes, covered in Chapter 112:
 
 | Form | Meaning |
 |---|---|
@@ -144,7 +144,7 @@ Each call appends one constraint; call it once per limit. The accepted forms are
 | `{"type": "ramp", "column": ..., "max_delta": ...}` | path only: step-to-step change in one column |
 | `{"type": "cumulative", "column": ..., "lb": ..., "ub": ...}` | path only: bound on the column's sum over the horizon |
 
-The annotation says `Mapping`, but a callable is stored and passed through like a dict. `shared=True` puts the constraint in `shared_constraints` instead, a budget that all groups of a nested fit draw on; `fit()` then calls `optimize_shared` (Chapter 60 covers nested fits).
+The annotation says `Mapping`, but a callable is stored and passed through like a dict. `shared=True` puts the constraint in `shared_constraints` instead, a budget that all groups of a nested fit draw on; `fit()` then calls `optimize_shared` (Chapter 117 covers nested fits).
 
 The shop's rule is that promotion may not exceed twice the price minus 4, written `promo - 2 * price <= -4`.
 
@@ -212,7 +212,7 @@ print(list_engines()[["engine", "kind", "applies_to", "extra"]])
 | `tree_milp` | Tree and tree-ensemble fits, whose prediction is piecewise constant |
 | `optuna`, `cma` | Optional searches from the `[optimize]` extra |
 
-Chapter 58 treats exact against search in depth. The keyword arguments are passed to the entry point only when you set them: `seed` makes a search repeatable, `max_evals` (default 200 in `optimize_inputs`) is the evaluation budget the search is sized from, `n_starts` (default 8) sets the population size of the differential evolution search.
+Chapter 113 treats exact against search in depth. The keyword arguments are passed to the entry point only when you set them: `seed` makes a search repeatable, `max_evals` (default 200 in `optimize_inputs`) is the evaluation budget the search is sized from, `n_starts` (default 8) sets the population size of the differential evolution search.
 
 The curved fit shows the choice. Its prediction is not affine in `promo`, so `auto` falls back to the search.
 
@@ -242,7 +242,7 @@ slsqp None None
 
 Both solvers stop at a promotion of 20.07, the peak of the fitted curve, where the linear fit sent promotion to its upper bound. `slsqp` logged 15 candidates and the search 249. `linprog` refuses rather than return a wrong corner.
 
-> **Note:** `converged` is `False` on the differential evolution run although it found the same point. For maximise and minimise, `converged` follows the solver's own success flag, and this search did not report success (`solver_success` is `False` on that result too). Chapter 58 explains how to judge such a run; comparing with a second solver, as here, is one way.
+> **Note:** `converged` is `False` on the differential evolution run although it found the same point. For maximise and minimise, `converged` follows the solver's own success flag, and this search did not report success (`solver_success` is `False` on that result too). Chapter 113 explains how to judge such a run; comparing with a second solver, as here, is one way.
 
 The last line of output shows that `set_engine` replaces all four of its fields, like `set_objective`. Calling it again drops the knobs you set before: the seed of 7 and the budget of 600 are gone.
 
@@ -257,7 +257,7 @@ The last line of output shows that `set_engine` replaces all four of its fields,
 | `new_data=` | `optimize_path` |
 | none of these | `optimize_inputs` |
 
-The spec's `engine` is passed as that function's `method=`. `set_args` carries the rest of the entry point's keywords: `group`, `fixed`, `expected_signs`, `reduce`, `weights`, `scorer`, `roll_forward`, `history`, `quantile`, `alpha` and `conf_level`. A name that already has a verb (`baseline`, `method`, `objective`, and the others in `grammar.py`) is refused at the `set_args` call. A name this route does not accept, such as `reduce` on a scalar `optimize_inputs` spec, is refused at `fit()`. Chapter 109 prints those messages.
+The spec's `engine` is passed as that function's `method=`. `set_args` carries the rest of the entry point's keywords: `group`, `fixed`, `expected_signs`, `reduce`, `weights`, `scorer`, `roll_forward`, `history`, `quantile`, `alpha` and `conf_level`. A name that already has a verb (`baseline`, `method`, `objective`, and the others in `grammar.py`) is refused at the `set_args` call. A name this route does not accept, such as `reduce` on a scalar `optimize_inputs` spec, is refused at `fit()`. Chapter 126 prints those messages.
 
 The block states one problem both ways.
 
@@ -292,7 +292,7 @@ The answers are identical, not merely close, because the spec made the same call
 
 ## Reading the result
 
-Chapter 50 introduced `tidy()` and `glance()`. All three readers take no arguments. `tidy()` has one row per decision variable, with columns `variable`, `baseline` and `recommended`. `glance()` is one row for the run.
+Chapter 110 introduced `tidy()` and `glance()`. All three readers take no arguments. `tidy()` has one row per decision variable, with columns `variable`, `baseline` and `recommended`. `glance()` is one row for the run.
 
 ```python
 # FENCE-99-08
@@ -313,7 +313,7 @@ linprog   105.6046              86.868      18.7367        2       True         
 
 Read `tidy()` as the instruction to the shop: cut price from 11 to 8 and raise promotion from 10 to 12. Context columns do not appear, since the search did not move them.
 
-In `glance()`, `predicted` minus `baseline_predicted` is `improvement`. `n_evals` is 2 because the exact linear program logs only the baseline and the solution. `n_warnings` counts the entries of `result.warnings`; a 1 is normal, and it is the notice that no expected signs were declared (Chapter 59).
+In `glance()`, `predicted` minus `baseline_predicted` is `improvement`. `n_evals` is 2 because the exact linear program logs only the baseline and the solution. `n_warnings` counts the entries of `result.warnings`; a 1 is normal, and it is the notice that no expected signs were declared (Chapter 116).
 
 `augment()` has one row per candidate the search scored, in order.
 
@@ -343,11 +343,11 @@ Figure: the `searched` frame that `augment()` returned for the curved fit. The s
 
 ## A horizon through the same verbs
 
-Pass `new_data=` (a frame with one row per future step) instead of `baseline=` and `fit()` calls `optimize_path` (Chapter 50, "A path of decisions"). The levers are then chosen once per step and labelled `price[t=0]`, `price[t=1]` and so on in `best_inputs` and `tidy()`; `predicted` is the sum over the horizon. The verbs work unchanged, and `add_constraint` also takes the two path forms from the table above. One limit applies: `set_engine` accepts any registered name, but `optimize_path` refuses the five scalar-only engines (`slsqp`, `trust_constr`, `tree_milp`, `optuna`, `cma`) at `fit()`. The errors section shows the message.
+Pass `new_data=` (a frame with one row per future step) instead of `baseline=` and `fit()` calls `optimize_path` (Chapter 110, "A path of decisions"). The levers are then chosen once per step and labelled `price[t=0]`, `price[t=1]` and so on in `best_inputs` and `tidy()`; `predicted` is the sum over the horizon. The verbs work unchanged, and `add_constraint` also takes the two path forms from the table above. One limit applies: `set_engine` accepts any registered name, but `optimize_path` refuses the five scalar-only engines (`slsqp`, `trust_constr`, `tree_milp`, `optuna`, `cma`) at `fit()`. The errors section shows the message.
 
 ## The optimiser never refits the model
 
-`OptSpec.fit()` shares a name with `Workflow.fit()` and nothing else. It scores candidate rows through the stored fit's `predict()`. The block repeats Chapter 50's counting test on a spec: `Workflow.fit` and the fitted workflow's `predict` are patched to count calls while the search runs.
+`OptSpec.fit()` shares a name with `Workflow.fit()` and nothing else. It scores candidate rows through the stored fit's `predict()`. The block repeats Chapter 110's counting test on a spec: `Workflow.fit` and the fitted workflow's `predict` are patched to count calls while the search runs.
 
 ```python
 # FENCE-99-10
@@ -506,3 +506,7 @@ The bound forms disagree. The dict with an infinite `high` raises. The tuple `(8
 2. On `curved_fit`, run `set_engine("differential_evolution", seed=s)` for five seeds and compare the `.best` row of each `augment()`. How far apart are the recommended promotions, and how does that compare with the `slsqp` answer?
 3. Reproduce the `capped_result` run with `optimize_inputs`, passing the callable through `constraints=`. Confirm that `best_inputs` match exactly.
 4. Write a function `safe_recommendation(spec)` that fits a spec and returns `tidy()` only when `converged` is true and no warning mentions "least violating" or "not in the fit's training data", and raises otherwise. Test it on `impossible` and on the misspelt lever.
+
+## Related chapters
+
+Chapter 129 runs the same verbs on the bundled `refinery_margins` file and shows the verb chain returning the same answer as `optimize_inputs`. Chapter 131 lists the checks to run on a result before acting on it.

@@ -1,10 +1,10 @@
-# Chapter 65: Screening every input with Morris elementary effects
+# Chapter 138: Screening every input with Morris elementary effects
 
-Chapter 64 (Shocks, tornadoes and elasticities) moved one input at a time, a little way, from where the data already sat. That's a good answer to "what does a 10% stock draw do?". It's a weak answer to "which of my inputs matter at all, anywhere in their range?".
+Chapter 137 (Shocks, tornadoes and elasticities) moved one input at a time, a little way, from where the data already sat. That's a good answer to "what does a 10% stock draw do?". It's a weak answer to "which of my inputs matter at all, anywhere in their range?".
 
 The Morris method answers the second question cheaply. It walks each input across its whole range in big steps, a handful of times, from random starting points, and records how far the prediction jumps on each step.
 
-If you act on the result, read it as a sorting tool. Inputs with a big average jump earn a closer look with the curves of Chapter 63 (Effect curves: partial dependence, ICE and ALE).
+If you act on the result, read it as a sorting tool. Inputs with a big average jump earn a closer look with the curves of Chapter 136 (Effect curves: partial dependence, ICE and ALE).
 
 Inputs with a tiny one can usually be parked. Inputs whose jumps vary a lot from step to step are bent, or tangled up with another input.
 
@@ -65,7 +65,7 @@ print(round(gasoil["temp"].corr(gasoil["demand"]), 3))
 -0.974
 ```
 
-Every Morris run below is read on the 108 held-out rows in `test` and passes `perturb="baked"`. Morris defaults to `"raw"`, and on a plain formula workflow the library runs that as `"baked"`; Chapter 34 (Sensitivity analysis: how a fitted model responds to its inputs) explains the switch.
+Every Morris run below is read on the 108 held-out rows in `test` and passes `perturb="baked"`. Morris defaults to `"raw"`, and on a plain formula workflow the library runs that as `"baked"`; Chapter 134 (Sensitivity analysis: how a fitted model responds to its inputs) explains the switch.
 
 ## Elementary effects in plain terms
 
@@ -121,7 +121,7 @@ freight  1.444    1.444    0.0       1.444             0.0     4
 
 `importance` is a copy of `mu_star`, and `importance_std` is a copy of `sigma`. `rank` and `importance_category` follow from `importance` as they do for every method. There are no `curves`; Morris gives one row per input and nothing else.
 
-Stocks ranks first, ahead of demand. That's the reverse of the permutation ranking in Chapter 34, where demand came first on the linear fit. The 2 methods ask different questions, and the next block shows exactly what Morris asked.
+Stocks ranks first, ahead of demand. That's the reverse of the permutation ranking in Chapter 134, where demand came first on the linear fit. The 2 methods ask different questions, and the next block shows exactly what Morris asked.
 
 Every `sigma` is 0. A straight line has the same slope everywhere, so every jump of the same size gives the same elementary effect, whatever the other inputs are doing.
 
@@ -194,7 +194,7 @@ The boosted fit learned a slightly wiggly Brent response from 252 training rows.
 
 Sigma can't tell you *why* the effects disagree. A curved response (the stocks effect is bigger at the tight end) and an interaction (the stocks effect is bigger in cold weeks) both raise it. On this data both are present: the generator's premium is curved in stocks and only switches on below 12 deg C.
 
-That's why `sigma` is a pointer. The 2-D tools in Chapter 66 (Finding interactions: 2-D PDP, 2-D ALE and the H-statistic) and the ICE curves in Chapter 63 tell the 2 causes apart.
+That's why `sigma` is a pointer. The 2-D tools in Chapter 139 (Finding interactions: 2-D PDP, 2-D ALE and the H-statistic) and the ICE curves in Chapter 136 tell the 2 causes apart.
 
 ## Drawing the screen
 
@@ -222,9 +222,9 @@ Read the picture by region:
 | Where the point sits | What it says | What to do next |
 |---|---|---|
 | Near the origin | Small effect everywhere | Park it |
-| Far right, near the x-axis | Big, steady effect | A slope or a shock (Chapter 64) is enough |
-| Far right and high | Big effect that changes with position | Draw ICE or ALE curves (Chapter 63) |
-| Above the dashed line | Effects disagree more than they average | Check for interactions (Chapter 66) |
+| Far right, near the x-axis | Big, steady effect | A slope or a shock (Chapter 137) is enough |
+| Far right and high | Big effect that changes with position | Draw ICE or ALE curves (Chapter 136) |
+| Above the dashed line | Effects disagree more than they average | Check for interactions (Chapter 139) |
 
 On the boosted fit demand, stocks and temp sit far right and well off the axis; freight sits low; brent sits near the origin, just above the line. Brent is above the line only because its `mu_star` is so small; a spread of 0.86 $/bbl on a 0.72 mean is noise around zero.
 
@@ -497,7 +497,7 @@ The linear fit shrinks too, but only because the ranges shrank; its slopes are t
 
 ![Morris mu star in $/bbl for each input, full 108-week test window in blue against the 28 winter weeks in orange, on the boosted fit (left) and the linear fit (right); on the boosted fit stocks jumps to 10.4 in winter while temp and demand collapse, and the linear fit only shrinks with the ranges.](../images/ch65_morris_winter_box.png)
 
-> **py-tidymodels Extra:** Passing a subset as `data` is the cheapest way to point a Morris screen at a regime you care about. The bounds, the rows and therefore the answer all follow the subset. Chapter 64 used the same trick for elasticities.
+> **py-tidymodels Extra:** Passing a subset as `data` is the cheapest way to point a Morris screen at a regime you care about. The bounds, the rows and therefore the answer all follow the subset. Chapter 137 used the same trick for elasticities.
 
 ## Summary
 
@@ -508,7 +508,7 @@ The linear fit shrinks too, but only because the ranges shrank; its slopes are t
 - At 10 trajectories the stocks and demand order flips with the seed; temp, freight and brent stay put. Read groups and rerun with several seeds; `confidence_intervals()` leaves Morris bounds empty.
 - The box is each column's min and max in `data`, taken separately. On this data 28 of the 60 default points have no training week nearby. Narrow the box by passing the rows you care about, as the winter run does, or with `bounds=`. `metadata["unsupported_share"]` counts the empty corners for you.
 
-Chapter 66 (Finding interactions: 2-D PDP, 2-D ALE and the H-statistic) takes the stocks and temp pair that `sigma` pointed at and puts it on one surface. Chapter 67 (How much to trust an importance ranking) gives the permutation ranking the same seed-to-seed treatment this chapter gave Morris. Chapter 69 (Recipes, time series and the limits of sensitivity) runs Morris on an ARIMA fit, and Chapter 62 (Refusals, extrapolation and what an optimum means) covers the same out-of-range trap from the optimisation side.
+Chapter 139 (Finding interactions: 2-D PDP, 2-D ALE and the H-statistic) takes the stocks and temp pair that `sigma` pointed at and puts it on one surface. Chapter 140 (How much to trust an importance ranking) gives the permutation ranking the same seed-to-seed treatment this chapter gave Morris. Chapter 142 (Recipes, time series and the limits of sensitivity) runs Morris on an ARIMA fit, and Chapter 119 (Refusals, extrapolation and what an optimum means) covers the same out-of-range trap from the optimisation side.
 
 ## Exercises
 
@@ -517,4 +517,4 @@ Chapter 66 (Finding interactions: 2-D PDP, 2-D ALE and the H-statistic) takes th
 3. Rerun the seed table with `morris_levels=8`. Does the spread across seeds shrink, grow or stay the same?
 4. Rebuild the sample for `n_trajectories=40, random_state=7` with SALib and count the points that have no training week within 3 deg C and 50 kb/d. Is the share of empty points smaller with more trajectories? Why or why not?
 5. Pass only the test rows with demand below 590 kb/d as `data`. How do the `mu_star` values for temp and demand change, and is the new box free of empty corners?
-6. Draw `morris_ee_scatter` for the winter run. Which inputs sit above the dashed line, and which tool from Chapter 63 or Chapter 66 would you reach for next?
+6. Draw `morris_ee_scatter` for the winter run. Which inputs sit above the dashed line, and which tool from Chapter 136 or Chapter 139 would you reach for next?

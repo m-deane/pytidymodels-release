@@ -6,7 +6,7 @@ The skip needs a recipe. A formula-only workflow warns that `per_group_prep=True
 
 Here `BIG` has 100 rows and `SMALL` has 12. After the fit, `group_fits` contains `BIG` only.
 
-Chapter 39 is the longer treatment. The workflows guide is [Workflows](../user_guide/workflows.md).
+Chapter 31 is the longer treatment. The workflows guide is [Workflows](../user_guide/workflows.md).
 
 ![BIG (100 rows) is fitted. SMALL (12 rows) is skipped at min_group_size 30.](../../images/ex_ws7_panel_guards.png)
 

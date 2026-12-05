@@ -1,6 +1,6 @@
-# Chapter 98: Likelihood encodings, sparse PCA and UMAP
+# Chapter 11: Likelihood encodings, sparse PCA and UMAP
 
-Chapter 17 taught how to turn a categorical column into numbers with dummy and integer encoding, and Chapter 35 documents `step_target_encode`. Chapter 16 taught `step_pca` and its relatives. This chapter adds five recipe steps that none of them covers. Three are likelihood encodings: `step_lencode_bayes`, `step_lencode_glm` and `step_lencode_mixed` replace each level of a categorical column with a shrunken mean of the outcome. Two are embeddings of numeric columns: `step_pca_sparse` gives components with zero loadings, and `step_umap` gives a nonlinear projection.
+Chapter 10 taught how to turn a categorical column into numbers with dummy and integer encoding, and Chapter 181 documents `step_target_encode`. Chapter 12 taught `step_pca` and its relatives. This chapter adds five recipe steps that none of them covers. Three are likelihood encodings: `step_lencode_bayes`, `step_lencode_glm` and `step_lencode_mixed` replace each level of a categorical column with a shrunken mean of the outcome. Two are embeddings of numeric columns: `step_pca_sparse` gives components with zero loadings, and `step_umap` gives a nonlinear projection.
 
 The likelihood encodings are useful when a column has many levels and some of them are rare, so that one dummy column per level is wasteful and a raw level mean is unreliable. Sparse PCA is useful when you want components you can name. UMAP is useful when the structure in the predictors is not linear, and it costs far more than the others.
 
@@ -49,7 +49,7 @@ The three steps have the same shape. `columns` names the categorical columns and
 
 When `columns` is omitted, every object, string or categorical column except the outcome is encoded. Each step overwrites the column in place with a float; it adds no new columns.
 
-After `prep`, the fitted step is a `PreparedStepLencode` with a `mappings` dictionary (column, then level, then encoded value) and a `global_mean`. The block below fits all three, and `step_target_encode` from Chapter 35, on the training rows and puts the maps next to the row count and raw mean of each level.
+After `prep`, the fitted step is a `PreparedStepLencode` with a `mappings` dictionary (column, then level, then encoded value) and a `global_mean`. The block below fits all three, and `step_target_encode` from Chapter 181, on the training rows and puts the maps next to the row count and raw mean of each level.
 
 ```python
 def lencode_map(rec, data, column="region"):
@@ -126,11 +126,11 @@ weights match n / (n + 5): True
 island share of high rows 0.0 encoded 0.1591
 first 195 rows alpha 0.0 largest gap to raw level mean 0.0
 first 195 rows alpha 0.001 largest gap to raw level mean 0.0041
-first 200 rows alpha 0.0 largest gap to raw level mean 4.3422
+first 200 rows alpha 0.0 largest gap to raw level mean 0.0
 first 200 rows alpha 0.001 largest gap to raw level mean 0.0041
 ```
 
-> **Warning:** `alpha=0` is accepted but is not reliable. The one-hot columns and the ridge intercept are collinear, so the unpenalised solve is ill-conditioned. In the run above it returns the raw level means on one set of rows and values several units away from them on another. Keep `alpha` above zero.
+> **Warning:** `alpha=0` is accepted but is not reliable. The one-hot columns and the ridge intercept are collinear, so the unpenalised solve is ill-conditioned. Whether the unpenalised solve lands on the raw level means depends on the linear-algebra build: this run returns them on both row sets, and an earlier run of the same code returned values 4.3 units away on the 200-row set. Keep `alpha` above zero.
 
 ### `step_lencode_mixed`: shrinkage estimated from the data
 
@@ -155,7 +155,7 @@ print(pd.DataFrame({
      region  lencode_bayes  target_encode
 0     north        12.2836        12.3445
 1  atlantis        11.0395        11.0395
-2       NaN            NaN        11.0395
+2      None            NaN        11.0395
 ```
 
 > **Note:** Baking needs only the encoded column: `new_rows` has no outcome column. If the column can be missing at prediction time, impute it before a `step_lencode_*` step, or the model will receive `NaN`.
@@ -175,7 +175,22 @@ print(pd.DataFrame({
 - Use `step_lencode_mixed` when you do not want to tune, and when you want a column with no signal to collapse to a constant.
 - Use `step_lencode_glm` when you already think in ridge penalties. Keep `alpha` above zero.
 - Use `step_target_encode` when you want scikit-learn's behaviour, including the fill for missing values.
-- With a handful of well-populated levels, none of these is needed. Use `step_dummy` (Chapter 17).
+- With a handful of well-populated levels, none of these is needed. Use `step_dummy` (Chapter 10).
+
+```mermaid
+flowchart TD
+    A["Nominal predictor"] --> B{"Few, well-populated levels?"}
+    B -->|yes| C["step_dummy()"]
+    B -->|no| D{"Want a knob to tune?"}
+    D -->|"prior_count"| E["step_lencode_bayes()"]
+    D -->|"alpha"| F["step_lencode_glm()"]
+    D -->|"none"| G["step_lencode_mixed()"]
+    D -->|"sklearn smoothing, fills NaN"| H["step_target_encode()"]
+    E --> I["Prep inside a workflow, on training rows only"]
+    F --> I
+    G --> I
+    H --> I
+```
 
 ## Leakage: fit the encoding on training rows only
 
@@ -249,7 +264,7 @@ lencode_mixed      1.0318     0.9720               0.0000
 target_encode      0.9672     1.1103               0.5237
 ```
 
-The encodings that kept a noisy spread across levels lower the training error and raise the test error. The mixed encoding estimated a between-level variance of zero and returned a constant, so it matches the model without `shop`. Judge an encoded column by resampled or test metrics (Chapter 10), never by the training fit.
+The encodings that kept a noisy spread across levels lower the training error and raise the test error. The mixed encoding estimated a between-level variance of zero and returned a constant, so it matches the model without `shop`. Judge an encoded column by resampled or test metrics (Chapter 18), never by the training fit.
 
 > **Tip:** `fit_resamples` and the tuning functions prep the recipe again inside every fold, so a likelihood encoding in a workflow is refitted on each analysis set without extra code.
 
@@ -298,7 +313,11 @@ corr(SPC1, SPC2) -0.0136
 corr(PC1, PC2)   0.0
 ```
 
-Ordinary PCA (Chapter 16) gives every column a non-zero loading on every component: `PC1` is a contrast of the two blocks and `PC2` is their sum. Sparse PCA gives each component one block and exact zeros elsewhere. `SPC1` is "the a columns" and `SPC2` is "the b columns", which you can say to a stakeholder. There is a price. Sparse components are not constrained to be orthogonal, so the scores can be correlated, and the step has no `threshold=` argument for explained variance.
+![Heat map of loadings for six columns on SPC1, SPC2, PC1 and PC2. The sparse components have exact zeros outside their own block; the PCA components load on every column.](../images/ch98_sparse_vs_dense_loadings.png)
+
+*Loadings from `step_pca_sparse` and `step_pca` on the two-block frame above (seed 7, 300 rows).*
+
+Ordinary PCA (Chapter 12) gives every column a non-zero loading on every component: `PC1` is a contrast of the two blocks and `PC2` is their sum. Sparse PCA gives each component one block and exact zeros elsewhere. `SPC1` is "the a columns" and `SPC2` is "the b columns", which you can say to a stakeholder. There is a price. Sparse components are not constrained to be orthogonal, so the scores can be correlated, and the step has no `threshold=` argument for explained variance.
 
 ### Choosing `alpha`, and scaling first
 
@@ -450,5 +469,5 @@ column missing at bake -> ValueError: step_umap bake is missing columns: ['a1']
 
 1. Add a sixth level with a single training row to the `region` data. Report its encoded value under each of the three likelihood encodings and under `step_target_encode`, and explain the order of the four values.
 2. On the `noise` data, vary `prior_count` over 1, 5, 20 and 100 in `step_lencode_bayes`. Tabulate training and test RMSE. At which value does the test RMSE come closest to the model without `shop`?
-3. Build a frame where `region` is missing in some test rows. Fit a workflow with `step_lencode_mixed` and show what `predict` returns for those rows. Then add an imputation step from Chapter 8 before the encoding and compare.
-4. Make a data set where the outcome depends on the distance of two predictors from the origin. Compare `step_pca`, `step_kpca` (Chapter 16) and `step_umap` in front of `linear_reg()` on a test split. Report the test RMSE of each.
+3. Build a frame where `region` is missing in some test rows. Fit a workflow with `step_lencode_mixed` and show what `predict` returns for those rows. Then add an imputation step from Chapter 9 before the encoding and compare.
+4. Make a data set where the outcome depends on the distance of two predictors from the origin. Compare `step_pca`, `step_kpca` (Chapter 12) and `step_umap` in front of `linear_reg()` on a test split. Report the test RMSE of each.

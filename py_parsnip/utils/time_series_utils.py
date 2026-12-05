@@ -300,6 +300,31 @@ def attach_source_dates(baked: pd.DataFrame, source: Optional[pd.DataFrame]) -> 
     return baked
 
 
+def positional_index_if_irregular(y: pd.Series, exog: Optional[pd.DataFrame] = None):
+    """Give ``y`` (and ``exog``) a positional index when their dates have no frequency.
+
+    statsmodels ignores a date index it cannot infer a frequency for (business
+    days with holidays, gaps) but keeps it, and then raises "No supported index
+    is available" on every out-of-sample forecast. A positional index forecasts
+    by step count instead. Callers keep the dates themselves and re-attach the
+    requested rows' dates to the predictions. A regular date index is returned
+    unchanged.
+    """
+    idx = y.index
+    if not isinstance(idx, (pd.DatetimeIndex, pd.PeriodIndex)) or idx.freq is not None:
+        return y, exog
+    try:
+        freq = pd.infer_freq(idx)
+    except (TypeError, ValueError):
+        freq = None
+    if freq is not None:
+        return y, exog
+    y = y.reset_index(drop=True)
+    if exog is not None:
+        exog = exog.reset_index(drop=True)
+    return y, exog
+
+
 def _parse_ts_formula(formula: str, date_col: str) -> Tuple[str, List[str]]:
     """
     Parse time series formula to extract outcome and exogenous variables.
@@ -420,7 +445,11 @@ def _parse_ts_formula(formula: str, date_col: str) -> Tuple[str, List[str]]:
 
 
 def _expand_dot_notation(
-    exog_vars: List[str], data: pd.DataFrame, outcome_name: str, date_col: str
+    exog_vars: List[str],
+    data: pd.DataFrame,
+    outcome_name: str,
+    date_col: str,
+    numeric_only: bool = False,
 ) -> List[str]:
     """
     Expand patsy's "." notation to all columns except outcome and date.
@@ -435,6 +464,12 @@ def _expand_dot_notation(
         Name of the outcome variable to exclude.
     date_col : str
         Name of the date column to exclude. Use '__index__' for DatetimeIndex.
+    numeric_only : bool, default False
+        When True, ``.`` expands to numeric and boolean columns only. Engines
+        that pass the columns to a numeric regression matrix (pmdarima's ``X``)
+        set it, so a text column such as a constant unit label is left out of
+        ``y ~ .`` instead of failing the fit. Columns named explicitly are
+        never filtered.
 
     Returns
     -------
@@ -455,7 +490,10 @@ def _expand_dot_notation(
         return [
             col
             for col in data.columns
-            if col != outcome_name and col != date_col and col != "__index__"
+            if col != outcome_name
+            and col != date_col
+            and col != "__index__"
+            and (not numeric_only or pd.api.types.is_numeric_dtype(data[col]))
         ]
     return exog_vars
 

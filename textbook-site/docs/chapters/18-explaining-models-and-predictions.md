@@ -1,4 +1,4 @@
-# Chapter 18: Explaining Models and Predictions
+# Chapter 58: Explaining Models and Predictions
 
 ![Part VI opener: a glass box model revealing its gears next to a cause-and-effect graph, with a night owl holding a lantern.](../images/art/art-part06-explaining-causality.jpg)
 
@@ -185,7 +185,7 @@ except NotImplementedError as exc:
 
 The message names the model type and tells you to pass `perturb="raw"` to `fit.sensitivity`. The date column is not a sensitivity input. Name the exogenous columns in `variables=`.
 
-[Chapter 34](34-sensitivity-analysis.md) opens Part XII. It fits one model, runs `fit.sensitivity(test, method="pfi")` on held-out rows, and reads the result object field by field. Later chapters in that part cover effect curves, shocks, Morris screening and what a sensitivity ranking cannot tell you. For a GAM (`gen_additive_mod`), `py_interpret.partial_effects` returns the spline curve. That call does not go through `forge()` either.
+[Chapter 134](34-sensitivity-analysis.md) opens Part XII. It fits one model, runs `fit.sensitivity(test, method="pfi")` on held-out rows, and reads the result object field by field. Later chapters in that part cover effect curves, shocks, Morris screening and what a sensitivity ranking cannot tell you. For a GAM (`gen_additive_mod`), `py_interpret.partial_effects` returns the spline curve. That call does not go through `forge()` either.
 
 Two other fits take a different branch:
 
@@ -574,16 +574,16 @@ print(shap_fact_sheet(shap_df.drop(columns=["prediction"]))["additivity"])
 ```
 
 ```text
-spearman: 0.062
-               mean     min     max
-feature_value                      
-0.0            26.0 -1905.0  2446.0
-1.0             4.0 -5393.0  6332.0
+spearman: -0.293
+               mean   min   max
+feature_value                  
+0.0             8.0 -10.0  26.0
+1.0             0.0  -6.0   4.0
 violated
 {'status': 'unchecked', 'max_abs_error': None}
 ```
 
-The forest gives the flag almost no average effect (a mean SHAP of 26 on weekdays and 4 at weekends) and pushes both ways, so the fact sheet does not claim a direction. Adding 500 to every prediction breaks additivity, and the status becomes `violated`. Without a `prediction` column the check cannot run, and the status is `unchecked`. A missing `observation_id`, `variable` or `shap_value` column, or `top_n < 1`, raises `ValueError`.
+The forest gives the flag almost no average effect (a mean SHAP of 8 on weekdays and 0 at weekends) and pushes both ways, so the fact sheet does not claim a direction. Adding 500 to every prediction breaks additivity, and the status becomes `violated`. Without a `prediction` column the check cannot run, and the status is `unchecked`. A missing `observation_id`, `variable` or `shap_value` column, or `top_n < 1`, raises `ValueError`.
 
 `py_interpret.temporal_plot()` is the function behind `explain_plot(plot_type="temporal")`. Call it on the SHAP frame directly to choose the features (`features=`, one name or a list), how each date is summarised (`aggregation="mean"`, `"sum"` or `"abs_mean"`) and the trace style (`plot_type="line"`, `"area"` or `"bar"`). It returns a Plotly figure. Its `show` defaults to `True`, unlike the four matplotlib plots above, so pass `show=False` in scripts.
 
@@ -607,7 +607,7 @@ fig = temporal_plot(shap_df, features=["temperature", "weekend"],
 print(type(fig).__name__, [t.name for t in fig.data], fig.layout.yaxis.title.text)
 
 curve = pd.Series(fig.data[0].y, index=pd.to_datetime(fig.data[0].x))
-print(curve.groupby(curve.index.quarter).mean().round(0).to_string())
+print(curve.round(3).to_string())
 
 try:
     temporal_plot(shap_df.drop(columns=["date"]), show=False)
@@ -617,14 +617,38 @@ except ValueError as err:
 
 ```text
 Figure ['temperature', 'weekend'] Mean |SHAP Value|
-1     9546.0
-2     8199.0
-3    11894.0
-4     7891.0
+2023-01-01    0.793
+2023-01-02    1.896
+2023-01-03    0.638
+2023-01-04    0.312
+2023-01-05    0.268
+2023-01-06    0.720
+2023-01-07    0.064
+2023-01-08    0.161
 ValueError: SHAP DataFrame must contain 'date' column for temporal plots
 ```
 
-With `"abs_mean"` the y-axis is the size of each contribution, with the sign dropped. By quarter, temperature's mean |SHAP| is largest in the third quarter and smallest in the fourth. Each test date has one observation here, so each point is that day's |SHAP|; with several rows per date (a panel, for example) the plot averages them. The `date` column comes from the data passed to `explain()`, and without it `temporal_plot()` raises `ValueError`.
+With `"abs_mean"` the y-axis is the size of each contribution, with the sign dropped. The printed series is the first trace (`temperature`), one point per date: here 1.896 on 2 January is the largest and 0.064 on 7 January the smallest. Each test date has one observation here, so each point is that day's |SHAP|; with several rows per date (a panel, for example) the plot averages them. The `date` column comes from the data passed to `explain()`, and without it `temporal_plot()` raises `ValueError`.
+
+## Dashboard
+
+The React dashboard shows the same computations on its Explain page (`/dashboard/explain`, view SHAP). The page explains one model and group at a time, picked in a "Selected Model" select. Its SHAP view has three sub-tabs: Summary (mean absolute SHAP per feature, a waterfall for one observation chosen by date, and a dependence plot for a chosen feature), Temporal and Interactions.
+
+![The dashboard Explain page, SHAP Summary view: horizontal bars of mean absolute SHAP per feature for a random forest on the refinery margins data.](../images/dash/dash_explain_shap_summary.png)
+
+Figure: SHAP Summary for a random forest fitted on the bundled `refinery_margins` data (one global model across 10 countries). Country dummy columns appear as separate bars.
+
+![The dashboard Explain page, SHAP Temporal view: stacked areas over dates, one band per feature.](../images/dash/dash_explain_shap_temporal.png)
+
+Figure: the Temporal sub-tab for the same run, SHAP values over time by feature.
+
+A model that has no SHAP values gets an explanation and, where the server can do it, a "Compute SHAP for this model" button, instead of an empty chart. Interactions may be an approximation from SHAP magnitudes and the page says so when they are. No capture of the Interactions sub-tab is available. [Chapter 65](148-dashboard-explain-tab.md) walks through the whole tab.
+
+## Where to go next
+
+- [Chapter 59](144-feature-importance-four-ways.md) compares SHAP with native importances and permutation importance on one dataset with a known answer, including the correlated-predictor failure.
+- [Chapter 60](145-reading-the-shape-of-a-relationship.md) reads the shape of an effect from PDP, ICE and ALE, and [chapter 61](146-interactions-and-signs.md) covers interactions and signs.
+- [Chapter 64](147-story-relationships-in-plain-language.md) and [chapter 66](149-explaining-models-to-stakeholders.md) turn the numbers into sentences and check them.
 
 ## Summary
 

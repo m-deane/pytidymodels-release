@@ -1,8 +1,8 @@
-# Chapter 112: Which question, which method
+# Chapter 135: Which question, which method
 
 A trader asks one sentence. The method is the one whose answer is in the units of that sentence.
 
-SHAP (`explain()`, Chapter 18) splits one prediction into contributions, in $/bbl for one row. Permutation importance ranks inputs by how far a score falls when a column is shuffled, on rows the model did not fit. Morris screens a long input list with a few dozen model runs. A tornado answers "what does 10% do?" in the units of the prediction.
+SHAP (`explain()`, Chapter 58) splits one prediction into contributions, in $/bbl for one row. Permutation importance ranks inputs by how far a score falls when a column is shuffled, on rows the model did not fit. Morris screens a long input list with a few dozen model runs. A tornado answers "what does 10% do?" in the units of the prediction.
 
 ![Four panels: SHAP for one row, PFI for a ranking on held-out rows, Morris for a long input list, and a tornado for a 10% shock.](../images/ch112_which_method.png)
 
@@ -20,7 +20,7 @@ The panel to open is the one whose label matches the sentence you were asked.
 
 `sensitivity()` checks the keyword against the method before it runs anything. A typo raises `SensitivityError` and prints the names that would have been accepted. `groups=None` is treated as "not set", so a caller can hand every method the same bag.
 
-The fit below is a linear model on 60 training rows. `x2` is almost a copy of `x1` (correlation 0.994 on the 20 test rows). That pair comes back in Chapter 113.
+The fit below is a linear model on 60 training rows. `x2` is almost a copy of `x1` (correlation 0.994 on the 20 test rows). That pair comes back in Chapter 143.
 
 ```python
 import warnings
@@ -66,11 +66,11 @@ metadata n_jobs 1
 
 `grops` is refused. The allowed list includes `groups`, which is the real name, and a few keys the dispatcher accepts for every method so one shared bag does not have to be trimmed. `groups=None` ran. `n_jobs=-1` ran too, after a warning, and the metadata records 1.
 
-The same warning is raised on a survival fit (Chapter 115). The shuffles are a loop in one process either way.
+The same warning is raised on a survival fit (Chapter 145). The shuffles are a loop in one process either way.
 
 ## What `importance_std` is counting
 
-On PFI, `importance_std` is the spread of the shuffle repeats. `confidence_intervals()` turns that spread into a t interval. On OAT it is the spread of the effects along the shock grid, and the interval columns stay empty. Chapter 64 and Chapter 67 go through the formulas. Here both numbers come from the same 20 rows, so you can see they are not interchangeable.
+On PFI, `importance_std` is the spread of the shuffle repeats. `confidence_intervals()` turns that spread into a t interval. On OAT it is the spread of the effects along the shock grid, and the interval columns stay empty. Chapter 137 and Chapter 140 go through the formulas. Here both numbers come from the same 20 rows, so you can see they are not interchangeable.
 
 ```python
 import numpy as np
@@ -106,11 +106,11 @@ feature  ci_lower  ci_upper
 oat intervals all missing True
 ```
 
-OAT's default is `perturb="raw"`. On this formula fit there is no history to re-bake, so the run is baked and stays quiet, which is the rule in Chapter 34. The OAT `importance` is the largest absolute move in the prediction (about 0.10 on `x1`). The PFI `importance` is a drop in R squared (2.89 on `x1`). Putting those two 0.08-ish standard deviations on one axis would mix a shuffle with a curve.
+OAT's default is `perturb="raw"`. On this formula fit there is no history to re-bake, so the run is baked and stays quiet, which is the rule in Chapter 134. The OAT `importance` is the largest absolute move in the prediction (about 0.10 on `x1`). The PFI `importance` is a drop in R squared (2.89 on `x1`). Putting those two 0.08-ish standard deviations on one axis would mix a shuffle with a curve.
 
 ![Left: PFI importance of x1 and x2 with the t interval from 4 shuffles. Right: OAT importance on the same rows, with no interval, because that spread is the shape of the shock grid.](../images/ch112_pfi_interval_vs_oat_spread.png)
 
-`x2`'s PFI interval includes numbers below zero. With 4 shuffles and a correlation of 0.994, that column's rank is noise. Chapter 113's caveat list says the same thing in a sentence.
+`x2`'s PFI interval includes numbers below zero. With 4 shuffles and a correlation of 0.994, that column's rank is noise. Chapter 143's caveat list says the same thing in a sentence.
 
 ## Raw path, time series, and a mixed comparison
 
@@ -191,4 +191,4 @@ The quickstart that walks a whole workflow is `../quickstart/SENSITIVITY_QUICKST
 
 1. Call `fit.sensitivity(test, method="pfi", n_bins=5)` on the linear fit. Does it raise, or does the shared-bag key get through?
 2. Rerun the comparison with `include_aggregate=False`. Which row disappears, and which warning remains?
-3. `required_history_buffer` on a lag recipe is Chapter 69. After you prep `step_lag(lags=[1, 4])`, what integer does the function return?
+3. `required_history_buffer` on a lag recipe is Chapter 142. After you prep `step_lag(lags=[1, 4])`, what integer does the function return?

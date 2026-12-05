@@ -1,6 +1,6 @@
 # audit_resamples cookbook
 
-Chapter 91 is the long walkthrough: [purged, combinatorial and walk-forward resampling](../chapters/91-purged-and-combinatorial-cv.md). This page is the short twin. It keeps the same names and the same warning.
+Chapter 28 is the long walkthrough: [purged, combinatorial and walk-forward resampling](../chapters/91-purged-and-combinatorial-cv.md). This page is the short twin. It keeps the same names and the same warning.
 
 `audit_resamples` reads the folds you already built. `walk_forward_cv` scores one cross-section per rebalance date. An integer `rebalance` keeps that panel short. `combinatorial_purged_cv` splits the unique dates into contiguous groups and holds some groups out. Pass `target_horizon` as the number of rows the label spans. With `embargo=0` the nearest training row sits against the assessment block, so a horizon of 5 rows is too close. A finding's `.code` is then `insufficient_gap`.
 

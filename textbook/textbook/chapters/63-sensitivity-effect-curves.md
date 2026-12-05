@@ -1,6 +1,6 @@
-# Chapter 63: Effect curves: partial dependence, ICE and ALE
+# Chapter 136: Effect curves: partial dependence, ICE and ALE
 
-Permutation importance in Chapter 34 (Sensitivity analysis: how a fitted model responds to its inputs) told you that demand and stocks drive the gasoil crack. It didn't tell you how.
+Permutation importance in Chapter 134 (Sensitivity analysis: how a fitted model responds to its inputs) told you that demand and stocks drive the gasoil crack. It didn't tell you how.
 
 Does the crack climb steadily as stocks fall, or does it jump once the tanks get tight? And does it move the same way in July as in January?
 
@@ -68,7 +68,7 @@ print(round(gasoil["temp"].corr(gasoil["demand"]), 3))
 
 Every curve in this chapter is read on the 108 held-out rows in `test`. Every PDP and ICE call passes `perturb="baked"`.
 
-Those 2 methods default to `"raw"`, and on a plain formula workflow the library runs that as `"baked"`; Chapter 34 explains the switch. ALE already defaults to `"baked"`, so its calls leave the argument out.
+Those 2 methods default to `"raw"`, and on a plain formula workflow the library runs that as `"baked"`; Chapter 134 explains the switch. ALE already defaults to `"baked"`, so its calls leave the argument out.
 
 ## PDP: hold everything else at its observed values
 
@@ -472,7 +472,7 @@ The figures are plotly objects, so the images below are drawn with matplotlib fr
 
 Stocks and demand lead the importance bars, and the demand curve climbs across the whole range.
 
-`heatmap_2d` draws a `pdp_2d` or `ale_2d` result as a colour grid. Chapter 66 builds those results. Here is one pair on the boosted fit, with `feature=None` so the helper takes the top-ranked pair:
+`heatmap_2d` draws a `pdp_2d` or `ale_2d` result as a colour grid. Chapter 139 builds those results. Here is one pair on the boosted fit, with `feature=None` so the helper takes the top-ranked pair:
 
 ```python
 from py_sensitivity import heatmap_2d
@@ -542,9 +542,9 @@ No fact sheet for plot_type 'scatter'. Supported: ['residuals', 'acf', 'pacf', '
 - `importance` from these methods is the mean absolute value of the centred average curve (for ICE, the average of the row-centred curves), and it moves with `grid_resolution`, `n_bins` and the ICE `sample_size`. Compare it only between runs with the same settings.
 - The curves describe the fitted model. Temp's curve falls by about 2.4 $/bbl on the boosted fit even though the generator gives it no term of its own.
 
-Chapter 64 (Shocks, tornadoes and elasticities) reads single points off these curves as shocks. Chapter 66 (Finding interactions: 2-D PDP, 2-D ALE and the H-statistic) puts stocks and temp on one surface.
+Chapter 137 (Shocks, tornadoes and elasticities) reads single points off these curves as shocks. Chapter 139 (Finding interactions: 2-D PDP, 2-D ALE and the H-statistic) puts stocks and temp on one surface.
 
-For a per-prediction view of the same question, the SHAP dependence plot in Chapter 18 (Explaining Models and Predictions) is the closest relative. Chapter 62 (Refusals, extrapolation and what an optimum means) covers what happens when a search leaves the training range, the same trap the PDP fell into here.
+For a per-prediction view of the same question, the SHAP dependence plot in Chapter 58 (Explaining Models and Predictions) is the closest relative. Chapter 119 (Refusals, extrapolation and what an optimum means) covers what happens when a search leaves the training range, the same trap the PDP fell into here.
 
 ## Exercises
 

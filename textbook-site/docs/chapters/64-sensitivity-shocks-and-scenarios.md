@@ -1,8 +1,8 @@
-# Chapter 64: Shocks, tornadoes and elasticities
+# Chapter 137: Shocks, tornadoes and elasticities
 
 The desk head walks over with one question: "If distillate stocks draw 10% this month, what does the model say happens to the gasoil crack?"
 
-You could answer with a partial dependence curve from Chapter 63 (Effect curves: partial dependence, ICE and ALE). But the question names one input and one size of move, and it wants one number back in $/bbl.
+You could answer with a partial dependence curve from Chapter 136 (Effect curves: partial dependence, ICE and ALE). But the question names one input and one size of move, and it wants one number back in $/bbl.
 
 That's what the 3 methods in this chapter do. Each one takes the rows you hand it, moves one input by a set percentage, predicts again and reports how far the mean prediction moved.
 
@@ -68,7 +68,7 @@ print(round(gasoil["temp"].corr(gasoil["demand"]), 3))
 
 Every shock in this chapter is applied to the 108 held-out rows in `test`, or to a subset of them.
 
-Every call passes `perturb="baked"`. All 3 methods default to `"raw"`, and on a plain formula workflow the library runs that as `"baked"`; Chapter 34 (Sensitivity analysis: how a fitted model responds to its inputs) explains the switch. On this workflow the 2 give the same numbers.
+Every call passes `perturb="baked"`. All 3 methods default to `"raw"`, and on a plain formula workflow the library runs that as `"baked"`; Chapter 134 (Sensitivity analysis: how a fitted model responds to its inputs) explains the switch. On this workflow the 2 give the same numbers.
 
 ## One input at a time
 
@@ -110,7 +110,7 @@ freight       0.569         +            2.770               minor
 
 The default grid is the 7 shocks in the metadata. The baseline is the mean prediction on the unshocked rows, 25.457 $/bbl for the boosted fit.
 
-`importance` is the largest absolute move anywhere on the grid. For stocks on the boosted fit that's 3.275 $/bbl, reached at the -20% end. Both fits put stocks first and demand second, which is the order PFI in Chapter 34 gave the boosted fit.
+`importance` is the largest absolute move anywhere on the grid. For stocks on the boosted fit that's 3.275 $/bbl, reached at the -20% end. Both fits put stocks first and demand second, which is the order PFI in Chapter 134 gave the boosted fit.
 
 `sign_elasticity` is a least-squares slope of the effect on the shock. Its unit is $/bbl per unit of fractional shock: -13.167 for stocks on the linear fit means a 10% draw lifts the crack by about 1.32 $/bbl. That's a slope, and the column name will mislead you if you forget it.
 
@@ -176,7 +176,7 @@ The slope moved too, from -12.583 on the default grid to -11.872 here. An OAT sl
 
 And check where the grid lands. The test mean is 33.2 days; a 30% draw takes that to about 23.
 
-The training minimum is 20.34, so the mean week stays inside what the model has seen, but the tightest test weeks don't. Chapter 62 (Refusals, extrapolation and what an optimum means) covers what a tree does past the edge of its data.
+The training minimum is 20.34, so the mean week stays inside what the model has seen, but the tightest test weeks don't. Chapter 119 (Refusals, extrapolation and what an optimum means) covers what a tree does past the edge of its data.
 
 > **Note:** For OAT, `importance_std` is the standard deviation of the 7 effects along the grid. It measures how much the curve bends and climbs, and carries no sampling noise. `confidence_intervals()` knows that, and leaves the bounds empty for every method except PFI:
 
@@ -194,7 +194,7 @@ freight       0.569           0.341       NaN       NaN
    temp       0.212           0.122       NaN       NaN
 ```
 
-There's no randomness in an OAT run (the same rows and the same grid give the same numbers every time), so there's no interval to give. `confidence_intervals()` fills its bounds for PFI only, and Chapter 67 (How much to trust an importance ranking) explains what those cover.
+There's no randomness in an OAT run (the same rows and the same grid give the same numbers every time), so there's no interval to give. `confidence_intervals()` fills its bounds for PFI only, and Chapter 140 (How much to trust an importance ranking) explains what those cover.
 
 ## The tornado chart
 
@@ -349,7 +349,7 @@ A tree's prediction is a step function, so a 1% nudge crosses only the splits th
 
 ## What a percentage shock means for temperature
 
-Temp ranks last on every shock method in this chapter: 0.252 on the linear tornado, 0.247 on the boosted one. PFI in Chapter 34 ranked it third. Which is right?
+Temp ranks last on every shock method in this chapter: 0.252 on the linear tornado, 0.247 on the boosted one. PFI in Chapter 134 ranked it third. Which is right?
 
 Both rankings are correct for their own question, and the shock question here has a units problem. A 10% shock to a temperature in deg C is 10% of the distance from the freezing point of water, which has nothing to do with gasoil.
 
@@ -427,7 +427,7 @@ kelvin [['stocks', 1.693], ['temp', 0.774]]
 
 With a half-standard-deviation shock both units give the same ranking and the same bars. Use `"proportional"` (the default) for ratio-scale inputs, `"additive"` when the desk thinks in units, and `"sd"` to compare inputs on one footing.
 
-These are now comparable in units the desk uses. They also show the cost of holding the others fixed: in this data a cold week brings high demand with it, and a one-input shock asks the model about a cold week with the old demand. Chapter 63 covers that trap for curves, and it applies to every shock here.
+These are now comparable in units the desk uses. They also show the cost of holding the others fixed: in this data a cold week brings high demand with it, and a one-input shock asks the model about a cold week with the old demand. Chapter 136 covers that trap for curves, and it applies to every shock here.
 
 ![The tornado gap for stocks and temp when temperature is stored in deg C or kelvin. A proportional 10% shock (left) ranks temp last in deg C and first in kelvin (0.25 against 8.93 $/bbl). A shock of half a standard deviation (right) gives the same answer in both units.](../images/ch64_units_matter.png)
 
@@ -528,7 +528,7 @@ Divide either of the first 2 by `metadata["baseline_mean"]` to get an elasticity
 
 These methods describe the fitted model at the rows you pass. They don't pick a level for anything.
 
-If the desk wants the stock level that maximises the predicted crack inside some limits, that's `optimize_inputs` in Chapter 50 (Choosing inputs for a fitted model). If a lag recipe sits in front of the model, a shock to stocks also moves its lags, and Chapter 69 (Recipes, time series and the limits of sensitivity) covers what `perturb="raw"` does there.
+If the desk wants the stock level that maximises the predicted crack inside some limits, that's `optimize_inputs` in Chapter 110 (Choosing inputs for a fitted model). If a lag recipe sits in front of the model, a shock to stocks also moves its lags, and Chapter 142 (Recipes, time series and the limits of sensitivity) covers what `perturb="raw"` does there.
 
 ## Summary
 
@@ -539,7 +539,7 @@ If the desk wants the stock level that maximises the predicted crack inside some
 - Asymmetric tornado bars on the boosted fit come from 2 sources here: the cold, tight-stock premium (stocks) and the edge of the training data (brent).
 - A winter scenario means winter rows passed as `data`. `baseline=` is deprecated and shocks the baseline rows, so pass them as `data`.
 
-Chapter 65 (Screening every input with Morris elementary effects) moves every input across its whole range instead of a few percent around the observed rows.
+Chapter 138 (Screening every input with Morris elementary effects) moves every input across its whole range instead of a few percent around the observed rows.
 
 ## Exercises
 

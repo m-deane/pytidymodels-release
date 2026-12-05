@@ -173,4 +173,25 @@ describe('AsOfCard', () => {
     expect(config.dateColumn).toBe('date');
     expect(config.columnRoles.find((entry) => entry.column === 'as_of_date')?.role).toBe('vintage');
   });
+
+  it('links a vintage role that is not yet the snapshot vintage column', async () => {
+    // Roles restored from a saved dataset arrive without asOf.vintageColumn.
+    useWorkflowStore.setState({
+      dataConfig: {
+        ...useWorkflowStore.getState().dataConfig,
+        columnRoles: [
+          { column: 'date', role: 'date' },
+          { column: 'as_of_date', role: 'vintage' },
+          { column: 'sales', role: 'outcome' },
+        ],
+        asOf: { vintageColumn: null, asOfDate: null, selection: 'latest' },
+      },
+    });
+    render(<AsOfCard fileId="file-1" />);
+
+    await waitFor(() => {
+      expect(useWorkflowStore.getState().dataConfig.asOf?.vintageColumn).toBe('as_of_date');
+    });
+    expect(useWorkflowStore.getState().dataConfig.asOf?.asOfDate).toBeNull();
+  });
 });

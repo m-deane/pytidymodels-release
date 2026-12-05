@@ -1,6 +1,6 @@
-# Chapter 94: Tuning controls and selection steps
+# Chapter 23: Tuning controls and selection steps
 
-Chapters 13 and 14 tune a workflow. They call `tune_grid`, `tune_race_anova` and `tune_bayes`, and they say little about the small objects and helpers around those calls. Those are the subject here.
+Chapters 21 and 22 tune a workflow. They call `tune_grid`, `tune_race_anova` and `tune_bayes`, and they say little about the small objects and helpers around those calls. Those are the subject here.
 
 The tuning half has five pieces: `control_race` and `control_bayes`, which set how a search behaves; `filter_parameters_anova` and `filter_parameters_bt`, which ask whether a configuration is still in the running; `finalize_recipe`, which fills in a tuned recipe; and `control_last_fit`, which goes with `last_fit`. The selection half runs two causal-flavoured recipe steps, `StepSelectIV` and `StepSelectGES`, and reads what each one learns.
 
@@ -83,7 +83,7 @@ control_bayes {'kappa': 0} -> kappa must be > 0
 control_bayes {'n_iter': 0} -> n_iter must be >= 1
 ```
 
-The two objects print every field, including the ones this chapter leaves at their defaults. The valid `acquisition` values are `ei`, `pi` and `ucb`, and any other name raises the error the last block shows. Chapter 14 describes `ucb`: when the metric is minimised it scores `kappa * sigma - mu`, the negative of the lower confidence bound.
+The two objects print every field, including the ones this chapter leaves at their defaults. The valid `acquisition` values are `ei`, `pi` and `ucb`, and any other name raises the error the last block shows. Chapter 22 describes `ucb`: when the metric is minimised it scores `kappa * sigma - mu`, the negative of the lower confidence bound.
 
 ## Filtering a finished grid
 
@@ -248,9 +248,9 @@ The fit used 180 rows and scored 60, and the held-out RMSE is 1.1262. That is ab
 
 ## Selection steps that ask a causal question
 
-Chapters 25 and 47 cover `step_select_shap` and `step_select_permutation`, which rank columns by what a fitted model uses. `StepSelectShap` needs the optional `shap` package, which is not installed here, so this chapter does not run it.
+Chapters 77 and 68 cover `step_select_shap` and `step_select_permutation`, which rank columns by what a fitted model uses. `StepSelectShap` needs the optional `shap` package, which is not installed here, so this chapter does not run it.
 
-The two steps below ask a different question. Each has a recipe method: `step_select_iv` and `step_select_ges`. Chapters 25 and 47 mention both and run neither, so this section runs them.
+The two steps below ask a different question. Each has a recipe method: `step_select_iv` and `step_select_ges`. Chapters 77 and 68 mention both and run neither, so this section runs them.
 
 ### `StepSelectIV`: instruments for a treatment
 

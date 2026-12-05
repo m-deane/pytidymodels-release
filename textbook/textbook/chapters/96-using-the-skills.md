@@ -1,6 +1,6 @@
-# Chapter 96: Using the py-tidymodels skills
+# Chapter 185: Using the py-tidymodels skills
 
-Chapter 90 described the skills repository: what is in it and which checks gate a change. This chapter is for the person at the keyboard. It shows how to install the skills, how to ask for work so the right skill is used, what a skill changes in the code an agent writes, and how to check that code yourself. Every code block below was run against the library, and its output is printed underneath.
+Chapter 188 described the skills repository: what is in it and which checks gate a change. This chapter is for the person at the keyboard. It shows how to install the skills, how to ask for work so the right skill is used, what a skill changes in the code an agent writes, and how to check that code yourself. Every code block below was run against the library, and its output is printed underneath.
 
 ## Learning Objectives
 
@@ -18,6 +18,16 @@ A skill is a Markdown file that Claude Code reads when your request matches its 
 A typical request goes like this. You ask for a 7-day forecast with time series cross-validation. Claude Code matches the request against each skill's `description`, loads `resampling` and `time-series-forecasting`, and follows their Workflow steps. The steps name exact calls such as `time_series_cv(train, date_column="date", initial=..., assess=...)`. They seal the test set, and they ask the agent to run its code and show the printed output. When the agent is about to write a call the skill lists as a gotcha, the skill gives it the correct form.
 
 The skills do not replace reading the output. They make the first draft much more likely to be right. They also tell the agent what to print, so you can see whether it is.
+
+```mermaid
+flowchart LR
+    A["Your request"] --> B["Match skill descriptions"]
+    B --> C["Load skills"]
+    C --> D["Follow Workflow steps"]
+    D --> E["Write code with checked calls"]
+    E --> F["Run it and print results"]
+    F --> G["You read the output"]
+```
 
 ## Install
 
@@ -149,7 +159,7 @@ print("train r_squared:", round(float(vals["r_squared"]), 4))
 ```text
 value dtype: object
 date rows: ['train_end_date', 'train_start_date']
-bare cast: Unable to parse string "2024-01-01T00:00:00.000000" at position 19
+bare cast: Unable to parse string "2024-01-01T00:00:00.000000000" at position 19
 train r_squared: 0.6305
 ```
 
@@ -184,6 +194,8 @@ y ~ x      with date -> ['Intercept', 'x']
 ```
 
 This is a library bug, and the skill records it as one. The model you get is not the one you asked for, and no warning says so. The workaround in `core-workflow` is to name the predictors, or to drop the column from the frame before fitting.
+
+> **Note:** The output above is what the library version the skills are verified against prints. Re-running this block on a later py-tidymodels checkout gives `['Intercept', 'x']` on the first line as well: the later code drops `z` even when the frame has a date column. Check which version you have before you rely on either behaviour, and keep naming the predictors, which is correct on both.
 
 ### 4. A seed that does nothing, and a prior that does too much
 
@@ -241,7 +253,7 @@ The command runs every example of that skill in a fresh temporary directory and 
 - **The skills describe one commit.** They were checked at `4c363bf`. Behaviour that changed after it may differ. A claim marked "at 4c363bf" carries a note on HEAD.
 - **They teach calls, not judgement.** A skill can stop `vfold_cv` on dated data. It cannot tell you whether a 7-day horizon is the right business question.
 - **Some traps are library bugs.** Thirteen recorded gaps are library issues, such as the `y ~ . - z` case above. The skills give a workaround, and the fix belongs in the library.
-- **Efficacy is measured, and the measurement is modest.** On the repository's 22 efficacy tasks, agents with and without the skills passed every task. The skills made them faster. They did not make them cheaper (Chapter 90).
+- **Efficacy is measured, and the measurement is modest.** On the repository's 22 efficacy tasks, agents with and without the skills passed every task. The skills made them faster. They did not make them cheaper (Chapter 188).
 
 ## Summary
 
@@ -251,7 +263,7 @@ The command runs every example of that skill in a fresh temporary directory and 
 - Five traps shown here: CV with no gap before a multi-step horizon, a `stats` column that is not numeric, `y ~ . - z` keeping `z`, an ignored split seed with a zero-scale half-Cauchy prior, and a failure that depends on the BLAS kernel.
 - Ask for printed output, read it against the gotchas, and run `scripts/run_examples.py --skill <name>` when a claim matters.
 
-Chapter 97 explains how the skills were written and checked, including the loop that found most of the traps in this chapter.
+Chapter 187 explains how the skills were written and checked, including the loop that found most of the traps in this chapter.
 
 ## Exercises
 
@@ -260,3 +272,7 @@ Chapter 97 explains how the skills were written and checked, including the loop 
 3. Add a second datetime column to the frame in trap 2. Do the date rows still appear in `stats`? Then set a `DatetimeIndex` as well and check again.
 4. Fit trap 3's formula through a recipe, `recipe("y ~ . - z", df)`, instead of a formula workflow. Is `z` dropped?
 5. Write a prompt that should load `vintage-backtesting`, and one that should load `panel-nested-forecasting`. Check which skill the agent reports using.
+
+## Related: the in-repo guards
+
+The skills in this chapter are guidance a host reads. For checks that refuse a leaking call in code, with output you can reproduce, see `py_skills_ai` in [Chapter 92](161-workflows-and-hooks.md), and the MCP server a host drives in [Chapter 86](158-the-mcp-tool-inventory.md) and [Chapter 87](159-driving-the-server-in-process.md).

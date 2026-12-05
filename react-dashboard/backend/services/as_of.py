@@ -90,6 +90,60 @@ def apply_as_of(
     return filtered.reset_index(drop=True), meta
 
 
+def repeated_dates_without_as_of(
+    df: pd.DataFrame,
+    date_column: Optional[str],
+    group_column: Optional[str] = None,
+    candidate_vintage_columns: Sequence[str] = (),
+) -> Optional[str]:
+    """Say so when a run with no as-of snapshot would fit repeated dates.
+
+    Returns a message when an observation date sits on more than one row
+    (within the group column when it is set), else None. A model fitted on
+    those rows counts every repeat as a separate observation. When one of
+    ``candidate_vintage_columns`` (the run's excluded columns, where a vintage
+    role is sent) tells the repeats apart, the message names it.
+    """
+    if not date_column or date_column not in df.columns:
+        return None
+    keys = [date_column]
+    if group_column and group_column in df.columns and group_column != date_column:
+        keys.append(group_column)
+    dated = df.loc[df[date_column].notna(), keys]
+    repeated = dated[dated.duplicated(keep=False)]
+    if repeated.empty:
+        return None
+    n_dates = int(len(repeated.drop_duplicates()))
+    n_rows = int(len(repeated))
+    scope = " within the same group" if len(keys) > 1 else ""
+    vintage = None
+    for column in candidate_vintage_columns:
+        if column in df.columns and column not in keys:
+            subset = df.loc[repeated.index, keys + [column]]
+            if not bool(subset.duplicated().any()):
+                vintage = column
+                break
+    dates_word = "observation date appears" if n_dates == 1 else "observation dates appear"
+    head = (
+        f"{n_dates} {dates_word} on more than one row{scope} ({n_rows} rows) and no as-of "
+        "snapshot is set, so the model counts every repeat as a separate observation."
+    )
+    if vintage:
+        return (
+            f"{head} The rows differ by '{vintage}', so they look like revisions: choose an "
+            "as-of date in the As-of card on the Data tab to keep one revision per date."
+        )
+    if len(keys) > 1:
+        return (
+            f"{head} If the file holds revisions, set a vintage column and an as-of date "
+            "on the Data tab."
+        )
+    return (
+        f"{head} Set a group column if the file holds several series, or a vintage column "
+        "and an as-of date on the Data tab if it holds revisions."
+    )
+
+
 def _refuse_several_series(
     work: pd.DataFrame,
     date_column: str,

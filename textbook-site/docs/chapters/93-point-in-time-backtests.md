@@ -1,4 +1,4 @@
-# Chapter 93: Point-in-time backtests: unpublished predictors, fills and panel guards
+# Chapter 56: Point-in-time backtests: unpublished predictors, fills and panel guards
 
 You forecast next quarter's outcome from a driver that is published with a lag. On the forecast date the driver for next quarter does not exist yet. A backtest that hands your model the later value is grading you on information you will not have in production.
 
@@ -136,7 +136,7 @@ print("warnings by policy:", notes)
 ```
 
 ```text
-VintageCV(4 splits, initial=36 dates, assess=3 dates, lag=0 dates, window=expanding, vintage_selection='latest')
+VintageCV(4 splits, initial=36 dates, assess=3 dates, lag=0 dates, step=3 dates, window=expanding, vintage_selection='latest')
 forecast date: 2022-12-01 | test window: 2023-01-01 to 2023-03-01
    date     y  x_unavailable  x_persistence  x_first_release  x_final
 2023-01 54.71            NaN           57.4            56.08    55.17
@@ -326,13 +326,13 @@ region
 central         56.03  56.03  56.03
 north           62.75  62.75  62.75
 south           35.42  35.42  35.42
-NotImplementedError: Grouped backtesting via VintageCV(group_col='region') is not supported by fit_backtests(): predictions and metrics would be pooled across groups withou ...
+NotImplementedError: Grouped backtesting via VintageCV(group_col='region') (formerly group_by) is not supported by fit_backtests(): predictions and metrics would be pooled across groups withou ...
 ```
 
 
 The error names the fix. With `group_col="region"` the first test window has 9 rows, three regions times three months, and each region's `x` equals its own last training value: 56.03, 62.75 and 35.42. A pooled fill would have given every region one number.
 
-A misspelled `group_col` fails early as well. I ran `group_col="regoin"` and got `group_col column(s) ['regoin'] not found in data`, followed by the list of columns. `audit_point_in_time(cv[0])` reports five checks (`check`, `ok`, `n`, `n_bad`, `detail`) before you read an RMSE. Leave `outcome_col` unset and `outcome_col_set` is False. `compute_horizon_metrics(by_vintage=True)` keeps a horizon that appears in only one vintage. The pooled call still skips a horizon with fewer than 2 predictions. Chapter 131 runs both.
+A misspelled `group_col` fails early as well. I ran `group_col="regoin"` and got `group_col column(s) ['regoin'] not found in data`, followed by the list of columns. `audit_point_in_time(cv[0])` reports five checks (`check`, `ok`, `n`, `n_bad`, `detail`) before you read an RMSE. Leave `outcome_col` unset and `outcome_col_set` is False. `compute_horizon_metrics(by_vintage=True)` keeps a horizon that appears in only one vintage. The pooled call still skips a horizon with fewer than 2 predictions. Chapter 148 runs both.
 
 Last, `fit_backtests` refuses a `VintageCV` built with `group_col`. It would pool predictions and metrics without the group column, so it raises `NotImplementedError` and points you at `fit_backtests_grouped`. Passing `group_col=` to `fit_backtests` itself no longer raises: it emits a `DeprecationWarning` and delegates to `fit_backtests_grouped`. I read that in the source and did not run it.
 
@@ -1016,6 +1016,10 @@ except TypeError as err:
 2 folds; as_of 2022-12-01 vintage 0 of 2
 TypeError: Pass only one of fold_context= and _fold_context=: _fold_context is the legacy alias for fold_context.
 ```
+
+## Where to go next
+
+Chapters 53, 54, 55 and 57 take the pieces of this chapter one at a time: [Chapter 53](140-vintage-data-and-vintagecv-folds.md) for the fold arguments, [Chapter 54](141-running-backtests-and-reading-results.md) for reading results, [Chapter 55](142-judging-a-backtest.md) for significance, drift and importance, and [Chapter 57](143-point-in-time-policies-and-sensitivity.md) for a policy decision table and the dashboard's **Future predictors** select (`Last known value`, `First release (not point-in-time)`, `Leave blank (strict)`). The dashboard offers no callable fill and no `known_in_advance` control.
 
 ## What to carry away
 

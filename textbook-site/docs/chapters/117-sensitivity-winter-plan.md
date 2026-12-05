@@ -1,6 +1,6 @@
-# Chapter 117: One winter stock draw
+# Chapter 147: One winter stock draw
 
-The question, from the gasoil desk in Chapter 34: on the cold weeks, how far does a 10% move in distillate stocks push the boosted model's crack, and is that the input the model is actually using?
+The question, from the gasoil desk in Chapter 134: on the cold weeks, how far does a 10% move in distillate stocks push the boosted model's crack, and is that the input the model is actually using?
 
 Two numbers answer it. Permutation importance says whether shuffling stocks hurts the fit on those weeks. The tornado says how many $/bbl a 10% shock moves the mean prediction. Both are read with the caveat list, because a winter slice is a small sample.
 
@@ -66,15 +66,15 @@ freight            0.1   0.328
   brent            0.1   0.727
 ```
 
-On the full 108 test weeks, Chapter 34's boosted PFI puts stocks at 0.494. On these 28 cold weeks it is 1.548, and demand drops to 0.064. Temperature's importance is slightly negative: one of the 10 shuffles improved the score. The standard deviation on stocks, 0.323, is a fifth of the importance, so the rank over demand is not a coin flip. The sample caveat still applies. 28 rows can move.
+On the full 108 test weeks, Chapter 134's boosted PFI puts stocks at 0.494. On these 28 cold weeks it is 1.548, and demand drops to 0.064. Temperature's importance is slightly negative: one of the 10 shuffles improved the score. The standard deviation on stocks, 0.323, is a fifth of the importance, so the rank over demand is not a coin flip. The sample caveat still applies. 28 rows can move.
 
-The tornado is in $/bbl on the mean prediction. A 10% tighter stock cover (the -10% bar) raises the crack by 2.24. A 10% easier cover lowers it by 1.57. The importance, 3.82, is the gap. On the full test window the same shock to stocks is +1.56 and -1.01, a gap of 2.57 (Chapter 34's tornado preview). The winter gap is wider. Demand's winter shock is under 1 $/bbl in either direction, which matches the small PFI.
+The tornado is in $/bbl on the mean prediction. A 10% tighter stock cover (the -10% bar) raises the crack by 2.24. A 10% easier cover lowers it by 1.57. The importance, 3.82, is the gap. On the full test window the same shock to stocks is +1.56 and -1.01, a gap of 2.57 (Chapter 134's tornado preview). The winter gap is wider. Demand's winter shock is under 1 $/bbl in either direction, which matches the small PFI.
 
 ![Tornado of ±10% shocks on the 28 winter weeks. Stocks move the mean crack by +2.24 and -1.57 $/bbl. Demand, Brent, freight and temperature are smaller, and temperature is nearly flat.](../images/ch117_winter_tornado.png)
 
-`perturb` is `baked`. Tornado's default is raw, and this formula fit has no lags, so the dispatcher falls back quietly. Chapter 34 shows the warning you get if you pass `perturb="raw"` yourself.
+`perturb` is `baked`. Tornado's default is raw, and this formula fit has no lags, so the dispatcher falls back quietly. Chapter 134 shows the warning you get if you pass `perturb="raw"` yourself.
 
-On the cold weeks the boosted model is using stocks, and a 10% draw moves its crack by about 2 $/bbl. That 2 $/bbl describes this fit on 28 rows. Chapter 69 is where a sensitivity number stops being a claim about the market. The correlation of temperature and demand is -0.766 here, so the correlation caveat stayed off. It was -0.965 on the full test window, and it will come back if you score the whole window again.
+On the cold weeks the boosted model is using stocks, and a 10% draw moves its crack by about 2 $/bbl. That 2 $/bbl describes this fit on 28 rows. Chapter 142 is where a sensitivity number stops being a claim about the market. The correlation of temperature and demand is -0.766 here, so the correlation caveat stayed off. It was -0.965 on the full test window, and it will come back if you score the whole window again.
 
 ## Summary
 

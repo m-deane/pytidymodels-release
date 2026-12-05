@@ -455,12 +455,12 @@ ImportError: No module named 'econml'
 
 | Package | Required For | Chapter |
 |---------|-------------|---------|
-| `econml` | `causal_forest()` | Ch 26 |
-| `pymc`, `arviz` | Bayesian modeling | Ch 22 |
-| `shap` | `explain()` in py_interpret | Ch 18 |
-| `mlflow` | Experiment tracking | Ch 29 |
-| `ruptures` | `step_detect_regime()` | Ch 31 |
-| `statsforecast` | `tbats_reg`, `theta_reg`, `croston_reg` | Ch 21 |
+| `econml` | `causal_forest()` | Ch 67 |
+| `pymc`, `arviz` | Bayesian modeling | Ch 48 |
+| `shap` | `explain()` in py_interpret | Ch 58 |
+| `mlflow` | Experiment tracking | Ch 84 |
+| `ruptures` | `step_detect_regime()` | Ch 46 |
+| `statsforecast` | `tbats_reg`, `theta_reg`, `croston_reg` | Ch 35 |
 
 **Fix:**
 

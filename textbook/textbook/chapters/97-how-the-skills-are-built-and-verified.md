@@ -1,6 +1,6 @@
-# Chapter 97: How the skills are built and verified
+# Chapter 187: How the skills are built and verified
 
-A skill is only useful if what it says is true. Chapter 96 showed five traps the skills catch. This chapter explains how those claims were found, written down and checked, so you can judge how far to trust them, and so you can apply the same method to your own documentation. It covers four layers: the pinned commit, the static checks, the executed examples, and a loop that rebuilt the library's notebooks from the skills alone and used every gap it hit to repair them.
+A skill is only useful if what it says is true. Chapter 185 showed five traps the skills catch. This chapter explains how those claims were found, written down and checked, so you can judge how far to trust them, and so you can apply the same method to your own documentation. It covers four layers: the pinned commit, the static checks, the executed examples, and a loop that rebuilt the library's notebooks from the skills alone and used every gap it hit to repair them.
 
 ## Learning Objectives
 
@@ -54,7 +54,7 @@ At the time of writing, every check passes at the pin: 28 skills with no format 
 
 The examples carry most of the weight, because only they test behaviour. Each runs in a fresh temporary directory with `MPLBACKEND=Agg` and `PYTHONHASHSEED=0`, uses seeded synthetic data or a dataset shipped with scikit-learn or statsmodels, and prints values it computed. A line that demonstrates a wrong call on purpose is marked `# api-check: ignore`, so the surface check lets it through.
 
-> **Note:** A passing example proves the claim on the machine that ran it. One skill claim depended on the BLAS kernel (Chapter 96, trap 5). Its example passed on one machine and failed on another until it was rewritten to run the check under both kernels.
+> **Note:** A passing example proves the claim on the machine that ran it. One skill claim depended on the BLAS kernel (Chapter 185, trap 5). Its example passed on one machine and failed on another until it was rewritten to run the check under both kernels.
 
 ## Rebuilding the library's notebooks from the skills alone
 
@@ -80,6 +80,19 @@ Three checks run on each result.
 ## Triage: deciding what a gap means
 
 A gap is a symptom. The same entry, "the skill doesn't say how to do X", can mean the skill is missing X, or that the skill has X and the author missed it. It can also mean the library is broken, the original notebook is broken, or the section was staged without a definition it needed. Only one of those calls for a skill edit. Editing on the wrong diagnosis makes the skills longer and no more correct.
+
+```mermaid
+flowchart LR
+    G["Gap"] --> P["Prior from 137 earlier gaps"]
+    P --> E["Analyst evidence with capped ratios"]
+    E --> S["Script computes posterior"]
+    S --> C{"Contested?"}
+    C -- "yes" --> A2["Second analyst, pool evidence"]
+    A2 --> S
+    C -- "no" --> D{"Top posterior at least 0.75 and executed evidence?"}
+    D -- "yes" --> ED["Edit the skill"]
+    D -- "no" --> N["No edit"]
+```
 
 So each gap is triaged as a choice between seven hypotheses: `skill_missing`, `skill_wrong`, `author_missed`, `library_defect`, `source_broken`, `stale_at_pin` and `harness_context`. The procedure is Bayesian:
 
@@ -200,3 +213,7 @@ The process found faults in itself as well as in the skills. Each one changed th
 3. Pick a gotcha from any skill and find the example it cites. Does the example print the fact, or only something near it?
 4. Find a function in `py_rsample` or `py_parsnip` that accepts `**kwargs`. Write a call with a misspelt keyword, and check whether it raises.
 5. Design one more check for the table of failure modes: a symptom the current process would miss, and how you would detect it.
+
+## Related: evals that ship with the library
+
+The verification described here lives in the standalone repository. The library carries a smaller, runnable set: 20 in-process cases for `py_skills_ai` and 13 offline tool-use questions for `py_mcp`, both run with real output in [Chapter 93](162-evals-and-gen-ai-integration.md) and [Chapter 87](159-driving-the-server-in-process.md). Neither measures whether a skill improves a model's answers.

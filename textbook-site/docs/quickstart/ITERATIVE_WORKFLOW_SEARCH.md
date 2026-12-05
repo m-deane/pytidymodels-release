@@ -62,6 +62,6 @@ There is no Formula search panel. `react-dashboard/backend` does not mount `/api
 
 ## See also
 
-- Textbook [Chapter 14, Iterative Search](../chapters/14-iterative-search.md) (tuning methods and the formula search section)
+- Textbook [Chapter 22, Iterative Search](../chapters/14-iterative-search.md) (tuning methods and the formula search section)
 - [COMPLETE_WORKFLOWSET_REFERENCE.md](./COMPLETE_WORKFLOWSET_REFERENCE.md)
 - [COMPLETE_TUNING_REFERENCE.md](./COMPLETE_TUNING_REFERENCE.md)

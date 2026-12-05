@@ -43,6 +43,17 @@ describe('shapEmptyCopy', () => {
     }
   });
 
+  it('does not tell the user to turn on a SHAP switch when the fit is missing', () => {
+    // The fit is saved whether or not SHAP was requested, so a missing fit is
+    // never fixed by a SHAP toggle.
+    const fallback = shapEmptyCopy({ state: 'missing', message: '' });
+    expect(fallback?.body).not.toMatch(/SHAP turned on/);
+    expect(fallback?.body).toMatch(/did not keep the fitted model/);
+    const saveFailure =
+      'The fitted dynamic_reg model could not be saved when the run finished (PicklingError), so it cannot be used after the run. SHAP values cannot be computed for it.';
+    expect(shapEmptyCopy({ state: 'missing', message: saveFailure })?.body).toBe(saveFailure);
+  });
+
   it('does not repeat the title in the body, and keeps the administrator text apart', () => {
     const copy = shapEmptyCopy({
       state: 'unavailable',

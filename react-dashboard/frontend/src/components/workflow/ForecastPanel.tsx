@@ -29,6 +29,7 @@ import {
 import {
   coverageLabel,
   forecastCsv,
+  forecastOverlapNote,
   forecastTableRows,
   frequencyLabel,
   futureInputsSentence,
@@ -38,6 +39,7 @@ import {
   holdLastBlockedReason,
   holdLastRows,
   isMissingPredictorsError,
+  recordedThrough,
   templateCsv,
 } from './forecastPanelHelpers';
 
@@ -634,6 +636,12 @@ export default function ForecastPanel({ workflowId, modelId, group }: ForecastPa
                 ? `The forecast dates run from ${inputs.future_dates[0]} to ${inputs.future_dates[inputs.future_dates.length - 1]}`
                 : 'The forecast dates could not be worked out from the fitted data'}
               {inputs.last_date ? `; the data this model was fitted on ends at ${inputs.last_date}.` : '.'}
+              {inputs.observed_end && inputs.last_date && inputs.observed_end > inputs.last_date
+                ? ` The file runs to ${inputs.observed_end}: the run held later rows back for testing, so the first forecast dates are ones it has observed.`
+                : ''}
+              {recordedThrough(inputs)
+                ? ` The template and the held rows use the file's own predictor values through ${recordedThrough(inputs)}.`
+                : ''}
               {' '}Fill in the template and upload it as the future predictors file, or hold the
               predictors at their last value.
             </p>
@@ -662,7 +670,7 @@ export default function ForecastPanel({ workflowId, modelId, group }: ForecastPa
             ) : (
               holdLast && (
                 <p className="text-xs text-[var(--text-secondary)]" data-testid="forecast-hold-note">
-                  {heldScenarioNote(inputs.last_date)}
+                  {heldScenarioNote(inputs.last_date, recordedThrough(inputs))}
                 </p>
               )
             )}
@@ -742,12 +750,21 @@ export default function ForecastPanel({ workflowId, modelId, group }: ForecastPa
               )}
             </div>
 
+            {forecastOverlapNote(result.dates, result.fitted_end, result.observed_end) && (
+              <p
+                data-testid="forecast-overlap-note"
+                className="rounded-md border border-[color-mix(in_srgb,var(--warning)_30%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] px-3 py-2 text-sm text-[var(--warning-text)]"
+              >
+                {forecastOverlapNote(result.dates, result.fitted_end, result.observed_end)}
+              </p>
+            )}
+
             {resultHeldLast && (
               <p
                 data-testid="forecast-scenario-note"
                 className="rounded-md border border-[color-mix(in_srgb,var(--warning)_30%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] px-3 py-2 text-sm text-[var(--warning-text)]"
               >
-                {heldScenarioNote(inputs?.last_date)}
+                {heldScenarioNote(inputs?.last_date, inputs ? recordedThrough(inputs) : null)}
               </p>
             )}
 

@@ -96,7 +96,7 @@ for method in methods:
 
 * [reconciliation](../user_guide/reconciliation.md) - User guide for hierarchical reconciliation
 * [workflows](workflows.md) - Workflow integration
-* [Chapter 26 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/26-reconcile-hierarchical.ipynb) - Textbook chapter with worked example
+* [Chapter 67 Notebook](https://github.com/m-deane/py-tidymodels2/blob/main/_md/26-reconcile-hierarchical.ipynb) - Textbook chapter with worked example
 
 ## Checked example
 

@@ -1,4 +1,4 @@
-# Chapter 14: Iterative Search
+# Chapter 22: Iterative Search
 
 ## Learning Objectives
 
@@ -6,15 +6,15 @@
 - Apply Bayesian optimization with `tune_bayes()` using Gaussian Process surrogates and acquisition functions
 - Apply simulated annealing with `tune_sim_anneal()` for stochastic neighborhood search
 - Use racing methods (`tune_race_anova()`, `tune_race_win_loss()`) to eliminate poor candidates early
-- Run the eighth official method, `tune_genetic()` / `control_genetic()`, and contrast it with Bayes, racing, and `step_select_genetic_algorithm` (Chapter 33)
+- Run the eighth official method, `tune_genetic()` / `control_genetic()`, and contrast it with Bayes, racing, and `step_select_genetic_algorithm` (Chapter 78)
 - Configure each method's control parameters for different tuning scenarios
-- Place `iterative_search` in the agentic stack (approve gate, MCP host, residual tick): [Chapter 48](48-agentic-workflows.md)
+- Place `iterative_search` in the agentic stack (approve gate, MCP host, residual tick): [Chapter 89](48-agentic-workflows.md)
 
 ## Beyond Grid Search
 
 Grid search evaluates every candidate blindly --- it does not learn from earlier evaluations to guide later ones. Iterative methods do. They use the performance of evaluated configurations to decide where to search next, converging on good regions of the parameter space faster.
 
-py-tidymodels ships **eight** official `py_tune` methods. Chapters 12–13 cover `fit_resamples`, `tune_grid`, and `tune_random`. The five *iterative* methods are covered here, including `tune_genetic`, which used to live only in Chapter 37:
+py-tidymodels ships **eight** official `py_tune` methods. Chapters 20–21 cover `fit_resamples`, `tune_grid`, and `tune_random`. The five *iterative* methods are covered here, including `tune_genetic`, which used to live only in Chapter 157:
 
 | Method | Strategy | Best For |
 |--------|----------|----------|
@@ -68,6 +68,21 @@ Bayesian optimization builds a probabilistic model (Gaussian Process) of the obj
 ![Bayesian optimization progression across 4 panels: GP surrogate starts uncertain and becomes increasingly accurate as more evaluations refine the model](../images/ch14_bayesian_progression.png)
 
 ### Usage
+
+The snippets in this chapter run in order on one small synthetic table: 120 rows, three predictors and `y = 1 + 2*x1 - x2 + 0.5*x3 + noise` (seed 42), also bound to `train`. Replace `data` with your own frame to reuse them.
+
+```python
+import numpy as np
+import pandas as pd
+
+pd.set_option("display.width", 140)
+pd.set_option("display.max_columns", 30)
+rng = np.random.default_rng(42)
+n = 120
+data = pd.DataFrame({"x1": rng.normal(size=n), "x2": rng.normal(size=n), "x3": rng.normal(size=n)})
+data["y"] = 1.0 + 2.0 * data["x1"] - 1.0 * data["x2"] + 0.5 * data["x3"] + rng.normal(scale=0.5, size=n)
+train = data
+```
 
 ```python
 from py_tune.bayes import tune_bayes, BayesControl
@@ -314,7 +329,7 @@ print(results.method, best)
 ```python
 from py_workflowsets import WorkflowSet
 
-wset = WorkflowSet.from_cross(preproc=[rec], models=[spec])
+wset = WorkflowSet.from_cross(formulas=["y ~ ."], models=[spec])
 wset_results = wset.tune_genetic(
     resamples=folds,
     param_info=param_info,
@@ -336,17 +351,17 @@ wset_results = wset.tune_genetic(
 | `tune_sim_anneal` | Many local optima; you have a starting point |
 | `tune_genetic` | Mixed integer / continuous / awkward interactions; you want a *population* of good configs, not one GP pick |
 
-GA is **not** the default first choice on a two-integer space. Chapter 37's executed run (`population_size=10`, `n_generations=5`, two integers, 150 rows, 5 folds) produced 555 metric rows, so racing or a 20-point grid is cheaper there. Use genetic when Bayes has already struggled with a multi-modal or mixed-type space.
+GA is **not** the default first choice on a two-integer space. Chapter 157's executed run (`population_size=10`, `n_generations=5`, two integers, 150 rows, 5 folds) produced 555 metric rows, so racing or a 20-point grid is cheaper there. Use genetic when Bayes has already struggled with a multi-modal or mixed-type space.
 
 ### Formula-only raw fast path
 
 `tune_genetic(..., use_raw_evaluator=True)` skips `tune_grid` → `Workflow.fit` → mold/forge and scores numpy slices plus an sklearn clone. That path is supported **only** for a formula workflow with a sklearn-compatible engine (`_FastFitnessEvaluator` in `py_tune/genetic.py`). The default (`use_raw_evaluator=False`) is schema-compatible: recipes and the usual engines go through `tune_grid` like everyone else. Do not advertise "genetic is formula-only"; only the optional fast path is.
 
-### Not Chapter 33
+### Not Chapter 78
 
 `step_select_genetic_algorithm` (and NSGA-II) **selects features** inside a recipe. `tune_genetic` **selects hyperparameters** of a `Workflow`. They share vocabulary (population, crossover) and nothing else. Studio has no dedicated "genetic tune" button; Spatial Hub's tuning station still calls the same library methods when you pick a tune method that the executor supports.
 
-Chapter 37 keeps the longer executed `finalize_workflow()` walkthrough and the `show_best` duplicate-config pitfall (elitism re-lists the same winner). Read that after this section; do not treat Chapter 37 as the only home for the method.
+Chapter 157 keeps the longer executed `finalize_workflow()` walkthrough and the `show_best` duplicate-config pitfall (elitism re-lists the same winner). Read that after this section; do not treat Chapter 157 as the only home for the method.
 
 ## Comparing Iterative Methods
 
@@ -415,7 +430,7 @@ SA      : RMSE = 0.1256
 Race    : RMSE = 0.1245
 Genetic : RMSE = <select_best mean on your data></div>
 
-The first four RMSE figures are the chapter's existing comparison. Re-run the block to fill the genetic row from `results_ga.show_best("rmse", n=1, maximize=False)`; do not treat a made-up fifth number as a benchmark. Chapter 37's executed genetic run on a different frame reported `select_best` RMSE `1.355` (CV) / train `0.616`.
+The first four RMSE figures are the chapter's existing comparison. Re-run the block to fill the genetic row from `results_ga.show_best("rmse", n=1, maximize=False)`; do not treat a made-up fifth number as a benchmark. Chapter 157's executed genetic run on a different frame reported `select_best` RMSE `1.355` (CV) / train `0.616`.
 
 ## Formula / WorkflowSet search with `iterative_search`
 
@@ -446,7 +461,7 @@ print(result.convergence_reason, result.best_wflow_id, result.shortlist_ids)
 
 **How it differs from `tune_grid` / `tune_bayes`:** those tune *parameters inside one workflow*. `iterative_search` builds fresh WorkflowSets each round, updates `IterationState` (shortlist + formulas tried + convergence), and can expand formulas (add/drop one term from the best) or only consume an unused pool.
 
-`IterationState` is search memory. It does **not** gate runs. The approval gate that exists is the MCP host's tool-approval prompt (Chapter 42); the old `OperatorSession` / `Proposal` records were removed.
+`IterationState` is search memory. It does **not** gate runs. The approval gate that exists is the MCP host's tool-approval prompt (Chapter 88); the old `OperatorSession` / `Proposal` records were removed.
 
 ### Tracking evaluated formulas: `filter_new_formulas()` and `mark_formula_tried()`
 
@@ -699,4 +714,4 @@ All eight methods return a `TuneResults` object with the same `show_best()`, `se
 
 5. **Method Stability**: Run each of the five iterative methods (`tune_bayes`, `tune_sim_anneal`, both racing methods, `tune_genetic`) 3 times with different random seeds. Which method has the smallest variance in the best RMSE found across runs?
 
-6. **Genetic vs feature-selection GA**: Fit a recipe that includes `step_select_genetic_algorithm` (Chapter 33) and, separately, call `tune_genetic` on `boost_tree(trees=tune())`. What is being evolved in each case? Why is `use_raw_evaluator=True` illegal on the recipe workflow?
+6. **Genetic vs feature-selection GA**: Fit a recipe that includes `step_select_genetic_algorithm` (Chapter 78) and, separately, call `tune_genetic` on `boost_tree(trees=tune())`. What is being evolved in each case? Why is `use_raw_evaluator=True` illegal on the recipe workflow?

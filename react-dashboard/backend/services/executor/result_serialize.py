@@ -86,22 +86,91 @@ def shap_run_sample(test_data: pd.DataFrame) -> pd.DataFrame:
     return test_data
 
 
+def _model_rows(wf_fit, rows: pd.DataFrame, context: Optional[pd.DataFrame] = None):
+    """``rows`` as the fitted model sees them: ``(model_rows, raw_rows)``.
+
+    A recipe workflow's model was fitted on baked rows, so the rows are baked
+    with the workflow's own recipe first; a formula workflow's rows go as they
+    are (forge handles them). Recipes with history steps (lags, rolling
+    windows) bake with the fit's training rows prepended, as ``predict`` does,
+    and over ``context`` (the frame ``rows`` were drawn from) so a sampled
+    row's lags come from its real predecessors. ``raw_rows`` are the rows of
+    ``rows`` that survived the bake, in the same order as ``model_rows``.
+    """
+    from py_recipes.recipe import PreparedRecipe
+
+    pre = getattr(wf_fit, "pre", None)
+    if not isinstance(pre, PreparedRecipe):
+        return rows, rows
+    from py_workflows.history_bake import bake_with_history, recipe_needs_history
+
+    history = getattr(wf_fit, "_raw_training_data", None) if recipe_needs_history(pre) else None
+    if history is not None:
+        frame = rows
+        if (
+            context is not None
+            and context.index.is_unique
+            and rows.index.is_unique
+            and rows.index.isin(context.index).all()
+        ):
+            frame = context
+        baked = bake_with_history(pre, frame, history)
+    else:
+        frame = rows
+        baked = pre.bake(rows)
+        if len(baked) == len(rows):
+            baked.index = rows.index
+    if not baked.index.is_unique or not baked.index.isin(frame.index).all():
+        raise ValueError(
+            "the workflow's recipe changed the rows, so its output cannot be matched "
+            "to the test rows"
+        )
+    kept = [label for label in rows.index if label in baked.index]
+    if not kept:
+        raise ValueError("the workflow's recipe left none of the test rows to explain")
+    return baked.loc[kept], rows.loc[kept]
+
+
+def explain_workflow_rows(
+    wf_fit,
+    rows: pd.DataFrame,
+    context: Optional[pd.DataFrame] = None,
+    background_size: int = 50,
+):
+    """SHAP rows of a fitted workflow on ``rows``: ``(shap_df, explained_rows)``.
+
+    The rows go through the workflow's recipe first (see ``_model_rows``), so a
+    model fitted on recipe-made columns (lags and the like) is explained on
+    those columns. ``explained_rows`` are the raw rows the values describe;
+    ``observation_id`` is the position in it.
+    """
+    model_rows, raw_rows = _model_rows(wf_fit, rows, context)
+    shap_df = ShapEngine.explain(
+        wf_fit.fit,
+        model_rows,
+        method="auto",
+        background_size=min(background_size, len(model_rows)),
+    )
+    return shap_df, raw_rows
+
+
 def explain_fit_rows(
-    wf_id: str, wf_fit, rows: pd.DataFrame, group_column, date_column
+    wf_id: str,
+    wf_fit,
+    rows: pd.DataFrame,
+    group_column,
+    date_column,
+    context: Optional[pd.DataFrame] = None,
 ) -> pd.DataFrame:
     """SHAP rows of one fitted workflow on ``rows``, tagged with its id.
 
     The one step both the run and "compute SHAP now" use for a model fitted
     once (a standard fit, or a global fit on panel data), so values computed
-    later are the ones the run itself would have saved.
+    later are the ones the run itself would have saved. ``context`` is the
+    test frame ``rows`` were sampled from (lag context for recipe steps).
     """
-    shap_df = ShapEngine.explain(
-        wf_fit.fit,
-        rows,
-        method="auto",
-        background_size=SHAP_BACKGROUND,
-    )
-    shap_df = _tag_explained_rows(shap_df, rows, group_column, date_column)
+    shap_df, explained = explain_workflow_rows(wf_fit, rows, context, SHAP_BACKGROUND)
+    shap_df = _tag_explained_rows(shap_df, explained, group_column, date_column)
     shap_df["wflow_id"] = wf_id
     shap_df["model_id"] = wf_id
     return shap_df
@@ -644,6 +713,7 @@ def serialize_execution_results(
     if generate_conformal and test_data is not None and len(test_data) > 0:
         self.on_progress(95, "Generating conformal prediction intervals...")
 
+        conformal_failures: Dict[str, str] = {}
         try:
 
             def _conformal_model_id(wf_id_val):
@@ -716,6 +786,7 @@ def serialize_execution_results(
                             f"Could not generate conformal predictions for "
                             f"{wf_id_val} at alpha={a}: {e}"
                         )
+                        conformal_failures.setdefault(wf_id_val, str(e) or type(e).__name__)
 
             if fit_mode == "nested" and has_group:
                 # B2: nested workflow — call conformal_predict on each
@@ -746,6 +817,18 @@ def serialize_execution_results(
                 # never raises UnboundLocalError and swallows conformal (B2).
                 for wf_id, wf_fit in (locals().get("fitted_workflows") or {}).items():
                     _conformal_for(wf_fit, wf_id)
+
+            # A model whose intervals could not be made (a raw-path time
+            # series model, for one) is named in a run warning, not only
+            # logged, so the missing band is explained.
+            for wf_id_val, reason in conformal_failures.items():
+                workflow_errors.append(
+                    {
+                        "wflow_id": wf_id_val,
+                        "error": f"Conformal prediction intervals were not computed: {reason}",
+                        "kind": "warning",
+                    }
+                )
 
             if conformal_predictions:
                 conformal_df_combined = pd.concat(conformal_predictions, ignore_index=True)
@@ -797,7 +880,12 @@ def serialize_execution_results(
                     if wf_fit is not None and hasattr(wf_fit, "fit"):
                         try:
                             shap_df = explain_fit_rows(
-                                wf_id, wf_fit, shap_test_data, shap_group_column, shap_date_column
+                                wf_id,
+                                wf_fit,
+                                shap_test_data,
+                                shap_group_column,
+                                shap_date_column,
+                                context=test_data,
                             )
                             shap_values.append(shap_df)
                             logger.info(f"Generated SHAP values for {wf_id}: {len(shap_df)} rows")
@@ -825,14 +913,14 @@ def serialize_execution_results(
                             if len(group_test) == 0:
                                 continue
                             group_sample = group_test.head(min(50, len(group_test)))
-                            shap_df = ShapEngine.explain(
-                                wf_fit.fit,
+                            shap_df, explained = explain_workflow_rows(
+                                wf_fit,
                                 group_sample,
-                                method="auto",
-                                background_size=min(30, len(group_sample)),
+                                context=test_data[test_data[group_column] == group_name],
+                                background_size=30,
                             )
                             shap_df = _tag_explained_rows(
-                                shap_df, group_sample, None, shap_date_column
+                                shap_df, explained, None, shap_date_column
                             )
                             shap_df["wflow_id"] = wf_id
                             shap_df["model_id"] = wf_id
@@ -854,7 +942,12 @@ def serialize_execution_results(
                     if hasattr(wf_fit, "fit"):
                         try:
                             shap_df = explain_fit_rows(
-                                wf_id, wf_fit, shap_test_data, shap_group_column, shap_date_column
+                                wf_id,
+                                wf_fit,
+                                shap_test_data,
+                                shap_group_column,
+                                shap_date_column,
+                                context=test_data,
                             )
                             shap_values.append(shap_df)
                             logger.info(f"Generated SHAP values for {wf_id}: {len(shap_df)} rows")
@@ -982,6 +1075,7 @@ def serialize_execution_results(
             # data file the run read (an upload is stored as "<file_id>.<ext>")
             # and the metric the run was configured to rank on.
             "data_file": Path(self.data_path).name if getattr(self, "data_path", None) else None,
+            "data_file_name": self.config.get("data_file_name") or None,
             "primary_metric": (self.config.get("metrics") or {}).get("primary"),
             # The configuration the run was submitted with, so a reopened run
             # can show and restore its settings after the job store forgot it.

@@ -1,8 +1,8 @@
-# Chapter 49: Evaluating a Forecast by the Decision It Drives
+# Chapter 34: Evaluating a Forecast by the Decision It Drives
 
 RMSE answers "how far off was I on average, with over and under counted the same?" A gas shipper nominating tomorrow's volume does not live in that world. Nominate too little and you buy the shortfall at a penalty price; nominate too much and you pay for capacity you do not burn, at a lower price. This chapter scores forecasts by what that decision costs, on real data, and shows that the model with the lowest RMSE is not automatically the cheapest to run.
 
-It builds on the intervals of Chapter 19 and the quantile-versus-conformal choice of Chapter 45, and on the interval metrics of Chapter 39. It ends the uncertainty Part by connecting those tools to money. The Germany daily gas panel is the one used since Chapter 4.
+It builds on the intervals of Chapter 29 and the quantile-versus-conformal choice of Chapter 30, and on the interval metrics of Chapter 31. It ends the uncertainty Part by connecting those tools to money. The Germany daily gas panel is the one used since Chapter 4.
 
 ## Learning Objectives
 
@@ -256,4 +256,4 @@ Figure: the scoring table and the ratio sweep from this chapter. The forecast wi
 
 A score should match the decision it supports. With costs of 4 short and 1 long, the lowest-RMSE model is not the cheapest; the model aimed at the 0.8 quantile is, and the Diebold-Mariano test on the cost itself says so with a p-value below 0.0001. `bias` and `tracking_signal` tell you whether a forecast is drifting, but only for forecasts meant to be unbiased. The lower tail, where demand falls and you are left long, needs its own check, and the best model changes when the cost ratio does.
 
-Scoring a forecast by cost is this chapter. Searching the decision columns of a fitted model is Chapter 50.
+Scoring a forecast by cost is this chapter. Searching the decision columns of a fitted model is Chapter 110.

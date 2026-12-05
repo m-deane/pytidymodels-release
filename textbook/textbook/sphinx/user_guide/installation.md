@@ -4,7 +4,7 @@
 
 ## Requirements
 
-* Python 3.9 or higher
+* Python 3.10 or higher (`requires-python = ">=3.10"` in `pyproject.toml`)
 * pip package manager
 
 ## Dependencies
@@ -12,19 +12,21 @@
 Core dependencies (automatically installed):
 
 * pandas >= 2.0.0
-* numpy >= 1.25.0, < 2.0.0
+* numpy >= 1.25.0 (NumPy 1.x and 2.x both install; CI and the dashboard Space image use NumPy 2)
 * formulaic >= 1.0.0
 * scikit-learn >= 1.5.0
 * statsmodels >= 0.14.0
 * scipy >= 1.8.0
 * plotly >= 5.0.0
-* xgboost / lightgbm / catboost / pygam / skforecast (core engines)
+* xgboost >= 2.0.0, lightgbm >= 4.0.0, catboost >= 1.2.0, skforecast >= 0.18.0, mapie >= 0.9.0, statsforecast, pmdarima (core engines)
+* `pygam` is not core: it lives in the `[gam]` extra
 
 Optional extras (see `pyproject.toml`):
 
-* `.[timeseries]` — prophet >= 1.2.0 and neuralprophet >= 0.8.0,<1
-* `.[bayes]` — pymc>=5.10,<5.26 and pytensor>=2.30.2,<2.32 (numpy<2 cap)
-* `.[interpret]` — shap >= 0.46.0
+* `.[timeseries]` — prophet >= 1.2.0 and neuralprophet >= 0.9.0
+* `.[bayes]` — pymc>=5.10,<5.26, pytensor>=2.30.2,<2.32, arviz and pymc-bart (the caps keep the extra installable on NumPy 1.x; they do not require it)
+* `.[gam]` — pygam (gen_additive_mod, lm_gam, gam_boost)
+* `.[interpret]` — shap >= 0.49.1,<0.51
 * `.[mlflow]` — mlflow >= 2.10.0
 * `.[sensitivity]` — SALib + PyALE
 * `.[causal]` — econml >= 0.14.0
@@ -77,7 +79,7 @@ For full functionality, install optional dependencies using extras:
 # Time series extras (Prophet, NeuralProphet)
 pip install -e ".[timeseries]"
 
-# Bayesian modeling (PyMC, ArviZ; capped for numpy<2)
+# Bayesian modeling (PyMC, ArviZ; capped so it also installs on NumPy 1.x)
 pip install -e ".[bayes]"
 
 # Model interpretability (SHAP)

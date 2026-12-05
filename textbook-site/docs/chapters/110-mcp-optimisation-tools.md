@@ -1,4 +1,4 @@
-# Chapter 110: Optimisation tools on the MCP server
+# Chapter 128: Optimisation tools on the MCP server
 
 The MCP server exposes two optimisation tools: `optimize_inputs` and `list_optimize_engines`. Both live in `py_mcp/tools/optimize.py`. They call the library. They do not refit the stored model. `list_optimize_engines` only reads the registry. `optimize_inputs` searches a model id that `build_and_fit_workflow` already registered.
 
@@ -48,9 +48,9 @@ caps 400 32 10000
 
 ## What the JSON looks like
 
-Continuous bounds are `{"low": 0, "high": 5}`. Integer bounds add `"type": "integer"`. Categorical levels are `{"type": "categorical", "levels": ["a", "b"]}`. A constraint is a list of `{"coef": {...}, "lb": ..., "ub": ...}` objects, or a ramp or cumulative object of the kind Chapter 57 and Chapter 84 use. A Python callable has no JSON form, so the tool rejects it.
+Continuous bounds are `{"low": 0, "high": 5}`. Integer bounds add `"type": "integer"`. Categorical levels are `{"type": "categorical", "levels": ["a", "b"]}`. A constraint is a list of `{"coef": {...}, "lb": ..., "ub": ...}` objects, or a ramp or cumulative object of the kind Chapter 112 and Chapter 121 use. A Python callable has no JSON form, so the tool rejects it.
 
-`method` accepts the nine names in `_METHODS`. `optuna` and `cma` still need the extra installed in the server's environment. `slsqp`, `trust_constr`, `optuna`, `cma` and `tree_milp` stay scalar: a path request with one of those names fails the same way Chapter 106 showed for `slsqp`.
+`method` accepts the nine names in `_METHODS`. `optuna` and `cma` still need the extra installed in the server's environment. `slsqp`, `trust_constr`, `optuna`, `cma` and `tree_milp` stay scalar: a path request with one of those names fails the same way Chapter 115 showed for `slsqp`.
 
 The dashboard's Optimise panel posts bounds to `POST /api/optimize`. That route is the same search with a different front door. The tool's `model_id` is whatever `build_and_fit_workflow` returned.
 

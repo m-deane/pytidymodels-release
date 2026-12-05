@@ -1,8 +1,8 @@
-# Chapter 48: Agentic Workflows
+# Chapter 89: Agentic Workflows
 
 py-tidymodels does not ship a free-running LLM that fits models while you sleep. **Agentic** here means three composable pieces: search memory (`iterative_search` + `IterationState`), an MCP host (the `py_mcp` tools, prompts and resources an external agent calls), and a scheduled residual check that you wire up yourself. The first two are deterministic library code. The third is a pattern: the library supplies the residuals, and your cron or CI job supplies the schedule. The host (you, cron, or Claude) decides *when* to call each piece.
 
-Chapter 14 teaches `iterative_search`. Chapter 44 teaches the 114 MCP tools. This chapter is the **map**: what the pieces are, how they nest, and when a one-shot `Workflow.fit` is enough.
+Chapter 22 teaches `iterative_search`. Chapter 85 teaches the 114 MCP tools. This chapter is the **map**: what the pieces are, how they nest, and when a one-shot `Workflow.fit` is enough. The runnable companions are Chapter 86 (tool inventory), 159 (driving the server in process), 160 to 162 (`py_skills_ai` skills, workflows, hooks, evals and the narrative guard) and 163 (the loops run end to end).
 
 !!! note "What does not exist"
     Earlier editions of this chapter described `run_agent_tick`, `register_schedule`, `ScheduledAgentLoop`, an `OperatorSession` / `Proposal` approve gate and a dashboard Formula Search panel. None of these is in the code base today (the dashboard's formula-search panel and `/api/iteration/*` routes were removed). The approve gate is now the host's own tool-approval prompt plus the read-only planning tools below.
@@ -25,7 +25,7 @@ Chapter 14 teaches `iterative_search`. Chapter 44 teaches the 114 MCP tools. Thi
 | Piece | Object | Answers | Does **not** |
 |------|--------|---------|--------------|
 | 1. Search | `iterative_search` + `IterationState` (library); `run_formula_search` (MCP) | Which formula x model is still worth trying? | Start a final fit for you |
-| 2. Host | `py_mcp`: 114 tools / 20 modules, 10 prompts, 11 resources. `py_skills_ai` holds the in-repo workflows and safety checks; the external skills repository is [Chapter 90](90-pytidymodels-skills-standalone.md) | Load, profile, fit, evaluate from a chat client | Own your data store or cron |
+| 2. Host | `py_mcp`: 114 tools / 20 modules, 10 prompts, 13 resources (live count). `py_skills_ai` holds the in-repo workflows and safety checks; the external skills repository is [Chapter 188](90-pytidymodels-skills-standalone.md) | Load, profile, fit, evaluate from a chat client | Own your data store or cron |
 | 3. Scheduled check (yours) | cron / CI job calling `run_vintage_backtest` or `NestedWorkflowFit.get_group_residuals()` | Did residuals / drift trip a threshold *this* run? | Exist as a library feature: no scheduler, triage queue or alert delivery ships |
 
 !!! tip "Key Point"
@@ -36,9 +36,25 @@ Chapter 14 teaches `iterative_search`. Chapter 44 teaches the 114 MCP tools. Thi
 Hyperparameter methods (`tune_bayes`, racing, `tune_genetic`) explore holes *inside* one workflow. When the open question is *which formula / preprocessor*, use `iterative_search`:
 
 ```python title="iterative_search remembers the shortlist"
+import os
+import tempfile
+
+import numpy as np
+import pandas as pd
+
 from py_parsnip import linear_reg, rand_forest
 from py_rsample import time_series_cv
 from py_workflowsets import iterative_search
+
+# seeded synthetic weekly series so the block runs as written
+rng = np.random.default_rng(11)
+n = 200
+train = pd.DataFrame({
+    "date": pd.date_range("2020-01-05", periods=n, freq="W"),
+    "promo": rng.integers(0, 2, n).astype(float),
+    "price": rng.normal(10, 1, n),
+})
+train["sales"] = 100 + 8 * train["promo"] - 3 * train["price"] + rng.normal(0, 2, n)
 
 result = iterative_search(
     data=train,
@@ -47,11 +63,15 @@ result = iterative_search(
     resamples=time_series_cv(train, date_column="date", initial=90, assess=14, slice_limit=4),
     max_rounds=5,
     candidate_policy="shortlist_expand",  # or "pool_only", or pass candidate_fn=
-    state_path="search.json",   # resume next session
+    state_path=os.path.join(tempfile.mkdtemp(), "search.json"),   # resume next session
     primary_metric="rmse",
     minimize=True,
 )
 print(result.best_wflow_id, result.best_formula, result.convergence_reason)
+```
+
+```text
+r1_formula_2_linear_reg sales ~ promo + price no_improvement
 ```
 
 - `IterationState.update(...)` advances rounds, detects relative improvement `< convergence_threshold` (default `1e-4`), and refreshes `best_wflow_id` / `shortlist_ids`. The run stops on convergence, on `patience` rounds without improvement (`convergence_reason` is `"converged"` or `"no_improvement"`), at `max_rounds`, or when no candidates remain. A search stopped through the cancel path returns `convergence_reason="cancelled"` (`py_workflowsets/iterative_search.py`), including when no round finished.
@@ -60,7 +80,7 @@ print(result.best_wflow_id, result.best_formula, result.convergence_reason)
 - The result also exposes `best_round`, `best_score`, `best_se`, `n_near_ties` and `score_table`. Selection stays mean-based; standard errors are reported only.
 - This is a library API. The React dashboard has no Formula Search panel and no `/api/iteration/*` routes.
 
-Details and `candidate_fn` pitfalls: Chapter 14. Quickstart: [ITERATIVE_WORKFLOW_SEARCH.md](../quickstart/ITERATIVE_WORKFLOW_SEARCH.md).
+Details and `candidate_fn` pitfalls: Chapter 22. Quickstart: [ITERATIVE_WORKFLOW_SEARCH.md](../quickstart/ITERATIVE_WORKFLOW_SEARCH.md).
 
 ## Layer 2: the same search from an MCP host
 
@@ -90,7 +110,7 @@ The human gate is the MCP client's own tool-approval prompt: nothing fits unless
 
 ## Layer 3: MCP host: tools, prompts, resources
 
-An MCP client (Claude, Cursor, a custom host) does not fit models itself. It calls tools: `profile_for_modeling`, `build_and_fit_workflow`, `evaluate_model`, `run_vintage_backtest`, … (114 tools in 20 modules, including `data`, `modeling`, `planning`, `search` and `governance`). `py_skills_ai` is the in-repo piece those workflows can call. Chapter 90 covers the external repository, which is separate from this package.
+An MCP client (Claude, Cursor, a custom host) does not fit models itself. It calls tools: `profile_for_modeling`, `build_and_fit_workflow`, `evaluate_model`, `run_vintage_backtest`, … (114 tools in 20 modules, including `data`, `modeling`, `planning`, `search` and `governance`). `py_skills_ai` is the in-repo piece those workflows can call. Chapter 188 covers the external repository, which is separate from this package.
 
 The server also ships ten prompts (`quick_comparison`, `full_pipeline`, `time_series_forecast`, `panel_analysis`, `uncertainty_quantification`, `smart_recipe`, `split_planning`, `causal_analysis`, `hierarchical_forecast`, `reproducible_experiment`) that script a multi-tool workflow for the agent, and read-only resources such as `guide://usage`, `guide://leakage`, `guide://methods`, `models://catalog`, `engines://catalog`, `steps://catalog` and `metrics://catalog`. An agent should read `guide://leakage` and call `plan_resamples` before it fits anything.
 
@@ -98,7 +118,7 @@ The server also ships ten prompts (`quick_comparison`, `full_pipeline`, `time_se
 
 ![Style A: load / profile → fit → evaluate_model → scheduled check Three boxes: load (profile_panel), fit (build_and_fit), evaluate (evaluate_model); the host drives and the library executes.](../images/style-a/sa_ch44_mcp_chain.png)
 
-Stateful teaching path: Chapter 44. Counts in this tree: **114 tools / 20 modules** (`@mcp.tool` decorators under `py_mcp/tools/`). Recipe-step recommendations for `dynamic_reg` already sit in `py_mcp/tools/recipes.py` `_MODEL_GROUPS`; you do not special-case that model in the host.
+Stateful teaching path: Chapter 85. Counts in this tree: **114 tools / 20 modules** (112 `@mcp.tool` decorators under `py_mcp/tools/`, plus `optimize_inputs` and `list_optimize_engines`, which `optimize.py` registers by a `mcp.tool()(...)` call; Chapter 86 shows the count). Recipe-step recommendations for `dynamic_reg` already sit in `py_mcp/tools/recipes.py` `_MODEL_GROUPS`; you do not special-case that model in the host.
 
 ## Layer 4: a scheduled check you wire yourself
 
@@ -121,10 +141,32 @@ def breaches(group_residuals, n_sigmas=3.0):
             out[group] = hits
     return out
 
-# nested_fit is a NestedWorkflowFit you refit or reload in the job
+# nested_fit is a NestedWorkflowFit you refit or reload in the job; here a seeded synthetic one
+import pandas as pd
+from py_parsnip import linear_reg
+from py_workflows import workflow
+
+rng = np.random.default_rng(5)
+frames = []
+for g in ["A", "B", "C"]:
+    x = rng.normal(size=60)
+    y = 2 * x + rng.normal(0, 0.5, 60)
+    if g == "B":
+        y[30] += 8  # injected spike
+    frames.append(pd.DataFrame({"g": g, "x": x, "y": y}))
+data = pd.concat(frames, ignore_index=True)
+nested_fit = workflow().add_formula("y ~ x").add_model(linear_reg()).fit_nested(data, group_col="g")
+
 flagged = breaches(nested_fit.get_group_residuals(), n_sigmas=3.0)
-if flagged:
-    raise SystemExit(f"residual breaches: {flagged}")  # non-zero exit fails the CI job
+print("flagged:", flagged)
+print("exit status:", 1 if flagged else 0)
+# in the scheduled job itself: `if flagged: raise SystemExit(f"residual breaches: {flagged}")`
+# a non-zero exit fails the CI job
+```
+
+```text
+flagged: {'B': [30]}
+exit status: 1
 ```
 
 Any scheduler works, for example `0 6 * * *` in crontab or a `schedule:` trigger in GitHub Actions. If you prefer to stay in an MCP host, have the scheduled job call `run_vintage_backtest` and compare its metrics with last week's. The alerting step (email, Slack, a ticket) is also yours. The library will not start a background thread for you.
@@ -133,7 +175,7 @@ Any scheduler works, for example `0 6 * * *` in crontab or a `schedule:` trigger
 
 ## Dashboard
 
-The React dashboard runs configured workflows (`POST /api/workflow/run`) and shows Monitoring for the last fit. It has no formula-search panel and no approve-gate station. For multi-round search, call `iterative_search` from Python or `run_formula_search` from an MCP host. First session (data → Build → Run): Chapter 30 §30.13 and [REACT_DASHBOARD_STUDIO.md](../quickstart/REACT_DASHBOARD_STUDIO.md).
+The React dashboard runs configured workflows (`POST /api/workflow/run`) and shows Monitoring for the last fit. It has no formula-search panel and no approve-gate station. For multi-round search, call `iterative_search` from Python or `run_formula_search` from an MCP host. First session (data → Build → Run): Chapter 82 §30.13 and [REACT_DASHBOARD_STUDIO.md](../quickstart/REACT_DASHBOARD_STUDIO.md).
 
 !!! warning "Warning"
     Monitoring in the dashboard is a **snapshot** of the last fit. It is not a scheduled check. If you need overnight triage, schedule your own job as in Layer 4.
@@ -144,10 +186,10 @@ The React dashboard runs configured workflows (`POST /api/workflow/run`) and sho
 |-----------|-----|------|
 | Known formula, known model, one series | `workflow().fit(train)` | Search |
 | Many formulas, you will iterate this week | `iterative_search(..., state_path=)` | Re-running `from_cross` by hand |
-| Analyst in a chat client | MCP host (Chapter 44), `run_formula_search` | Pasting notebooks into Slack |
+| Analyst in a chat client | MCP host (Chapter 85), `run_formula_search` | Pasting notebooks into Slack |
 | Need an audit trail | `snapshot_registered_dataset`, `generate_model_card`, `log_workflow_to_mlflow` | Untracked ad-hoc fits |
 | Overnight residual breaks | your cron → script over `get_group_residuals()` or `run_vintage_backtest` | Hoping dashboard Monitoring is open |
-| Column subset, not formula subset | Chapter 47 selection steps | This chapter's search loop |
+| Column subset, not formula subset | Chapter 68 selection steps | This chapter's search loop |
 
 A reasonable production compose:
 
@@ -158,9 +200,9 @@ A reasonable production compose:
 
 ## What this chapter does not add
 
-- Tuning holes inside one spec: Chapters 12–14 (`tune_grid` / `tune_bayes` / `tune_genetic`).
-- Column masks: Chapters 25, 33, 47.
-- MCP tool encyclopedia: Chapter 44 + [MCP_SERVER_GUIDE.md](../quickstart/MCP_SERVER_GUIDE.md).
+- Tuning holes inside one spec: Chapters 20–22 (`tune_grid` / `tune_bayes` / `tune_genetic`).
+- Column masks: Chapters 77, 78, 68.
+- MCP tool encyclopedia: Chapter 85 + [MCP_SERVER_GUIDE.md](../quickstart/MCP_SERVER_GUIDE.md).
 - A planner. There is still no in-library LLM client.
 - A scheduler, triage queue or alert-delivery tool. Layer 4 is a pattern you build; the library ships no feature for it.
 

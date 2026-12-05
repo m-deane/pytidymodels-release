@@ -47,8 +47,7 @@ fig.show()
 
 # Customize display
 fig = fit.explain_plot(test, plot_type='summary',
-                   max_display=10,      # Top 10 features
-                   show_values=True)
+                   max_display=10)      # Top 10 features (extra kwargs go to shap.summary_plot)
 fig.show()
 ```
 
@@ -57,8 +56,8 @@ fig.show()
 Explain individual predictions:
 
 ```python
-# Single observation
-fig = fit.explain_plot(test.iloc[[0]], plot_type='waterfall')
+# Single observation: waterfall needs observation_id (a position in the data passed)
+fig = fit.explain_plot(test.iloc[[0]], plot_type='waterfall', observation_id=0)
 fig.show()
 
 # Specific observation by index
@@ -76,12 +75,14 @@ for i in [0, 10]:
 Interactive visualization of prediction breakdown:
 
 ```python
-# Single observation
-fig = fit.explain_plot(test, plot_type='force', observation_id=0)
+# Single observation. Without matplotlib=True the call returns a shap
+# AdditiveForceVisualizer (an HTML/JS object that has no .show()); with it,
+# a matplotlib Figure.
+fig = fit.explain_plot(test, plot_type='force', observation_id=0, matplotlib=True)
 fig.show()
 
-# Multiple observations (stacked)
-fig = fit.explain_plot(test.iloc[:20], plot_type='force')
+# Another observation from a smaller slice (force plots are one row at a time)
+fig = fit.explain_plot(test.iloc[:20], plot_type='force', observation_id=3, matplotlib=True)
 fig.show()
 ```
 
@@ -96,7 +97,7 @@ fig.show()
 
 # With specific interaction variable
 fig = fit.explain_plot(test, plot_type='dependence',
-                   feature='price', interaction='advertising')
+                   feature='price', interaction_feature='advertising')
 fig.show()
 
 # All main features
@@ -190,11 +191,12 @@ for name, model in models.items():
     shap_values = fit.explain(test)
     results[name] = shap_values
 
-# Compare average absolute SHAP values
+# fit.explain() returns a long frame (observation_id, variable, shap_value,
+# abs_shap, ...), so average abs_shap per variable
 for name, shap_vals in results.items():
-    mean_abs = np.abs(shap_vals).mean(axis=0)
+    mean_abs = shap_vals.groupby('variable')['abs_shap'].mean()
     print(f"\n{name}:")
-    print(pd.Series(mean_abs, index=test.columns[:-1]).sort_values(ascending=False))
+    print(mean_abs.sort_values(ascending=False))
 ```
 
 ## Explainer Selection
@@ -213,6 +215,10 @@ shap_values = fit.explain(test, method='kernel')
 # For complex models where tree/linear don't apply
 shap_values = fit.explain(test, method='kernel')
 ```
+
+## Beyond this example
+
+SHAP gives each prediction a per-feature decomposition. For a held-out check of which inputs the model relies on, use `fit.sensitivity(test, method="pfi", target="y")`; for the shape of an effect, `method="pdp"`, `"ice"` or `"ale"`; for interactions, `fit.explain_interactions(test)` (tree models) or `method="h_statistic"`. When two predictors are strongly correlated, SHAP and permutation importance both split the signal between them, so group them before you rank (textbook chapter 59).
 
 ## See Also
 

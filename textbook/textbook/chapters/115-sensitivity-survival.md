@@ -1,6 +1,6 @@
-# Chapter 115: Permutation importance on a survival model
+# Chapter 145: Permutation importance on a survival model
 
-Chapter 34 ranks the Rossi recidivism model by concordance: `age` 0.066, `prio` 0.047, a noise column 0.014, `fin` 0.009. This chapter uses that same fit to show what else the raw path will do, and what it refuses.
+Chapter 134 ranks the Rossi recidivism model by concordance: `age` 0.066, `prio` 0.047, a noise column 0.014, `fin` 0.009. This chapter uses that same fit to show what else the raw path will do, and what it refuses.
 
 `survival_reg` fits through `fit_raw`. `is_time_series_fit` is False for it, because a time-to-event model is listed separately from the forecasters. `is_raw_path_fit` is True. PFI scores by Harrell's concordance. The curve and shock methods call `predict_expectation` and report a change in expected survival time, in weeks.
 
@@ -82,13 +82,13 @@ pdp_2d needs the baked model matrix, which a raw-path time-series engine cannot 
 Unsupported metric 'r2' for a survival model. PFI scores survival_reg by concordance index; pass metric=None or 'concordance'.
 ```
 
-The concordance order matches Chapter 34, including the noise column sitting above `fin`. `n_jobs=2` warns and is ignored, the same sentence as on a regression fit.
+The concordance order matches Chapter 134, including the noise column sitting above `fin`. `n_jobs=2` warns and is ignored, the same sentence as on a regression fit.
 
 The tornado is a different unit. A 10% older `age` raises expected survival by 17.8 weeks, and a 10% younger `age` lowers it by 15.5. The importance, 33.3, is the gap between those two effects. Prior arrests push the other way: more priors, shorter expected time. Financial aid moves the prediction by about 1.9 weeks. The noise column moves it by under 0.2 weeks, which is the useful comparison. Concordance said noise and `fin` were hard to tell apart. In weeks, `fin` is about ten times the noise column.
 
 ![Tornado of ±10% shocks on the Rossi model. Age moves expected survival by about 16 to 18 weeks. Prior arrests, financial aid and the noise column are much smaller, and priors point the other way.](../images/ch115_survival_tornado.png)
 
-`pdp_2d` refuses. The message calls the fit a raw-path time-series engine. `is_time_series_fit` on this object is False, and `is_raw_path_fit` is True, so the sentence in the error is using "time series" for the raw path. `ale_2d` and `h_statistic` are in the same baked-only group (Chapter 69). `metric="r2"` is refused, and the message names `concordance`.
+`pdp_2d` refuses. The message calls the fit a raw-path time-series engine. `is_time_series_fit` on this object is False, and `is_raw_path_fit` is True, so the sentence in the error is using "time series" for the raw path. `ale_2d` and `h_statistic` are in the same baked-only group (Chapter 142). `metric="r2"` is refused, and the message names `concordance`.
 
 PFI remains the ranking to quote. The tornado is there when someone asks how many weeks a 10% change moves the prediction, with the 129-week baseline kept in view: the level sits past the 52 weeks of follow-up.
 

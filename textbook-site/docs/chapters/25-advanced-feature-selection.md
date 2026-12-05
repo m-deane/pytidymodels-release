@@ -1,6 +1,8 @@
-# Chapter 25: Advanced Feature Selection
+# Chapter 77: Advanced Feature Selection
 
-This chapter is the **method catalog**. For the when-to-use playbook, Spatial Hub templates, regularization / RL-GA / remaining causal screens, see [Chapter 47](47-feature-selection-playbook.md). Genetic-algorithm operators live in [Chapter 33](33-genetic-algorithm-feature-selection.md). Agentic *formula* search lives in [Chapter 48](48-agentic-workflows.md) and is no select step.
+> **Deep dive:** for every selection step with an executed example and a master table, see [Chapter 69](150-feature-selection-deep-dive-catalogue.md) and Chapters 70 to 76.
+
+This chapter is the **method catalog**. For the when-to-use playbook, Spatial Hub templates, regularization / RL-GA / remaining causal screens, see [Chapter 68](47-feature-selection-playbook.md). Genetic-algorithm operators live in [Chapter 78](33-genetic-algorithm-feature-selection.md). Agentic *formula* search lives in [Chapter 89](48-agentic-workflows.md) and is no select step.
 
 ![Style A: filter then screen then search then bake. Prep on train only.](../images/style-a/sa_ch25_select_ladder.png)
 
@@ -59,8 +61,29 @@ Multicollinearity --- when predictors are highly correlated with each other --- 
 
 `step_vif()` iteratively removes the highest-VIF feature until all remaining features fall below the threshold:
 
+The examples in this chapter assume a data frame named `data` with the outcome and the candidate predictors. Most of them are call patterns with illustrative column names; the first block builds a small seeded frame so the VIF output below is real. `wind_chill` and `heat_index` are noisy functions of `temperature`, so the three columns are close to collinear.
+
 ```python
+import numpy as np
+import pandas as pd
 from py_recipes.recipe import recipe
+
+rng = np.random.default_rng(42)
+n = 400
+temperature = rng.normal(15, 8, n)
+humidity = rng.uniform(30, 90, n)
+wind_speed = rng.gamma(2.0, 2.0, n)
+price = rng.normal(10, 2, n)
+data = pd.DataFrame({
+    "temperature": temperature,
+    "humidity": humidity,
+    "wind_speed": wind_speed,
+    "price": price,
+    "wind_chill": temperature - 0.7 * wind_speed + rng.normal(scale=0.2, size=n),
+    "heat_index": temperature + 0.05 * humidity + rng.normal(scale=0.2, size=n),
+    "noise": rng.normal(size=n),
+})
+data["sales"] = 100 + 2.0 * data["temperature"] - 4.0 * data["price"] + 0.3 * data["humidity"] + rng.normal(scale=3.0, size=n)
 
 rec = (
     recipe(data, "sales ~ .")
@@ -69,10 +92,21 @@ rec = (
 
 prepped = rec.prep(data)
 baked = prepped.bake(data)
+step = prepped.prepared_steps[-1]
+print("removed:", step._removed_features)
+print("remaining:", [c for c in baked.columns if c != "sales"])
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">step_vif removed 3 features with VIF > 5.0: ['humidity', 'wind_chill', 'heat_index']
-Remaining features: 8</div>
+```text
+removed: ['temperature', 'wind_chill']
+remaining: ['humidity', 'wind_speed', 'price', 'heat_index', 'noise']
+```
+
+The step dropped `temperature` first (its VIF was above 2,900) and `wind_chill` next, then stopped because every remaining column was under 5. It kept `heat_index`, which stands in for the dropped `temperature`. VIF only sees the predictors, so it does not know `temperature` drives sales while `noise` does not.
+
+![Horizontal bar chart on a log axis of the variance inflation factor for seven columns. temperature and wind_chill have bars in the hundreds and thousands, in red; the other five columns sit at about 1 in teal. A dashed line marks the threshold of 5.](../images/ch25_vif_scores.png)
+
+*VIF per column from the `step_vif` run above (synthetic frame, seed 42). Red bars are the dropped columns, shown at the value that got them dropped.*
 
 The signature:
 
@@ -389,13 +423,17 @@ rec = (
     .step_select_genetic_algorithm(
         outcome="sales",
         model=linear_reg(),
+        metric="r_squared",
+        maximize=True,        # see the note below on minimised metrics
         use_nsga2=True,
-        nsga2_objectives=["rmse", "n_features"],
+        nsga2_objectives=["performance", "sparsity"],
         population_size=100,  # Must be even for NSGA-II
         generations=200,
     )
 )
 ```
+
+The objective names are `"performance"`, `"sparsity"` (number of features) and `"cost"`; any other name, such as `"rmse"` or `"n_features"`, raises `ValueError` when the step is built. In this version the `"performance"` objective points the wrong way for a minimised metric: with `metric="rmse"` and `maximize=False` a run on a seeded 24-predictor frame with four true drivers returned a Pareto set whose best RMSE was about 4.0 and chose a ten-column subset of noise columns (RMSE 3.9 against 0.98 for the four true drivers), while `metric="r_squared"` with `maximize=True` chose the three strongest drivers. Chapter 78 shows the check. Until that is fixed, give NSGA-II a metric that is maximised.
 
 The result is a set of solutions ranging from "few features, moderate performance" to "many features, best performance." You get to choose where on that trade-off curve to operate.
 
@@ -775,7 +813,7 @@ print(step.stability_)         # {'phi_hat': 0.72, 'ci_lo': ..., 'passes_gate': 
 print(step.fold_importances_)  # DataFrame: shape (n_features, n_folds)
 ```
 
-Compare `step_select_block_permutation` with `step_select_permutation` (Chapter 25, earlier): use block permutation whenever your features have meaningful autocorrelation at lags shorter than your forecasting horizon. Use standard permutation only for cross-sectional or noise-free features.
+Compare `step_select_block_permutation` with `step_select_permutation` (Chapter 77, earlier): use block permutation whenever your features have meaningful autocorrelation at lags shorter than your forecasting horizon. Use standard permutation only for cross-sectional or noise-free features.
 
 ## `step_select_hsic_lasso`: Nonlinear Feature Selection
 
@@ -962,17 +1000,17 @@ The general principle: start with fast filters to reduce dimensionality, then ap
 
 ## Regularization, RL-GA, and the rest of the catalog
 
-Chapter 35 has the argument-by-argument reference. The playbook (when, Hub templates, default ladders) is Chapter 47. The methods below were easy to miss if you only read the Phase 1–3 sections above.
+Chapter 181 has the argument-by-argument reference. The playbook (when, Hub templates, default ladders) is Chapter 68. The methods below were easy to miss if you only read the Phase 1–3 sections above.
 
 **Embedded / shrinkage.** `step_select_lasso` (`alpha=None` → `LassoCV`, `cv_type="timeseries"` by default), `step_select_ridge`, `step_select_elastic_net`, and `step_select_sgl` (sparse-group lasso; `pip install asgl`). These *are* linear models with a penalty and produce no importance scores. Use them when the downstream spec is linear-ish.
 
-**RL-guided GA.** `step_select_genetic_rl` wraps Chapter 33's GA and replaces uniform bit-flip mutation with a CQL / IQL / BC policy (`ga_config=` *or* `ga_step=`, not both). Needs PyTorch. Skip it when `p ≤ 20`.
+**RL-guided GA.** `step_select_genetic_rl` wraps Chapter 78's GA and replaces uniform bit-flip mutation with a CQL / IQL / BC policy (`ga_config=` *or* `ga_step=`, not both). Needs PyTorch. Skip it when `p ≤ 20`.
 
-**More causal screens.** Transfer entropy, CCM, GES, dynotears, CI tests, causal impact, DoWhy, and IV (`step_select_transfer_entropy`, `step_select_ccm`, `step_select_ges`, `step_select_dynotears`, `step_select_ci_tests`, `step_select_causal_impact`, `step_select_dowhy`, `step_select_iv`). These drop columns; they do not estimate CATE (Chapter 26).
+**More causal screens.** Transfer entropy, CCM, GES, dynotears, CI tests, causal impact, DoWhy, and IV (`step_select_transfer_entropy`, `step_select_ccm`, `step_select_ges`, `step_select_dynotears`, `step_select_ci_tests`, `step_select_causal_impact`, `step_select_dowhy`, `step_select_iv`). These drop columns; they do not estimate CATE (Chapter 67).
 
 **TS + SHAP extras.** `step_select_stationary` / `step_select_cointegration` / `step_select_seasonal` / `step_select_ts_cv`; `step_select_powershap`, `step_select_shaprfecv`, `step_select_sage`, `step_select_purged_background_shap`; `step_select_psi` (distribution shift); `step_select_monotonic`; `step_select_univariate` / `step_select_probe` / `step_select_two_stage`.
 
-**Studio.** Spatial Hub Build ships curated **Filtering**, **Screening**, and **Genetic** stages that call these same steps. Keep `per_group_prep=True` when a supervised select is on the recipe. Chapter 47 has the Hub path.
+**Studio.** Spatial Hub Build ships curated **Filtering**, **Screening**, and **Genetic** stages that call these same steps. Keep `per_group_prep=True` when a supervised select is on the recipe. Chapter 68 has the Hub path.
 
 ## Exercises
 
@@ -982,6 +1020,6 @@ Chapter 35 has the argument-by-argument reference. The playbook (when, Hub templ
 
 3. **Genetic Algorithm Exploration**: Use `step_select_genetic_algorithm` with `verbose=True` and observe the fitness progression over generations. Try varying `population_size` (20 vs. 100) and `mutation_rate` (0.01 vs. 0.2). How do these hyperparameters affect convergence speed and final solution quality?
 
-4. **Multi-Objective NSGA-II**: Run `step_select_genetic_algorithm` with `use_nsga2=True` and `nsga2_objectives=["rmse", "n_features"]`. Plot the Pareto frontier (number of features vs. RMSE). Where is the "elbow" --- the point of diminishing returns from adding more features?
+4. **Multi-Objective NSGA-II**: Run `step_select_genetic_algorithm` with `use_nsga2=True` and `metric="r_squared"`, `maximize=True` and `nsga2_objectives=["performance", "sparsity"]`. Plot the Pareto frontier (number of features vs. RMSE). Where is the "elbow" --- the point of diminishing returns from adding more features?
 
 5. **Ensemble Stability**: Compare the features selected by `step_boruta`, `step_select_shap`, and `step_select_permutation` individually. Then combine them using `StepSelectConsensusBoruta`. How many features are consistently selected across methods? Is the consensus set a strict subset of each method's selections?

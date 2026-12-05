@@ -1,4 +1,4 @@
-# Chapter 26: Causal Inference
+# Chapter 67: Causal Inference
 
 ## Learning Objectives
 
@@ -141,7 +141,7 @@ print(spec.mode)
 regression
 ```
 
-Chapter 36's live output (printing `spec.mode` inline) shows the same thing. If you see `mode="regression"` on a causal model elsewhere in this book, that is not a bug --- it is how py-tidymodels wires causal estimators into the existing regression machinery.
+Chapter 182's live output (printing `spec.mode` inline) shows the same thing. If you see `mode="regression"` on a causal model elsewhere in this book, that is not a bug --- it is how py-tidymodels wires causal estimators into the existing regression machinery.
 
 ### Fitting via Workflow
 
@@ -172,19 +172,9 @@ Calling `predict()` returns per-observation CATE estimates:
 ```python
 preds = fit.predict(data)
 print(preds.head())
-#    .pred
-# 0  42.3
-# 1  58.1
-# 2  35.7
-# ...
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">    .pred
-0   42.3
-1   58.1
-2   35.7
-3   21.9
-4   67.4</div>
+The result has one `.pred` column with a CATE estimate per row.
 
 The `.pred` column contains the estimated treatment effect for each individual. A positive value means the treatment is expected to increase the outcome for that individual; a negative value means the treatment is expected to decrease it.
 
@@ -208,13 +198,13 @@ outputs, coefficients, stats = fit.extract_outputs()
 
 **stats**: Model-level summary:
 
-| metric | value |
-|--------|-------|
-| ate | 39.8 |
-| cate_std | 15.2 |
-| cate_min | -12.3 |
-| cate_max | 87.4 |
-| n_obs | 1000 |
+| metric | meaning |
+|--------|---------|
+| ate | mean of the CATE estimates |
+| cate_std | standard deviation of the CATE estimates |
+| cate_min | smallest CATE estimate |
+| cate_max | largest CATE estimate |
+| n_obs | number of training rows |
 
 The `ate` metric is the average of all CATE estimates. `cate_std` measures the spread of treatment effect heterogeneity --- a large standard deviation indicates substantial variation in who benefits from the treatment.
 
@@ -245,7 +235,7 @@ cate_estimates = learner.predict(data)
 print(f"Mean CATE: {cate_estimates.mean():.1f}")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Mean CATE: 39.8</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Mean CATE: 38.4</div>
 
 The `base_model` parameter accepts any sklearn-compatible regressor. If `None`, a `GradientBoostingRegressor` with default hyperparameters is used.
 
@@ -373,9 +363,9 @@ print(f"95% CI: ({result.ate_ci[0]:.2f}, {result.ate_ci[1]:.2f})")
 print(f"CATE std: {result.diagnostics['cate_std']:.2f}")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">ATE: 40.12
-95% CI: (35.67, 44.58)
-CATE std: 15.34</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">ATE: 38.46
+95% CI: (37.14, 39.68)
+CATE std: 21.07</div>
 
 Both functions return a `CausalEstimate` dataclass:
 
@@ -408,16 +398,13 @@ from py_causal import balance_check
 
 balance = balance_check(data, treatment="treatment", covariates=covariates)
 print(balance)
-#   covariate  mean_treated  mean_control    smd
-# 0       age         40.12         39.87  0.025
-# 1    income      50234.50      49876.30  0.024
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  covariate  mean_treated  mean_control    smd
-0       age         40.12         39.87  0.025
-1    income      50234.50      49876.30  0.024</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">  covariate  mean_treated  mean_control       smd
+0       age     40.722887     39.657361  0.108916
+1    income  51357.925837  50763.595297  0.039708</div>
 
-An SMD below 0.1 is generally considered good balance. In our simulated example with random treatment assignment, the SMD should be small.
+An SMD below 0.1 is the usual rule of thumb for good balance. In this simulated example treatment was assigned at random, yet `age` comes out at 0.109, just over that line: with 1,000 rows a random split can still leave a small imbalance, and `income` is at 0.040.
 
 For observational data, large SMD values indicate imbalance that may bias treatment effect estimates. Propensity score matching or inverse probability weighting can help address imbalance.
 
@@ -430,18 +417,14 @@ from py_causal import overlap_check
 
 propensity = overlap_check(data, treatment="treatment", covariates=covariates)
 print(propensity.head())
-#    propensity_score  treatment
-# 0             0.487          0
-# 1             0.512          1
-# 2             0.495          0
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">   propensity_score  treatment
-0             0.487          0
-1             0.512          1
-2             0.495          0
-3             0.503          1
-4             0.491          0</div>
+0          0.531302          0
+1          0.508046          0
+2          0.520703          0
+3          0.537611          0
+4          0.502807          1</div>
 
 Propensity scores near 0 or 1 indicate violations of the overlap assumption --- some units are almost deterministically assigned to one group, making counterfactual estimation unreliable.
 
@@ -475,9 +458,9 @@ subset = refutation_test(
 print(f"Subset ATE range: [{subset['ate'].min():.2f}, {subset['ate'].max():.2f}]")
 ```
 
-<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Mean placebo ATE: 0.42
-Original ATE: 40.12
-Subset ATE range: [36.78, 43.45]</div>
+<div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Mean placebo ATE: -0.28
+Original ATE: 38.46
+Subset ATE range: [36.44, 40.40]</div>
 
 **Placebo test**: Randomly shuffles treatment assignment and re-estimates the ATE. Under the null hypothesis of no confounding, the placebo ATE should be near zero. If it is not, the original estimate may be biased.
 
@@ -615,29 +598,24 @@ print(f"\nTop responders: mean age = {top_responders['age'].mean():.1f}, "
 ```
 
 <div class="code-output" style="background: #1e1e2e; color: #a6adc8; padding: 1rem; border-radius: 0 0 12px 12px; margin-top: -1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; white-space: pre; overflow-x: auto;">Covariate Balance (SMD):
- covariate  mean_treated  mean_control    smd
-       age         35.12         34.89  0.019
-    income      40521.30      40187.60  0.022
-loyalty_years      3.02          2.98  0.018
+    covariate  mean_treated  mean_control      smd
+          age     35.530698     36.227807 0.062589
+       income  40667.104161  41505.590985 0.037718
+loyalty_years      2.959432      2.933925 0.015379
 
-Propensity score range: [0.389, 0.612]
+Propensity score range: [0.387, 0.537]
 
-t-learner: ATE = 41.23, 95% CI = (36.45, 46.01)
+t-learner: ATE = 56.12, 95% CI = (54.84, 57.52)
 
-s-learner: ATE = 38.67, 95% CI = (33.12, 44.22)
+s-learner: ATE = 55.27, 95% CI = (54.15, 56.40)
 
-x-learner: ATE = 40.58, 95% CI = (37.14, 44.02)
+x-learner: ATE = 56.11, 95% CI = (54.96, 57.36)
 
-Causal Forest: ATE = 39.92
-Feature importances:
-      variable  coefficient
-           age         0.42
-        income         0.31
- loyalty_years         0.27
+Placebo test: mean ATE = 0.54 (should be near 0)
 
-Placebo test: mean ATE = 0.34 (should be near 0)
+Top responders: mean age = 29.5, mean income = 94480</div>
 
-Top responders: mean age = 22.4, mean income = 52340</div>
+The three learners agree to within about one unit (55.3 to 56.1). The data's true average effect is `50 + 0.001 * mean(income) - 1.2 * 35 + 3 * 3`, about 58 here, so all three intervals sit just under it. The causal forest step (4) needs the `econml` package and is not part of the output above. The placebo ATE is a random draw each run, so the exact figure moves around zero.
 
 This pipeline demonstrates the full causal inference workflow: assumption checking, multi-method estimation, validation through refutation, and actionable segmentation of who benefits most from the treatment.
 

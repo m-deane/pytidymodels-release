@@ -1,6 +1,6 @@
-# Chapter 106: Choosing slsqp, tree_milp, optuna or cma
+# Chapter 115: Choosing slsqp, tree_milp, optuna or cma
 
-`method="auto"` already chooses among a monotone bound, a linear program, a tree encoding and differential evolution. Chapter 58 is that dispatch. Five more names sit on the same argument: `slsqp`, `trust_constr`, `tree_milp`, `optuna` and `cma`. They run on a scalar `optimize_inputs` search. A horizon path refuses them.
+`method="auto"` already chooses among a monotone bound, a linear program, a tree encoding and differential evolution. Chapter 113 is that dispatch. Five more names sit on the same argument: `slsqp`, `trust_constr`, `tree_milp`, `optuna` and `cma`. They run on a scalar `optimize_inputs` search. A horizon path refuses them.
 
 `slsqp` and `trust_constr` are SciPy's local solvers, started at the baseline. `tree_milp` is the leaf encoding `auto` uses for an eligible tree, and you can name it yourself. `optuna` and `cma` are searches from the `[optimize]` extra (`pip install -e ".[optimize]"`). Without that extra, naming them raises `ImportError`.
 

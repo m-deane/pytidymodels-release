@@ -24,6 +24,7 @@ import {
   type ReportScope,
 } from './reportScope';
 import { outputTimestamp } from '../../utils/outputDates';
+import { minMax } from '../../utils/cellValues';
 import { formatMda, isMdaMetric } from '../../utils/metricCalculations';
 import { metricTitle } from '../../utils/metricLabels';
 
@@ -132,7 +133,7 @@ export function residualHistogramFigure(rows: OutputRow[]): TileFigure | null {
       showlegend: false,
       bargap: 0.05,
     },
-    summary: `Histogram of ${residuals.length} residuals, from ${fmt(Math.min(...residuals), 2)} to ${fmt(Math.max(...residuals), 2)}.`,
+    summary: `Histogram of ${residuals.length} residuals, from ${fmt(minMax(residuals)?.min ?? NaN, 2)} to ${fmt(minMax(residuals)?.max ?? NaN, 2)}.`,
   };
 }
 
@@ -140,8 +141,7 @@ export function actualVsFittedFigure(rows: OutputRow[]): TileFigure | null {
   const points = rows.filter((row) => finite(row.actuals) && finite(row.fitted));
   if (points.length === 0) return null;
   const all = points.flatMap((row) => [row.actuals, row.fitted]);
-  const lo = Math.min(...all);
-  const hi = Math.max(...all);
+  const { min: lo, max: hi } = minMax(all) ?? { min: 0, max: 0 };
   return {
     data: [
       {
@@ -188,7 +188,7 @@ export function residualsVsFittedFigure(rows: OutputRow[]): TileFigure | null {
         hovertemplate: 'Fitted %{x:.4f}<br>Residual %{y:.4f}<extra></extra>',
       },
       {
-        x: [Math.min(...fitted), Math.max(...fitted)],
+        x: [minMax(fitted)?.min ?? 0, minMax(fitted)?.max ?? 0],
         y: [0, 0],
         type: 'scatter',
         mode: 'lines',
@@ -231,7 +231,7 @@ export function timeSeriesFigure(rows: OutputRow[]): TileFigure | null {
       yaxis: { title: { text: 'Actual' }, rangemode: 'normal' },
       showlegend: false,
     },
-    summary: `Actual values over ${ordered.length} rows, from ${fmt(Math.min(...y), 2)} to ${fmt(Math.max(...y), 2)}.`,
+    summary: `Actual values over ${ordered.length} rows, from ${fmt(minMax(y)?.min ?? NaN, 2)} to ${fmt(minMax(y)?.max ?? NaN, 2)}.`,
   };
 }
 
@@ -770,8 +770,7 @@ export function scenarioForecastFigure(block: {
     name,
     hovertemplate: `%{x}<br>%{y:.4f}<extra>${name}</extra>`,
   });
-  const low = Math.min(...block.predictions);
-  const high = Math.max(...block.predictions);
+  const { min: low, max: high } = minMax(block.predictions) ?? { min: NaN, max: NaN };
   return {
     data,
     layout: {

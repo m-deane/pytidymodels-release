@@ -1,7 +1,7 @@
 # py-mcp: MCP Server Guide
 
-**Last Updated:** 2026-10-27
-**Status:** Production Ready (110 `@mcp.tool` decorators, 20 modules)
+**Last Updated:** 2026-12-04
+**Status:** Production Ready (114 tools on a running server: 112 `@mcp.tool` decorators plus 2 registered by call in `optimize.py`; 20 modules)
 **Audience:** Developers integrating py-tidymodels with LLM-based tooling (Claude Desktop, Claude Code, custom agents)
 **Estimated Reading Time:** 20 minutes
 
@@ -28,7 +28,7 @@
 py-mcp is a [Model Context Protocol](https://modelcontextprotocol.io/) server that exposes all of py-tidymodels' functionality as structured LLM tools. It allows LLMs (Claude, GPT-4, etc.) to load data, build recipes, fit models, tune hyperparameters, generate forecasts, and produce interpretations — all without writing Python code.
 
 **Key capabilities:**
-- 112 tools registered with an `@mcp.tool` decorator, across 20 modules, covering the full py-tidymodels pipeline, including leakage-audited resampling plans (`plan_resamples`), causal effect estimation with assumption checks (`estimate_treatment_effect`), content-hashed dataset snapshots (`snapshot_registered_dataset`), the broom readers (`tidy_model`, `glance_model`, `augment_model`, `multi_predict_model`, `forecast_table_model`), `list_skills` and `explain_partial_effects`. `optimize.py` also calls `mcp.tool()` at import for `optimize_inputs` and `list_optimize_engines`, so a running server exposes 114 tools. Chapter 44 is the narrative companion; this page is the module index.
+- 112 tools registered with an `@mcp.tool` decorator, across 20 modules, covering the full py-tidymodels pipeline, including leakage-audited resampling plans (`plan_resamples`), causal effect estimation with assumption checks (`estimate_treatment_effect`), content-hashed dataset snapshots (`snapshot_registered_dataset`), the broom readers (`tidy_model`, `glance_model`, `augment_model`, `multi_predict_model`, `forecast_table_model`), `list_skills` and `explain_partial_effects`. `optimize.py` also calls `mcp.tool()` at import for `optimize_inputs` and `list_optimize_engines`, so a running server exposes 114 tools. Chapter 85 is the narrative companion; Chapter 86 counts the tools mechanically and resolves 112 versus 114, and Chapter 87 drives the server in process; this page is the module index.
 - Two transports: **STDIO** (Claude Desktop integration) and **HTTP** (multi-user server)
 - Session-scoped registries for datasets, models, and results (IDs carry across tool calls)
 - Built-in rate limiting, error handling with structured codes, and Docker deployment
@@ -37,7 +37,7 @@ py-mcp is a [Model Context Protocol](https://modelcontextprotocol.io/) server th
 - Use py-mcp when you want an LLM to drive the analysis (agentic workflows, natural-language data science)
 - Use direct Python when you need programmatic control, custom engines, or production pipelines
 
-![py-mcp first analysis: load_dataset → profile_for_modeling → fit/forecast. 110 decorator tools in 20 modules; IDs stay on the session registry.](../images/quickstart/qs_mcp_three_calls.png)
+![py-mcp first analysis: load_dataset → profile_for_modeling → fit/forecast. 114 tools in 20 modules; IDs stay on the session registry.](../images/quickstart/qs_mcp_three_calls.png)
 
 ---
 
@@ -45,15 +45,15 @@ py-mcp is a [Model Context Protocol](https://modelcontextprotocol.io/) server th
 
 ```bash title="Install fastmcp extra"
 # Install py-tidymodels with MCP support
-pip install -e .
-pip install fastmcp
+pip install -e ".[mcp]"      # fastmcp>=3.0.0,<4.1 and tabulate
 
 # Optional: verify the server starts
 python -m py_mcp --help
 ```
 
 **Requirements:**
-- `fastmcp` >= 0.4.0
+- `fastmcp` >= 3.0.0 and < 4.1. The server refuses other versions at import (`py_mcp requires fastmcp>=3.0.0,<4.1`); a plain `pip install fastmcp` resolved to 4.2.7 on 2026-12-04 and was refused
+- `tabulate` (in the `[mcp]` extra). Without it tool responses fall back to plain text tables; the offline tool-use evaluation then scored 7/13 instead of 13/13 (Chapter 87)
 - All py-tidymodels dependencies (see `requirements.txt`)
 
 ---
@@ -159,23 +159,24 @@ MCP_TRANSPORT=http MCP_PORT=8001 python -m py_mcp
 
 ## Tool Reference by Module
 
-### metadata.py — Discovery (11 tools)
+### metadata.py — Discovery (12 tools)
 
 These tools answer "what's available?" before you start.
 
 | Tool | Description |
 |------|-------------|
-| `list_models` | List all 64 model types, optionally filtered by category |
+| `list_models` | List all 77 model types, optionally filtered by category |
 | `get_model_info` | Full parameter spec and engine list for one model type |
 | `list_engines` | Available engine backends for a model type |
 | `get_available_engines` | Engines + supported parameters for a model type |
 | `list_recipe_steps` | All 184 recipe step methods, filtered by category |
 | `list_feature_selection_steps` | Feature selection steps categorized by method |
-| `list_metrics` | All 25 metrics, filtered by category (regression/classification/ts) |
+| `list_metrics` | All 31 metrics, filtered by category (regression/classification/ts) |
 | `list_conformal_methods` | Conformal prediction methods with complexity tradeoffs |
 | `list_forecast_frequencies` | Frequency codes (`D`, `W`, `M`, `Q`, `Y`, etc.) |
 | `list_automl_presets` | Available AutoML presets for quick model building |
 | `get_engine_capabilities` | JSON capabilities per model/engine: standard vs raw (time series) path, ignored hyperparameters | `model_type`, `engine` |
+| `list_skills` | Read-only `py_skills_ai` catalogue. A skill name returns that file. A workflow or hook name raises | `name` |
 
 **Example — discover what engines are available for ARIMA:**
 ```json
@@ -335,13 +336,12 @@ Every result ends with a **Chart facts (JSON)** block (alt text plus key statist
 
 ---
 
-### interpretation.py — Model Explanations (1 tool)
+### interpretation.py — Model Explanations (2 tools)
 
 | Tool | Description | Key Params |
 |------|-------------|------------|
 | `explain_with_shap` | SHAP values with summary, waterfall, or force plot | `model_id`, `dataset_id`, `top_n`, `method`, `plot` |
 | `explain_partial_effects` | Partial-effect table from `py_interpret.partial_effects`. Empty `feature` uses every numeric predictor. GAM returns `gam_smooth`; other fits return `pdp` | `model_id`, `feature`, `grid_resolution`, `max_rows` |
-| `list_skills` | Read-only `py_skills_ai` catalogue. A skill name returns that file. A workflow or hook name raises | `name` |
 
 Requires: `pip install shap`
 
@@ -412,7 +412,7 @@ create_workflow → add_recipe → add_model → bake_preview → fit_workflow
 | `compare_conformal_workflowset` | Conformal intervals across all workflows | `workflowset_id`, `dataset_id`, `alpha` |
 | `filter_models_combined` | Funnel: coefficient + stats + overfit criteria together | `model_ids`, `p_value_max`, `vif_max`, `rank_by` |
 | `model_selection_report` | Ranked PASS/FAIL report with a single recommended model | `model_ids`, `p_value_max`, `vif_max`, `top_n` |
-| `generate_recipe_grid_tool` | Grid of recipes from step option combinations | `formulas`, `step_options` |
+| `generate_recipe_grid` | Grid of recipes from step option combinations | `formulas`, `step_options` |
 | `list_workflow_templates` | List the in-memory Core tabular and Hybrid TS templates | none |
 | `create_workflow_from_template` | Create a WorkflowSet from a named template | `template_id`, `formula`, `date_col` |
 
@@ -499,7 +499,7 @@ The checks always include an `untestable` note: unconfoundedness, and whether a 
 
 ### readers.py — Broom readers (5 tools)
 
-Read-only views of a registered fit. None of them replace the stored object. `tidy_model` also serves the static app `ui://py-tidymodels/tidy-model`. The same five names are the reader surface in [Chapter 44](../chapters/44-mcp-for-modelers.md); this table is the parameter index, not a second copy of that chapter.
+Read-only views of a registered fit. None of them replace the stored object. `tidy_model` also serves the static app `ui://py-tidymodels/tidy-model`. The same five names are the reader surface in [Chapter 85](../chapters/44-mcp-for-modelers.md); this table is the parameter index, not a second copy of that chapter.
 
 | Tool | Description | Key Params |
 |------|-------------|------------|
@@ -519,7 +519,7 @@ Read-only views of a registered fit. None of them replace the stored object. `ti
 |------|-------------|------------|
 | `run_signal_workflow` | Refit one registered workflow at each vintage and score fair value against the forward curve. The stored fit is not changed. Point-in-time rows are a fixed rule, not caller code | `model_id`, `data_dataset_id`, `forwards_dataset_id`, `settlements_dataset_id`, `vintages`, `predictors`, `outcome` |
 
-The library function underneath is `signals_from_workflow`. The worked example is in [Examples](../sphinx/examples/signal_assessment.md), and trade simulation is [Chapter 100](../chapters/100-simulating-trades-from-signals.md).
+The library function underneath is `signals_from_workflow`. The worked example is in [Examples](../sphinx/examples/signal_assessment.md), and trade simulation is [Chapter 103](../chapters/100-simulating-trades-from-signals.md).
 
 ---
 
@@ -733,7 +733,7 @@ fit_workflowset_nested({
 
 ## See Also
 
-- [Chapter 44 — MCP for modelers](../chapters/44-mcp-for-modelers.md) — how an MCP host drives a fit; the tool count there is the running server, and this page's nav count is the 110 decorators
+- [Chapter 85 — MCP for modelers](../chapters/44-mcp-for-modelers.md) — how an MCP host drives a fit; the tool count there is the running server, and this page's nav count is the 110 decorators
 - [GETTING_STARTED_GUIDE.md](./GETTING_STARTED_GUIDE.md) — py-tidymodels Python API overview
 - [COMPLETE_WORKFLOW_REFERENCE.md](./COMPLETE_WORKFLOW_REFERENCE.md) — Workflow, fit, predict, forecast
 - [COMPLETE_WORKFLOWSET_REFERENCE.md](./COMPLETE_WORKFLOWSET_REFERENCE.md) — Multi-model comparison

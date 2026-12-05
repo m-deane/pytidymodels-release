@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-09-16
 **Version:** py-tidymodels v1.1.0
-**Status:** Production Ready (1169 test files, 78 model specs, 99 engines)
+**Status:** Production Ready (1028 test files under `tests/`, 78 model specs, 99 engines)
 **Audience:** All users debugging issues
 **Estimated Reading Time:** 40 minutes
 
@@ -202,7 +202,7 @@ from mapie.time_series import TimeSeriesRegressor         # for enbpi (time seri
 
 ## Model Fitting Errors
 
-### Issue 6: "TypeError: set_mode() missing 1 required positional argument: 'mode'"
+### Issue 6: "TypeError: decision_tree() got an unexpected keyword argument 'mode'"
 
 **Symptom:**
 ```python title="Illustrative: NameError. NameError: name 'decision_tree' is not defined"
@@ -210,7 +210,7 @@ spec = decision_tree(mode='regression')
 # TypeError
 ```
 
-**Cause:** sklearn models use `.set_mode()` method, not constructor parameter.
+**Cause:** the constructors take no `mode` argument (`decision_tree().mode` is already `'regression'`, checked in this session); set it with `.set_mode()`.
 
 **Solution:**
 ```python title="Illustrative: NameError. NameError: name 'decision_tree' is not defined"
@@ -237,8 +237,7 @@ fit = spec.fit(data, 'y ~ x')
 **Solution:**
 ```python title="Illustrative: NameError. NameError: name 'rand_forest' is not defined"
 spec = rand_forest().set_mode('regression')
-# OR
-spec = rand_forest(mode='regression')  # For models that support it
+# rand_forest(mode='regression') raises TypeError: the constructor takes no mode argument
 ```
 
 ### Issue 8: "FormulaError: model is missing required formula"
@@ -430,7 +429,7 @@ spec = rule_fit(tree_generator="random_forest")        # alternative
 - `"gradient_boosting"` (default) — uses GradientBoostingRegressor/Classifier internally
 - `"random_forest"` — uses RandomForestRegressor/Classifier internally
 
-`rule_fit()` ships with `mode="unknown"`. Call `.set_mode("regression")` (or `"classification"`) before `fit()`. See textbook Chapter 40 and `_md/47-special-ts-and-sparse-models.ipynb`.
+`rule_fit()` ships with `mode="unknown"`. Call `.set_mode("regression")` (or `"classification"`) before `fit()`. See textbook Chapter 43 and `_md/47-special-ts-and-sparse-models.ipynb`.
 
 ### Issue 12e: "`forecast` is missing on ModelFit"
 
@@ -444,7 +443,7 @@ spec = rule_fit(tree_generator="random_forest")        # alternative
 
 **Cause:** Sequential/online `update()` is implemented only by the four PyMC engines (`linear_reg(engine="pymc")`, `pymc_hierarchical`, `poisson_bayes`, `logistic_bayes`). Raw-path `dynamic_reg` and sklearn `linear_reg` do not implement it.
 
-**Solution:** use a PyMC engine for `update()`, or refit. See textbook Chapter 41 and `_md/48-dynamic-reg-and-online-bayes.ipynb`.
+**Solution:** use a PyMC engine for `update()`, or refit. See textbook Chapter 50 and `_md/48-dynamic-reg-and-online-bayes.ipynb`.
 
 
 ---
@@ -1845,7 +1844,7 @@ You've learned how to troubleshoot:
 
 **Code References:**
 - All package source: `py_parsnip/`, `py_workflows/`, `py_recipes/`, etc.
-- Tests: `tests/` directory (1169 test files)
+- Tests: `tests/` directory (1028 test files under `tests/`)
 - Examples: `examples/` directory (104 demo notebooks)
 - Architecture: CLAUDE.md (comprehensive implementation notes)
 

@@ -1,4 +1,4 @@
-# Chapter 31: Financial Time Series Analysis
+# Chapter 46: Financial Time Series Analysis
 
 ## Learning Objectives
 
@@ -137,7 +137,7 @@ print(stats[stats.metric.isin(["persistence", "log_likelihood", "aic", "qlike"])
    omega       0.0337     0.0152   0.0264
 alpha[1]       0.0640     0.0131   0.0000
  beta[1]       0.9290     0.0145   0.0000
-      nu       7.5804     1.1887   0.0000
+      nu       7.5803     1.1887   0.0000
         metric        value split
 log_likelihood -4676.552899 train
            aic  9363.105799 train
@@ -164,7 +164,7 @@ mu           0.0350       0.0350
 omega        0.0337       0.0337
 alpha[1]     0.0640       0.0640
 beta[1]      0.9290       0.9290
-nu           7.5804       7.5804
+nu           7.5803       7.5803
 max abs difference: 0.0</div>
 
 
@@ -251,12 +251,16 @@ variable  coefficient
    omega       0.0239
 alpha[1]       0.0609
  beta[1]       0.9357
-      nu       5.0614
+      nu       5.0613
 Brent QLIKE  GARCH 3.080 | constant 4.303 | rolling-20 3.329
 Brent 1% VaR breaches: 7 of 250 = 2.8%</div>
 
 
 The pattern repeats: ARCH effects are overwhelming, persistence is again near 0.997 (alpha + beta = 0.0609 + 0.9357), and GARCH-t beats both benchmarks on QLIKE (3.08 against 4.30 and 3.33).
+
+![Top: GARCH, 20-day rolling and constant volatility forecasts over the 250 test days. Bottom: daily returns with the GARCH and historical-simulation 1% VaR lines and the eight GARCH breaches marked.](../images/ch31_garch_var_backtest.png)
+
+*WTI daily returns, 250 trading days before April 2020, computed by the code in this section and the previous one. Both volatility forecasts jump only after a large move, never before it, and three of the eight GARCH breaches fall in the last 20 days of the window.*
 
 ## 31.6 A 1% Value-at-Risk backtest
 

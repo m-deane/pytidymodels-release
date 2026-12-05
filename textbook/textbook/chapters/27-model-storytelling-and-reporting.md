@@ -1,4 +1,4 @@
-# Chapter 27: Model storytelling and reporting
+# Chapter 152: Model storytelling and reporting
 
 The head of the fuels desk doesn't want a coefficient table. She wants 3 sentences: what moves the pump price, how far off the model usually runs, and whether she can lean on it next quarter.
 
@@ -6,7 +6,7 @@ The head of the fuels desk doesn't want a coefficient table. She wants 3 sentenc
 
 Your job in this chapter is to read the draft line by line and check every claim before it reaches her.
 
-This chapter opens the second half of Part XIII, the storytelling half. Chapters 20, 70 and 71 asked whether to combine the 3 gasoline models. From here on the question is what you can say about the boosted model, and what you mustn't.
+This chapter opens the second half of Part XIII, the storytelling half. Chapters 149, 150 and 151 asked whether to combine the 3 gasoline models. From here on the question is what you can say about the boosted model, and what you mustn't.
 
 If you only act on the result, here's the short version. On the 52 held-out weeks the boosted model explains 90% of the variance in retail gasoline and misses by 8.21 cents a gallon (rmse), with crack and Brent carrying most of the forecast.
 
@@ -94,10 +94,10 @@ Drivers are easy to read as causes. And "where it breaks" depends on which resid
 | `data` | a data frame with the target column | the rows importance and effect curves are computed on, and the "trained on N observations" count |
 | `target_col` | the outcome's name | every sentence that names the target |
 | `causal_graph` | an optional graph frame | nothing yet: the story stores it and no method reads it |
-| `domain_knowledge` | an optional `{feature: description}` dict | which features get a causal label, from your own text (Chapter 75) |
-| `feature_units` | an optional `{feature: unit}` dict | the unit phrasing in feature stories (Chapter 72) |
+| `domain_knowledge` | an optional `{feature: description}` dict | which features get a causal label, from your own text (Chapter 156) |
+| `feature_units` | an optional `{feature: unit}` dict | the unit phrasing in feature stories (Chapter 153) |
 
-Pass `train` as `data` here. The summary's scope sentence and its target statistics come from it, and importance is computed on it (Chapter 72 repeats the importance on `test`).
+Pass `train` as `data` here. The summary's scope sentence and its target statistics come from it, and importance is computed on it (Chapter 153 repeats the importance on `test`).
 
 The fit itself carries the metrics. That's why the first step comes before `ModelStory` is built.
 
@@ -236,7 +236,7 @@ The story still renders, and nothing in its text says the 0.89 is in-sample. The
 
 So treat the warning as an error in anything automated. `warnings.simplefilter("error", UserWarning)` around the call turns it into an exception; or check that `"test"` is in `stats["split"]` before you build the story.
 
-> **Warning:** The fallback is to `"train"`, the in-sample number. A fresh linear fit's training R² of 0.89 sits well above its held-out 0.77 (Chapter 74 builds that comparison for all 3 models). Evaluate first.
+> **Warning:** The fallback is to `"train"`, the in-sample number. A fresh linear fit's training R² of 0.89 sits well above its held-out 0.77 (Chapter 155 builds that comparison for all 3 models). Evaluate first.
 
 ## Reading the summary line by line
 
@@ -295,7 +295,7 @@ demand   8.32 ->   9.53: model  -1.00 cents, generator   0.00
 
 The residual paragraph follows `split=`. With the default it describes the 52 held-out residuals: mean 1.01, so the model runs low, and skewness 2.09. The pooled numbers in the first line of the output (mean 0.20, skew 3.99) are what the paragraph would say if it read all 260 rows, and they're larger than either split's skew because a tight cluster of training residuals sits next to a handful of large test misses.
 
-Ask for `split="train"` and the paragraph describes the training residuals instead (mean about 0, skew -0.29). Chapter 20 traced the test misses to tight-stock weeks. The sentence a desk head needs ("the model runs low when stocks get tight") isn't in the summary.
+Ask for `split="train"` and the paragraph describes the training residuals instead (mean about 0, skew -0.29). Chapter 149 traced the test misses to tight-stock weeks. The sentence a desk head needs ("the model runs low when stocks get tight") isn't in the summary.
 
 The 2.6% divides the test rmse by the training mean. Against the test year's own mean it's 2.7%. Small here, but on a trending series the 2 means can drift far apart.
 
@@ -387,7 +387,7 @@ It's also much faster, since no effect curves get computed.
 
 So pick by what you need. For drivers with directions from permutation importance, pass the `WorkflowFit`; the `ModelFit` story is the quick one when you only need the mechanism paragraph and a ranking.
 
-Chapter 72 reads the coefficient table as importance for the linear model, and writes the per-feature stories the executive summary leaves out.
+Chapter 153 reads the coefficient table as importance for the linear model, and writes the per-feature stories the executive summary leaves out.
 
 > **Coming from R?** There's no direct tidymodels counterpart to `ModelStory`. The nearest R tools are `DALEX::explain()` with `model_parts()` and `model_profile()`, which compute the same importance and effect curves, and `modelStudio`, which renders them. None of them writes prose, so none of them can write a wrong sentence for you; `ModelStory` can.
 
@@ -403,7 +403,7 @@ The story half takes the boosted model and answers one question per chapter. Eve
 | 74 | Comparing models with StorySet and variable reports | Do 3 models agree on the drivers, on held-out data or only in-sample? |
 | 75 | Reports and narrative safety | What goes into the HTML, PDF and PPTX reports, and how does a correlation get relabelled as a lever? |
 
-`py_story` calls `py_sensitivity` underneath for importance and effect curves. Chapter 18 introduced SHAP and partial dependence; Chapter 34 and Chapter 63 explain the permutation importance and effect curves the story quotes.
+`py_story` calls `py_sensitivity` underneath for importance and effect curves. Chapter 58 introduced SHAP and partial dependence; Chapter 134 and Chapter 136 explain the permutation importance and effect curves the story quotes.
 
 ## Summary
 

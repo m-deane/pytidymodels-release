@@ -259,7 +259,8 @@ def test_a_grouped_run_tests_only_the_chosen_group(client, jobs):
     ids = _model_ids(jobs["nested"])
     a, b = ids["linear_reg"], ids["rand_forest"]
     bodies = {}
-    for group, n in (("Algeria", 38), ("Denmark", 39)):
+    # Both countries share every date, so the date-boundary 80% cut gives each 39 test rows.
+    for group, n in (("Algeria", 39), ("Denmark", 39)):
         response = _get(client, NESTED_JOB, model_a=a, model_b=b, group=group)
         assert response.status_code == 200, response.text
         body = bodies[group] = response.json()
@@ -367,7 +368,7 @@ def test_options_list_the_models_groups_and_forecast_kinds(client, jobs):
 
     nested = client.get(f"/api/results/{NESTED_JOB}/diebold-mariano/options").json()
     assert nested["groups"] == COUNTRIES and nested["group_required"] is True
-    assert all(m["n_test"] == {"Algeria": 38, "Denmark": 39} for m in nested["models"])
+    assert all(m["n_test"] == {"Algeria": 39, "Denmark": 39} for m in nested["models"])
 
 
 # ---------------------------------------------------------------------------

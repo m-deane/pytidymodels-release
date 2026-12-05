@@ -1,6 +1,6 @@
-# Chapter 100: Simulating trades from a signal panel
+# Chapter 103: Simulating trades from a signal panel
 
-Chapters 51 to 55 built a divergence panel with `align()` and asked whether the gap between a fair value and a forward price closes by settlement. Chapter 78 reduced that question to one pair per target month with `entry_exit_pairs` and scored the pairs with `signal_ic`. This chapter adds the next layer: a small trade simulator, `simulate_trades`, that turns the same panel into a ledger of entries and exits with a stop, a cost and a profit figure, and a null, `random_entry_baseline`, to compare the ledger against.
+Chapters 94 to 98 built a divergence panel with `align()` and asked whether the gap between a fair value and a forward price closes by settlement. Chapter 101 reduced that question to one pair per target month with `entry_exit_pairs` and scored the pairs with `signal_ic`. This chapter adds the next layer: a small trade simulator, `simulate_trades`, that turns the same panel into a ledger of entries and exits with a stop, a cost and a profit figure, and a null, `random_entry_baseline`, to compare the ledger against.
 
 Use it when a rank correlation is not enough and you want to know what an entry threshold, an exit rule and a cost do to the result. It is a signal assessment tool. The module's own docstring calls it "a small, point-in-time trade simulator" and says its default parameters "are ASSUMPTIONS, not market facts". It holds one position per target month, marks it once a month, and knows nothing about position size, capital, margin or liquidity. The simulator's source does not present its output as a portfolio backtest or as a recommendation to trade, and this chapter does not either.
 
@@ -15,7 +15,7 @@ Use it when a rank correlation is not enough and you want to know what an entry 
 
 ## A monthly panel
 
-The simulator works on the long frame behind a `DivergencePanel`. For each target month it looks up the row at the entry horizon and then one row per later horizon, so it needs exactly one row per target month and horizon. The panels in Chapter 51 are daily. This one is monthly: one as-of date at each month end, with a fair value and a forward price for the delivery months zero to four months ahead. The market follows the design of Chapter 51 at monthly steps. A latent view has a persistence of 0.7. Spot is a random walk whose drift follows the view. The fair value is spot plus three times the view plus noise, so the fundamental model sees something the forward does not. The forward is spot plus a small noise, and the forward for the delivery month itself equals spot. The settlement of each month is the spot at its month end.
+The simulator works on the long frame behind a `DivergencePanel`. For each target month it looks up the row at the entry horizon and then one row per later horizon, so it needs exactly one row per target month and horizon. The panels in Chapter 94 are daily. This one is monthly: one as-of date at each month end, with a fair value and a forward price for the delivery months zero to four months ahead. The market follows the design of Chapter 94 at monthly steps. A latent view has a persistence of 0.7. Spot is a random walk whose drift follows the view. The fair value is spot plus three times the view plus noise, so the fundamental model sees something the forward does not. The forward is spot plus a small noise, and the forward for the delivery month itself equals spot. The settlement of each month is the spot at its month end.
 
 ```python
 import warnings
@@ -87,6 +87,18 @@ The rules come from the docstring of `py_signals/analysis/trading.py` and the co
 - **Three exits, tested in this order at each mark.** A stop when the move is at or below `-stop_multiple` times the entry `abs(divergence)`. A convergence exit when the move is at or above `exit_fraction` times the entry `abs(divergence)`. If neither happens at any mark, the position is closed at the settlement value. The stop is tested first, which the docstring calls conservative.
 - **Profit.** `gross_pnl = direction * (exit_price - entry_price)` and `net_pnl = gross_pnl - cost_per_trade`. `slippage_frac` times the entry `abs(divergence)` is added against you at the entry fill and at a stop or convergence fill. A settlement exit takes no slippage.
 - **Incomplete targets are not traded.** A target with a missing later mark, a missing settlement or a missing entry divergence is counted in `skipped_incomplete`.
+
+```mermaid
+flowchart TD
+    E["entry at entry_horizon<br/>abs(divergence) > threshold"] --> M["next monthly mark"]
+    M --> S{"move <= -stop_multiple x entry gap?"}
+    S -- "yes" --> SX["stop exit"]
+    S -- "no" --> C{"move >= exit_fraction x entry gap?"}
+    C -- "yes" --> CX["convergence exit"]
+    C -- "no" --> L{"another mark before settlement?"}
+    L -- "yes" --> M
+    L -- "no" --> SE["settlement exit"]
+```
 
 The October 2016 cohort above shows the rule at a three-month entry. The divergence on 31 July is 9.306, so the position is long from 53.559 and the convergence level is 53.559 + 0.5 x 9.306 = 58.212. The August forward of 57.993 is below it. The September forward of 60.298 is above it, so the trade exits there, one month before settlement.
 
@@ -203,11 +215,11 @@ The second row is the October 2016 cohort traced by hand earlier: long from 53.5
 | `trades_per_asof_month` | Trades divided by the number of distinct candidate entry dates |
 | `avg_holding_months`, `skipped_incomplete` | Mean of `holding_months`, and the same count as the field |
 
-All profit figures are in the price units of the panel, per one unit of the contract. There is no notional, no capital and no return on capital, so neither Sharpe figure is comparable with a fund's Sharpe ratio. Chapter 92 covers return-series metrics and the deflated Sharpe ratio for a series of strategy returns.
+All profit figures are in the price units of the panel, per one unit of the contract. There is no notional, no capital and no return on capital, so neither Sharpe figure is comparable with a fund's Sharpe ratio. Chapter 102 covers return-series metrics and the deflated Sharpe ratio for a series of strategy returns.
 
 ## Choosing the threshold in-sample
 
-The threshold is a tuned parameter. If you try several and keep the best one, the best one's profit is biased upwards on the data you searched. The remedy is the one used for any hyperparameter (Chapter 82): search on the tuning dates, then score the single chosen value once on the holdout.
+The threshold is a tuned parameter. If you try several and keep the best one, the best one's profit is biased upwards on the data you searched. The remedy is the one used for any hyperparameter (Chapter 25): search on the tuning dates, then score the single chosen value once on the holdout.
 
 ```python
 rows = []
@@ -266,11 +278,11 @@ holdout 13 21 {'actual_total_pnl': 15.0189, 'baseline_mean': -7.4145, 'baseline_
 {'n_sims': 5000} -7.836 0.9942 0.006
 ```
 
-`actual_total_pnl` is the sum of `net_pnl` in the ledger. `baseline_mean` and `baseline_std` describe the random totals. `percentile` is the share of random totals strictly below the actual total, with ties counted half. `p_value` is `(number of random totals >= actual + 1) / (n_sims + 1)`. The baseline mean is negative because a random direction earns nothing on average and still pays the cost on every trade. On the holdout the actual total of 15.02 sits above 99.2% of the random totals, with a p-value of 0.009. On the tuning dates no random draw reached the actual total, but that figure belongs to the slice the threshold was chosen on, so read it as a description and not as a test. Compare runs on `percentile` and `p_value` and leave the raw difference aside. The p-value cannot go below `1 / (n_sims + 1)`, so 0.001 from 1,000 draws means "none of the draws". It does not measure a probability of one in a thousand. The last two lines show that the seed and the number of draws move the answer a little. `seed=0` is the default, so repeated calls agree. The seed goes to `np.random.default_rng`, so `seed=None` takes fresh entropy on each call. The baseline is a permutation-style check within one panel. It does not correct for the overlap between neighbouring cohorts that Chapter 78 handles with a block bootstrap, or for the number of thresholds you tried.
+`actual_total_pnl` is the sum of `net_pnl` in the ledger. `baseline_mean` and `baseline_std` describe the random totals. `percentile` is the share of random totals strictly below the actual total, with ties counted half. `p_value` is `(number of random totals >= actual + 1) / (n_sims + 1)`. The baseline mean is negative because a random direction earns nothing on average and still pays the cost on every trade. On the holdout the actual total of 15.02 sits above 99.2% of the random totals, with a p-value of 0.009. On the tuning dates no random draw reached the actual total, but that figure belongs to the slice the threshold was chosen on, so read it as a description and not as a test. Compare runs on `percentile` and `p_value` and leave the raw difference aside. The p-value cannot go below `1 / (n_sims + 1)`, so 0.001 from 1,000 draws means "none of the draws". It does not measure a probability of one in a thousand. The last two lines show that the seed and the number of draws move the answer a little. `seed=0` is the default, so repeated calls agree. The seed goes to `np.random.default_rng`, so `seed=None` takes fresh entropy on each call. The baseline is a permutation-style check within one panel. It does not correct for the overlap between neighbouring cohorts that Chapter 101 handles with a block bootstrap, or for the number of thresholds you tried.
 
 ## How this relates to `entry_exit_pairs`
 
-`entry_exit_pairs(panel, horizon)` (Chapter 78) returns one row per cohort with the divergence at entry and the forward's move from entry to the last horizon-zero observation. The simulator starts from the same cohorts. Switch off its extras, with a zero threshold, no early exit, no stop and no cost, and each trade's gross profit is the sign of the divergence times that move.
+`entry_exit_pairs(panel, horizon)` (Chapter 101) returns one row per cohort with the divergence at entry and the forward's move from entry to the last horizon-zero observation. The simulator starts from the same cohorts. Switch off its extras, with a zero threshold, no early exit, no stop and no cost, and each trade's gross profit is the sign of the divergence times that move.
 
 ```python
 from py_signals.tidymodels import convergence_hit_rate, entry_exit_pairs
@@ -315,7 +327,7 @@ Neither setting changes which trades are taken, because the entry rule reads the
 
 ## `TradeAction` is a different object
 
-`TradeAction` is exported next to the simulator but belongs to `assess_signal` (Chapters 52 and 53). It is an enum with three members, and it is the simplified form of an assessment's nine-value `Recommendation`.
+`TradeAction` is exported next to the simulator but belongs to `assess_signal` (Chapters 95 and 96). It is an enum with three members, and it is the simplified form of an assessment's nine-value `Recommendation`.
 
 ```python
 from py_signals.assessment import assess_signal
@@ -364,7 +376,7 @@ DeprecationWarning | default_trade_params(panel_df=...) is deprecated; pass pane
 DeprecationWarning | split_as_of_dates(df=...) is deprecated; pass panel= instead
 TypeError | simulate_trades() got both 'panel' and the deprecated 'panel_df'; pass only panel=
 TypeError | split_as_of_dates() got an unexpected keyword argument 'panel_df'
-TypeError | simulate_trades() got an unexpected keyword argument 'tuning_fraction'
+TypeError | simulate_trades() got an unexpected keyword argument 'tuning_fraction'. Did you mean 'exit_fraction'?
 ```
 
 Each function knows one old name only. `split_as_of_dates` never took `panel_df=`, so that spelling is an ordinary unexpected-keyword error. The last line shows that the dictionary from `default_trade_params` cannot be splatted into `simulate_trades`: it also carries `tuning_fraction`, `tuning_cutoff` and `assumptions`. Pass the values you want by name.
@@ -423,19 +435,19 @@ print(simulate_trades(monthly, 3, thr).metrics["n_trades"])
 ```text
 0 0 96
 {'actual_total_pnl': 0.0, 'baseline_mean': nan, 'baseline_std': nan, 'percentile': nan, 'p_value': nan, 'n_sims': 0}
-TypeError | float() argument must be a string or a real number, not 'Series'
+TypeError | cannot convert the series to <class 'float'>
 35
 ```
 
 A panel aligned without settlements still has a `settlement_value` column, filled with NaN. The simulator therefore runs, skips all 96 targets as incomplete and returns an empty ledger, and the baseline of an empty ledger is NaN with `n_sims` 0. Check `skipped_incomplete` before reading anything else.
 
-> **Warning:** A panel with more than one row per target month and horizon, which includes every daily or weekly panel in Chapters 51 to 55, fails inside the simulator with a bare `TypeError` about `float()` and a `Series`. This is the behaviour observed at the time of writing, and the message was not designed for this case. Reduce the frame to one row per group, target month and horizon first, as the last three lines do by keeping the latest observation of each.
+> **Warning:** A panel with more than one row per target month and horizon, which includes every daily or weekly panel in Chapters 94 to 98, fails inside the simulator with a bare `TypeError` about `float()` and a `Series`. This is the behaviour observed at the time of writing, and the message was not designed for this case. Reduce the frame to one row per group, target month and horizon first, as the last three lines do by keeping the latest observation of each.
 
 ## Common mistakes
 
 | Mistake | What happens | Do this instead |
 |---|---|---|
-| Passing a daily or weekly panel | `TypeError: float() argument must be a string or a real number, not 'Series'` | Keep one row per group, target month and horizon before calling |
+| Passing a daily or weekly panel | `TypeError: cannot convert the series to <class 'float'>` | Keep one row per group, target month and horizon before calling |
 | `simulate_trades(panel, 3, **default_trade_params(panel))` | `TypeError: ... unexpected keyword argument 'tuning_fraction'` | Pass `entry_threshold=` and `cost_per_trade=` by name |
 | Aligning without `settlements=` | No error; 0 trades and every target in `skipped_incomplete` | Pass `settlements=` to `align()` and check `skipped_incomplete` |
 | Choosing the threshold on the holdout or on all dates | The reported profit is selected on the data it is reported for (0.0 would be picked here, not 0.5) | Search with `entry_date_range` set to the tuning dates, then score once on the holdout |
@@ -452,3 +464,7 @@ A panel aligned without settlements still has a `settlement_value` column, fille
 2. Repeat the threshold grid with `entry_horizon=1`, `2` and `4`, recomputing `default_trade_params` for each horizon. Choose the horizon and the multiple on the tuning dates only, then report the single holdout result.
 3. Stack two copies of `frame` with a `group` column (`"A"` and `"B"`, shift the forward of `"B"` by 1.0) and run `simulate_trades`. How do `n_candidates` and the ledger change, and what does `trades_per_asof_month` now mean?
 4. Find the smallest `slippage_frac`, to two decimals, at which the holdout total with the chosen threshold turns negative. Then find the `exit_fraction` in `(0.25, 0.5, 0.75, 1.0)` that is least sensitive to that slippage on the tuning dates.
+
+## Further reading
+
+Chapter 106 scores the simulator on a market with informative fair values and on a no-skill market, on a tuning slice and a holdout slice. In that lab, setting `skill=0` is not always a null: with noisy forward quotes the IC is positive without any skill, so a no-view market can show a positive IC. I did not check whether that holds for this chapter's generator in Exercise 1.

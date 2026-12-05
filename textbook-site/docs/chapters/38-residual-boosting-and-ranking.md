@@ -1,6 +1,6 @@
-# Chapter 38: Residual Boosting and Multi-Objective Ranking
+# Chapter 33: Residual Boosting and Multi-Objective Ranking
 
-Chapters 11 and 15 rank workflows by a *relative* min-max of the observed metric range (`rank_results()`). Chapter 24 fits one model per group. Three APIs sat in the library (and Chapter 37's catalog) without a teaching walkthrough, and this chapter teaches them:
+Chapters 19 and 24 rank workflows by a *relative* min-max of the observed metric range (`rank_results()`). Chapter 44 fits one model per group. Three APIs sat in the library (and Chapter 157's catalog) without a teaching walkthrough, and this chapter teaches them:
 
 1. Per-group residual inspection and stage-2 residual boosting
 2. The current undersized-group *skip* policy (not the old pooled-recipe leak)
@@ -58,7 +58,7 @@ print(boosted is not nested)          # True
 print(sorted(boosted.residual_fits))  # ['A', 'B', 'C']
 ```
 
-> **When to reach for `fit_residuals()`:** the stage-1 model is interpretable (or already in production) and the leftover is structured. If stage 1 is the wrong model class, change the model. `n_iterations>1` is per-group gradient boosting on residuals; watch for overfitting on short series. Model-level hybrids that bake the two stages into one spec (`lm_boost`, `ets_boost`, `stl_boost`, `gam_boost`, `lm_gam`) are Chapter 43 and are a separate API.
+> **When to reach for `fit_residuals()`:** the stage-1 model is interpretable (or already in production) and the leftover is structured. If stage 1 is the wrong model class, change the model. `n_iterations>1` is per-group gradient boosting on residuals; watch for overfitting on short series. Model-level hybrids that bake the two stages into one spec (`lm_boost`, `ets_boost`, `stl_boost`, `gam_boost`, `lm_gam`) are Chapter 32 and are a separate API.
 
 ## Undersized groups are skipped (unless you opt into the leak)
 
@@ -72,7 +72,7 @@ print(sorted(skipped.group_fits))  # ['A', 'B']
 print(str(caught[0].message)[:160])
 ```
 
-> **Observed pitfall: formula-only nested fits do not skip.** `per_group_prep=True` requires a *recipe*. A formula-only workflow falls back to `per_group_prep=False`, so `min_group_size` never fires and group C is fitted. Use `add_recipe()` if you want the skip. Pass `allow_pooled_fallback=True` only if you accept other groups' rows (and supervised-selection targets) entering the small group's preprocessing. Chapter 24's older "fallback recipe" text describes that leaky path; it is no longer the default. See also Chapter 37.
+> **Observed pitfall: formula-only nested fits do not skip.** `per_group_prep=True` requires a *recipe*. A formula-only workflow falls back to `per_group_prep=False`, so `min_group_size` never fires and group C is fitted. Use `add_recipe()` if you want the skip. Pass `allow_pooled_fallback=True` only if you accept other groups' rows (and supervised-selection targets) entering the small group's preprocessing. Chapter 44's older "fallback recipe" text describes that leaky path; it is no longer the default. See also Chapter 157.
 
 ## Shared-calendar folds: `time_series_global_cv`
 
@@ -140,7 +140,7 @@ front = results.pareto(
 
 ## What this chapter does not add
 
-Studio `/api/iteration/search` was removed. Multi-round formula search is library `iterative_search` + `IterationState` (Chapter 14) and Studio `/api/formula-search` only.
+Studio `/api/iteration/search` was removed. Multi-round formula search is library `iterative_search` + `IterationState` (Chapter 22) and Studio `/api/formula-search` only.
 
 ## Exercises
 

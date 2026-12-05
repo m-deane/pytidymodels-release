@@ -1,6 +1,6 @@
-# Chapter 55: Bayesian Convergence Probability and Panel Operations
+# Chapter 98: Bayesian Convergence Probability and Panel Operations
 
-Chapter 50 searched the inputs of a fitted model. This chapter works one level lower, on the panel itself. A `DivergencePanel` holds one row per observation date, target period and horizon, and every transformation method on it returns a new panel rather than changing the one it was called on. The first half shows how to slice that container, transform it and summarise it by horizon, and how to build cohorts, where a cohort is one settlement month tracked back through the horizons.
+Chapter 110 searched the inputs of a fitted model. This chapter works one level lower, on the panel itself. A `DivergencePanel` holds one row per observation date, target period and horizon, and every transformation method on it returns a new panel rather than changing the one it was called on. The first half shows how to slice that container, transform it and summarise it by horizon, and how to build cohorts, where a cohort is one settlement month tracked back through the horizons.
 
 The second half asks a question the panel can answer in probabilistic terms. Across the cohorts that have settled, how often did divergence converge by a given horizon, and how precisely is that rate known? The answer is a Beta posterior, updated as cohorts settle.
 
@@ -19,7 +19,7 @@ All data in this chapter are synthetic. They are built in code with `numpy.rando
 
 The helper `build_panel` writes weekly observation dates (Fridays) and, for each one, six forward target months. The fundamental forecast is a seasonal term plus a constant `bias` plus noise. The forward price is the same seasonal term plus smaller noise. `align()` joins the two and computes `divergence` as fundamental minus forward, so the mean divergence is close to `bias`.
 
-`add_settlements` gives each target period old enough to have settled a `settlement_value`. Without it, no cohort is complete and the cohort functions in Section 1 have nothing to work on.
+`add_settlements` adds a delivery-month row (`relative_horizon == 0`) carrying a `settlement_value` to each target period old enough to have settled. A cohort counts as complete only when it has such a row, so without it no cohort is complete and the cohort functions in Section 1 have nothing to work on.
 
 ```python
 import warnings
@@ -84,16 +84,30 @@ def build_panel(start, end, base_price=45.0, bias=2.0, noise_scale=2.0, seed=42)
 
 
 def add_settlements(panel, seed=7):
-    """Attach a settlement value to every target period at least two months before the last observation."""
+    """Add a delivery-month (M+0) row with a settlement value for every target period old enough to have settled."""
     df = panel.to_dataframe()
     rng = np.random.default_rng(seed)
     cutoff = df["observation_date"].max() - pd.DateOffset(months=2)
-    settled = df.groupby("target_period")["forward_value"].mean()
-    settled = settled + rng.normal(0, 0.5, len(settled))
-    df["settlement_value"] = df["target_period"].map(
-        lambda tp: settled[tp] if pd.Timestamp(tp) < cutoff else np.nan
-    )
-    return DivergencePanel(df)
+    mean_fwd = df.groupby("target_period")["forward_value"].mean()
+    settled = mean_fwd + rng.normal(0, 0.5, len(mean_fwd))
+    rows = []
+    for tp, value in settled.items():
+        start = pd.Timestamp(tp + "-01")
+        if start >= cutoff:
+            continue
+        rows.append({
+            "observation_date": start,
+            "target_period": tp,
+            "fundamental_value": value,
+            "data_vintage": start - timedelta(days=7),
+            "model_vintage": start - timedelta(days=7),
+            "forecast_timestamp": start,
+            "forward_value": mean_fwd[tp],
+            "relative_horizon": 0,
+            "settlement_value": value,
+            "divergence": value - mean_fwd[tp],
+        })
+    return DivergencePanel(pd.concat([df, pd.DataFrame(rows)], ignore_index=True))
 
 
 panel = build_panel("2021-01-01", "2024-12-31")
@@ -194,6 +208,7 @@ print(cohorts.filter_complete().mean_path().round(3).to_string(index=False))
 ```text
 Cohorts: 53, complete: 45
  relative_horizon  mean_divergence  std_divergence  n_cohorts
+                0           -0.171           0.417         45
                 1            1.872           2.221         45
                 2            1.866           1.964         44
                 3            2.296           1.989         43

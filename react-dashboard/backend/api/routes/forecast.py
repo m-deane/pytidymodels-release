@@ -19,6 +19,7 @@ from config import settings
 from api.validation import validate_safe_id, validate_path_within_directory
 from py_workflows.forecast_args import (
     ForecastHistoryGapError,
+    infer_forecast_frequency,
     resolve_conf_level,
     resolve_horizon,
 )
@@ -157,6 +158,20 @@ class ForecastResult(BaseModel):
     outcome: Optional[str] = Field(
         None,
         description="Name of the column the model forecasts, when the fitted workflow knows it.",
+    )
+    fitted_end: Optional[str] = Field(
+        None,
+        description=(
+            "Last date of the data the model was fitted on. The forecast starts after it, "
+            "so a run that held rows back for testing forecasts dates it has observed."
+        ),
+    )
+    observed_end: Optional[str] = Field(
+        None,
+        description=(
+            "Last date with an observed outcome in the run's results for this model and "
+            "group (train and test rows, capped at the as-of date)."
+        ),
     )
 
 
@@ -353,11 +368,7 @@ def _resolved_frequency(requested: str, dates) -> str:
     """``requested``, or for 'auto' the frequency code found in ``dates``."""
     if requested != "auto" or dates is None:
         return requested
-    try:
-        stamps = pd.DatetimeIndex(pd.to_datetime(pd.Series(dates))).dropna().unique().sort_values()
-        found = pd.infer_freq(stamps) if len(stamps) >= 3 else None
-    except (TypeError, ValueError):
-        found = None
+    found = infer_forecast_frequency(dates)
     return str(getattr(found, "freqstr", found)) if found else requested
 
 
@@ -513,13 +524,25 @@ def _build_forecast_from_results(
     # _try_forecast_from_pkl in generate_forecast) or re-run the workflow with
     # forecasting enabled.
     if not forecast_preds:
+        from services.fit_store import fit_save_failure
+
+        wf_id = str(model_id).split(" | ")[0].strip() if model_id else ""
+        save_failure = fit_save_failure(full_results, wf_id, group) if wf_id else None
+        if save_failure:
+            raise HTTPException(
+                status_code=404,
+                detail=(
+                    f"No real forecast available for this model. {save_failure} "
+                    "The stored results contain no forecast rows for it either."
+                ),
+            )
         raise HTTPException(
             status_code=404,
             detail=(
                 "No real forecast available for this workflow. The stored results "
                 "contain no forecast rows (split=='forecast') and no fitted-model "
-                "pickle was found to call .forecast() on. Re-run the workflow with "
-                "forecasting enabled, or use a time-series model that produces "
+                "pickle was found to call .forecast() on. Run the workflow again to "
+                "keep the fitted model, or use a time-series model that produces "
                 "forecast rows."
             ),
         )
@@ -832,6 +855,80 @@ def _day(value) -> str:
     return stamp.isoformat()
 
 
+def _last_day(dates) -> Optional[str]:
+    """The latest of ``dates`` as a day string, or None when there is none."""
+    if dates is None or len(dates) == 0:
+        return None
+    try:
+        latest = pd.to_datetime(pd.Series(list(dates)), errors="coerce").max()
+    except (TypeError, ValueError):
+        return None
+    return None if pd.isna(latest) else _day(latest)
+
+
+def _observed_end(job_id: str, model_id: Optional[str], group: Optional[str]) -> Optional[str]:
+    """Last date with an observed outcome in the run's results, capped at the as-of date."""
+    try:
+        results = _load_results(job_id)
+    except HTTPException:
+        return None
+    dates, values = _history_from_outputs(results.get("outputs") or [], model_id, group)
+    if not dates:
+        return None
+    dates, _, _ = cap_history_at_as_of(dates, values, as_of_date_from_results(results))
+    return _last_day(dates)
+
+
+def _recorded_values(
+    job_id: str,
+    date_column: str,
+    group_column: Optional[str],
+    group: Optional[str],
+    predictors: List[str],
+    future_dates: List[str],
+) -> Dict[str, Dict[str, Any]]:
+    """Predictor values the run's held-back test rows record on ``future_dates``.
+
+    Read from ``{job}_testdata.parquet``, narrowed to ``group`` when the rows
+    carry ``group_column``. Left empty when the run kept no test rows, when
+    the rows lack the date column, or when a date has more than one row (a
+    panel whose group is unknown), because no single value could be named.
+    """
+    if not predictors or not future_dates:
+        return {}
+    path = settings.RESULTS_DIR / "{0}_testdata.parquet".format(job_id)
+    validate_path_within_directory(path, settings.RESULTS_DIR)
+    if not path.exists():
+        return {}
+    try:
+        rows = pd.read_parquet(path)
+    except Exception as exc:
+        logger.debug("Could not read test rows for %s: %s", job_id, exc)
+        return {}
+    if date_column not in rows.columns:
+        return {}
+    if group is not None and group_column and group_column in rows.columns:
+        rows = rows[rows[group_column].astype(str) == str(group)]
+    days = pd.to_datetime(rows[date_column], errors="coerce").map(
+        lambda stamp: None if pd.isna(stamp) else _day(stamp)
+    )
+    wanted = set(future_dates)
+    rows = rows.assign(_day=days.values)
+    rows = rows[rows["_day"].isin(wanted)]
+    if rows["_day"].duplicated().any():
+        return {}
+    recorded: Dict[str, Dict[str, Any]] = {}
+    for _, row in rows.iterrows():
+        values = {
+            column: _json_scalar(row[column])
+            for column in predictors
+            if column in rows.columns and _json_scalar(row[column]) is not None
+        }
+        if values:
+            recorded[row["_day"]] = values
+    return recorded
+
+
 def _history_gap_message(exc: ForecastHistoryGapError) -> str:
     """Remediation for future rows that do not continue the fitted history."""
     start = _day(exc.expected_start)
@@ -906,10 +1003,24 @@ def _training_dates(fitted):
     return None
 
 
-def _select_fitted(fitted_obj, model_id: Optional[str], group: Optional[str]):
-    """Pick one fitted workflow from a single object or a saved dict."""
-    if not isinstance(fitted_obj, dict):
-        return fitted_obj
+def _persisted_model_id(fitted_obj: dict, model_id: Optional[str]) -> Optional[str]:
+    """Map the id a nested run's results carry onto the key its fits are saved under.
+
+    A nested run labels its rows ``"<wflow_id> | <model type>"`` while its fits
+    are saved under ``"<wflow_id>"`` / ``"<wflow_id>__<group>"``.
+    """
+    if not model_id or model_id in fitted_obj or " | " not in model_id:
+        return model_id
+    wflow_id = model_id.split(" | ")[0].strip()
+    prefix = "{0}__".format(wflow_id)
+    if wflow_id in fitted_obj or any(str(key).startswith(prefix) for key in fitted_obj):
+        return wflow_id
+    return model_id
+
+
+def _select_fitted_key(fitted_obj: dict, model_id: Optional[str], group: Optional[str]):
+    """The key of the fit ``_select_fitted`` returns from a saved dict, or None."""
+    model_id = _persisted_model_id(fitted_obj, model_id)
     target_id = None
     if model_id and group:
         composite = "{0}__{1}".format(model_id, group)
@@ -925,9 +1036,15 @@ def _select_fitted(fitted_obj, model_id: Optional[str], group: Optional[str]):
                 break
     if target_id is None:
         target_id = model_id or next(iter(fitted_obj), None)
-    if target_id and target_id in fitted_obj:
-        return fitted_obj[target_id]
-    return None
+    return target_id if target_id and target_id in fitted_obj else None
+
+
+def _select_fitted(fitted_obj, model_id: Optional[str], group: Optional[str]):
+    """Pick one fitted workflow from a single object or a saved dict."""
+    if not isinstance(fitted_obj, dict):
+        return fitted_obj
+    key = _select_fitted_key(fitted_obj, model_id, group)
+    return fitted_obj[key] if key is not None else None
 
 
 def _fitted_training_dates(job_id: str, model_id: Optional[str], group: Optional[str]):
@@ -1035,6 +1152,21 @@ class ForecastInputs(BaseModel):
     last_values: Dict[str, Any] = Field(
         ..., description="Each predictor's last observed value in the fitted data"
     )
+    observed_end: Optional[str] = Field(
+        None,
+        description=(
+            "Last date with an observed outcome in the run's results for this model and "
+            "group. Later than last_date when the run held rows back for testing."
+        ),
+    )
+    recorded_values: Dict[str, Dict[str, Any]] = Field(
+        default_factory=dict,
+        description=(
+            "Predictor values the run's held-back test rows record for future dates, "
+            "keyed by date: the forecast starts at the end of the fitted data, so its "
+            "first dates can be ones the file already has."
+        ),
+    )
 
 
 def _json_scalar(value):
@@ -1073,9 +1205,7 @@ def _future_dates(dates, steps: int) -> List[str]:
     if dates is None:
         return []
     stamps = pd.DatetimeIndex(pd.to_datetime(pd.Series(dates))).dropna().unique().sort_values()
-    if len(stamps) < 3:
-        return []
-    freq = pd.infer_freq(stamps)
+    freq = infer_forecast_frequency(stamps)
     if not freq:
         return []
     future = pd.date_range(start=stamps[-1], periods=steps + 1, freq=freq)[1:]
@@ -1095,6 +1225,11 @@ def forecast_inputs(request: ForecastInputsRequest) -> ForecastInputs:
     if not pkl_path.exists():
         raise HTTPException(status_code=404, detail="This run has no stored fitted model.")
     fitted_obj = joblib.load(pkl_path)
+    fitted_key = (
+        _select_fitted_key(fitted_obj, request.model_id, request.group)
+        if isinstance(fitted_obj, dict)
+        else None
+    )
     wf_fit = _select_fitted(fitted_obj, request.model_id, request.group)
     if wf_fit is None or not hasattr(wf_fit, "forecast"):
         raise HTTPException(status_code=404, detail="This run has no fitted model by that name.")
@@ -1110,12 +1245,13 @@ def forecast_inputs(request: ForecastInputsRequest) -> ForecastInputs:
         training = getattr(wf_fit, "training_data", None)
     date_column = _fitted_date_column(wf_fit, training)
 
-    # A per-group (nested) fit is stored under "<model>__<group>": its rows are
-    # one group's, and the run's group column names them.
-    per_group = (
-        isinstance(fitted_obj, dict)
-        and bool(request.model_id and request.group)
-        and "{0}__{1}".format(request.model_id, request.group) in fitted_obj
+    # A per-group (nested) fit is stored under "<wflow_id>__<group>": its rows
+    # are one group's, and the run's group column names them. The model id the
+    # results carry ("<wflow_id> | <model type>") is mapped onto that key.
+    per_group = bool(
+        fitted_key is not None
+        and request.group
+        and str(fitted_key).endswith("__{0}".format(request.group))
     )
     if per_group and group_column is None:
         try:
@@ -1164,6 +1300,20 @@ def forecast_inputs(request: ForecastInputsRequest) -> ForecastInputs:
     last_date = None
     if dates is not None and len(dates):
         last_date = _day(pd.to_datetime(pd.Series(dates)).max())
+    future_dates = _future_dates(dates, steps)
+    observed_end = _observed_end(request.workflow_id, request.model_id, request.group)
+    recorded: Dict[str, Dict[str, Any]] = {}
+    if observed_end is not None:
+        # Only dates the run observed: never values past the as-of date.
+        known = [day for day in future_dates if day <= observed_end]
+        recorded = _recorded_values(
+            request.workflow_id,
+            date_column,
+            group_column or inputs.group_col,
+            request.group,
+            predictors,
+            known,
+        )
 
     return ForecastInputs(
         predictors=predictors,
@@ -1171,9 +1321,11 @@ def forecast_inputs(request: ForecastInputsRequest) -> ForecastInputs:
         group_column=group_column,
         group=request.group if group_column else None,
         steps=steps,
-        future_dates=_future_dates(dates, steps),
+        future_dates=future_dates,
         last_date=last_date,
         last_values=last_values,
+        observed_end=observed_end,
+        recorded_values=recorded,
     )
 
 
@@ -1652,23 +1804,8 @@ def _try_forecast_from_pkl(
         elif isinstance(fitted_obj, dict):
             # May be a dict of wflow_id -> fitted workflow. Nested fits are
             # stored as "{wf_id}__{group}" composite keys (ultrareview FEAT-RECON).
-            target_id = None
-            if model_id and group:
-                composite = f"{model_id}__{group}"
-                if composite in fitted_obj:
-                    target_id = composite
-            if target_id is None and model_id and model_id in fitted_obj:
-                target_id = model_id
-            if target_id is None and group:
-                # Prefer any key ending with __{group} when model_id omitted
-                suffix = f"__{group}"
-                for key in fitted_obj:
-                    if key.endswith(suffix):
-                        target_id = key
-                        break
-            if target_id is None:
-                target_id = model_id or next(iter(fitted_obj), None)
-            if target_id and target_id in fitted_obj:
+            target_id = _select_fitted_key(fitted_obj, model_id, group)
+            if target_id is not None:
                 wf_fit = fitted_obj[target_id]
                 if hasattr(wf_fit, "forecast"):
                     forecast_new = new_data_df
@@ -1692,8 +1829,9 @@ def _try_forecast_from_pkl(
                     model_id = target_id
             elif model_id and group:
                 # Composite key missing — surface available groups for this model.
+                base_id = _persisted_model_id(fitted_obj, model_id)
                 available = [
-                    k.split("__", 1)[1] for k in fitted_obj if k.startswith(f"{model_id}__")
+                    k.split("__", 1)[1] for k in fitted_obj if k.startswith(f"{base_id}__")
                 ]
                 if available:
                     raise HTTPException(
@@ -1746,6 +1884,7 @@ def _try_forecast_from_pkl(
         historical_dates = None
         historical_values = None
         origin = None
+        observed_end = None
         try:
             json_results = _load_results(job_id)
             origin = as_of_date_from_results(json_results)
@@ -1756,6 +1895,7 @@ def _try_forecast_from_pkl(
                     historical_dates, historical_values, origin = cap_history_at_as_of(
                         hist_dates, hist_values, origin
                     )
+                    observed_end = _last_day(historical_dates)
                     historical_dates = historical_dates[-60:] or None
                     historical_values = historical_values[-60:] or None
         except Exception:
@@ -1783,6 +1923,8 @@ def _try_forecast_from_pkl(
             reference_values=reference_values,
             origin=origin,
             outcome=outcome,
+            fitted_end=_last_day(_training_dates(used_fit)),
+            observed_end=observed_end,
         )
 
     except HTTPException:

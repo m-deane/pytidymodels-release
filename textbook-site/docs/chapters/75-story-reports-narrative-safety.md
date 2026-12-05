@@ -1,8 +1,8 @@
-# Chapter 75: Reports and narrative safety
+# Chapter 156: Reports and narrative safety
 
 A report leaves the room and people act on it. The desk head forwards the deck, someone lifts one slide into a board pack, and a sentence the model never earned ends up as a reason to move inventory.
 
-So everything in the file has to be something the model can back. This chapter turns the boosted pump-price story from Chapters 27 and 72 to 74 into HTML and PowerPoint, then reads what came out with a sceptic's eye.
+So everything in the file has to be something the model can back. This chapter turns the boosted pump-price story from Chapters 152 and 153 to 155 into HTML and PowerPoint, then reads what came out with a sceptic's eye.
 
 If you have to act on a report, here's the short version. The exporters work and need nothing exotic, but a "PDF" without `weasyprint` is an HTML file, and the returned path says so.
 
@@ -162,7 +162,7 @@ You asked for `retail_story.pdf` and got `retail_story.html`. That's a fair fall
 
 The swap replaces the extension whatever its case, so `desk_report.PDF` comes back as `desk_report.html` as well, and a path with no extension gets `.html` added. HTML never lands in a file named like a PDF.
 
-`variable_report(output="pdf")` from Chapter 74 follows the same policy now: without the package it warns and returns the HTML string instead of PDF bytes, and the type tells you which one arrived. If you need a real PDF, install the report extra (`pip install -e ".[report]"`) and check `pdf_path.endswith(".pdf")` before you send.
+`variable_report(output="pdf")` from Chapter 155 follows the same policy now: without the package it warns and returns the HTML string instead of PDF bytes, and the type tells you which one arrived. If you need a real PDF, install the report extra (`pip install -e ".[report]"`) and check `pdf_path.endswith(".pdf")` before you send.
 
 ## A deck from the story
 
@@ -236,7 +236,7 @@ This workflow has a formula and no recipe, so there's no graph, no domain entry 
 
 That's the correct answer for this model. A boosted tree fit on 208 weeks of observational data can tell you what Brent predicts. It can't tell you what happens to the pump price if someone moves Brent, because no one moved it on purpose in those 208 weeks.
 
-Chapter 69 hit the same limit with sensitivity curves, which describe how the fitted model responds, and Chapter 62 with an optimum found on a fitted model.
+Chapter 142 hit the same limit with sensitivity curves, which describe how the fitted model responds, and Chapter 119 with an optimum found on a fitted model.
 
 The levels the analyzer can return are `strong` (a graph edge from a causal discovery step), `moderate` (a domain entry, or a column a recipe `step_lag` built) and `none`. The docstrings list only those three; `weak` appears in the type annotation and nothing returns it.
 
@@ -301,7 +301,7 @@ Recommendations | stocks: Communicate as LIKELY CAUSAL with caveats. Use tentati
 
 The HTML report files stocks under "Candidate Actions (Test Before Acting)" and calls it "a candidate lever", which matches an evidence level of `moderate` from one line you typed. The deck's recommendations slide prints the "LIKELY CAUSAL with caveats" recommendation and a testing caveat.
 
-> **Warning:** Treat `domain_knowledge` as a label you're attaching, and say so in the report: "Desk view, untested: stocks set the prompt premium." If you want the library to find causal edges, Chapter 26 and the `pcmci`/`varlingam` recipe steps are where `strong` evidence comes from.
+> **Warning:** Treat `domain_knowledge` as a label you're attaching, and say so in the report: "Desk view, untested: stocks set the prompt premium." If you want the library to find causal edges, Chapter 67 and the `pcmci`/`varlingam` recipe steps are where `strong` evidence comes from.
 
 ## Lag columns count as evidence
 
@@ -460,7 +460,7 @@ With `dash` and `dash-bootstrap-components` installed, the layout is an executiv
 
 Reading the source turned up 2 faults, both now fixed. The slider started at `value=10` with `max=min(20, len(importance))`, which is 5 here, so it now starts at `min(10, len(importance))`. And the tab callback returns `dcc.Graph(...)` while the function imported only `Input`, `Output` and `html`, so the default Relationships tab would have raised `NameError`; `dcc` is imported there now.
 
-Neither fix has been run against a live Dash server, because `dash` isn't installed here. The regression test reads the source and checks the imports. All 4 Dash tests in `tests/test_story/test_phase3.py` still end in `pytest.skip`, so treat the app as lightly tested and prefer the HTML report (or Chapter 30's dashboards).
+Neither fix has been run against a live Dash server, because `dash` isn't installed here. The regression test reads the source and checks the imports. All 4 Dash tests in `tests/test_story/test_phase3.py` still end in `pytest.skip`, so treat the app as lightly tested and prefer the HTML report (or Chapter 82's dashboards).
 
 ## Before you send it
 
@@ -512,12 +512,12 @@ The verb scan starts at "KEY DRIVERS:", because the mechanism paragraph says the
 
 Before a story leaves your machine, check these:
 
-1. **The split.** Every headline metric names its rows. Chapter 27 shows the train-split summary reporting R² = 1.00 for this model; the test split says 0.90.
+1. **The split.** Every headline metric names its rows. Chapter 152 shows the train-split summary reporting R² = 1.00 for this model; the test split says 0.90.
 2. **The label sources.** Print `distinguish_causal_predictive()` and read the `causal_source` column. `domain` means you typed it; `temporal` means a recipe lag step built the column.
 3. **The levers section.** If "ACTIONABLE LEVERS" appears, someone has to defend each name in it with an experiment or a causal design.
 4. **The file type.** `pdf_path.endswith(".pdf")`, or say plainly that it's HTML, and that its charts need the plotly CDN unless you exported with `offline=True`.
 5. **The rewrite.** Run the guard with `strict=True`, and diff any LLM output against the source for qualifiers, since the guard doesn't read meaning.
-6. **The known slips.** Chapter 27 lists the summary's own (a direction for a feature with no effect, a percentage of the training mean).
+6. **The known slips.** Chapter 152 lists the summary's own (a direction for a feature with no effect, a percentage of the training mean).
 
 > **Coming from R?** R has no single package that turns a fitted model into a stakeholder deck. `DALEX` and `modelStudio` give interactive explanation reports, and `rmarkdown`/`quarto` render whatever narrative you write. None of them assigns causal labels; that step is py_story's own, which is why this chapter spends its time on where the labels come from.
 

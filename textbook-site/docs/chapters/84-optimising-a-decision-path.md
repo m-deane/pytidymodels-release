@@ -1,10 +1,10 @@
-# Chapter 84: Planning a decision path over a horizon and sharing a budget
+# Chapter 121: Planning a decision path over a horizon and sharing a budget
 
 You run a refinery and you need a plan for the next 8 weeks rather than a single best month. Throughput this week changes what you can do next week, the crack spread is forecast to move, and the 3 refineries in your company draw on one crude budget. `optimize_path()` searches a whole horizon of decisions at once, and `optimize_shared()` splits one budget across refineries. Neither refits the model.
 
 If you act on the result, here's the short version. Pick what the plan is scored on (`reduce="sum"`, `"mean"` or `"last"`), pick how the model is called (`predict()`, `forecast()` or a roll forward of outcome lags), and say how much downside you want to protect (`objective="quantile"`). Then compare the chosen path with your baseline path before you act. Two of those options only do what they say under conditions that are easy to miss, and this chapter shows both. A shared budget goes to `optimize_shared()`. It gives you the split, and it says nothing about fairness.
 
-If you build the models, the rest of the chapter runs each option on seeded data, prints the numbers, and plots them. Chapter 50 introduced these calls in a few paragraphs, and Chapter 62 used `scorer="forecast"` once. Here they get their own chapter.
+If you build the models, the rest of the chapter runs each option on seeded data, prints the numbers, and plots them. Chapter 110 introduced these calls in a few paragraphs, and Chapter 119 used `scorer="forecast"` once. Here they get their own chapter.
 
 ## Learning Objectives
 
@@ -17,7 +17,7 @@ If you build the models, the rest of the chapter runs each option on seeded data
 
 ## The scenario
 
-The data are **synthetic**, from a seeded generator, so every number can be rerun. They continue the refinery scenario of Chapters 56 to 62, but weekly. 104 weeks for each of 3 refineries. The levers are crude throughput (kb/d) and the heavy-crude share of intake. The crack spread is context: you don't choose it, you forecast it. Margin is in $/bbl.
+The data are **synthetic**, from a seeded generator, so every number can be rerun. They continue the refinery scenario of Chapters 111, 112, 113, 116, 117, 118 and 119, but weekly. 104 weeks for each of 3 refineries. The levers are crude throughput (kb/d) and the heavy-crude share of intake. The crack spread is context: you don't choose it, you forecast it. Margin is in $/bbl.
 
 The fit is one linear model per refinery, with a squared throughput term (diminishing returns), a crack-by-throughput interaction (run harder when the spread is wide), and the same for heavy share. The `I(crack*throughput)` term matters later. It is why the best throughput changes from week to week.
 
@@ -105,11 +105,24 @@ differential_evolution+polish False 395
 
 `best_path` is the horizon frame with the decision column replaced by the answer, one row per week. `best_inputs` holds the same numbers under labels such as `throughput[t=0]`, with the step in brackets. `predicted` is the whole path reduced to one number, here the sum of 8 weekly margins: 107.693, against 102.832 for the flat baseline path. The gain is 4.861 $/bbl summed over the 8 weeks.
 
-The squared throughput term puts the fit outside the exact solver, so the search is differential evolution with a local polish, as in Chapter 58. `converged` is `False` for a search, as it was there. Read the result, don't wait for the flag.
+The squared throughput term puts the fit outside the exact solver, so the search is differential evolution with a local polish, as in Chapter 113. `converged` is `False` for a search, as it was there. Read the result, don't wait for the flag.
 
 ![Left: chosen throughput path for the north refinery against the flat 200 kb/d baseline, with the crack spread forecast on a second axis. Right: the same search under reduce sum, mean and last. Drawn from optimize_path results.](../images/ch84_lever_path_vs_baseline.png)
 
 The left panel is the plan. Throughput starts at 219.8 and rises to 223.8 as the crack spread widens, then flattens when the spread does (weeks 7 and 8 have the same spread). The path follows the spread because of the `I(crack*throughput)` term. Without an interaction like that, every week would get the same answer and a path search would add nothing over `optimize_inputs()`.
+
+```mermaid
+flowchart LR
+    A["Horizon rows and levers"] --> B["Scorer"]
+    B -->|"predict"| C["Per-step .pred"]
+    B -->|"forecast"| C
+    B -->|"roll_forward=True"| C
+    C --> D["reduce: sum, mean or last"]
+    D --> E["Objective: maximize, minimize, quantile or cvar"]
+    E --> F["best_path, one row per step"]
+```
+
+*One path search: score every step, reduce the steps to one number, then optimise that number.*
 
 ## What the path is scored on
 
@@ -167,7 +180,7 @@ differential_evolution+polish False 108.415 97.458
 
 The refusal text says `optimize_inputs` even though you called `optimize_path`. It's the shared check, and `scorer="forecast"` is the way round it. With that scorer each candidate path goes through one `forecast()` call on the whole future frame, so the ARIMA fit is allowed. It does not call `fit`, `refit` or `update`.
 
-The ARIMA model is straight-line in throughput, so the plan is the top of the range every week, 240.0, and the sum is 108.415 against 97.458 for the baseline. As in Chapter 62, a lever with a linear effect always lands on a bound. Check the path against your baseline before you believe it, and check it against the model's training range too. Throughput never exceeded 240 in the data.
+The ARIMA model is straight-line in throughput, so the plan is the top of the range every week, 240.0, and the sum is 108.415 against 97.458 for the baseline. As in Chapter 119, a lever with a linear effect always lands on a bound. Check the path against your baseline before you believe it, and check it against the model's training range too. Throughput never exceeded 240 in the data.
 
 ### conf_level
 
@@ -499,7 +512,7 @@ Quantile fits from trees give a rougher search than the linear stack above. In t
 
 ## Sharing a budget across refineries
 
-Back to the 3 refineries. Suppose they share one pool of heavy crude, so the heavy shares can sum to no more than a fixed total. [Chapter 60](60-optimisation-nested-groups.md) enforced a cap like that by hand, with a grid over the 3 sites. `optimize_shared()` builds the cap into one joint search. Set the baseline at 215 kb/d and a heavy share of 0.30, and first see what each site would do on its own:
+Back to the 3 refineries. Suppose they share one pool of heavy crude, so the heavy shares can sum to no more than a fixed total. [Chapter 117](60-optimisation-nested-groups.md) enforced a cap like that by hand, with a grid over the 3 sites. `optimize_shared()` builds the cap into one joint search. Set the baseline at 215 kb/d and a heavy share of 0.30, and first see what each site would do on its own:
 
 ```python
 base = {"crack": 18.0, "throughput": 215.0, "heavy_share": 0.30}
@@ -553,7 +566,7 @@ The split is 0.359, 0.416 and 0.125, and it sums to 0.9. At the 0.6 cap it is 0.
 
 ![Grouped bars of the heavy-crude share for north, coast and inland: each site on its own, under a shared cap of 0.9, and under a shared cap of 0.6.](../images/ch84_shared_budget_split.png)
 
-Who gives way? Moving from the independent optima (sum 1.0) to a cap of 0.6 takes 0.149 from north, 0.134 from coast and 0.117 from inland. The cuts are close to equal, and inland, with the flattest payoff, ends nearest its floor of 0.05. This isn't the "steepest site takes everything" outcome from Chapter 60. That outcome needs straight-line fits. These curves bend, so every site has a point past which more heavy crude stops paying, and the search equalises the marginal gain across sites. There is still no fairness term: nothing guarantees any site a minimum, and if inland can't run at 0.053, say so with a higher lower bound in `decision_vars`.
+Who gives way? Moving from the independent optima (sum 1.0) to a cap of 0.6 takes 0.149 from north, 0.134 from coast and 0.117 from inland. The cuts are close to equal, and inland, with the flattest payoff, ends nearest its floor of 0.05. This isn't the "steepest site takes everything" outcome from Chapter 117. That outcome needs straight-line fits. These curves bend, so every site has a point past which more heavy crude stops paying, and the search equalises the marginal gain across sites. There is still no fairness term: nothing guarantees any site a minimum, and if inland can't run at 0.053, say so with a higher lower bound in `decision_vars`.
 
 ### Hitting a target
 
