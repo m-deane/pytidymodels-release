@@ -524,377 +524,6 @@ def _generate_pptx_report(results: Dict[str, Any], request: ReportRequest) -> Di
     }
 
 
-def _generate_html_report(results: Dict[str, Any], request: ReportRequest) -> str:
-    """
-    Generate HTML report.
-
-    Returns HTML string with embedded CSS for a standalone report.
-    """
-    html_parts = []
-
-    # HTML header with CSS
-    html_parts.append("""
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{title}</title>
-    <style>
-        body {{
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            line-height: 1.6;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f5f5f5;
-        }}
-        .header {{
-            background: linear-gradient(135deg, #065f46 0%, #064e3b 100%);
-            color: white;
-            padding: 30px;
-            border-radius: 10px;
-            margin-bottom: 30px;
-        }}
-        .header h1 {{
-            margin: 0 0 10px 0;
-        }}
-        .header .subtitle {{
-            opacity: 0.9;
-            font-size: 14px;
-        }}
-        .section {{
-            background: white;
-            padding: 25px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }}
-        .section h2 {{
-            color: #333;
-            border-bottom: 2px solid #047857;
-            padding-bottom: 10px;
-            margin-top: 0;
-        }}
-        table {{
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-        }}
-        th, td {{
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }}
-        th {{
-            background-color: #f8f9fa;
-            font-weight: 600;
-            color: #333;
-        }}
-        tr:hover {{
-            background-color: #f8f9fa;
-        }}
-        .metric {{
-            display: inline-block;
-            background: #ecfdf5;
-            padding: 8px 15px;
-            border-radius: 5px;
-            margin: 5px;
-        }}
-        .metric-label {{
-            font-weight: 600;
-            color: #555;
-        }}
-        .metric-value {{
-            color: #047857;
-            font-size: 18px;
-            margin-left: 5px;
-        }}
-        code {{
-            background: #f4f4f4;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: 'Courier New', monospace;
-        }}
-        .footer {{
-            text-align: center;
-            color: #666;
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid #ddd;
-        }}
-        .print-action {{
-            text-align: center;
-            margin: 24px 0;
-        }}
-        @media print {{
-            .print-action {{ display: none !important; }}
-        }}
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>{title}</h1>
-        <div class="subtitle">Generated: {timestamp}</div>
-        <div class="subtitle">Workflow ID: {workflow_id}</div>
-    </div>
-""".format(
-        title=request.title,
-        timestamp=datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
-        workflow_id=request.workflow_id
-    ))
-
-    # Summary section
-    if "summary" in request.include_sections:
-        metadata = results.get("metadata", {})
-        model_stats = results.get("model_stats", [])
-
-        unique_models = set()
-        for stat in model_stats:
-            wflow_id = stat.get("wflow_id", "")
-            if wflow_id:
-                unique_models.add(wflow_id)
-
-        html_parts.append("""
-    <div class="section">
-        <h2>Model Summary</h2>
-        <div class="metric">
-            <span class="metric-label">Total Models:</span>
-            <span class="metric-value">{total_models}</span>
-        </div>
-        <div class="metric">
-            <span class="metric-label">Total Observations:</span>
-            <span class="metric-value">{total_observations}</span>
-        </div>
-        <div class="metric">
-            <span class="metric-label">CV Method:</span>
-            <span class="metric-value">{cv_method}</span>
-        </div>
-        <div class="metric">
-            <span class="metric-label">CV Folds:</span>
-            <span class="metric-value">{cv_folds}</span>
-        </div>
-        <div class="metric">
-            <span class="metric-label">Tuning Method:</span>
-            <span class="metric-value">{tuning_method}</span>
-        </div>
-        <div class="metric">
-            <span class="metric-label">Execution Time:</span>
-            <span class="metric-value">{execution_time:.1f}s</span>
-        </div>
-    </div>
-""".format(
-            total_models=len(unique_models),
-            total_observations=len(results.get("outputs", [])),
-            cv_method=metadata.get("cv_type", "unknown"),
-            cv_folds=metadata.get("cv_folds", 0),
-            tuning_method=metadata.get("tuning_method", "none"),
-            execution_time=_safe_float(metadata.get("execution_time_seconds"))
-        ))
-
-    # Feature importance section
-    if "features" in request.include_sections:
-        coefficients = results.get("coefficients", [])
-
-        if coefficients:
-            coef_df = pd.DataFrame(coefficients)
-
-            html_parts.append("""
-    <div class="section">
-        <h2>Feature Importance</h2>
-        <p>Top features ranked by absolute coefficient value.</p>
-        <table>
-            <thead>
-                <tr>
-                    <th>Feature</th>
-                    <th>Coefficient</th>
-                    <th>P-Value</th>
-                </tr>
-            </thead>
-            <tbody>
-""")
-
-            if "term" in coef_df.columns and _coefficients_are_numeric(coef_df):
-                coef_df = coef_df[coef_df["term"] != "(Intercept)"].copy()
-                coef_df["estimate"] = pd.to_numeric(coef_df["estimate"], errors="coerce")
-                coef_df["abs_estimate"] = coef_df["estimate"].abs()
-                top_features = coef_df.nlargest(10, "abs_estimate")
-
-                for _, row in top_features.iterrows():
-                    html_parts.append(f"""
-                <tr>
-                    <td><code>{row['term']}</code></td>
-                    <td>{_safe_float(row['estimate']):.6f}</td>
-                    <td>{row.get('p_value', 'N/A')}</td>
-                </tr>
-""")
-            else:
-                for i, coef in enumerate(coefficients[:10]):
-                    html_parts.append(f"""
-                <tr>
-                    <td>Feature {i+1}</td>
-                    <td>{coef.get('estimate', 'N/A')}</td>
-                    <td>{coef.get('p_value', 'N/A')}</td>
-                </tr>
-""")
-
-            html_parts.append("""
-            </tbody>
-        </table>
-    </div>
-""")
-
-    # Performance metrics section
-    if "metrics" in request.include_sections:
-        metrics_by_model, split = _metric_table(results)
-
-        if metrics_by_model:
-            html_parts.append(f"""
-    <div class="section">
-        <h2>Performance Metrics ({_split_caption(split)})</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Model</th>
-                    <th>Type</th>
-""")
-
-            # Get all unique metrics for header
-            all_metrics = set()
-            for model_data in metrics_by_model.values():
-                all_metrics.update(model_data["metrics"].keys())
-
-            for metric in sorted(all_metrics):
-                html_parts.append(f"                    <th>{_html_escape(str(metric))}</th>\n")
-
-            html_parts.append("""
-                </tr>
-            </thead>
-            <tbody>
-""")
-
-            for model_id, model_data in metrics_by_model.items():
-                html_parts.append(f"""
-                <tr>
-                    <td><code>{_html_escape(str(model_id))}</code></td>
-                    <td>{_html_escape(str(model_data['model_type']))}</td>
-""")
-                for metric in sorted(all_metrics):
-                    value = model_data["metrics"].get(metric, "")
-                    if isinstance(value, (int, float)):
-                        html_parts.append(f"                    <td>{value:.6f}</td>\n")
-                    else:
-                        html_parts.append(f"                    <td>{_html_escape(str(value))}</td>\n")
-                html_parts.append("                </tr>\n")
-
-            html_parts.append("""
-            </tbody>
-        </table>
-    </div>
-""")
-
-    # Predictions section
-    if "predictions" in request.include_sections:
-        outputs = results.get("outputs", [])
-
-        if outputs:
-            outputs_df = pd.DataFrame(outputs)
-
-            html_parts.append("""
-    <div class="section">
-        <h2>Predictions Summary</h2>
-""")
-
-            pred_col, pred_series = _numeric_pred_series(outputs_df)
-            if pred_col is not None:
-                html_parts.append(f"""
-        <div class="metric">
-            <span class="metric-label">Total Predictions:</span>
-            <span class="metric-value">{len(outputs_df)}</span>
-        </div>
-        <div class="metric">
-            <span class="metric-label">Mean Prediction:</span>
-            <span class="metric-value">{pred_series.mean():.4f}</span>
-        </div>
-        <div class="metric">
-            <span class="metric-label">Std Prediction:</span>
-            <span class="metric-value">{pred_series.std():.4f}</span>
-        </div>
-        <div class="metric">
-            <span class="metric-label">Min Prediction:</span>
-            <span class="metric-value">{pred_series.min():.4f}</span>
-        </div>
-        <div class="metric">
-            <span class="metric-label">Max Prediction:</span>
-            <span class="metric-value">{pred_series.max():.4f}</span>
-        </div>
-""")
-
-                if "y" in outputs_df.columns:
-                    residuals = pd.to_numeric(outputs_df["y"], errors="coerce") - pred_series
-                    html_parts.append(f"""
-        <div class="metric">
-            <span class="metric-label">Mean Residual:</span>
-            <span class="metric-value">{residuals.mean():.4f}</span>
-        </div>
-        <div class="metric">
-            <span class="metric-label">Std Residual:</span>
-            <span class="metric-value">{residuals.std():.4f}</span>
-        </div>
-""")
-
-            # Sample predictions table
-            sample_size = min(20, len(outputs_df))
-            sample_df = outputs_df.head(sample_size)
-
-            html_parts.append(f"""
-        <h3>Sample Predictions (showing {sample_size} of {len(outputs_df)})</h3>
-        <table>
-            <thead>
-                <tr>
-""")
-            for col in sample_df.columns[:8]:  # Limit columns for readability
-                html_parts.append(f"                    <th>{col}</th>\n")
-            html_parts.append("""
-                </tr>
-            </thead>
-            <tbody>
-""")
-
-            for _, row in sample_df.iterrows():
-                html_parts.append("                <tr>\n")
-                for col in sample_df.columns[:8]:
-                    value = row[col]
-                    if isinstance(value, (int, float)):
-                        html_parts.append(f"                    <td>{value:.4f}</td>\n")
-                    else:
-                        html_parts.append(f"                    <td>{value}</td>\n")
-                html_parts.append("                </tr>\n")
-
-            html_parts.append("""
-            </tbody>
-        </table>
-    </div>
-""")
-
-    # Print button + Footer
-    html_parts.append(f"""
-    <div class="print-action">
-        <button onclick="window.print()" style="padding:10px 24px;background:#10b981;color:#fff;border:none;border-radius:6px;font-size:15px;cursor:pointer">
-            Download as PDF
-        </button>
-    </div>
-    <div class="footer">
-        <p>Generated by py-tidymodels Dashboard</p>
-        <p>Workflow ID: {request.workflow_id}</p>
-    </div>
-</body>
-</html>
-""")
-
-    return "".join(html_parts)
-
-
 # ============================================================================
 # Canonical export theme (R2 — server HTML/snapshot theme parity)
 # ============================================================================
@@ -1716,9 +1345,11 @@ def _generate_dashboard_snapshot(
     </div>
     <div class="container">
 """.format(
-        title=request.title,
+        # The title is request text and the job id names a stored run, so both
+        # are escaped before they enter the page (here and in the footer).
+        title=_html_escape(str(request.title)),
         timestamp=datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
-        job_id=request.job_id,
+        job_id=_html_escape(str(request.job_id)),
         theme_name="light" if is_light else "dark",
         **css,
     ))
@@ -1745,10 +1376,11 @@ def _generate_dashboard_snapshot(
         ("Exec Time", f"{_safe_float(metadata.get('execution_time_seconds')):.1f}s"),
     ]
     for label, value in cards:
+        # Card values come from the run's metadata (the submitted config).
         html_parts.append(f"""
         <div class="metric-card">
-            <div class="label">{label}</div>
-            <div class="value">{value}</div>
+            <div class="label">{_html_escape(label)}</div>
+            <div class="value">{_html_escape(value)}</div>
         </div>""")
     html_parts.append("</div>")
 
@@ -1821,10 +1453,13 @@ def _generate_dashboard_snapshot(
                 gen_fn = CHART_GENERATORS[chart_type]
                 # Theme each embedded figure to match the HTML shell (light/dark).
                 fig = gen_fn(results, width=1200, height=500, theme=t)
+                # Model ids, group values and feature names reach the figure's
+                # text; plotly writes its JSON with "<" as \u003c, so a label
+                # cannot close the <script> element it is embedded in.
                 chart_html = pio.to_html(fig, full_html=False, include_plotlyjs=False)
                 html_parts.append(f"""
         <div class="chart-container">
-            <h3 style="font-size:14px; margin-bottom:12px;">{chart_title}</h3>
+            <h3 style="font-size:14px; margin-bottom:12px;">{_html_escape(chart_title)}</h3>
             {chart_html}
         </div>""")
             except HTTPException:
@@ -1853,10 +1488,11 @@ def _generate_dashboard_snapshot(
                     pval = row.get("p_value", "N/A")
                     if isinstance(pval, float):
                         pval = f"{pval:.6f}"
+                    # Terms are column names and dummy levels from the data.
                     html_parts.append(
-                        f'<tr><td>{row["term"]}</td>'
+                        f'<tr><td>{_html_escape(str(row["term"]))}</td>'
                         f'<td>{_safe_float(row["estimate"]):.6f}</td>'
-                        f"<td>{pval}</td></tr>"
+                        f"<td>{_html_escape(str(pval))}</td></tr>"
                     )
                 html_parts.append("</tbody></table></div></div>")
 
@@ -1870,8 +1506,9 @@ def _generate_dashboard_snapshot(
         html_parts.append(f'<div class="section"><h2>Data (first {sample_size} rows)</h2>')
         html_parts.append('<div class="data-table-wrapper"><table>')
         html_parts.append("<thead><tr>")
+        # Column names and cell values (model ids, groups, dates) are run data.
         for col in display_cols:
-            html_parts.append(f"<th>{col}</th>")
+            html_parts.append(f"<th>{_html_escape(str(col))}</th>")
         html_parts.append("</tr></thead><tbody>")
 
         for _, row in sample_df.iterrows():
@@ -1881,7 +1518,7 @@ def _generate_dashboard_snapshot(
                 if isinstance(val, float):
                     html_parts.append(f"<td>{val:.4f}</td>")
                 else:
-                    html_parts.append(f"<td>{val}</td>")
+                    html_parts.append(f"<td>{_html_escape(str(val))}</td>")
             html_parts.append("</tr>")
 
         html_parts.append("</tbody></table></div></div>")
@@ -1890,7 +1527,7 @@ def _generate_dashboard_snapshot(
     html_parts.append(f"""
     </div>
     <div class="footer">
-        Generated by py-tidymodels Dashboard | Job: {request.job_id}
+        Generated by py-tidymodels Dashboard | Job: {_html_escape(str(request.job_id))}
     </div>
 </body>
 </html>""")

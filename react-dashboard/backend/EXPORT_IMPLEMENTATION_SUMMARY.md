@@ -147,7 +147,7 @@ All reports support customizable sections:
 
 - `_generate_pdf_report(results, request)`: Generate PDF structure
 - `_generate_pptx_report(results, request)`: Generate PPTX structure
-- `_generate_html_report(results, request)`: Generate HTML content
+- `/html` reuses `_generate_dashboard_snapshot` (the HTML generator `_generate_html_report` was removed)
 
 ## Error Handling
 
