@@ -25,6 +25,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm 
 # (needs shap>=0.50), which both conflict with the shap pin; knockpy, which
 # has no wheel and needs a C compiler this image does not carry; and the
 # deep-learning package step_select_genetic_rl needs, too large for the image.
+# pymc, pytensor, arviz and pymc-bart are the [bayes] extra with pyproject's
+# caps (tests/test_architecture/test_deploy_bayes_deps.py keeps them equal);
+# without them every PyMC model fails on the Space. The image has no C++
+# compiler, so py_bayes.utils.backend compiles PyTensor graphs with numba,
+# listed explicitly rather than left to arrive through shap. Checked on
+# Python 3.11 with this whole list: resolves to pymc 5.25.1, pytensor 2.31.7,
+# numba 0.68.1 with no other pin moved, about 46 MB more site-packages, and a
+# linear_reg(engine="pymc") fit and predict runs with PYTENSOR_FLAGS='cxx='.
 RUN pip install --no-cache-dir \
     "fastapi>=0.104.0" \
     "uvicorn[standard]>=0.24.0" \
@@ -58,7 +66,12 @@ RUN pip install --no-cache-dir \
     "matplotlib>=3.5.0" \
     "mapie>=0.9.0" \
     "anthropic>=0.40.0" \
-    "openai>=1.0.0"
+    "openai>=1.0.0" \
+    "pymc>=5.10.0,<5.26" \
+    "pytensor>=2.30.2,<2.32" \
+    "arviz>=0.16.0,<1.0" \
+    "pymc-bart>=0.9.0,<0.12" \
+    "numba>=0.60"
 
 # Copy py-tidymodels source packages directly (avoids pip install from git)
 WORKDIR /app
@@ -114,6 +127,9 @@ ENV ALLOW_FRAME_EMBED=1
 # should set the API_KEY secret instead and drop ALLOW_UNAUTHENTICATED.
 ENV API_HOST=0.0.0.0
 ENV ALLOW_UNAUTHENTICATED=1
+# Stop a runaway Feature Selection run on the shared public Space after an
+# hour (config.py's default, used locally, is 0 = no limit).
+ENV FEATURE_SELECTION_MAX_RUN_SECONDS=3600
 
 COPY serve.py ./
 EXPOSE 7860

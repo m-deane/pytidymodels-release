@@ -1720,6 +1720,12 @@ def _run_isolated(
     """
     ctx = multiprocessing.get_context("spawn")
     result_queue = ctx.Queue()
+    # daemon=True is the process cap inside a method, keep it: a daemonic
+    # process cannot start children, so joblib runs a step's n_jobs=-1 loop
+    # (step_select_permutation publishes n_jobs=-1) with one worker instead of
+    # a loky pool of cpu_count processes that would also outlive a cancelled
+    # or timed-out method. A run is then at most _worker_count(...) processes.
+    # tests/test_feature_selection_process_limit.py fails without it.
     process = ctx.Process(target=_method_worker, args=(result_queue, payload), daemon=True)
     process.start()
     result: Optional[Dict[str, Any]] = None
